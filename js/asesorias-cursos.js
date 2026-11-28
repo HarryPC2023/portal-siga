@@ -103,7 +103,18 @@ export const CURSOS = [
     { codigo: 'FB305', slug: 'estadistica-probabilidades', nombre: 'Estadística y Probabilidades', ciclo: 3, creditos: 3, recursos: [] },
 
     // ───────────── Ciclo 4 ─────────────
-    { codigo: 'FB401', slug: 'fisica-ii', nombre: 'Física II', ciclo: 4, creditos: 5, recursos: [] },
+    {
+        codigo: 'FB401', slug: 'fisica-ii', nombre: 'Física II', ciclo: 4, creditos: 5,
+        recursos: [
+            {
+                id: 'pc4-fisica-ii-2026-2',
+                tipo: 'web',
+                evaluacion: 'PC4',
+                titulo: 'PC4 — Física II',
+                periodo: '2026-2',
+            },
+        ],
+    },
     { codigo: 'FB402', slug: 'calculo-numerico', nombre: 'Cálculo Numérico', ciclo: 4, creditos: 3, recursos: [] },
     { codigo: 'FB403', slug: 'ecuaciones-diferenciales', nombre: 'Ecuaciones Diferenciales', ciclo: 4, creditos: 5, recursos: [] },
     { codigo: 'FB405', slug: 'estadistica-aplicada', nombre: 'Estadística Aplicada', ciclo: 4, creditos: 3, recursos: [] },

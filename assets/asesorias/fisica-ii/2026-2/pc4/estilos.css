@@ -1,0 +1,4188 @@
+/* =============================================================================
+   PLANTILLA BASE · Asesoría web interactiva (SIGA)
+   Plantilla base: CSS consolidado, con las esquinas y reglas de la Guía de diseño.
+   Cómo adaptar a un curso nuevo: ver README.md.
+
+   - El selector .asesoria-fisica-ii es el contenedor de todo: reemplaza "curso-slug" por el slug del curso
+     (en este archivo, en scripts.js y en index.html).
+   - TEMA: el primer bloque define la paleta, las 4 fuentes (--hf títulos, --bf cuerpo, --mf etiquetas, --lf logo),
+     los radios y los colores de marca (--cta, --cta-tx, --crema, --crema-bd). Se cambia ahí primero.
+   - Valores que siguen escritos a mano y hay que revisar al cambiar de paleta: ver README, sección
+     "Colores sueltos".
+   ============================================================================= */
+
+.asesoria-fisica-ii {
+  --pg: #E9F8FB;
+  --ink: #14233B;
+  --ink2: #41566F;
+  --cv: #FFD54A;
+  --hdg: linear-gradient(100deg, #FF7A9C 0%, #FFA559 52%, #FFD166 100%);
+  --sgd: #4B0A99;
+  --line: #D9DDEA;
+  --paper: #FFFFFF;
+  --cta: #7C3AED;
+  --cta-tx: #4C1D95;
+  --crema: #FFF6E8;
+  --crema-bd: #F0C36D;
+  --sg: #6600CC;
+  --sl: #F7F2FC;
+  --sb: #CDB4F0;
+  --e1bg: #DCEBFF;
+  --e1bd: #3B82F6;
+  --e1tx: #12376B;
+  --e2bg: #FFE1DA;
+  --e2bd: #F26B4F;
+  --e2tx: #7A2312;
+  --e3bg: #FFF1B8;
+  --e3bd: #F2B705;
+  --e3tx: #5B4300;
+  --e4bg: #EADFFF;
+  --e4bd: #8B5CF6;
+  --e4tx: #3E2380;
+  --e5bg: #D8F5E4;
+  --e5bd: #2DB57A;
+  --e5tx: #0F5237;
+  --e6bg: #FFDDEB;
+  --e6bd: #E0558A;
+  --e6tx: #7A1E47;
+  --e7bg: #D3F4F4;
+  --e7bd: #14B8C4;
+  --e7tx: #0B5560;
+  --hf: "Outfit", "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lf: "Black Ops One", "Outfit", "Sora", system-ui, sans-serif;
+  --bf: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mf: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --rad: 12px;
+  --rad-s: 10px;
+  --sombra: 0 6px 20px rgba(30, 42, 74, .08);
+  /* Colores de ADORNO de las variantes de contenedor (no significan nada; los e1…e7 y los de estado SÍ significan algo) */
+  --d1: #E6007E;
+  --d1-bg: #FCE0F0;
+  --d1-tx: #960052;
+  --d2: #009AAB;
+  --d2-bg: #E0F3F5;
+  --d2-tx: #00555E;
+  --d3: #F26A00;
+  --d3-bg: #FDEDE0;
+  --d3-tx: #853A00;
+  --d4: #7C3AED;
+  --d4-bg: #EFE7FD;
+  --d4-tx: #5D2CB2;
+  --d5: #1F9E00;
+  --d5-bg: #E4F3E0;
+  --d5-tx: #115700;
+  --d6: #1E6BFF;
+  --d6-bg: #E4EDFF;
+  --d6-tx: #1446A6;
+  --d7: #BF8400;
+  --d7-bg: #F7F0E0;
+  --d7-tx: #694900;
+  --d8: #5BA000;
+  --d8-bg: #EBF4E0;
+  --d8-tx: #325800;
+  color: var(--ink);
+  font-family: var(--bf);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px)
+}
+
+.asesoria-fisica-ii *,
+.asesoria-fisica-ii *::before,
+.asesoria-fisica-ii *::after {
+  box-sizing: border-box
+}
+
+.asesoria-fisica-ii h1,
+.asesoria-fisica-ii h2,
+.asesoria-fisica-ii h3,
+.asesoria-fisica-ii h4 {
+  font-family: var(--hf);
+  line-height: 1.2;
+  margin: 0 0 .5rem;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii h1 {
+  font-size: 1.9rem;
+  margin: .2rem 0 .5rem
+}
+
+.asesoria-fisica-ii h2 {
+  font-size: 1.3rem
+}
+
+.asesoria-fisica-ii h3 {
+  font-size: 1.1rem
+}
+
+.asesoria-fisica-ii p {
+  margin: .5rem 0
+}
+
+.asesoria-fisica-ii a {
+  color: var(--sgd);
+  font-weight: 700
+}
+
+.asesoria-fisica-ii :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px
+}
+
+.asesoria-fisica-ii .sr-only {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden
+}
+
+.asesoria-fisica-ii .muted {
+  color: var(--ink2);
+  font-size: .92rem
+}
+
+.asesoria-fisica-ii .t5 {
+  font-weight: 700
+}
+
+.asesoria-fisica-ii .ico {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -.25em;
+  flex: none
+}
+
+.asesoria-fisica-ii .solo-print,
+.asesoria-fisica-ii .solo-print-b {
+  display: none
+}
+
+.asesoria-fisica-ii .cargando {
+  padding: 2rem;
+  text-align: center
+}
+
+.asesoria-fisica-ii .intro {
+  font-size: 1.05rem;
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .fm {
+  overflow-x: auto;
+  max-width: 100%;
+  text-align: center
+}
+
+.asesoria-fisica-ii .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 2px 0;
+  margin: .4em 0
+}
+
+.asesoria-fisica-ii .chip {
+  display: inline-block;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1.5px solid var(--bd, var(--e1bd));
+  background: var(--bg, var(--e1bg));
+  color: var(--tx, var(--e1tx));
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.6;
+  text-decoration: none;
+  white-space: nowrap
+}
+
+.asesoria-fisica-ii .chip.c1 {
+  --bg: var(--qb, var(--sl));
+  --bd: var(--qc, var(--sg));
+  --tx: var(--ink)
+}
+
+.asesoria-fisica-ii .chip.c2 {
+  --bg: var(--e2bg);
+  --bd: var(--e2bd);
+  --tx: var(--e2tx)
+}
+
+.asesoria-fisica-ii .chip.c3 {
+  --bg: var(--e3bg);
+  --bd: var(--e3bd);
+  --tx: var(--e3tx)
+}
+
+.asesoria-fisica-ii .chip.c4 {
+  --bg: var(--e5bg);
+  --bd: var(--e5bd);
+  --tx: var(--e5tx)
+}
+
+.asesoria-fisica-ii .chip.c5 {
+  --bg: var(--e4bg);
+  --bd: var(--e4bd);
+  --tx: var(--e4tx)
+}
+
+.asesoria-fisica-ii .chip.c-wh {
+  --bg: #fff;
+  --bd: var(--ink);
+  --tx: var(--ink)
+}
+
+.asesoria-fisica-ii .chips {
+  margin: .2rem 0 .8rem;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap
+}
+
+.asesoria-fisica-ii .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 800;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.3
+}
+
+.asesoria-fisica-ii .btn:hover {
+  background: var(--e3bg)
+}
+
+.asesoria-fisica-ii .btn.go {
+  background: var(--sl);
+  border-color: var(--sg);
+  color: var(--sgd)
+}
+
+.asesoria-fisica-ii .btn.go:hover {
+  background: #EADCFA
+}
+
+.asesoria-fisica-ii .btn:disabled {
+  opacity: .5;
+  cursor: default
+}
+
+.asesoria-fisica-ii .nav-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 24px 0 0
+}
+
+.asesoria-fisica-ii .cab {
+  position: relative;
+  top: 0;
+  z-index: 30
+}
+
+.asesoria-fisica-ii .cab-in {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%
+}
+
+.asesoria-fisica-ii .marca {
+  display: flex;
+  align-items: center;
+  min-width: 0
+}
+
+.asesoria-fisica-ii .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none
+}
+
+.asesoria-fisica-ii .marca-t {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--hf);
+  line-height: 1
+}
+
+.asesoria-fisica-ii .marca-t .chip {
+  align-self: flex-start
+}
+
+.asesoria-fisica-ii .menu-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .menu {
+  flex-basis: 100%;
+  order: 5
+}
+
+.asesoria-fisica-ii .menu[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 6px;
+  display: flex;
+  flex-direction: column
+}
+
+.asesoria-fisica-ii .menu a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .menu a.act {
+  border-color: transparent;
+  border-radius: 0;
+  border-bottom: 4px solid var(--ink)
+}
+
+.asesoria-fisica-ii .imp-w {
+  position: relative;
+  margin-left: auto
+}
+
+.asesoria-fisica-ii .imp-p {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 26px rgba(30, 42, 74, .22);
+  z-index: 40
+}
+
+.asesoria-fisica-ii .imp-p[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .imp-p h4 {
+  font-size: 1.05rem;
+  margin: 0 0 4px
+}
+
+.asesoria-fisica-ii .imp-op {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .imp-op span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3
+}
+
+.asesoria-fisica-ii .imp-op small {
+  color: var(--ink2);
+  font-size: .82rem
+}
+
+.asesoria-fisica-ii .imp-op.on {
+  border-color: var(--sg);
+  background: var(--sl);
+  color: var(--sgd)
+}
+
+.asesoria-fisica-ii .imp-op.on small {
+  color: var(--sgd)
+}
+
+.asesoria-fisica-ii .imp-n {
+  font-size: .82rem;
+  color: var(--ink2);
+  margin: 6px 0 0
+}
+
+.asesoria-fisica-ii .imp-ok {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--e5tx);
+  margin: 4px 0 0
+}
+
+@media (min-width:900px) {
+  .asesoria-fisica-ii .menu-b {
+    display: none
+  }
+
+  .asesoria-fisica-ii .menu,
+    .asesoria-fisica-ii .menu[hidden] {
+    display: block;
+    flex: 1;
+    flex-basis: auto;
+    order: 0
+  }
+
+  .asesoria-fisica-ii .menu ul {
+    flex-direction: row;
+    justify-content: center;
+    padding: 0
+  }
+}
+
+@media (max-width:600px) {
+  .asesoria-fisica-ii .imp-b span {
+    display: none
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1.15rem
+  }
+
+  .asesoria-fisica-ii .logo {
+    width: 42px;
+    height: 42px;
+    font-size: 1.3rem
+  }
+}
+
+.asesoria-fisica-ii #vista {
+  margin: 0 auto;
+  outline: none
+}
+
+.asesoria-fisica-ii .card {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--rad);
+  padding: 14px 18px;
+  margin: 14px 0;
+  box-shadow: var(--sombra)
+}
+
+.asesoria-fisica-ii .res-h {
+  margin: .2rem 0 .6rem
+}
+
+.asesoria-fisica-ii .lista,
+.asesoria-fisica-ii .lista-s {
+  margin: .4rem 0 .4rem 1.2rem;
+  padding: 0
+}
+
+.asesoria-fisica-ii .lista li,
+.asesoria-fisica-ii .lista-s li {
+  margin: .35rem 0
+}
+
+.asesoria-fisica-ii .portada {
+  display: grid;
+  align-items: center;
+  background-color: var(--cv);
+  background-image: linear-gradient(rgba(30, 42, 74, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(30, 42, 74, .12) 1px, transparent 1px);
+  background-size: 30px 30px
+}
+
+.asesoria-fisica-ii .kick {
+  font-weight: 800;
+  margin: 0
+}
+
+.asesoria-fisica-ii .pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: .6rem 0 .8rem
+}
+
+.asesoria-fisica-ii .pill {
+  display: inline-block;
+  border-radius: 6px;
+  font-size: .9rem
+}
+
+.asesoria-fisica-ii .cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap
+}
+
+.asesoria-fisica-ii .cta .btn {
+  border-width: 3px
+}
+
+.asesoria-fisica-ii .portada-art svg {
+  width: 100%;
+  height: auto;
+  display: block
+}
+
+.asesoria-fisica-ii .draw {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: aw-draw 2.2s ease-out .3s forwards
+}
+
+@keyframes aw-draw {
+  to {
+    stroke-dashoffset: 0
+  }
+}
+
+.asesoria-fisica-ii .sec-t small {
+  font-family: var(--bf)
+}
+
+.asesoria-fisica-ii .g3 {
+  display: grid
+}
+
+.asesoria-fisica-ii .qt {
+  background: #fff;
+  border-top: 8px solid var(--c);
+  display: flex;
+  flex-direction: column
+}
+
+.asesoria-fisica-ii .qt1 {
+  --c: #C2410C;
+  --b: #FFEDE0;
+  --t: #7C2D12;
+  --neon: #F97316
+}
+
+.asesoria-fisica-ii .qt2 {
+  --c: #6D28D9;
+  --b: #EFE8FF;
+  --t: #3B1A80;
+  --neon: #A855F7
+}
+
+.asesoria-fisica-ii .qt3 {
+  --c: #047857;
+  --b: #DDF6EA;
+  --t: #064E3B;
+  --neon: #22C55E
+}
+
+.asesoria-fisica-ii .qt-top {
+  display: flex;
+  align-items: center
+}
+
+.asesoria-fisica-ii .qt-top h3 {
+  margin: 0;
+  line-height: 1.15
+}
+
+.asesoria-fisica-ii .qt-n {
+  background: var(--c);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hf);
+  font-weight: 800;
+  flex: none
+}
+
+.asesoria-fisica-ii .qt-pts {
+  margin-left: auto;
+  font-weight: 800;
+  font-size: .8rem;
+  background: var(--b);
+  color: var(--t);
+  border-radius: 6px;
+  padding: 0 10px;
+  white-space: nowrap
+}
+
+.asesoria-fisica-ii .qt-acts {
+  display: flex;
+  margin-top: auto;
+  padding-top: 4px
+}
+
+.asesoria-fisica-ii .qt-acts a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--t);
+  background: #fff
+}
+
+.asesoria-fisica-ii .qt-acts a:hover {
+  filter: brightness(.95);
+  box-shadow: 0 2px 0 var(--c)
+}
+
+.asesoria-fisica-ii .row2 {
+  display: grid
+}
+
+.asesoria-fisica-ii .warm h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0
+}
+
+.asesoria-fisica-ii .wq {
+  font-weight: 800
+}
+
+.asesoria-fisica-ii .alt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .alt b {
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hf);
+  flex: none
+}
+
+.asesoria-fisica-ii .alt:hover:not(:disabled) {
+  box-shadow: -4px 0 0 var(--sg)
+}
+
+.asesoria-fisica-ii .alt:disabled {
+  color: var(--ink);
+  cursor: default
+}
+
+.asesoria-fisica-ii .alt.bad {
+  opacity: .6
+}
+
+.asesoria-fisica-ii .alt.good {
+  opacity: 1
+}
+
+.asesoria-fisica-ii .warm-fb {
+  margin-top: 8px;
+  font-size: .95rem;
+  min-height: 1.4em
+}
+
+.asesoria-fisica-ii .warm-fb .okc {
+  color: var(--e5tx)
+}
+
+.asesoria-fisica-ii .warm-fb .bad {
+  color: var(--e2tx)
+}
+
+.asesoria-fisica-ii .otra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 800;
+  font-size: .85rem;
+  border-radius: 10px;
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .tira {
+  flex-wrap: wrap;
+  color: var(--e3tx)
+}
+
+.asesoria-fisica-ii .tira-ic {
+  align-items: center;
+  justify-content: center
+}
+
+.asesoria-fisica-ii .tira-ic .ico {
+  width: 24px;
+  height: 24px
+}
+
+.asesoria-fisica-ii .tira-tx {
+  flex: 1;
+  min-width: 170px
+}
+
+.asesoria-fisica-ii .tira-tx h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--e3tx)
+}
+
+.asesoria-fisica-ii .tira-tx p {
+  margin: 2px 0 0;
+  font-size: .9rem;
+  color: var(--e3tx)
+}
+
+.asesoria-fisica-ii .tira-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: .9rem;
+  text-decoration: none;
+  white-space: nowrap
+}
+
+.asesoria-fisica-ii .tira-b:hover {
+  background: var(--e3bd);
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .temas {
+  flex-wrap: wrap
+}
+
+.asesoria-fisica-ii .sel {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 2px 0 14px
+}
+
+.asesoria-fisica-ii .sel-i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 210px;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.25
+}
+
+.asesoria-fisica-ii .qa1 {
+  --qc: #C2410C;
+  --qb: #FFEDE0
+}
+
+.asesoria-fisica-ii .qa2 {
+  --qc: #6D28D9;
+  --qb: #EFE8FF
+}
+
+.asesoria-fisica-ii .qa3 {
+  --qc: #047857;
+  --qb: #DDF6EA
+}
+
+.asesoria-fisica-ii .sel-i:hover {
+  background: var(--sl)
+}
+
+.asesoria-fisica-ii .sel-i.on {
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .sel-i small {
+  font-weight: 400
+}
+
+.asesoria-fisica-ii .sel-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--qc, var(--ink));
+  color: #fff;
+  font-family: var(--hf);
+  flex: none
+}
+
+.asesoria-fisica-ii .enun p {
+  font-size: 1.05rem;
+  margin: .3rem 0
+}
+
+.asesoria-fisica-ii .eq {
+  margin: 6px 0 6px 10px
+}
+
+.asesoria-fisica-ii .plan.oculto {
+  display: none
+}
+
+.asesoria-fisica-ii .plan {
+  border-radius: 12px
+}
+
+.asesoria-fisica-ii .plan>h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.4rem;
+  margin: 0
+}
+
+.asesoria-fisica-ii .plan-s {
+  color: var(--ink2);
+  font-size: .92rem
+}
+
+.asesoria-fisica-ii .rw {
+  margin: 8px 0;
+  overflow: hidden
+}
+
+.asesoria-fisica-ii .rw:nth-of-type(odd) {
+  background: var(--sl)
+}
+
+.asesoria-fisica-ii .rw:nth-of-type(even) {
+  background: #fff
+}
+
+.asesoria-fisica-ii .rw.op {
+  border: 2px solid var(--sg);
+  background: #fff
+}
+
+.asesoria-fisica-ii .rw-h {
+  margin: 0;
+  font-size: 1rem
+}
+
+.asesoria-fisica-ii .rh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-family: var(--hf);
+  font-weight: 700;
+  font-size: 1.15rem;
+  background: transparent;
+  border: 0;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--ink);
+  line-height: 1.2
+}
+
+.asesoria-fisica-ii .rh:hover {
+  background: rgba(102, 0, 204, .06)
+}
+
+.asesoria-fisica-ii .rh .rt {
+  flex: 1
+}
+
+.asesoria-fisica-ii .rh>.ico {
+  color: var(--ink2);
+  transition: transform .18s
+}
+
+.asesoria-fisica-ii .rh[aria-expanded="true"]>.ico {
+  transform: rotate(180deg)
+}
+
+.asesoria-fisica-ii .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--qc, var(--sg));
+  color: #fff;
+  font-family: var(--hf);
+  font-size: .95rem;
+  flex: none
+}
+
+.asesoria-fisica-ii .num .ico {
+  width: 1.2em;
+  height: 1.2em
+}
+
+.asesoria-fisica-ii .rw-fin .num {
+  background: var(--e5tx)
+}
+
+.asesoria-fisica-ii .rb {
+  padding: 2px 14px 16px
+}
+
+.asesoria-fisica-ii .rb[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .rec-tipo {
+  background: #fff;
+  border: 2px dashed var(--sg);
+  border-radius: var(--rad-s);
+  padding: 8px 12px;
+  margin: 0 0 12px
+}
+
+.asesoria-fisica-ii .pg {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px
+}
+
+.asesoria-fisica-ii .apoyos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-content: start
+}
+
+@media (max-width:640px) {
+  .asesoria-fisica-ii .apoyos {
+    grid-template-columns: 1fr
+  }
+}
+
+.asesoria-fisica-ii .apoyos .pn:last-child:nth-child(odd) {
+  grid-column: 1/-1
+}
+
+.asesoria-fisica-ii .pn {
+  background: var(--b);
+  border: 2px solid var(--c);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 12px 16px 14px;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .pn h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 0;
+  background: none;
+  font-size: 1.05rem;
+  color: var(--t)
+}
+
+.asesoria-fisica-ii .pn-c {
+  padding: 0;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: .98rem
+}
+
+.asesoria-fisica-ii .pn-c p {
+  margin: .35rem 0
+}
+
+.asesoria-fisica-ii .p-que {
+  padding: 16px 22px 18px
+}
+
+.asesoria-fisica-ii .p-que h4 {
+  font-size: 1.4rem;
+  margin-bottom: 8px
+}
+
+.asesoria-fisica-ii .p-que .pn-c {
+  font-size: 1.12rem
+}
+
+.asesoria-fisica-ii .p-por {
+  --c: var(--e7bd);
+  --b: var(--e7bg);
+  --t: var(--e7tx)
+}
+
+.asesoria-fisica-ii .p-cri {
+  --c: var(--e4bd);
+  --b: var(--e4bg);
+  --t: var(--e4tx)
+}
+
+.asesoria-fisica-ii .p-res {
+  --c: var(--e5bd);
+  --b: var(--e5bg);
+  --t: var(--e5tx)
+}
+
+.asesoria-fisica-ii .p-err {
+  --c: var(--e2bd);
+  --b: var(--e2bg);
+  --t: var(--e2tx)
+}
+
+.asesoria-fisica-ii .resv {
+  font-weight: 700
+}
+
+.asesoria-fisica-ii .dev {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--sl);
+  text-align: center;
+  overflow-x: auto;
+  max-width: 100%
+}
+
+.asesoria-fisica-ii .dev .katex-display {
+  margin: .2em 0
+}
+
+.asesoria-fisica-ii .nota {
+  border-left: 5px solid var(--e3bd);
+  background: #fff;
+  border-radius: 0 var(--rad-s) var(--rad-s) 0;
+  padding: 6px 12px;
+  margin: 12px 0 0
+}
+
+.asesoria-fisica-ii .recd {
+  margin: 12px 0 0
+}
+
+.asesoria-fisica-ii .recd summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: .9rem;
+  color: var(--e4tx);
+  border: 2px dashed var(--e4bd);
+  border-radius: 12px;
+  padding: 3px 14px;
+  background: #fff;
+  list-style: none
+}
+
+.asesoria-fisica-ii .recd summary::-webkit-details-marker {
+  display: none
+}
+
+.asesoria-fisica-ii .rec-b {
+  background: #fff;
+  border: 2px dashed var(--e4bd);
+  border-radius: var(--rad-s);
+  padding: 6px 12px;
+  margin: 8px 0 0;
+  color: var(--e4tx)
+}
+
+.asesoria-fisica-ii .rec-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--hf);
+  font-weight: 700;
+  font-size: .95rem
+}
+
+.asesoria-fisica-ii .rec-b .fm {
+  color: var(--ink);
+  font-size: .95rem
+}
+
+.asesoria-fisica-ii .lk {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px
+}
+
+.asesoria-fisica-ii .chip-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 800;
+  font-size: .82rem;
+  border: 2px solid var(--sb);
+  border-radius: 10px;
+  padding: 2px 12px;
+  background: var(--sl);
+  color: var(--sgd);
+  cursor: pointer;
+  text-decoration: none
+}
+
+.asesoria-fisica-ii .chip-b:hover {
+  background: #EADCFA
+}
+
+.asesoria-fisica-ii .e1 {
+  --bg: var(--e1bg);
+  --bd: var(--e1bd);
+  --tx: var(--e1tx)
+}
+
+.asesoria-fisica-ii .e2 {
+  --bg: var(--e2bg);
+  --bd: var(--e2bd);
+  --tx: var(--e2tx)
+}
+
+.asesoria-fisica-ii .e3 {
+  --bg: var(--e3bg);
+  --bd: var(--e3bd);
+  --tx: var(--e3tx)
+}
+
+.asesoria-fisica-ii .e4 {
+  --bg: var(--e4bg);
+  --bd: var(--e4bd);
+  --tx: var(--e4tx)
+}
+
+.asesoria-fisica-ii .e5 {
+  --bg: var(--e5bg);
+  --bd: var(--e5bd);
+  --tx: var(--e5tx)
+}
+
+.asesoria-fisica-ii .e6 {
+  --bg: var(--e6bg);
+  --bd: var(--e6bd);
+  --tx: var(--e6tx)
+}
+
+.asesoria-fisica-ii .bx {
+  background: var(--bg);
+  border: 2px solid var(--bd);
+  border-radius: var(--rad-s);
+  color: var(--tx);
+  padding: 10px 14px;
+  margin: 12px 0
+}
+
+.asesoria-fisica-ii .bx a {
+  color: var(--tx)
+}
+
+.asesoria-fisica-ii .bx-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--hf);
+  font-weight: 700;
+  margin-bottom: 4px
+}
+
+.asesoria-fisica-ii .bx-c {
+  overflow-x: auto;
+  max-width: 100%
+}
+
+.asesoria-fisica-ii .bx-c p {
+  margin: .45rem 0
+}
+
+.asesoria-fisica-ii .res {
+  font-size: 1.15rem
+}
+
+.asesoria-fisica-ii .fig {
+  max-width: 100%;
+  overflow-x: auto
+}
+
+.asesoria-fisica-ii .fig svg {
+  width: 100%;
+  height: auto;
+  min-width: 420px;
+  background: #fff;
+  border-radius: var(--rad-s)
+}
+
+.asesoria-fisica-ii .svgt text {
+  font-family: var(--bf);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink)
+}
+
+.asesoria-fisica-ii .svgt text.s {
+  font-size: 12.5px;
+  font-weight: 400;
+  fill: var(--ink2)
+}
+
+.asesoria-fisica-ii .pruebalo {
+  margin: 12px 0 0;
+  border: 2px solid var(--e5bd);
+  border-radius: var(--rad-s);
+  background: var(--e5bg);
+  color: var(--e5tx);
+  padding: 8px 14px
+}
+
+.asesoria-fisica-ii .pruebalo summary {
+  cursor: pointer;
+  font-family: var(--hf);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.asesoria-fisica-ii .jxg {
+  width: 100%;
+  max-width: 560px;
+  height: 340px;
+  border: 2px solid var(--line);
+  border-radius: var(--rad-s);
+  background: #fff
+}
+
+.asesoria-fisica-ii .jxg-in {
+  display: flex;
+  gap: 14px;
+  margin: 8px 0;
+  flex-wrap: wrap
+}
+
+.asesoria-fisica-ii .jxg-in label {
+  font-weight: 700
+}
+
+.asesoria-fisica-ii .jxg-in input,
+.asesoria-fisica-ii input.fin {
+  font: inherit;
+  padding: 6px 10px;
+  border: 2px solid var(--ink2);
+  border-radius: var(--rad-s);
+  background: #fff;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .jxg-in input {
+  width: 5.5em
+}
+
+.asesoria-fisica-ii input.fin {
+  width: 100%;
+  max-width: 320px
+}
+
+.asesoria-fisica-ii .jxg-out {
+  font-family: var(--mf);
+  font-size: .85rem;
+  color: var(--ink);
+  overflow-wrap: anywhere
+}
+
+.asesoria-fisica-ii .pausa {
+  background: var(--e3bg);
+  border: 2px solid var(--e3bd);
+  color: var(--e3tx);
+  border-radius: var(--rad);
+  padding: 10px 14px;
+  margin: 12px 0
+}
+
+.asesoria-fisica-ii .pausa[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .lg {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0 14px
+}
+
+.asesoria-fisica-ii .fl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-weight: 800;
+  font-size: .9rem;
+  padding: 4px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--c, var(--ink));
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .fl i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c)
+}
+
+.asesoria-fisica-ii .fl.on {
+  background: var(--b, var(--e3bg));
+  color: var(--t, var(--ink))
+}
+
+.asesoria-fisica-ii .ct-a {
+  --c: var(--e7bd);
+  --b: var(--e7bg);
+  --t: var(--e7tx)
+}
+
+.asesoria-fisica-ii .ct-b {
+  --c: var(--e2bd);
+  --b: var(--e2bg);
+  --t: var(--e2tx)
+}
+
+.asesoria-fisica-ii .ct-c {
+  --c: var(--e4bd);
+  --b: var(--e4bg);
+  --t: var(--e4tx)
+}
+
+.asesoria-fisica-ii .gt {
+  align-items: start
+}
+
+.asesoria-fisica-ii .tj {
+  border-top: 7px solid var(--c)
+}
+
+.asesoria-fisica-ii .tj[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .tj.abierta {
+  border-color: var(--c)
+}
+
+.asesoria-fisica-ii .tj-b {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--rad);
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .tj-n {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  font-family: var(--hf);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--b)
+}
+
+.asesoria-fisica-ii .tj-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--b);
+  color: var(--t);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px
+}
+
+.asesoria-fisica-ii .tj-ic .ico {
+  width: 21px;
+  height: 21px
+}
+
+.asesoria-fisica-ii .tj-t {
+  font-family: var(--hf)
+}
+
+.asesoria-fisica-ii .tj-c {
+  font-weight: 800;
+  font-size: .85rem;
+  color: var(--t)
+}
+
+.asesoria-fisica-ii .tj-d[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .tj-v {
+  background: var(--sl);
+  border: 2px solid var(--sb);
+  color: var(--sgd);
+  border-radius: var(--rad-s);
+  padding: 5px 10px;
+  font-size: .92rem
+}
+
+.asesoria-fisica-ii .tj-v a {
+  color: var(--sgd)
+}
+
+.asesoria-fisica-ii .prac-menu {
+  display: grid
+}
+
+.asesoria-fisica-ii .prac-c {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .pc1 {
+  --c: #C2410C;
+  --cb: #FFEDE3
+}
+
+.asesoria-fisica-ii .pc2 {
+  --c: #6D28D9;
+  --cb: #EFE8FF
+}
+
+.asesoria-fisica-ii .pc3 {
+  --c: #047857;
+  --cb: #DDF6EA
+}
+
+.asesoria-fisica-ii .prac-t {
+  font-family: var(--hf)
+}
+
+.asesoria-fisica-ii .prac-d {
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .prac-m {
+  font-weight: 800
+}
+
+.asesoria-fisica-ii .aviso {
+  background: var(--e5bg);
+  border: 2px solid var(--e5bd);
+  color: var(--e5tx);
+  padding: 8px 12px;
+  border-radius: var(--rad)
+}
+
+.asesoria-fisica-ii #prac.pr-on {
+  border-radius: 12px
+}
+
+.asesoria-fisica-ii .top-p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 6px 8px
+}
+
+.asesoria-fisica-ii .ptit {
+  font-family: var(--hf);
+  font-size: 1.2rem;
+  margin-right: 4px
+}
+
+.asesoria-fisica-ii .pdots {
+  gap: 5px;
+  margin-left: auto
+}
+
+.asesoria-fisica-ii .pdots i.n {
+  background: #C7A3F2
+}
+
+.asesoria-fisica-ii .bloque.plegado {
+  border: 1.5px solid var(--sb);
+  background: var(--sl);
+  border-radius: 12px;
+  padding: 0
+}
+
+.asesoria-fisica-ii .bsum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  font-weight: 800;
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .bsum[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .bsum .ico:first-child {
+  color: var(--e5tx);
+  width: 1.4em;
+  height: 1.4em
+}
+
+.asesoria-fisica-ii .bsum .bs-t {
+  flex: 1
+}
+
+.asesoria-fisica-ii .tg {
+  font-size: .78rem;
+  border-radius: 6px;
+  padding: 0 10px;
+  border: 1.5px solid
+}
+
+.asesoria-fisica-ii .tg.a {
+  color: var(--e5tx);
+  border-color: var(--e5bd);
+  background: #EAF8F0
+}
+
+.asesoria-fisica-ii .tg.b {
+  color: #8A4B00;
+  border-color: var(--e3bd);
+  background: #FFF6D6
+}
+
+.asesoria-fisica-ii .bcont[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .bloque.plegado .bcont:not([hidden]) {
+  padding: 6px 20px 16px
+}
+
+.asesoria-fisica-ii .eyebrow {
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin: 0
+}
+
+.asesoria-fisica-ii .qq {
+  font-family: var(--hf)
+}
+
+.asesoria-fisica-ii .bi {
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .opts {
+  display: flex;
+  flex-direction: column
+}
+
+.asesoria-fisica-ii .opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .opt .lt {
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hf);
+  flex: none
+}
+
+.asesoria-fisica-ii .opt .ot {
+  overflow-x: auto;
+  max-width: 100%
+}
+
+.asesoria-fisica-ii .opt .st {
+  margin-left: auto;
+  font-size: 1.4rem;
+  line-height: 0
+}
+
+.asesoria-fisica-ii .opt:disabled {
+  color: var(--ink);
+  cursor: default
+}
+
+.asesoria-fisica-ii .opt.bad {
+  opacity: .62
+}
+
+.asesoria-fisica-ii .opt.bad .st {
+  color: #C2410C
+}
+
+.asesoria-fisica-ii .opt.good {
+  border-color: var(--e5bd);
+  box-shadow: 0 0 0 3px var(--e5bg);
+  opacity: 1
+}
+
+.asesoria-fisica-ii .opt.good .st {
+  color: var(--e5tx)
+}
+
+.asesoria-fisica-ii .fb {
+  margin-top: 10px;
+  min-height: 4px
+}
+
+.asesoria-fisica-ii .fbk {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px
+}
+
+.asesoria-fisica-ii .fbk>.ico {
+  color: #C2410C;
+  width: 1.6em;
+  height: 1.6em;
+  margin-top: 2px
+}
+
+.asesoria-fisica-ii .fbk .ft {
+  font-family: var(--hf);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #C2410C
+}
+
+.asesoria-fisica-ii .fbk p {
+  margin: .2rem 0
+}
+
+.asesoria-fisica-ii .fbk.ok-f>.ico {
+  color: var(--e5tx)
+}
+
+.asesoria-fisica-ii .fbk.ok-f .ft {
+  color: var(--e5tx)
+}
+
+.asesoria-fisica-ii .meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: .8rem;
+  margin: 4px 0
+}
+
+.asesoria-fisica-ii .meta span {
+  border-radius: 6px;
+  padding: 0 10px;
+  font-weight: 800;
+  background: var(--sl);
+  color: var(--sgd);
+  border: 1.5px solid var(--sb)
+}
+
+.asesoria-fisica-ii .rvl2 {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--rad-s);
+  background: var(--e5bg);
+  color: var(--e5tx);
+  overflow-x: auto
+}
+
+.asesoria-fisica-ii .hint {
+  display: flex;
+  gap: 10px;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .hint>.ico {
+  color: var(--sg);
+  width: 1.5em;
+  height: 1.5em
+}
+
+.asesoria-fisica-ii .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  align-items: center
+}
+
+.asesoria-fisica-ii .pista {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 800;
+  font-size: .9rem;
+  cursor: pointer
+}
+
+.asesoria-fisica-ii .pista[hidden] {
+  display: none
+}
+
+.asesoria-fisica-ii .reg li {
+  margin: .25rem 0
+}
+
+.asesoria-fisica-ii .reg-b {
+  margin: 10px 0
+}
+
+.asesoria-fisica-ii .stmt .eq {
+  margin: 6px 0 6px 10px
+}
+
+.asesoria-fisica-ii .ref {
+  display: none
+}
+
+.asesoria-fisica-ii [hidden] {
+  display: none !important
+}
+
+@media (min-width:900px) {
+  .asesoria-fisica-ii .menu[hidden] {
+    display: block !important
+  }
+}
+
+.asesoria-fisica-ii .cab {
+  background: linear-gradient(rgba(255, 255, 255, .22) 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, .22) 1px, transparent 1px) 0 0/28px 28px,
+    var(--hdg);
+  border-bottom: 0;
+  box-shadow: 0 14px 34px -10px rgba(234, 88, 12, .38)
+}
+
+.asesoria-fisica-ii .cab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 130'%3E%3Cg fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'%3E%3Ccircle cx='310' cy='65' r='48'/%3E%3Cpath d='M236 108L310 14L386 108Z'/%3E%3Cpath d='M40 100L118 34L200 88'/%3E%3Cpath d='M70 100a30 30 0 0 1 22-28'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 14% center/auto 150%
+}
+
+.asesoria-fisica-ii .cab-in {
+  position: relative;
+  z-index: 1
+}
+
+.asesoria-fisica-ii .marca-t strong {
+  font-weight: 800;
+  line-height: 1.05
+}
+
+.asesoria-fisica-ii .marca-t .chip {
+  font-size: .82rem;
+  padding: 3px 14px;
+  border: 0;
+  background: rgba(255, 255, 255, .9);
+  font-weight: 700
+}
+
+.asesoria-fisica-ii .menu ul {
+  gap: 6px
+}
+
+.asesoria-fisica-ii .menu a {
+  font-weight: 700;
+  border: 0;
+  border-radius: 12px;
+  position: relative
+}
+
+.asesoria-fisica-ii .menu a:hover {
+  background: rgba(255, 255, 255, .5)
+}
+
+.asesoria-fisica-ii .menu a.act {
+  background: transparent;
+  border: 0
+}
+
+.asesoria-fisica-ii .menu a.act::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 3px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink)
+}
+
+.asesoria-fisica-ii .portada {
+  border: 0;
+  border-radius: 12px;
+  margin: 12px 0 30px;
+  background: linear-gradient(rgba(255, 255, 255, .26) 1px, transparent 1px) 0 0/34px 34px,
+    linear-gradient(90deg, rgba(255, 255, 255, .26) 1px, transparent 1px) 0 0/34px 34px,
+    radial-gradient(circle at 96% 4%, #C4B5FD 0, transparent 36%),
+    radial-gradient(circle at 100% 100%, #7DD3FC 0, transparent 38%),
+    linear-gradient(115deg, #FF7A9C 0%, #FFA559 46%, #FFD166 100%);
+  box-shadow: 0 26px 54px -22px rgba(234, 88, 12, .5)
+}
+
+.asesoria-fisica-ii .portada h1 {
+  line-height: 1.02
+}
+
+.asesoria-fisica-ii .kick {
+  display: inline-block;
+  background: rgba(255, 255, 255, .9);
+  padding: 5px 16px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  font-size: .78rem;
+  letter-spacing: .1em
+}
+
+.asesoria-fisica-ii .pill {
+  border: 0;
+  background: #fff;
+  padding: 4px 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(20, 35, 59, .12)
+}
+
+.asesoria-fisica-ii .sub {
+  font-size: 1.2rem;
+  margin: .6rem 0 1.6rem
+}
+
+.asesoria-fisica-ii .cta .btn {
+  padding: 14px 28px;
+  font-size: 1.02rem;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 6px 0 rgba(20, 35, 59, .2);
+  transition: transform .15s, box-shadow .15s
+}
+
+.asesoria-fisica-ii .cta .btn.go {
+  background: var(--cta);
+  color: #fff;
+  box-shadow: 0 6px 0 rgba(76, 29, 149, .35)
+}
+
+.asesoria-fisica-ii .cta .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 0 rgba(20, 35, 59, .2)
+}
+
+.asesoria-fisica-ii .portada-art {
+  border: 0
+}
+
+.asesoria-fisica-ii .sec-t {
+  margin: 46px 0 20px
+}
+
+.asesoria-fisica-ii .sec-t::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 6px;
+  border-radius: 6px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, #FF7A9C, #FFD166)
+}
+
+.asesoria-fisica-ii .sec-t small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink2);
+  margin-top: 8px
+}
+
+.asesoria-fisica-ii .g3 {
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))
+}
+
+.asesoria-fisica-ii .qt {
+  border-radius: 12px;
+  padding: 0 0 24px;
+  gap: 14px;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s
+}
+
+.asesoria-fisica-ii .qt::before {
+  content: "";
+  height: 12px;
+  background: var(--c)
+}
+
+.asesoria-fisica-ii .qt:hover {
+  transform: translateY(-4px)
+}
+
+.asesoria-fisica-ii .qt-top {
+  padding: 8px 24px 0;
+  gap: 14px
+}
+
+.asesoria-fisica-ii .qt-n {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  font-size: 1.7rem
+}
+
+.asesoria-fisica-ii .qt-top h3 {
+  font-size: 1.3rem;
+  font-weight: 800
+}
+
+.asesoria-fisica-ii .qt-idea {
+  margin: 0 24px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--b);
+  color: var(--t);
+  font-size: .95rem
+}
+
+.asesoria-fisica-ii .qt-acts {
+  padding: 0 24px;
+  gap: 10px;
+  flex-wrap: wrap
+}
+
+.asesoria-fisica-ii .qt-acts a {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: .92rem;
+  border: 2px solid var(--c)
+}
+
+.asesoria-fisica-ii .qt-acts a.qa1 {
+  background: var(--c);
+  color: #fff
+}
+
+.asesoria-fisica-ii .qt-acts a.qa2 {
+  background: #fff;
+  color: var(--t)
+}
+
+.asesoria-fisica-ii .warm,
+.asesoria-fisica-ii .tira {
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -22px rgba(20, 35, 59, .3)
+}
+
+.asesoria-fisica-ii .sel-i {
+  border: 1.5px solid #DAE1F3;
+  border-radius: 12px;
+  padding: 12px 18px;
+  background: #fff;
+  box-shadow: 0 10px 22px -16px rgba(20, 35, 59, .35)
+}
+
+.asesoria-fisica-ii .sel-i.on {
+  border-color: var(--qc);
+  background: var(--qb);
+  box-shadow: 0 14px 26px -14px var(--qc)
+}
+
+.asesoria-fisica-ii .enun {
+  border-radius: 12px;
+  padding: 26px 30px;
+  box-shadow: 0 16px 36px -22px rgba(20, 35, 59, .3)
+}
+
+.asesoria-fisica-ii .plan {
+  background: transparent;
+  border: 0;
+  padding: 0
+}
+
+.asesoria-fisica-ii .rw {
+  border-radius: 12px;
+  border: 1.5px solid #E1D8F3
+}
+
+.asesoria-fisica-ii .rw.op {
+  border-color: var(--qc, var(--sg));
+  box-shadow: 0 18px 36px -22px var(--qc, var(--sg))
+}
+
+.asesoria-fisica-ii .rw .num {
+  background: var(--qc, var(--ink));
+  color: #fff
+}
+
+.asesoria-fisica-ii .gt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 22px
+}
+
+.asesoria-fisica-ii .tj {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 16px 36px -20px rgba(20, 35, 59, .32)
+}
+
+.asesoria-fisica-ii .tj::before {
+  content: "";
+  height: 12px;
+  background: var(--c)
+}
+
+.asesoria-fisica-ii .tj.abierta {
+  grid-column: auto
+}
+
+.asesoria-fisica-ii .tj:last-child:nth-child(odd) {
+  grid-column: 1/-1
+}
+
+.asesoria-fisica-ii .tj-b {
+  cursor: default;
+  padding: 18px 24px 4px
+}
+
+.asesoria-fisica-ii .tj-t {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25
+}
+
+.asesoria-fisica-ii .tj-d {
+  padding: 4px 24px 22px;
+  font-size: 1rem
+}
+
+.asesoria-fisica-ii .prac-menu {
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  margin: 18px 0 28px
+}
+
+.asesoria-fisica-ii .prac-c {
+  position: relative;
+  gap: 8px;
+  padding: 26px 24px 22px;
+  border: 1.5px solid var(--c);
+  border-left: 1.5px solid var(--c);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--cb) 0, #fff 62%);
+  box-shadow: 0 16px 34px -20px var(--c);
+  transition: transform .2s, box-shadow .2s
+}
+
+.asesoria-fisica-ii .prac-c:hover {
+  background: linear-gradient(180deg, var(--cb) 0, #fff 62%);
+  transform: translateY(-5px);
+  box-shadow: 0 26px 40px -20px var(--c)
+}
+
+.asesoria-fisica-ii .prac-n {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.7rem
+}
+
+.asesoria-fisica-ii .prac-q {
+  margin-top: 6px;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .prac-t {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2
+}
+
+.asesoria-fisica-ii .prac-d {
+  font-size: .95rem;
+  line-height: 1.5
+}
+
+.asesoria-fisica-ii .prac-f {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px
+}
+
+.asesoria-fisica-ii .prac-m {
+  font-size: .85rem;
+  color: var(--ink2);
+  background: #fff;
+  border: 1.5px solid #DAE1F3;
+  border-radius: 6px;
+  padding: 3px 12px
+}
+
+.asesoria-fisica-ii .prac-go {
+  font-weight: 800;
+  background: var(--c);
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 18px
+}
+
+.asesoria-fisica-ii .prac-sec {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 22px
+}
+
+.asesoria-fisica-ii #prac.pr-on {
+  background: transparent;
+  border: 0;
+  padding: 0
+}
+
+.asesoria-fisica-ii #prac.pr-on .card {
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -22px rgba(20, 35, 59, .3)
+}
+
+.asesoria-fisica-ii #prac.pr-on .top-p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  background: var(--cb);
+  border: 1.5px solid var(--c);
+  border-radius: 12px
+}
+
+.asesoria-fisica-ii #prac.pr-on .ptit {
+  font-size: 1.1rem;
+  font-weight: 800;
+  flex: 1 1 260px
+}
+
+.asesoria-fisica-ii #prac.pr-on .volver {
+  padding: 7px 16px;
+  font-size: .9rem;
+  border: 0;
+  background: #fff
+}
+
+.asesoria-fisica-ii #prac.pr-on .pchip {
+  background: #fff;
+  border: 0;
+  font-weight: 700
+}
+
+.asesoria-fisica-ii .pdots {
+  display: flex;
+  align-items: center;
+  counter-reset: s
+}
+
+.asesoria-fisica-ii .pdots i {
+  counter-increment: s;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #C9D2E8;
+  color: var(--ink2);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 800;
+  font-size: .85rem;
+  position: relative;
+  flex: none
+}
+
+.asesoria-fisica-ii .pdots i::before {
+  content: counter(s)
+}
+
+.asesoria-fisica-ii .pdots i+i {
+  margin-left: 26px
+}
+
+.asesoria-fisica-ii .pdots i+i::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 26px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: #C9D2E8
+}
+
+.asesoria-fisica-ii .pdots i.d {
+  background: var(--c);
+  border-color: var(--c);
+  color: #fff
+}
+
+.asesoria-fisica-ii .pdots i.d::before {
+  content: "✓"
+}
+
+.asesoria-fisica-ii .pdots i.n {
+  border-color: var(--c);
+  color: var(--ink);
+  box-shadow: 0 0 0 5px var(--cb)
+}
+
+.asesoria-fisica-ii .pdots i.d::after,
+.asesoria-fisica-ii .pdots i.n::after {
+  background: var(--c)
+}
+
+.asesoria-fisica-ii #prac.pr-on .card.enun {
+  border: 1.5px solid var(--c);
+  border-top: 1.5px solid var(--c);
+  padding: 24px 28px
+}
+
+.asesoria-fisica-ii #prac.pr-on .card.enun h2 {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 3px 14px;
+  border-radius: 6px;
+  background: var(--c);
+  color: #fff;
+  font-size: .78rem;
+  letter-spacing: .1em;
+  text-transform: uppercase
+}
+
+.asesoria-fisica-ii #prac.pr-on .stmt {
+  font-size: 1.1rem;
+  line-height: 1.8
+}
+
+.asesoria-fisica-ii .bloque {
+  border: 1.5px solid var(--c, var(--sg));
+  border-radius: 12px;
+  padding: 26px 30px 24px;
+  background: #fff;
+  box-shadow: 0 22px 44px -26px var(--c, var(--sg))
+}
+
+.asesoria-fisica-ii .eyebrow {
+  display: inline-block;
+  padding: 3px 14px;
+  border-radius: 6px;
+  background: var(--cb, var(--sl));
+  color: var(--ink);
+  font-size: .78rem
+}
+
+.asesoria-fisica-ii .qq {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  margin: .5rem 0 .5rem
+}
+
+.asesoria-fisica-ii .bi {
+  font-size: 1.05rem;
+  margin: 0 0 .6rem
+}
+
+.asesoria-fisica-ii .opt {
+  padding: 14px 18px;
+  margin: 12px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  border: 2px solid var(--bc);
+  border-radius: 12px;
+  transition: transform .15s, box-shadow .15s
+}
+
+.asesoria-fisica-ii .opt .lt {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: var(--bg2);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.1rem
+}
+
+.asesoria-fisica-ii .o-A {
+  --bc: #F97316;
+  --bg2: #FFE2CC
+}
+
+.asesoria-fisica-ii .o-B {
+  --bc: #8B3FD9;
+  --bg2: #EADCFA
+}
+
+.asesoria-fisica-ii .o-C {
+  --bc: #0EA5A4;
+  --bg2: #CFF3F2
+}
+
+.asesoria-fisica-ii .opt:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -14px var(--bc)
+}
+
+.asesoria-fisica-ii .opt.good {
+  background: #F1FBF6
+}
+
+.asesoria-fisica-ii .fbk {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid #F2B7A8;
+  border-left: 3px solid var(--e2bd);
+  background: #FFF8F6
+}
+
+.asesoria-fisica-ii .fbk.ok-f {
+  border-color: #9ADBB9;
+  border-left-color: var(--e5bd);
+  background: #F3FCF7
+}
+
+.asesoria-fisica-ii .fbk p {
+  font-size: 1rem;
+  line-height: 1.6
+}
+
+.asesoria-fisica-ii .row .btn.go {
+  padding: 12px 24px;
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 5px 0 rgba(20, 35, 59, .22)
+}
+
+.asesoria-fisica-ii .pista {
+  border-radius: 10px
+}
+
+.asesoria-fisica-ii .final {
+  border: 1.5px solid var(--c, var(--sg));
+  box-shadow: 0 22px 44px -26px var(--c, var(--sg))
+}
+
+.asesoria-fisica-ii input.fin {
+  font-size: 1.4rem;
+  padding: 14px 18px;
+  border-radius: 12px
+}
+
+.asesoria-fisica-ii .sol-c {
+  border-radius: 12px
+}
+
+@media (min-width:900px) {
+  .asesoria-fisica-ii .cab-in {
+    flex-wrap: nowrap
+  }
+
+  .asesoria-fisica-ii .menu {
+    flex: 1 1 0;
+    min-width: 0
+  }
+
+  .asesoria-fisica-ii .menu a,
+    .asesoria-fisica-ii .marca-t strong,
+    .asesoria-fisica-ii .imp-b {
+    white-space: nowrap
+  }
+}
+
+@media (max-width:899px) {
+  .asesoria-fisica-ii .cab-in {
+    flex-wrap: wrap;
+    gap: 8px 10px
+  }
+
+  .asesoria-fisica-ii .marca {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 10px
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+  }
+
+  .asesoria-fisica-ii .menu-b span {
+    display: none
+  }
+
+  .asesoria-fisica-ii .menu-b,
+    .asesoria-fisica-ii .imp-b {
+    padding: 10px 12px
+  }
+
+  .asesoria-fisica-ii .imp-b .ico:last-child {
+    display: none
+  }
+
+  .asesoria-fisica-ii .imp-w {
+    margin-left: 0
+  }
+}
+
+@media (max-width:700px) {
+  .asesoria-fisica-ii .cab-in {
+    padding: 14px 16px
+  }
+
+  .asesoria-fisica-ii .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 1.5rem
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1.1rem
+  }
+
+  .asesoria-fisica-ii .portada {
+    grid-template-columns: 1fr;
+    padding: 30px 20px;
+    gap: 24px;
+    border-radius: 12px
+  }
+
+  .asesoria-fisica-ii .portada-art {
+    padding: 10px;
+    border-radius: 12px
+  }
+
+  .asesoria-fisica-ii .qq {
+    font-size: 1.45rem
+  }
+
+  .asesoria-fisica-ii .bloque {
+    padding: 20px 16px
+  }
+
+  .asesoria-fisica-ii .opt {
+    font-size: 1rem;
+    padding: 12px 14px
+  }
+
+  .asesoria-fisica-ii .pdots i {
+    width: 30px;
+    height: 30px
+  }
+
+  .asesoria-fisica-ii .pdots i+i {
+    margin-left: 18px
+  }
+
+  .asesoria-fisica-ii .pdots i+i::after {
+    width: 18px
+  }
+}
+
+.asesoria-fisica-ii #vista {
+  max-width: 1360px;
+  padding: 28px 32px 80px
+}
+
+.asesoria-fisica-ii .cab-in {
+  padding: 13px 32px;
+  gap: 12px 30px
+}
+
+.asesoria-fisica-ii .logo {
+  border-radius: 12px
+}
+
+.asesoria-fisica-ii .marca {
+  gap: 14px
+}
+
+.asesoria-fisica-ii .marca-t {
+  gap: 1px
+}
+
+.asesoria-fisica-ii .marca-t strong {
+  font-size: 1.5rem;
+  letter-spacing: -.02em
+}
+
+.asesoria-fisica-ii .marca-s {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2
+}
+
+.asesoria-fisica-ii .menu a {
+  font-size: 1.12rem;
+  padding: 12px 18px
+}
+
+.asesoria-fisica-ii .menu a.act::after {
+  display: none
+}
+
+.asesoria-fisica-ii .menu ul {
+  position: relative
+}
+
+.asesoria-fisica-ii .menu-ind {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  height: 4px;
+  width: 0;
+  border-radius: 4px;
+  background: #6D28D9;
+  list-style: none;
+  pointer-events: none;
+  transition: transform .3s cubic-bezier(.3, .7, .2, 1), width .3s cubic-bezier(.3, .7, .2, 1), opacity .2s
+}
+
+.asesoria-fisica-ii .imp-b {
+  background: var(--crema);
+  border: 1.5px solid var(--crema-bd);
+  box-shadow: 0 4px 0 rgba(240, 195, 109, .6);
+  color: var(--ink);
+  font-size: 1.02rem;
+  padding: 10px 20px
+}
+
+@media (min-width:900px) and (max-width:1180px) {
+  .asesoria-fisica-ii .cab-in {
+    padding: 12px 20px;
+    gap: 12px 18px
+  }
+
+  .asesoria-fisica-ii .menu a {
+    font-size: 1rem;
+    padding: 10px 11px
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1.3rem
+  }
+
+  .asesoria-fisica-ii .imp-b span {
+    display: none
+  }
+}
+
+@media (max-width:899px) {
+  .asesoria-fisica-ii .menu-ind {
+    display: none
+  }
+
+  .asesoria-fisica-ii .menu a.act {
+    background: rgba(255, 255, 255, .6);
+    border-radius: 12px
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1.1rem
+  }
+
+  .asesoria-fisica-ii .marca-s {
+    font-size: .85rem
+  }
+}
+
+.asesoria-fisica-ii .subir {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 40;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid var(--crema-bd);
+  background: var(--crema);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(240, 195, 109, .55), 0 14px 26px -8px rgba(20, 35, 59, .35);
+  transition: transform .15s
+}
+
+.asesoria-fisica-ii .subir svg {
+  width: 26px;
+  height: 26px
+}
+
+.asesoria-fisica-ii .subir:hover {
+  transform: translateY(-3px)
+}
+
+.asesoria-fisica-ii .qt::before {
+  display: none
+}
+
+.asesoria-fisica-ii .qt {
+  border: 2px solid var(--neon);
+  box-shadow: 0 0 16px -3px var(--neon), 0 16px 34px -22px rgba(20, 35, 59, .3)
+}
+
+.asesoria-fisica-ii .qt:hover {
+  box-shadow: 0 0 24px -2px var(--neon), 0 24px 40px -22px rgba(20, 35, 59, .35)
+}
+
+.asesoria-fisica-ii .qt-top {
+  padding-top: 24px
+}
+
+.asesoria-fisica-ii .alt b {
+  border-color: #6D28D9
+}
+
+.asesoria-fisica-ii .otra {
+  background: #fff;
+  border: 2px solid #6D28D9;
+  padding: 7px 16px
+}
+
+.asesoria-fisica-ii .sel {
+  gap: 24px;
+  margin-bottom: 10px
+}
+
+.asesoria-fisica-ii .p-id {
+  --c: var(--e3bd);
+  --b: var(--e3bg);
+  --t: var(--e3tx)
+}
+
+.asesoria-fisica-ii .relc {
+  background: #fff;
+  border: 1.5px solid var(--c, var(--sb));
+  border-radius: 12px;
+  max-width: 820px;
+  width: 100%
+}
+
+.asesoria-fisica-ii .relc summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: .92rem;
+  padding: 9px 16px;
+  color: var(--t, var(--sgd));
+  list-style: none
+}
+
+.asesoria-fisica-ii .relc summary::-webkit-details-marker {
+  display: none
+}
+
+.asesoria-fisica-ii .relc[open] {
+  background: var(--b, #fff)
+}
+
+.asesoria-fisica-ii .relc-b {
+  padding: 2px 16px 14px
+}
+
+.asesoria-fisica-ii .relc-k {
+  margin: 0 0 4px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--t, var(--ink2))
+}
+
+.asesoria-fisica-ii .relc-b p {
+  margin: .3rem 0
+}
+
+.asesoria-fisica-ii #prac {
+  margin-top: 28px
+}
+
+.asesoria-fisica-ii .pista {
+  background: #EFE6FF;
+  border: 2px solid #B79CFF;
+  color: #3B1A80;
+  padding: 9px 18px
+}
+
+.asesoria-fisica-ii .hint {
+  background: #F1E8FF;
+  border: 1.5px solid #B79CFF;
+  border-radius: 12px;
+  padding: 14px 18px
+}
+
+.asesoria-fisica-ii .bloque .row {
+  margin-top: 28px
+}
+
+.asesoria-fisica-ii .final .row {
+  margin-top: 22px
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .asesoria-fisica-ii .menu-ind,
+    .asesoria-fisica-ii .subir,
+    .asesoria-fisica-ii .qt {
+    transition: none
+  }
+}
+
+.asesoria-fisica-ii {
+  background: radial-gradient(900px 480px at 100% 0%, rgba(167, 243, 208, .38), transparent 70%),
+    radial-gradient(900px 520px at 0% 42%, rgba(125, 226, 240, .34), transparent 70%),
+    #E9F8FB
+}
+
+.asesoria-fisica-ii .logo {
+  background: var(--crema);
+  border: 1.5px solid var(--crema-bd);
+  box-shadow: 0 4px 0 rgba(240, 195, 109, .6)
+}
+
+.asesoria-fisica-ii {
+  font-weight: 400
+}
+
+.asesoria-fisica-ii .chip,
+.asesoria-fisica-ii .pill,
+.asesoria-fisica-ii .eyebrow,
+.asesoria-fisica-ii .qt-pts,
+.asesoria-fisica-ii .prac-q,
+.asesoria-fisica-ii .prac-m,
+.asesoria-fisica-ii .relc-k,
+.asesoria-fisica-ii .tj-c,
+.asesoria-fisica-ii .tema-n,
+.asesoria-fisica-ii .tira-k {
+  font-family: var(--mf);
+  font-weight: 700;
+  letter-spacing: .06em
+}
+
+.asesoria-fisica-ii .chip,
+.asesoria-fisica-ii .pill,
+.asesoria-fisica-ii .qt-pts,
+.asesoria-fisica-ii .prac-m {
+  font-size: .78rem
+}
+
+.asesoria-fisica-ii .sec-t {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -.03em
+}
+
+.asesoria-fisica-ii .sec-t small,
+.asesoria-fisica-ii .intro,
+.asesoria-fisica-ii .bi {
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .sub {
+  font-weight: 500;
+  color: var(--ink)
+}
+
+.asesoria-fisica-ii .portada {
+  grid-template-columns: 1.55fr .75fr;
+  gap: 36px;
+  padding: 50px 54px
+}
+
+.asesoria-fisica-ii .portada h1 {
+  font-size: clamp(3rem, 6.4vw, 5.3rem);
+  margin: 0 0 .7rem
+}
+
+.asesoria-fisica-ii .portada-art {
+  max-width: 290px;
+  justify-self: end;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .55);
+  box-shadow: none
+}
+
+.asesoria-fisica-ii .row2 {
+  grid-template-columns: 1fr 1.3fr;
+  gap: 28px;
+  margin-top: 52px
+}
+
+.asesoria-fisica-ii .warm .otra {
+  align-self: flex-start
+}
+
+.asesoria-fisica-ii .warm {
+  background: #fff;
+  border: 2px solid #6600CC;
+  border-radius: 12px;
+  box-shadow: 0 16px 34px -24px rgba(102, 0, 204, .6)
+}
+
+.asesoria-fisica-ii .warm h3 {
+  color: #6600CC;
+  font-size: 1.25rem
+}
+
+.asesoria-fisica-ii .wq {
+  font-size: 1.12rem;
+  margin: .5rem 0 .7rem
+}
+
+.asesoria-fisica-ii .alt {
+  padding: 11px 14px;
+  font-size: 1rem;
+  border: 1px solid #E1D3F5;
+  border-radius: 12px;
+  margin: 6px 0 0
+}
+
+.asesoria-fisica-ii .alt.l {
+  background: #F7F2FC;
+  box-shadow: none
+}
+
+.asesoria-fisica-ii .alt.w {
+  background: #fff;
+  box-shadow: none
+}
+
+.asesoria-fisica-ii .alt b {
+  width: 30px;
+  height: 30px;
+  background: #6600CC;
+  border: 0;
+  color: #fff
+}
+
+.asesoria-fisica-ii .alt.good {
+  background: #E6F8EE;
+  border-color: var(--e5bd);
+  box-shadow: none
+}
+
+.asesoria-fisica-ii .alt.bad {
+  background: #FFF3EF;
+  border-color: #F2B7A8
+}
+
+.asesoria-fisica-ii .otra {
+  margin-top: 10px;
+  border-color: #6600CC;
+  color: #6600CC
+}
+
+.asesoria-fisica-ii .tira {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(150deg, #FFE9EF 0%, #FFF1D6 100%);
+  border: 2px solid var(--crema-bd);
+  border-radius: 12px;
+  box-shadow: none
+}
+
+.asesoria-fisica-ii .tira-h {
+  display: flex;
+  align-items: center;
+  gap: 12px
+}
+
+.asesoria-fisica-ii .tira-ic {
+  border-radius: 12px;
+  background: var(--crema);
+  border: 1.5px solid var(--crema-bd);
+  display: grid;
+  place-items: center;
+  flex: none
+}
+
+.asesoria-fisica-ii .tira-h h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.02em
+}
+
+.asesoria-fisica-ii .tira-p {
+  margin: 0;
+  font-size: .98rem;
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .tira-l {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.asesoria-fisica-ii .tira-c {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid var(--c);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .15s
+}
+
+.asesoria-fisica-ii .tira-c:hover {
+  transform: translateX(4px)
+}
+
+.asesoria-fisica-ii .tira-k {
+  font-size: .68rem;
+  text-transform: uppercase;
+  color: var(--t);
+  min-width: 118px
+}
+
+.asesoria-fisica-ii .tira-t {
+  font-weight: 700;
+  font-size: .95rem
+}
+
+.asesoria-fisica-ii .tira-b {
+  margin-top: 4px;
+  background: var(--cta);
+  color: #fff;
+  border: 0;
+  padding: 10px 20px;
+  box-shadow: 0 5px 0 rgba(76, 29, 149, .3)
+}
+
+.asesoria-fisica-ii .temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px
+}
+
+.asesoria-fisica-ii .tm1 {
+  --neon: #F97316;
+  --b: #FFEDE0
+}
+
+.asesoria-fisica-ii .tm2 {
+  --neon: #A855F7;
+  --b: #F1E8FF
+}
+
+.asesoria-fisica-ii .tm3 {
+  --neon: #22C55E;
+  --b: #E2F8EA
+}
+
+.asesoria-fisica-ii .tema {
+  background: var(--b);
+  border: 2px solid var(--neon);
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: 0 0 14px -4px var(--neon)
+}
+
+.asesoria-fisica-ii .tema-n {
+  font-size: .74rem;
+  text-transform: uppercase;
+  color: var(--ink2)
+}
+
+.asesoria-fisica-ii .tema h3 {
+  margin: .5rem 0 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.02em
+}
+
+.asesoria-fisica-ii .res-h {
+  margin-top: 26px
+}
+
+.asesoria-fisica-ii .res-h .chips {
+  margin: 14px 0 22px
+}
+
+.asesoria-fisica-ii .enun {
+  border: 2px solid var(--qc, var(--sg));
+  border-top: 2px solid var(--qc, var(--sg))
+}
+
+.asesoria-fisica-ii .tj::before {
+  display: none
+}
+
+.asesoria-fisica-ii .tj {
+  border: 2px solid var(--c)
+}
+
+@media (max-width:760px) {
+  .asesoria-fisica-ii .portada {
+    grid-template-columns: 1fr;
+    padding: 30px 20px
+  }
+
+  .asesoria-fisica-ii .portada-art {
+    max-width: 230px;
+    justify-self: center
+  }
+
+  .asesoria-fisica-ii .row2 {
+    grid-template-columns: 1fr;
+    margin-top: 36px
+  }
+
+  .asesoria-fisica-ii .tira-k {
+    min-width: 0
+  }
+}
+
+.asesoria-fisica-ii .logo {
+  width: 60px;
+  height: 60px;
+  font-family: var(--lf);
+  font-weight: 400;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: #6D28D9
+}
+
+.asesoria-fisica-ii .portada h1 {
+  font-weight: 600;
+  letter-spacing: -.035em
+}
+
+.asesoria-fisica-ii .res-h h1 {
+  font-size: clamp(1.45rem, 2.3vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  text-wrap: balance
+}
+
+.asesoria-fisica-ii .sec-t,
+.asesoria-fisica-ii .qq,
+.asesoria-fisica-ii .prac-t,
+.asesoria-fisica-ii .tema h3,
+.asesoria-fisica-ii .tira-h h3,
+.asesoria-fisica-ii .qt-top h3,
+.asesoria-fisica-ii .tj-t,
+.asesoria-fisica-ii .marca-t strong {
+  font-weight: 600
+}
+
+.asesoria-fisica-ii .sec-t,
+.asesoria-fisica-ii .qq {
+  letter-spacing: -.02em
+}
+
+.asesoria-fisica-ii .p-que {
+  --c: #9CCBEA;
+  --b: #E6F3FC;
+  --t: #14456E;
+  border-width: 2px
+}
+
+.asesoria-fisica-ii .que b,
+.asesoria-fisica-ii .que strong {
+  color: #14456E
+}
+
+.asesoria-fisica-ii .p-que .dev {
+  background: #fff
+}
+
+.asesoria-fisica-ii .plan {
+  margin: 38px 0 14px
+}
+
+.asesoria-fisica-ii .plan>h2 {
+  margin-bottom: 6px
+}
+
+.asesoria-fisica-ii .plan-s {
+  margin: 4px 0 18px
+}
+
+.asesoria-fisica-ii .row2 {
+  align-items: stretch
+}
+
+.asesoria-fisica-ii .warm {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px
+}
+
+.asesoria-fisica-ii .warm-ops {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px
+}
+
+.asesoria-fisica-ii .warm-ops .alt {
+  flex: 0 0 auto;
+  max-height: none;
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 1.02rem
+}
+
+.asesoria-fisica-ii .warm .otra {
+  margin-top: 12px
+}
+
+.asesoria-fisica-ii .warm-fb {
+  margin: 12px 0 0
+}
+
+.asesoria-fisica-ii .tira {
+  gap: 10px;
+  padding: 22px 26px
+}
+
+.asesoria-fisica-ii .tira-c {
+  padding: 7px 14px
+}
+
+.asesoria-fisica-ii .warm h3,
+.asesoria-fisica-ii .tira-h h3 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -.02em
+}
+
+.asesoria-fisica-ii .tira-ic {
+  width: 48px;
+  height: 48px
+}
+
+@media screen {
+  .asesoria-fisica-ii .res-h {
+    margin-top: 48px
+  }
+
+  .asesoria-fisica-ii .res-h .chips {
+    gap: 12px;
+    margin: 18px 0 26px
+  }
+
+  .asesoria-fisica-ii .res-h .chip {
+    padding: 5px 16px;
+    line-height: 1.5
+  }
+
+  .asesoria-fisica-ii .rw {
+    margin: 14px 0
+  }
+
+  .asesoria-fisica-ii .rh {
+    padding: 18px 24px;
+    gap: 16px
+  }
+
+  .asesoria-fisica-ii .rb {
+    padding: 8px 20px 26px
+  }
+}
+
+@media screen and (max-width:700px) {
+  .asesoria-fisica-ii .res-h {
+    margin-top: 34px
+  }
+
+  .asesoria-fisica-ii .rh {
+    padding: 14px 16px
+  }
+
+  .asesoria-fisica-ii .rb {
+    padding: 6px 14px 20px
+  }
+}
+
+@media screen {
+  .asesoria-fisica-ii #prac.pr-on .sol-c,
+    .asesoria-fisica-ii #prac.pr-on .reg-c {
+    border: 2px solid var(--c);
+    box-shadow: 0 16px 34px -24px var(--c)
+  }
+
+  .asesoria-fisica-ii .row .btn.go {
+    background: var(--cta);
+    color: #fff;
+    border: 0;
+    box-shadow: 0 5px 0 rgba(76, 29, 149, .35)
+  }
+
+  .asesoria-fisica-ii .row .btn:not(.go) {
+    background: #fff;
+    border: 2px solid var(--cta);
+    color: var(--cta-tx)
+  }
+
+  .asesoria-fisica-ii .row .btn.bt-rep {
+    border-color: var(--cta);
+    color: var(--cta-tx)
+  }
+
+  .asesoria-fisica-ii .row .btn.bt-otra {
+    border-color: #14B8C4;
+    color: #0B5560
+  }
+
+  .asesoria-fisica-ii .row .btn.bt-fin {
+    border-color: #F97316;
+    color: #9A3412
+  }
+}
+
+@media (max-width:560px) {
+  .asesoria-fisica-ii h1 {
+    font-size: 1.55rem
+  }
+
+  .asesoria-fisica-ii .card,
+    .asesoria-fisica-ii .bloque {
+    padding-left: 12px;
+    padding-right: 12px
+  }
+
+  .asesoria-fisica-ii .qq {
+    font-size: 1.35rem
+  }
+
+  .asesoria-fisica-ii .rh {
+    font-size: 1.02rem
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .asesoria-fisica-ii * {
+    animation: none !important;
+    transition: none !important
+  }
+
+  .asesoria-fisica-ii .draw {
+    stroke-dashoffset: 0
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0
+}
+
+@media print {
+  .asesoria-fisica-ii {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    min-height: 0;
+    padding: 0
+  }
+
+  .asesoria-fisica-ii .cab,
+    .asesoria-fisica-ii #vista,
+    .asesoria-fisica-ii .live,
+    .asesoria-fisica-ii [data-noprint],
+    .asesoria-fisica-ii .nav-pie,
+    .asesoria-fisica-ii button,
+    .asesoria-fisica-ii a.btn {
+    display: none !important
+  }
+
+  .asesoria-fisica-ii .solo-print {
+    display: block !important
+  }
+
+  .asesoria-fisica-ii .solo-print-b.ver {
+    display: block !important
+  }
+
+  .asesoria-fisica-ii .print-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    border: 0
+  }
+
+  .asesoria-fisica-ii .print-tabla thead {
+    display: table-header-group
+  }
+
+  .asesoria-fisica-ii .print-tabla tfoot {
+    display: table-footer-group
+  }
+
+  .asesoria-fisica-ii .print-tabla thead td,
+    .asesoria-fisica-ii .print-tabla tfoot td {
+    padding: 0;
+    border: 0
+  }
+
+  .asesoria-fisica-ii .print-tabla .esp {
+    height: 12mm
+  }
+
+  .asesoria-fisica-ii .print-tabla tbody>tr>td {
+    padding: 0 12mm;
+    border: 0;
+    vertical-align: top
+  }
+
+  .asesoria-fisica-ii * {
+    box-shadow: none !important;
+    transition: none !important;
+    animation: none !important
+  }
+
+  .asesoria-fisica-ii .draw {
+    stroke-dashoffset: 0
+  }
+
+  .asesoria-fisica-ii .print-pag {
+    break-before: page
+  }
+
+  .asesoria-fisica-ii .print-pag:first-child {
+    break-before: auto
+  }
+
+  .asesoria-fisica-ii .print-q {
+    break-inside: avoid-page;
+    margin-bottom: 12px
+  }
+
+  .asesoria-fisica-ii .ref {
+    display: block !important;
+    font-size: 7.5pt;
+    color: #8A93AD;
+    margin: 0
+  }
+
+  .asesoria-fisica-ii .bx,
+    .asesoria-fisica-ii .pn,
+    .asesoria-fisica-ii .card,
+    .asesoria-fisica-ii .fig,
+    .asesoria-fisica-ii .fm,
+    .asesoria-fisica-ii .katex-display,
+    .asesoria-fisica-ii .portada,
+    .asesoria-fisica-ii .tj,
+    .asesoria-fisica-ii .rec-b,
+    .asesoria-fisica-ii .dev {
+    break-inside: avoid
+  }
+
+  .asesoria-fisica-ii h1,
+    .asesoria-fisica-ii h2,
+    .asesoria-fisica-ii h3 {
+    break-after: avoid
+  }
+
+  .asesoria-fisica-ii .rw {
+    break-inside: auto;
+    margin: 10px 0;
+    border-color: var(--sg)
+  }
+
+  .asesoria-fisica-ii .rh {
+    break-after: avoid;
+    padding: 6px 10px
+  }
+
+  .asesoria-fisica-ii .rh>.ico:last-child {
+    display: none
+  }
+
+  .asesoria-fisica-ii .rb {
+    display: block !important
+  }
+
+  .asesoria-fisica-ii .plan {
+    background: #fff;
+    padding: 10px
+  }
+
+  .asesoria-fisica-ii .pg {
+    grid-template-columns: 1fr;
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .apoyos {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .fig svg {
+    min-width: 0
+  }
+
+  .asesoria-fisica-ii .portada {
+    grid-template-columns: 1.3fr 1fr;
+    padding: 18px
+  }
+
+  .asesoria-fisica-ii .portada h1 {
+    font-size: 30pt
+  }
+
+  .asesoria-fisica-ii .gt-print {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start
+  }
+
+  .asesoria-fisica-ii .tj-d {
+    display: block !important
+  }
+
+  .asesoria-fisica-ii .tj-b {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .pn-c,
+    .asesoria-fisica-ii .bx-c {
+    overflow: visible
+  }
+
+  .asesoria-fisica-ii.tinta .bx,
+    .asesoria-fisica-ii.tinta .card,
+    .asesoria-fisica-ii.tinta .portada,
+    .asesoria-fisica-ii.tinta .pn,
+    .asesoria-fisica-ii.tinta .pn h4,
+    .asesoria-fisica-ii.tinta .rec-b,
+    .asesoria-fisica-ii.tinta .tj-ic,
+    .asesoria-fisica-ii.tinta .chip,
+    .asesoria-fisica-ii.tinta .pill,
+    .asesoria-fisica-ii.tinta .tj-v,
+    .asesoria-fisica-ii.tinta .rvl2,
+    .asesoria-fisica-ii.tinta .plan,
+    .asesoria-fisica-ii.tinta .dev {
+    background: #fff !important;
+    background-image: none !important;
+    color: var(--ink) !important
+  }
+
+  .asesoria-fisica-ii.tinta .num {
+    background: #fff !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--e1bd)
+  }
+}
+
+/* ---- Móvil y horizontal: encabezado como el de DBD (secciones siempre visibles en una fila que se desliza) ---- */
+.asesoria-fisica-ii .marca-t {
+  min-width: 0
+}
+
+.asesoria-fisica-ii .marca-s {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+@media screen and (max-width: 899px) {
+  .asesoria-fisica-ii .menu-b {
+    display: none
+  }
+
+  .asesoria-fisica-ii .menu,
+  .asesoria-fisica-ii .menu[hidden] {
+    display: block !important;
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 5
+  }
+
+  .asesoria-fisica-ii .menu ul {
+    position: relative;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 2px 0 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch
+  }
+
+  .asesoria-fisica-ii .menu ul::-webkit-scrollbar {
+    display: none
+  }
+
+  .asesoria-fisica-ii .menu a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 9px 14px;
+    font-size: .95rem
+  }
+
+  .asesoria-fisica-ii .menu a.act {
+    background: transparent;
+    border-radius: 0
+  }
+
+  .asesoria-fisica-ii .menu-ind {
+    display: block
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .asesoria-fisica-ii .cab-in {
+    padding: 10px 12px;
+    gap: 6px 8px
+  }
+
+  .asesoria-fisica-ii .logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 1.8rem
+  }
+
+  .asesoria-fisica-ii .marca {
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1rem
+  }
+
+  .asesoria-fisica-ii .imp-b {
+    padding: 9px 12px
+  }
+}
+
+@media screen and (max-height: 520px) and (orientation: landscape) {
+  .asesoria-fisica-ii .cab-in {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 8px 16px
+  }
+
+  .asesoria-fisica-ii .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 1.25rem
+  }
+
+  .asesoria-fisica-ii .marca {
+    flex: 0 0 auto;
+    gap: 10px
+  }
+
+  .asesoria-fisica-ii .marca-t {
+    gap: 2px
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: 1.02rem
+  }
+
+  .asesoria-fisica-ii .marca-s {
+    font-size: .78rem
+  }
+
+  .asesoria-fisica-ii .menu,
+  .asesoria-fisica-ii .menu[hidden] {
+    flex: 1 1 0;
+    order: 0
+  }
+
+  .asesoria-fisica-ii .menu ul {
+    padding: 0
+  }
+
+  .asesoria-fisica-ii .menu a {
+    padding: 8px 12px;
+    font-size: .9rem
+  }
+
+  .asesoria-fisica-ii .imp-b span {
+    display: none
+  }
+}
+
+/* Botón Imprimir / PDF: emoji como en DBD (única excepción a los íconos SVG); va fuera del <span> del texto,
+   porque en celular el texto se oculta y el emoji queda */
+.asesoria-fisica-ii .imp-emo {
+  font-style: normal;
+  font-size: 1.2em;
+  line-height: 1
+}
+
+/* Pantalla baja y angosta (p. ej. el visor de SIGA con poco alto, o un celular en horizontal): el nombre del curso se oculta
+   (ya está en el título del visor) y el encabezado se compacta, para que las 4 secciones quepan sin cortarse */
+@media screen and (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  .asesoria-fisica-ii .cab-in {
+    padding: 8px 10px;
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .marca {
+    gap: 8px
+  }
+
+  .asesoria-fisica-ii .marca-s {
+    display: none
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    font-size: .95rem
+  }
+
+  .asesoria-fisica-ii .menu a {
+    padding: 8px 8px;
+    font-size: .86rem
+  }
+
+  .asesoria-fisica-ii .imp-b {
+    padding: 8px 12px
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MENÚ QUE NO CABE (escritorio): se desliza con flechas visibles, rueda del
+   mouse y degradado en los bordes. En celular ya se desliza con el dedo.
+   ══════════════════════════════════════════════════════════════════════ */
+.asesoria-fisica-ii .menu-flecha {
+  display: none;
+}
+
+@media screen and (min-width: 900px) {
+  .asesoria-fisica-ii .menu {
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fi, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fi, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%);
+  }
+
+  .asesoria-fisica-ii .menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* centrado seguro: si no cabe, la lista se hace más ancha y se desliza; si cabe, se mantiene centrada */
+  .asesoria-fisica-ii .menu ul {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .asesoria-fisica-ii .menu-flecha:not([hidden]) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0 0 3px;
+    border-radius: 10px;
+    border: 1.5px solid #F0C36D;
+    background: #FFF6E8;
+    color: var(--ink);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .asesoria-fisica-ii .menu-flecha.off {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* con flechas el título puede quedar sin espacio: se acorta con «…» en vez de encimarse */
+  .asesoria-fisica-ii .marca,
+  .asesoria-fisica-ii .marca-t {
+    min-width: 0;
+  }
+
+  .asesoria-fisica-ii .marca-t strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* =============================================================================
+   VARIANTES DE CONTENEDOR (opcionales) · catálogo de diseños para no repetir siempre el mismo
+   Nada de esto se aplica solo: cada contenedor elige UNA variante (clase v-…) y, si quiere, un color
+   (vc1…vc8) o, en el contenedor padre, vc-ciclo para que sus hijos alternen colores solos.
+   Los colores d1…d8 del TEMA son de adorno. Los e1…e7 (pasos) y los de estado tienen significado: no se usan de adorno.
+   Cuándo usar cada variante: README.md, sección «Variantes de contenedor».
+   ============================================================================= */
+.asesoria-fisica-ii .vc1 { --vc: var(--d1); --vb: var(--d1-bg); --vt: var(--d1-tx); }
+.asesoria-fisica-ii .vc2 { --vc: var(--d2); --vb: var(--d2-bg); --vt: var(--d2-tx); }
+.asesoria-fisica-ii .vc3 { --vc: var(--d3); --vb: var(--d3-bg); --vt: var(--d3-tx); }
+.asesoria-fisica-ii .vc4 { --vc: var(--d4); --vb: var(--d4-bg); --vt: var(--d4-tx); }
+.asesoria-fisica-ii .vc5 { --vc: var(--d5); --vb: var(--d5-bg); --vt: var(--d5-tx); }
+.asesoria-fisica-ii .vc6 { --vc: var(--d6); --vb: var(--d6-bg); --vt: var(--d6-tx); }
+.asesoria-fisica-ii .vc7 { --vc: var(--d7); --vb: var(--d7-bg); --vt: var(--d7-tx); }
+.asesoria-fisica-ii .vc8 { --vc: var(--d8); --vb: var(--d8-bg); --vt: var(--d8-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+1) { --vc: var(--d6); --vb: var(--d6-bg); --vt: var(--d6-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+2) { --vc: var(--d2); --vb: var(--d2-bg); --vt: var(--d2-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+3) { --vc: var(--d3); --vb: var(--d3-bg); --vt: var(--d3-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+4) { --vc: var(--d4); --vb: var(--d4-bg); --vt: var(--d4-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+5) { --vc: var(--d5); --vb: var(--d5-bg); --vt: var(--d5-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+6) { --vc: var(--d1); --vb: var(--d1-bg); --vt: var(--d1-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+7) { --vc: var(--d7); --vb: var(--d7-bg); --vt: var(--d7-tx); }
+.asesoria-fisica-ii .vc-ciclo > :nth-child(8n+8) { --vc: var(--d8); --vb: var(--d8-bg); --vt: var(--d8-tx); }
+.asesoria-fisica-ii .v-contorno { background: #fff; border: 2px solid var(--vc, var(--d1)); border-radius: var(--rad); padding: 14px 18px; box-shadow: 0 0 14px -4px var(--vc, var(--d1)); color: var(--ink); }
+.asesoria-fisica-ii .v-filo { background: #fff; border: 1.5px solid var(--line); border-left: 4px solid var(--vc, var(--d1)); border-radius: var(--rad); padding: 14px 18px; color: var(--ink); }
+.asesoria-fisica-ii .v-relleno { background: var(--vb, var(--d1-bg)); border: 1.5px solid transparent; border-radius: var(--rad); padding: 12px 16px; color: var(--vt, var(--d1-tx)); }
+.asesoria-fisica-ii .v-punteado { background: #fff; border: 2px dashed var(--vc, var(--d1)); border-radius: var(--rad); padding: 14px 18px; color: var(--ink); }
+.asesoria-fisica-ii .v-degradado { background: linear-gradient(20deg, var(--vb, var(--d1-bg)) 0%, #fff 100%); border: 0; border-radius: var(--rad); padding: 18px 20px; color: var(--ink); }
+.asesoria-fisica-ii .v-neutro { background: #fff; border: 1.5px solid var(--line); border-radius: var(--rad); padding: 14px 18px; box-shadow: var(--sombra); color: var(--ink); }
+.asesoria-fisica-ii .v-enfasis { background: #fff; border: 3px solid var(--vc, var(--d1)); border-radius: var(--rad); padding: 16px 20px; box-shadow: 0 0 0 5px var(--vb, var(--d1-bg)); color: var(--ink); }
+.asesoria-fisica-ii .v-ficha { position: relative; background: #fff; border: 2px solid var(--vc, var(--d1)); border-radius: var(--rad); padding: 34px 20px 18px; box-shadow: 0 14px 28px -16px rgba(20, 35, 59, .45), 0 0 16px -4px var(--vc, var(--d1)); color: var(--ink); }
+.asesoria-fisica-ii .v-ficha > .v-pestana { position: absolute; top: -17px; left: 18px; background: var(--vb, var(--d1-bg)); color: var(--vt, var(--d1-tx)); border: 2px solid var(--vc, var(--d1)); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 4px 14px 5px; font-weight: 700; font-size: .9rem; }
+.asesoria-fisica-ii .v-etq { display: inline-block; border: 1.5px solid var(--vc, var(--d1)); background: var(--vb, var(--d1-bg)); color: var(--vt, var(--d1-tx)); border-radius: 6px; padding: 3px 10px; font-weight: 700; font-size: .88rem; }
+.asesoria-fisica-ii .v-contorno h3, .asesoria-fisica-ii .v-ficha h3, .asesoria-fisica-ii .v-enfasis h3, .asesoria-fisica-ii .v-filo h3 { color: var(--vt, var(--d1-tx)); }
+@media print {
+  .asesoria-fisica-ii .v-relleno, .asesoria-fisica-ii .v-degradado { background: #fff !important; border: 1.5px solid var(--vc, var(--line)); }
+  .asesoria-fisica-ii .v-contorno, .asesoria-fisica-ii .v-ficha, .asesoria-fisica-ii .v-enfasis, .asesoria-fisica-ii .v-neutro { box-shadow: none; }
+  .asesoria-fisica-ii .v-contorno, .asesoria-fisica-ii .v-filo, .asesoria-fisica-ii .v-ficha, .asesoria-fisica-ii .v-punteado, .asesoria-fisica-ii .v-enfasis, .asesoria-fisica-ii .v-neutro { break-inside: avoid; }
+}
+
+/* =============================================================================
+   DISEÑOS OPCIONALES PARA LOS CONTENEDORES QUE ARMA LA PLANTILLA (preguntas, temas, tips y pasos)
+   Se elige en el elemento raíz de index.html, por familia, agregando UNA clase a  class="asesoria-…":
+     preguntas (.qt):  qt-filo · qt-contorno · qt-punteado        temas (.tema):  tema-contorno · tema-filo · tema-punteado
+     tips (.tj):       tj-filo · tj-contorno · tj-punteado         pasos (.rw):    rw-filo · rw-contorno · rw-punteado
+   Sin clase, todo queda exactamente como antes. Cuándo usar cada una: README.md, «Variantes de contenedor».
+   ============================================================================= */
+.asesoria-fisica-ii.qt-filo .qt::before, .asesoria-fisica-ii.qt-contorno .qt::before, .asesoria-fisica-ii.qt-punteado .qt::before { display: none; }
+.asesoria-fisica-ii.qt-filo .qt-top, .asesoria-fisica-ii.qt-contorno .qt-top, .asesoria-fisica-ii.qt-punteado .qt-top { padding-top: 22px; }
+.asesoria-fisica-ii.qt-filo .qt { border: 1.5px solid var(--line); border-left: 5px solid var(--c); box-shadow: var(--sombra); }
+.asesoria-fisica-ii.qt-punteado .qt { border: 2px dashed var(--neon); box-shadow: none; }
+.asesoria-fisica-ii.tema-contorno .tema { background: #fff; }
+.asesoria-fisica-ii.tema-filo .tema { background: #fff; border: 1.5px solid var(--line); border-left: 5px solid var(--neon); box-shadow: var(--sombra); }
+.asesoria-fisica-ii.tema-punteado .tema { background: #fff; border: 2px dashed var(--neon); box-shadow: none; }
+.asesoria-fisica-ii.tj-filo .tj::before, .asesoria-fisica-ii.tj-contorno .tj::before, .asesoria-fisica-ii.tj-punteado .tj::before { display: none; }
+.asesoria-fisica-ii.tj-filo .tj { border: 1.5px solid var(--line); border-left: 5px solid var(--c); }
+.asesoria-fisica-ii.tj-contorno .tj { border: 2px solid var(--c); box-shadow: 0 0 14px -4px var(--c); }
+.asesoria-fisica-ii.tj-punteado .tj { border: 2px dashed var(--c); box-shadow: none; }
+.asesoria-fisica-ii.tj-filo .tj.abierta, .asesoria-fisica-ii.tj-contorno .tj.abierta { border-color: var(--c); }
+.asesoria-fisica-ii.tj-filo .tj.abierta { border-left-color: var(--c); }
+.asesoria-fisica-ii.rw-filo .rw, .asesoria-fisica-ii.rw-filo .rw:nth-of-type(odd), .asesoria-fisica-ii.rw-filo .rw:nth-of-type(even) { background: #fff; border: 1.5px solid var(--line); border-left: 5px solid var(--qc, var(--sg)); }
+.asesoria-fisica-ii.rw-contorno .rw, .asesoria-fisica-ii.rw-contorno .rw:nth-of-type(odd), .asesoria-fisica-ii.rw-contorno .rw:nth-of-type(even) { background: #fff; border: 2px solid var(--qc, var(--sg)); }
+.asesoria-fisica-ii.rw-punteado .rw, .asesoria-fisica-ii.rw-punteado .rw:nth-of-type(odd), .asesoria-fisica-ii.rw-punteado .rw:nth-of-type(even) { background: #fff; border: 2px dashed var(--qc, var(--sg)); }
+.asesoria-fisica-ii.rw-filo .rw.op { border-color: var(--line); border-left-color: var(--qc, var(--sg)); }
+.asesoria-fisica-ii.rw-contorno .rw.op, .asesoria-fisica-ii.rw-punteado .rw.op { border-color: var(--qc, var(--sg)); }
+
+/* =============================================================================
+   PREGUNTAS 4 A 12 (la plantilla ya no se limita a 3 preguntas)
+   Las clases .qt N, .qa N, .tm N y .pc N las genera el motor con el número de la pregunta; las preguntas 1 a 3
+   (más arriba) y estas 4 a 12 llevan un color propio cada una, y los vecinos nunca se parecen
+   (naranja, lila, verde, azul, rosa, dorado, celeste, rojo, lima, turquesa, fucsia, índigo).
+   Cada color cumple contraste mínimo 4.5:1 (texto --c sobre blanco y sobre --b; --t sobre --b). El color de cada
+   pregunta significa algo: no se usa de adorno. Con más de 12 preguntas, agrupa por tipo o añade reglas aquí.
+   Al cambiar de paleta, ajusta estos valores igual que los de las preguntas 1 a 3 (README, «Colores sueltos»).
+   ============================================================================= */
+.asesoria-fisica-ii .qt4 {
+  --c: #1D4ED8;
+  --b: #E3ECFF;
+  --t: #1E3A8A;
+  --neon: #3B82F6
+}
+
+.asesoria-fisica-ii .qt5 {
+  --c: #BE185D;
+  --b: #FDE4F0;
+  --t: #831843;
+  --neon: #EC4899
+}
+
+.asesoria-fisica-ii .qt6 {
+  --c: #92580A;
+  --b: #FFF4CC;
+  --t: #6B3F06;
+  --neon: #EAB308
+}
+
+.asesoria-fisica-ii .qt7 {
+  --c: #0E7490;
+  --b: #D9F3FB;
+  --t: #164E63;
+  --neon: #06B6D4
+}
+
+.asesoria-fisica-ii .qt8 {
+  --c: #B91C1C;
+  --b: #FFE4E4;
+  --t: #7F1D1D;
+  --neon: #EF4444
+}
+
+.asesoria-fisica-ii .qt9 {
+  --c: #4D7C0F;
+  --b: #EAFBC8;
+  --t: #365314;
+  --neon: #84CC16
+}
+
+.asesoria-fisica-ii .qt10 {
+  --c: #0F766E;
+  --b: #D6F5EF;
+  --t: #134E4A;
+  --neon: #14B8A6
+}
+
+.asesoria-fisica-ii .qt11 {
+  --c: #A21CAF;
+  --b: #FAE6FD;
+  --t: #701A75;
+  --neon: #D946EF
+}
+
+.asesoria-fisica-ii .qt12 {
+  --c: #4338CA;
+  --b: #E8E8FF;
+  --t: #312E81;
+  --neon: #6366F1
+}
+
+.asesoria-fisica-ii .qa4 {
+  --qc: #1D4ED8;
+  --qb: #E3ECFF
+}
+
+.asesoria-fisica-ii .qa5 {
+  --qc: #BE185D;
+  --qb: #FDE4F0
+}
+
+.asesoria-fisica-ii .qa6 {
+  --qc: #92580A;
+  --qb: #FFF4CC
+}
+
+.asesoria-fisica-ii .qa7 {
+  --qc: #0E7490;
+  --qb: #D9F3FB
+}
+
+.asesoria-fisica-ii .qa8 {
+  --qc: #B91C1C;
+  --qb: #FFE4E4
+}
+
+.asesoria-fisica-ii .qa9 {
+  --qc: #4D7C0F;
+  --qb: #EAFBC8
+}
+
+.asesoria-fisica-ii .qa10 {
+  --qc: #0F766E;
+  --qb: #D6F5EF
+}
+
+.asesoria-fisica-ii .qa11 {
+  --qc: #A21CAF;
+  --qb: #FAE6FD
+}
+
+.asesoria-fisica-ii .qa12 {
+  --qc: #4338CA;
+  --qb: #E8E8FF
+}
+
+.asesoria-fisica-ii .pc4 {
+  --c: #1D4ED8;
+  --cb: #E3ECFF
+}
+
+.asesoria-fisica-ii .pc5 {
+  --c: #BE185D;
+  --cb: #FDE4F0
+}
+
+.asesoria-fisica-ii .pc6 {
+  --c: #92580A;
+  --cb: #FFF4CC
+}
+
+.asesoria-fisica-ii .pc7 {
+  --c: #0E7490;
+  --cb: #D9F3FB
+}
+
+.asesoria-fisica-ii .pc8 {
+  --c: #B91C1C;
+  --cb: #FFE4E4
+}
+
+.asesoria-fisica-ii .pc9 {
+  --c: #4D7C0F;
+  --cb: #EAFBC8
+}
+
+.asesoria-fisica-ii .pc10 {
+  --c: #0F766E;
+  --cb: #D6F5EF
+}
+
+.asesoria-fisica-ii .pc11 {
+  --c: #A21CAF;
+  --cb: #FAE6FD
+}
+
+.asesoria-fisica-ii .pc12 {
+  --c: #4338CA;
+  --cb: #E8E8FF
+}
+
+.asesoria-fisica-ii .tm4 {
+  --neon: #3B82F6;
+  --b: #E3ECFF
+}
+
+.asesoria-fisica-ii .tm5 {
+  --neon: #EC4899;
+  --b: #FDE4F0
+}
+
+.asesoria-fisica-ii .tm6 {
+  --neon: #EAB308;
+  --b: #FFF4CC
+}
+
+.asesoria-fisica-ii .tm7 {
+  --neon: #06B6D4;
+  --b: #D9F3FB
+}
+
+.asesoria-fisica-ii .tm8 {
+  --neon: #EF4444;
+  --b: #FFE4E4
+}
+
+.asesoria-fisica-ii .tm9 {
+  --neon: #84CC16;
+  --b: #EAFBC8
+}
+
+.asesoria-fisica-ii .tm10 {
+  --neon: #14B8A6;
+  --b: #D6F5EF
+}
+
+.asesoria-fisica-ii .tm11 {
+  --neon: #D946EF;
+  --b: #FAE6FD
+}
+
+.asesoria-fisica-ii .tm12 {
+  --neon: #6366F1;
+  --b: #E8E8FF
+}
+
+/* ===== TEMA B · Osciloscopio claro (Física II · PC4 26-2) ===== */
+.asesoria-fisica-ii {
+  --pg:#E8F6FF; --ink:#0E2236; --ink2:#3F566B; --cv:#C8EEFF;
+  --hdg:linear-gradient(110deg,#C8EEFF 0%,#E2FFB8 100%);
+  --cta:#0B5FD8; --cta-tx:#FFFFFF; --crema:#E3F5FF; --crema-bd:#00A8E0; --line:#C9DCEB;
+  --hf:"Space Grotesk","IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bf:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mf:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --lf:"Black Ops One","Space Grotesk",system-ui,sans-serif;
+  --e1bg:#DBF7FF; --e1bd:#00C8FF; --e1tx:#0A5776;
+  --e3bg:#EFFBDB; --e3bd:#8DE000; --e3tx:#355D25;
+  --e7bg:#FFF7DB; --e7bd:#FFC400; --e7tx:#595425;
+  --e4bg:#FFE4F8; --e4bd:#FF3DCB; --e4tx:#7A2E79;
+  --e5bg:#FFEFDB; --e5bd:#FF8A00; --e5tx:#6A4A21;
+  --e2bg:#E1EDFF; --e2bd:#2B7BFF; --e2tx:#1C4C94;
+  --e6bg:#DBF9F2; --e6bd:#00D1A0; --e6tx:#095C59;
+}
+.asesoria-fisica-ii{background:radial-gradient(900px 480px at 100% 0%,rgba(141,224,0,.16),transparent 70%),radial-gradient(900px 520px at 0% 42%,rgba(0,200,255,.18),transparent 70%),linear-gradient(160deg,#E8F6FF 0%,#F1FFE0 100%)}
+.asesoria-fisica-ii .portada{background:linear-gradient(rgba(14,34,54,.07) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(14,34,54,.07) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(115deg,#C8EEFF 0%,#E2FFB8 100%);box-shadow:0 26px 54px -26px rgba(11,95,216,.35)}
+.asesoria-fisica-ii .menu-ind{background:#00A8E0}
+.asesoria-fisica-ii .logo{color:#0B5FD8;background:#E3F5FF;border:1.5px solid #00A8E0;box-shadow:none}
+.asesoria-fisica-ii .btn.go{background:#E3F5FF;border-color:#0B5FD8;color:#08408F}
+.asesoria-fisica-ii .btn.go:hover{background:#CDEBFF}
+.asesoria-fisica-ii .cta .btn.go{background:var(--cta);color:#fff;box-shadow:0 6px 0 rgba(8,64,143,.35)}
+.asesoria-fisica-ii .o-A{--bc:#00C8FF;--bg2:#fff}
+.asesoria-fisica-ii .o-B{--bc:#FF3DCB;--bg2:#fff}
+.asesoria-fisica-ii .o-C{--bc:#8DE000;--bg2:#fff}
+.asesoria-fisica-ii .qt1{--c:#067DA5;--b:#E0F8FF;--t:#095978;--neon:#00C8FF}
+.asesoria-fisica-ii .qa1{--qc:#067DA5;--qb:#E0F8FF}
+.asesoria-fisica-ii .pc1{--c:#067DA5;--cb:#E0F8FF}
+.asesoria-fisica-ii .tm1{--neon:#00C8FF;--b:#E0F8FF}
+.asesoria-fisica-ii .qt2{--c:#C537A7;--b:#FFE8F9;--t:#7D2E7B;--neon:#FF3DCB}
+.asesoria-fisica-ii .qa2{--qc:#C537A7;--qb:#FFE8F9}
+.asesoria-fisica-ii .pc2{--c:#C537A7;--cb:#FFE8F9}
+.asesoria-fisica-ii .tm2{--neon:#FF3DCB;--b:#FFE8F9}
+.asesoria-fisica-ii .qt3{--c:#4E811B;--b:#F1FBE0;--t:#355D25;--neon:#8DE000}
+.asesoria-fisica-ii .qa3{--qc:#4E811B;--qb:#F1FBE0}
+.asesoria-fisica-ii .pc3{--c:#4E811B;--cb:#F1FBE0}
+.asesoria-fisica-ii .tm3{--neon:#8DE000;--b:#F1FBE0}
+.asesoria-fisica-ii .qt4{--c:#A86513;--b:#FFF1E0;--t:#6C4B21;--neon:#FF8A00}
+.asesoria-fisica-ii .qa4{--qc:#A86513;--qb:#FFF1E0}
+.asesoria-fisica-ii .pc4{--c:#A86513;--cb:#FFF1E0}
+.asesoria-fisica-ii .tm4{--neon:#FF8A00;--b:#FFF1E0}
+.asesoria-fisica-ii .qt5{--c:#2870E7;--b:#E6EFFF;--t:#1C4E98;--neon:#2B7BFF}
+.asesoria-fisica-ii .qa5{--qc:#2870E7;--qb:#E6EFFF}
+.asesoria-fisica-ii .pc5{--c:#2870E7;--cb:#E6EFFF}
+.asesoria-fisica-ii .tm5{--neon:#2B7BFF;--b:#E6EFFF}
+.asesoria-fisica-ii .qt6{--c:#068471;--b:#E0F9F4;--t:#095C59;--neon:#00D1A0}
+.asesoria-fisica-ii .qa6{--qc:#068471;--qb:#E0F9F4}
+.asesoria-fisica-ii .pc6{--c:#068471;--cb:#E0F9F4}
+.asesoria-fisica-ii .tm6{--neon:#00D1A0;--b:#E0F9F4}
+.asesoria-fisica-ii .qt7{--c:#86731B;--b:#FFF8E0;--t:#5B5625;--neon:#FFC400}
+.asesoria-fisica-ii .qa7{--qc:#86731B;--qb:#FFF8E0}
+.asesoria-fisica-ii .pc7{--c:#86731B;--cb:#FFF8E0}
+.asesoria-fisica-ii .tm7{--neon:#FFC400;--b:#FFF8E0}
+.asesoria-fisica-ii .qt8{--c:#9452DD;--b:#F6EBFF;--t:#5C3E96;--neon:#B05CFF}
+.asesoria-fisica-ii .qa8{--qc:#9452DD;--qb:#F6EBFF}
+.asesoria-fisica-ii .pc8{--c:#9452DD;--cb:#F6EBFF}
+.asesoria-fisica-ii .tm8{--neon:#B05CFF;--b:#F6EBFF}
+.asesoria-fisica-ii .qt9{--c:#CC4448;--b:#FFEAEA;--t:#823741;--neon:#FF4D4D}
+.asesoria-fisica-ii .qa9{--qc:#CC4448;--qb:#FFEAEA}
+.asesoria-fisica-ii .pc9{--c:#CC4448;--cb:#FFEAEA}
+.asesoria-fisica-ii .tm9{--neon:#FF4D4D;--b:#FFEAEA}
+.asesoria-fisica-ii.qt-contorno .qt{border:2px solid var(--neon);box-shadow:0 0 16px -3px var(--neon)}
+.asesoria-fisica-ii.tema-contorno .tema{border:2px solid var(--neon);box-shadow:0 0 16px -3px var(--neon)}
+.asesoria-fisica-ii .fam-t{grid-column:1/-1;margin:14px 0 -2px;font:700 .78rem/1.2 var(--mf);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.asesoria-fisica-ii .fam-t:first-child{margin-top:0}
+.asesoria-fisica-ii table.vf{border-collapse:collapse;width:100%;font-size:.95rem}.asesoria-fisica-ii table.vf th,.asesoria-fisica-ii table.vf td{border:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.asesoria-fisica-ii table.vf thead th{background:#E3F5FF}.asesoria-fisica-ii table.vf tbody tr:nth-child(even) td{background:#F3FBE6}
+.asesoria-fisica-ii .bx-c ul{margin:.3rem 0 .3rem 1.1rem;padding:0}.asesoria-fisica-ii .bx-c li{margin:.35rem 0}
+
+.asesoria-fisica-ii .qt-top{flex-wrap:wrap}.asesoria-fisica-ii .qt-pts{flex-basis:100%;order:3;margin-top:4px;text-align:left;white-space:normal}
+
+.asesoria-fisica-ii .fig svg{max-height:340px;width:100%}
+.asesoria-fisica-ii table.vf{display:block;max-width:100%;overflow-x:auto}.asesoria-fisica-ii table.vf td,.asesoria-fisica-ii table.vf th{min-width:90px;overflow-wrap:anywhere}
+@media (max-width:700px){.asesoria-fisica-ii table.vf,.asesoria-fisica-ii table.vf tbody,.asesoria-fisica-ii table.vf tr,.asesoria-fisica-ii table.vf td{display:block;width:auto;max-width:100%;box-sizing:border-box}.asesoria-fisica-ii table.vf thead{display:none}.asesoria-fisica-ii table.vf tr{border:1.5px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden;background:#fff}.asesoria-fisica-ii table.vf td{border:0;min-width:0;padding:6px 10px}.asesoria-fisica-ii table.vf tbody tr:nth-child(even) td{background:#F3FBE6}.asesoria-fisica-ii table.vf td:first-child{font-weight:700;font-family:var(--mf)}}
+
+.asesoria-fisica-ii .fm-sec{margin:0 0 44px}
+.asesoria-fisica-ii .fm-h{display:flex;align-items:center;gap:12px;font-family:var(--hf);font-weight:600;font-size:1.6rem;margin:0 0 8px}
+.asesoria-fisica-ii .fm-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--neon);color:#0E2236;font:700 .95rem var(--mf)}
+.asesoria-fisica-ii .fm-i{margin:0 0 10px;color:var(--ink2);font-size:1.05rem;max-width:90ch}
+.asesoria-fisica-ii .fm-us{margin:0 0 16px;font-size:.92rem;color:var(--ink2)}
+.asesoria-fisica-ii .fm-u{display:inline-block;margin:0 6px 4px 0;padding:3px 10px;border:1.5px solid var(--neon);border-radius:6px;background:#fff;color:var(--ink);text-decoration:none;font:700 .78rem var(--mf);text-transform:uppercase;letter-spacing:.06em}
+.asesoria-fisica-ii .fm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+.asesoria-fisica-ii .fm{background:#fff;border:2px solid var(--neon);border-radius:12px;padding:16px 20px;box-shadow:0 0 16px -3px var(--neon);break-inside:avoid;min-width:0}
+.asesoria-fisica-ii .fm h3{margin:0 0 6px;font:600 1.1rem var(--hf)}
+.asesoria-fisica-ii .fm-f{overflow-x:auto;max-width:100%;padding:4px 0}
+.asesoria-fisica-ii .fm-f .katex-display{margin:.5em 0}
+.asesoria-fisica-ii .fm p{margin:6px 0 0;font-size:.96rem;color:var(--ink2)}
+.asesoria-fisica-ii .fm-g{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}.asesoria-fisica-ii .fm-w{grid-column:1/-1}.asesoria-fisica-ii .fm-f{font-size:.95em}
+@media print{
+.asesoria-fisica-ii .temas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;break-inside:avoid;page-break-inside:avoid}
+.asesoria-fisica-ii .temas .tema{break-inside:avoid;page-break-inside:avoid;margin:0;min-width:0}
+.asesoria-fisica-ii .sec-t{break-after:avoid;page-break-after:avoid}
+.asesoria-fisica-ii .fm-sec .fm-h,.asesoria-fisica-ii .fm-sec .fm-i{break-after:avoid;page-break-after:avoid}
+}
+@media print{
+.asesoria-fisica-ii .temas{gap:10px}
+.asesoria-fisica-ii .temas .tema{padding:10px 12px}
+.asesoria-fisica-ii .temas .tema h3{font-size:.95rem;line-height:1.25;margin:4px 0 0}
+.asesoria-fisica-ii .temas .tema-n{font-size:.7rem}
+}
+@media print{
+.asesoria-fisica-ii .fm-g{grid-template-columns:1fr 1fr;gap:12px}
+.asesoria-fisica-ii .fm-w{grid-column:1/-1}
+.asesoria-fisica-ii .fm{padding:10px 14px}
+}
+@media print{.asesoria-fisica-ii .fm-f{overflow:visible}}
+@media print{
+.asesoria-fisica-ii .fm-i,.asesoria-fisica-ii .fm-us{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+.asesoria-fisica-ii .fm-g{break-before:avoid;page-break-before:avoid}
+.asesoria-fisica-ii .fm-sec .fm:nth-child(-n+2){break-before:avoid}
+}
