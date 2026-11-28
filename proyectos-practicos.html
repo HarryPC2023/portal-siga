@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/landing.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/tema-siga.css?v=1">
-  <link rel="stylesheet" href="css/proyectos-practicos.css?v=17">
+  <link rel="stylesheet" href="css/proyectos-practicos.css?v=18">
   <link rel="icon" href="/portal-siga/icons/siga_web.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="96x96" href="/portal-siga/icons/siga_escritorio.png">
   <link rel="apple-touch-icon" href="/portal-siga/icons/siga_apple.png">
@@ -45,13 +45,14 @@
     <section class="pp-hero">
       <div class="pp-hero-texto">
         <p class="pp-sub">Descubre todo lo que puedes crear con lo que sabes</p>
-        <p class="pp-intro">Explora ideas, encuentra nuevas aplicaciones para tus conocimientos y descubre oportunidades en distintas áreas. Las ideas de hoy pueden convertirse en las soluciones del mañana.</p>
+        <p class="pp-intro">Explora ideas, encuentra nuevas aplicaciones para tus conocimientos y descubre oportunidades en distintas áreas.</p>
         <div class="pp-botones">
           <a class="pp-btn pp-btn-azul" href="#ideas">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Explorar ideas</a>
           <button type="button" class="pp-btn pp-btn-blanco" data-proponer>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Proponer una idea</button>
         </div>
+        <p class="pp-lema">Ideas de <span class="pp-lema-a">hoy</span>, soluciones para <span class="pp-lema-b">mañana</span>.</p>
       </div>
       <div class="pp-hero-img">
         <img src="assets/proyectos/hero.jpg" alt="Un foco de ideas con acuarela de colores rodeado de íconos de distintos sectores">
@@ -116,8 +117,7 @@
       <section class="pp-ideas" id="ppGuardadas"></section>
     </section>
 
-    <!-- frase y las tres tarjetas finales, en paralelo -->
-    <p class="pp-cierre">Ideas de hoy, soluciones para mañana.</p>
+    <!-- las tres tarjetas finales, en paralelo -->
     <div class="pp-trio">
 
     <!-- encuentra una idea para empezar (opcional) -->
@@ -125,7 +125,7 @@
       <div class="pp-quiz-cab">
         <div>
           <p class="pp-sorprende-t" id="ppQuizT">Encuentra una idea para empezar</p>
-          <p class="pp-sorprende-s">Responde tres preguntas y descubre proyectos que podrían interesarte. Es opcional: también puedes explorar por tu cuenta.</p>
+          <p class="pp-sorprende-s">Responde tres preguntas y descubre proyectos para ti. Es opcional.</p>
         </div>
         <button type="button" class="pp-btn pp-btn-azulneon" id="ppQuizAbrir" aria-expanded="false" aria-controls="ppQuizCuerpo">Responder tres preguntas</button>
       </div>
@@ -145,15 +145,14 @@
     <section class="pp-comunidad" id="proponer">
       <div class="pp-comunidad-txt">
         <p class="pp-comunidad-t">¿Tienes una idea que te gustaría compartir?</p>
-        <p class="pp-comunidad-f">Diferentes conocimientos. Un mismo propósito: un futuro mejor.</p>
-        <p>Cuéntanos el nombre, de qué trata y qué problema u oportunidad aborda. Si es buena, pasará a formar parte del catálogo de todos.</p>
-        <p class="pp-nota">Tu idea se revisa antes de publicarse. Puedes tener hasta 3 propuestas en revisión a la vez. Mira cómo va cada una en <a href="perfil.html#propuestas">Mi cuenta → Mis propuestas</a>.</p>
+        <p class="pp-sorprende-s">Cuéntanos de qué trata y qué problema aborda. Si es buena, pasará al catálogo de todos.</p>
       </div>
       <button type="button" class="pp-btn pp-btn-neon" data-proponer>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Proponer una idea</button>
     </section>
 
     </div>
+    <p class="pp-cierre">Diferentes conocimientos. <span class="pp-ci-a">Un mismo propósito:</span> <span class="pp-ci-b">un futuro mejor</span>.</p>
 
   </main>
 
@@ -175,7 +174,7 @@
     <div class="pp-ficha-cuerpo">
       <form id="ppPropForm" novalidate>
         <h3 id="ppPropT">Cuéntanos tu idea</h3>
-        <p class="pp-aviso">Lo que escribas se revisa antes de publicarse. Si es buena, pasa a formar parte del catálogo de todos.</p>
+        <p class="pp-aviso">Lo que escribas se revisa antes de publicarse. Si es buena, pasa a formar parte del catálogo de todos. Puedes tener hasta 3 propuestas en revisión a la vez; mira cómo va cada una en <a href="perfil.html#propuestas">Mi cuenta → Mis propuestas</a>.</p>
 
         <label class="pp-campo">Título de la idea *
           <input type="text" id="ppPropTitulo" maxlength="120" required placeholder="Ej.: ¿Cuánta energía gasta el aire acondicionado de mi salón?">
@@ -244,7 +243,7 @@
 
   <script src="js/landing.js"></script>
   <script type="module" src="js/gate.js"></script>
-  <script type="module" src="js/proyectos-practicos.js?v=19"></script>
+  <script type="module" src="js/proyectos-practicos.js?v=20"></script>
   <script src="js/tema-siga.js?v=1"></script>
   <script type="module" src="js/carnet-aviso.js"></script>
 

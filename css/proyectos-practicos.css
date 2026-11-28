@@ -66,7 +66,7 @@
 .pp-area:hover { transform: translateY(-2px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--n, var(--c)) 22%, transparent), 0 0 24px color-mix(in srgb, var(--n, var(--c)) 55%, transparent); }
 .pp-area[aria-pressed="true"] { box-shadow: 0 0 0 5px color-mix(in srgb, var(--n, var(--c)) 30%, transparent), 0 0 26px color-mix(in srgb, var(--n, var(--c)) 60%, transparent); border-width: 3px; padding: 15px 17px; }
 .pp-area-ico { width: 78px; height: 78px; flex: none; border-radius: 50%; background: #fff; border: 2px solid var(--n, var(--c)); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.pp-area-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-area-ico img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 11%; box-sizing: border-box; }
 .pp-area-nombre { display: block; margin: 0; font: 700 18px/1.2 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .pp-area-frase { display: block; margin: 5px 0 0; font-size: 14px; line-height: 1.45; }
 .pp-area-n { display: inline-block; margin-top: 6px; font: 700 12px 'Montserrat Alternates', sans-serif; color: var(--c); }
@@ -119,12 +119,16 @@
 .pp-sorprende-s { margin: 4px 0 0; font-size: 15px; }
 .pp-comunidad { --n: var(--n-rosa); margin-top: 34px; border: 2px solid var(--n-rosa); background: #FFE3EC; border-radius: 18px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; scroll-margin-top: 90px; }
 .pp-comunidad-txt { flex: 1 1 440px; }
-.pp-comunidad-txt p { margin: 0; font-size: 14px; line-height: 1.6; }
-.pp-comunidad-t { font: 400 21px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
+.pp-comunidad-txt p { margin: 0; font-size: 15px; line-height: 1.6; }
+.pp-comunidad-t { font: 400 24px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-comunidad-f { font: 700 14.5px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-nota { margin-top: 8px !important; font-weight: 600; color: var(--tinta); }
-.pp-cierre { text-align: center; margin: 44px 0 22px; font: 400 clamp(24px, 3.6vw, 34px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
-.pp-cierre::after { content: ''; display: block; width: 96px; height: 3px; border-radius: 3px; margin: 10px auto 0; background: var(--n-rosa); box-shadow: 0 0 8px var(--n-rosa); }
+.pp-cierre { text-align: center; margin: 34px 0 0; font: italic 400 clamp(20px, 2.8vw, 28px)/1.3 'Racing Sans One', sans-serif; color: #2F6BFF; }
+.pp-ci-a { color: #7A1CFF; }
+.pp-ci-b { color: #FF2E7E; }
+.pp-lema { margin: 18px 0 0; font: italic 400 clamp(19px, 2.4vw, 24px)/1.3 'Racing Sans One', sans-serif; color: var(--tinta); }
+.pp-lema-a { color: #FF2E7E; }
+.pp-lema-b { color: #7A1CFF; }
 
 /* ───── ficha de una idea ───── */
 .pp-ficha { margin: auto; --c: var(--azul); --f: #E4EEFF; border: 3px solid var(--n, var(--c)); border-radius: 18px; padding: 0; width: min(760px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: hidden;
@@ -194,7 +198,7 @@
 @media (max-width: 640px) {
     .pp { padding: 26px 16px 80px; }
     .pp-h2 { font-size: 28px; }
-    .pp-comunidad-t { font-size: 19px !important; }
+    .pp-comunidad-t { font-size: 22px !important; }
     .pp-ficha-cuerpo { padding: 16px 16px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
