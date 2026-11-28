@@ -123,7 +123,7 @@
 .pp-comunidad-t { font: 400 24px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-comunidad-f { font: 700 14.5px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-nota { margin-top: 8px !important; font-weight: 600; color: var(--tinta); }
-.pp-cierre { text-align: center; margin: 34px 0 0; font: italic 400 clamp(20px, 2.8vw, 28px)/1.3 'Racing Sans One', sans-serif; color: #2F6BFF; }
+.pp-cierre { display: table; max-width: 100%; text-align: center; margin: 34px auto 0; padding: 12px 24px; background: linear-gradient(120deg, #FDFCF7 0%, #F5EFDE 50%, #FDFCF7 100%); border: 1px solid rgba(0, 0, 0, .06); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); border-radius: 12px; font: italic 400 clamp(20px, 2.8vw, 28px)/1.3 'Racing Sans One', sans-serif; color: #2F6BFF; }
 .pp-ci-a { color: #7A1CFF; }
 .pp-ci-b { color: #FF2E7E; }
 .pp-lema { margin: 18px 0 0; font: italic 400 clamp(19px, 2.4vw, 24px)/1.3 'Racing Sans One', sans-serif; color: var(--tinta); }
@@ -256,11 +256,12 @@
 /* ───── las tres tarjetas finales (encontrar idea, sorpresa, compartir) en paralelo ───── */
 .pp-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
 .pp-trio > section { margin-top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px; }
-.pp-trio .pp-quiz-cab { flex-direction: column; align-items: flex-start; }
+.pp-trio .pp-quiz-cab { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .pp-trio .pp-comunidad-txt { flex: 0 0 auto; }
 .pp-trio .pp-btn { margin-top: auto; }
-.pp-trio .pp-quiz-cab .pp-btn { margin-top: 0; }
-.pp-trio .pp-quiz { display: block; }
+.pp-trio .pp-quiz-cab .pp-btn { margin-top: auto; }
+.pp-trio .pp-quiz { display: flex; flex-direction: column; align-items: stretch; }
+.pp-trio > section { padding: 20px 24px; }
 .pp-trio .pp-quiz-cuerpo { width: 100%; }
 .pp-trio > .pp-quiz:has(#ppQuizAbrir[aria-expanded="true"]) { grid-column: 1 / -1; }
 @media (max-width: 960px) { .pp-trio { grid-template-columns: 1fr; } }
