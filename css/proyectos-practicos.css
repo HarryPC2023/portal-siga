@@ -123,7 +123,7 @@
 .pp-comunidad-t { font: 400 21px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-comunidad-f { font: 700 14.5px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-nota { margin-top: 8px !important; font-weight: 600; color: var(--tinta); }
-.pp-cierre { text-align: center; margin: 44px 0 -14px; font: 400 clamp(24px, 3.6vw, 34px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
+.pp-cierre { text-align: center; margin: 44px 0 22px; font: 400 clamp(24px, 3.6vw, 34px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .pp-cierre::after { content: ''; display: block; width: 96px; height: 3px; border-radius: 3px; margin: 10px auto 0; background: var(--n-rosa); box-shadow: 0 0 8px var(--n-rosa); }
 
 /* ───── ficha de una idea ───── */
@@ -248,3 +248,15 @@
 .pp-prop form[hidden], #ppPropListo[hidden] { display: none; }
 #ppPropListo { display: flex; flex-direction: column; gap: 18px; }
 #ppPropListo h3 { margin: 0; }
+
+/* ───── las tres tarjetas finales (encontrar idea, sorpresa, compartir) en paralelo ───── */
+.pp-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.pp-trio > section { margin-top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px; }
+.pp-trio .pp-quiz-cab { flex-direction: column; align-items: flex-start; }
+.pp-trio .pp-comunidad-txt { flex: 0 0 auto; }
+.pp-trio .pp-btn { margin-top: auto; }
+.pp-trio .pp-quiz-cab .pp-btn { margin-top: 0; }
+.pp-trio .pp-quiz { display: block; }
+.pp-trio .pp-quiz-cuerpo { width: 100%; }
+.pp-trio > .pp-quiz:has(#ppQuizAbrir[aria-expanded="true"]) { grid-column: 1 / -1; }
+@media (max-width: 960px) { .pp-trio { grid-template-columns: 1fr; } }
