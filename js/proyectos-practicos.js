@@ -400,7 +400,7 @@ function pintarFicha(i, completa) {
             f.herramientas && f.herramientas.length ? bloque('Herramientas que podrían servir', f.herramientas, '', true) : null,
             f.lineamientos && f.lineamientos.length ? bloque('Lineamientos y cuidados', f.lineamientos, '', true) : null,
             f.otroSector ? bloque('Para otra área', f.otroSector, 'pp-bloque-sector') : null,
-            f.carreras && f.carreras.length ? el('section', { class: 'pp-bloque' }, el('h4', { text: 'Puede interesar a' }),
+            f.carreras && f.carreras.length ? el('section', { class: 'pp-bloque pp-bloque-carreras' }, el('h4', { text: 'Puede interesar a' }),
                 el('div', { class: 'pp-tags' }, f.carreras.map((t) => el('span', { class: 'pp-tag-s', text: t }))),
                 el('p', { class: 'pp-aviso', text: 'Son ejemplos, no una lista cerrada: la idea puede hacerla cualquier persona, de cualquier carrera.' })) : null,
         ] : null,

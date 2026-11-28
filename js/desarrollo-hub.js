@@ -52,9 +52,7 @@ function tarjeta(parte, i, resumen) {
 }
 
 function pintar(resumen) {
-    const listas = resumen && resumen.listo ? 1 : 0;
     $('#dpHub').replaceChildren(...PARTES_HUB.map((p, i) => tarjeta(p, i, p.id === 'cv' ? resumen : null)));
-    $('#dpProgreso').textContent = `Tu progreso: ${listas} de ${PARTES_HUB.length} partes listas`;
     $('#dpCta').textContent = resumen && resumen.empezado ? 'Continuar mi CV' : 'Empezar mi CV';
 }
 

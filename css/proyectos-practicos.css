@@ -98,8 +98,9 @@
 .pp-idea:hover { transform: translateY(-3px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--n, var(--c)) 22%, transparent), 0 0 26px color-mix(in srgb, var(--n, var(--c)) 55%, transparent); }
 .pp-idea-top { background: var(--f); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pp-etq { font: 700 13px 'Montserrat Alternates', sans-serif; border: 2px solid var(--n, var(--c)); background: #fff; border-radius: 999px; padding: 4px 12px; color: var(--tinta); }
-.pp-guardar { width: 34px; height: 34px; flex: none; border-radius: 10px; border: 2px solid var(--n, var(--c)); background: #fff; color: var(--c); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.pp-guardar[aria-pressed="true"] { background: var(--c); border-color: var(--n, var(--c)); color: #fff; }
+.pp-guardar { width: 34px; height: 34px; flex: none; border-radius: 10px; border: 1.5px solid var(--n, var(--c)); background: #fff; color: var(--n, var(--c)); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.pp-guardar svg { stroke-width: 1.6; }
+.pp-guardar[aria-pressed="true"] { background: #fff; border-color: var(--n, var(--c)); color: var(--n, var(--c)); }
 .pp-guardar[aria-pressed="true"] svg { fill: currentColor; }
 .pp-idea-cuerpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .pp-idea-t { margin: 0; font: 400 24px/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
@@ -116,13 +117,14 @@
 .pp-sorprende { --n: #E5192E; margin-top: 20px; border: 2px solid #E5192E; background: #fff; border-radius: 14px; padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .pp-sorprende-t { margin: 0; font: 400 24px 'Racing Sans One', sans-serif; color: var(--tinta); }
 .pp-sorprende-s { margin: 4px 0 0; font-size: 15px; }
-.pp-comunidad { --n: var(--n-rosa); margin-top: 34px; border: 2px solid var(--n-rosa); background: #FFE3EC; border-radius: 18px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; scroll-margin-top: 90px; }
+.pp-comunidad { --n: var(--n-rosa); margin-top: 34px; border: 2px solid var(--n-rosa); background: #FFE3EC; border-radius: 18px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; scroll-margin-top: 90px; }
 .pp-comunidad-txt { flex: 1 1 440px; }
-.pp-comunidad-txt p { margin: 0; font-size: 15px; line-height: 1.6; }
-.pp-comunidad-t { font: 400 32px/1.15 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 8px !important; }
-.pp-comunidad-f { font: 700 17px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
+.pp-comunidad-txt p { margin: 0; font-size: 14px; line-height: 1.6; }
+.pp-comunidad-t { font: 400 21px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
+.pp-comunidad-f { font: 700 14.5px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-nota { margin-top: 8px !important; font-weight: 600; color: var(--tinta); }
-.pp-cierre { text-align: center; margin: 22px 0 0; font-size: 15px; font-weight: 500; color: var(--tinta); }
+.pp-cierre { text-align: center; margin: 44px 0 -14px; font: 400 clamp(24px, 3.6vw, 34px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
+.pp-cierre::after { content: ''; display: block; width: 96px; height: 3px; border-radius: 3px; margin: 10px auto 0; background: var(--n-rosa); box-shadow: 0 0 8px var(--n-rosa); }
 
 /* ───── ficha de una idea ───── */
 .pp-ficha { margin: auto; --c: var(--azul); --f: #E4EEFF; border: 3px solid var(--n, var(--c)); border-radius: 18px; padding: 0; width: min(760px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: hidden;
@@ -130,7 +132,7 @@
 .pp-ficha[open] { display: flex; flex-direction: column; }
 .pp-ficha::backdrop { background: rgba(20, 33, 61, .55); }
 .pp-ficha-cab { background: var(--f); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid var(--n, var(--c)); flex: none; }
-.pp-cerrar { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--n, var(--c)); background: #fff; color: var(--tinta); font: 700 16px 'Montserrat Alternates', sans-serif; cursor: pointer; }
+.pp-cerrar { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--n, var(--c)); background: #fff; color: var(--n, var(--c)); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
 .pp-ficha-cuerpo { padding: 20px 24px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .pp-ficha h3 { margin: 0; font: 400 32px/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
 .pp-ficha-res { margin: 0; font-size: 16px; line-height: 1.6; }
@@ -139,6 +141,8 @@
 .pp-bloque p, .pp-bloque li { margin: 0; font-size: 15px; line-height: 1.6; }
 .pp-bloque ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .pp-bloque-sector { background: var(--f); }
+.pp-bloque-carreras h4 { margin-bottom: 14px; }
+.pp-bloque-carreras .pp-tags { margin-bottom: 18px; }
 .pp-ficha-pie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .pp-ficha-pie .pp-btn { font-size: 15px; padding: 11px 20px; }
 .pp-aviso { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; color: var(--tinta); }
@@ -190,7 +194,7 @@
 @media (max-width: 640px) {
     .pp { padding: 26px 16px 80px; }
     .pp-h2 { font-size: 28px; }
-    .pp-comunidad-t { font-size: 26px !important; }
+    .pp-comunidad-t { font-size: 19px !important; }
     .pp-ficha-cuerpo { padding: 16px 16px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -214,7 +218,7 @@
 .pp-cruce-t { margin: 0 0 22px; font: 700 20px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .pp-cruza { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .pp-cruza b { font-weight: 600; }
-.pp-carreras { display: flex; flex-direction: column; gap: 6px; }
+.pp-carreras { display: flex; flex-direction: column; gap: 10px; }
 .pp-tag-mas { font-weight: 600; }
 
 /* Proponer una idea */

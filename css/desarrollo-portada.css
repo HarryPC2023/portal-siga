@@ -65,7 +65,7 @@
            color: color-mix(in srgb, var(--c) 70%, #000); padding: 8px 14px; border-radius: 6px; }
 
 /* ───── barra de progreso (champagne, como la etiqueta) ───── */
-.dpp-barra { max-width: 1100px; margin: 34px auto 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+.dpp-barra { max-width: 1100px; margin: 34px auto 0; display: flex; justify-content: center; text-align: center; align-items: center; gap: 16px; flex-wrap: wrap;
              background: var(--dpp-champagne); border: 1px solid rgba(0, 0, 0, .06); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); color: #4A4433; border-radius: 12px; padding: 18px 24px; }
 .dpp-barra b { font: 400 17px 'Russo One', sans-serif; color: var(--dpp-naranja); }
 .dpp-barra span { font-size: 15px; color: #4A4433; }
