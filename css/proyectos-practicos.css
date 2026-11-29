@@ -123,8 +123,8 @@
 .pp-comunidad-t { font: 400 24px/1.2 'Racing Sans One', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-comunidad-f { font: 700 14.5px 'Montserrat Alternates', sans-serif !important; color: var(--tinta); margin-bottom: 6px !important; }
 .pp-nota { margin-top: 8px !important; font-weight: 600; color: var(--tinta); }
-.pp-cierre { display: table; max-width: 100%; text-align: center; margin: 34px auto 0; padding: 12px 24px; background: linear-gradient(120deg, #FDFCF7 0%, #F5EFDE 50%, #FDFCF7 100%); border: 1px solid rgba(0, 0, 0, .06); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); border-radius: 12px; font: italic 400 clamp(20px, 2.8vw, 28px)/1.3 'Racing Sans One', sans-serif; color: #2F6BFF; }
-.pp-ci-a { color: #7A1CFF; }
+.pp-cierre { text-align: center; margin: 34px auto 0; max-width: 100%; font: italic 400 clamp(18px, 2.3vw, 22px)/1.4 'Racing Sans One', sans-serif; word-spacing: .12em; color: #2F6BFF; }
+.pp-ci-a { color: #7A1CFF; padding-right: .35em; }
 .pp-ci-b { color: #FF2E7E; }
 .pp-lema { margin: 18px 0 0; font: italic 400 clamp(19px, 2.4vw, 24px)/1.3 'Racing Sans One', sans-serif; color: var(--tinta); }
 .pp-lema-a { color: #FF2E7E; }
