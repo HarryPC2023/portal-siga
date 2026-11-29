@@ -180,7 +180,7 @@ function pintarAreas() {
     $('#ppAreas').replaceChildren(...AREAS.map((a) => {
         const n = IDEAS.filter((i) => i.area === a.id).length;
         const b = el('button', { type: 'button', class: 'pp-area', style: `--c:${a.c}; --f:${a.f}; --n:${a.n || a.c}`, 'aria-pressed': String(estado.area === a.id) },
-            el('span', { class: 'pp-area-ico' }, el('img', { src: `assets/proyectos/icono-${a.id}.png`, alt: '', loading: 'lazy' })),
+            el('span', { class: 'pp-area-ico' }, el('img', { src: `assets/proyectos/icono-${a.id}.png?v=2`, alt: '', loading: 'lazy' })),
             el('span', {},
                 el('span', { class: 'pp-area-nombre', text: a.nombre }),
                 el('span', { class: 'pp-area-frase', text: a.frase }),
