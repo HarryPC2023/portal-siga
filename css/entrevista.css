@@ -16,14 +16,14 @@
 /* ───── título ───── */
 .en-pildora { display: inline-block; font-family: 'Orbitron', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .06em; color: #4A4433; padding: 8px 24px; border-radius: 999px;
               border: 1px solid rgba(0, 0, 0, .06); background: linear-gradient(120deg, #FDFCF7, #F5EFDE 50%, #FDFCF7); box-shadow: 0 6px 14px rgba(0, 0, 0, .07); }
-.en-h1 { font: 400 clamp(18px, 6.6cqw, 68px)/1.1 'Racing Sans One', sans-serif; letter-spacing: .03em; text-transform: uppercase; margin: 18px 0 16px; color: var(--tinta); white-space: nowrap; }
+.en-h1 { font: 400 clamp(18px, 6.7cqw, 72px)/1.1 'Racing Sans One', sans-serif; letter-spacing: .03em; text-transform: uppercase; margin: 18px 0 16px; color: var(--tinta); white-space: nowrap; }
 .en-h1 i { font-style: normal; color: var(--tinta); margin: 0 .22em; }
 .en-vi { color: var(--vio); } .en-na { color: var(--nar); } .en-ve { color: var(--ver); }
 
 /* ───── hero ───── */
 .en-hero { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; padding: 14px 0 20px; }
 .en-hero-texto { flex: 1 1 480px; min-width: 0; container-type: inline-size; }   /* el título se ajusta al ancho de esta columna */
-.en-hero-img { flex: 0 1 580px; min-width: 0; }   /* la imagen no crece: así el título gana espacio y destaca */
+.en-hero-img { flex: 0 1 460px; min-width: 0; }   /* la imagen no crece: así el título gana espacio y destaca */
 .en-sub { font: 700 24px/1.3 'Montserrat Alternates', sans-serif; margin: 0 0 12px; color: var(--tinta); }
 .en-intro { font-size: 17px; line-height: 1.65; margin: 0 0 22px; max-width: 540px; }
 .en-botones { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -83,3 +83,4 @@
 @media (prefers-reduced-motion: reduce) { .en-btn, .en-go { transition: none; } .en-btn:hover { transform: none; } }
 
 @media (max-width: 1180px) { .en-hero-img { flex: 1 1 480px; } }   /* en pantallas medianas vuelve a crecer para no quedar suelta al envolverse */
+@media (min-width: 1300px) { .en-hero-img { margin-right: -56px; } }   /* empuja la imagen un poco hacia el borde derecho, sin pasarse */
