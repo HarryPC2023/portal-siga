@@ -571,7 +571,7 @@ export const PARTES_HUB = [
     {
         id: 'entrevista', etiqueta: 'Demuestra tu potencial', titulo: 'Prepárate para tu Entrevista', subtitulo: 'Preparación y comunicación profesional',
         texto: 'Aprende a explicar lo que has hecho, responder preguntas y desenvolverte en una entrevista.',
-        disponible: false,
+        disponible: true, enlace: 'entrevista.html', boton: 'Prepararme →',
     },
 ];
 export const NOTA_PRIVACIDAD = 'Lo que escribes aquí es privado: solo tú lo ves. Nada se publica.';
