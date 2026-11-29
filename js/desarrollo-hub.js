@@ -53,7 +53,6 @@ function tarjeta(parte, i, resumen) {
 
 function pintar(resumen) {
     $('#dpHub').replaceChildren(...PARTES_HUB.map((p, i) => tarjeta(p, i, p.id === 'cv' ? resumen : null)));
-    $('#dpCta').textContent = resumen && resumen.empezado ? 'Continuar mi CV' : 'Empezar mi CV';
 }
 
 async function iniciar() {

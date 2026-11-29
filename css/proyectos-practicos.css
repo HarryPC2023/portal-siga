@@ -69,7 +69,6 @@
 .pp-area-ico img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 11%; box-sizing: border-box; }
 .pp-area-nombre { display: block; margin: 0; font: 700 18px/1.2 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .pp-area-frase { display: block; margin: 5px 0 0; font-size: 14px; line-height: 1.45; }
-.pp-area-n { display: inline-block; margin-top: 6px; font: 700 12px 'Montserrat Alternates', sans-serif; color: var(--c); }
 
 /* ───── buscador y pastillas ───── */
 .pp-filtros { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
