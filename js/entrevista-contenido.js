@@ -204,23 +204,23 @@ const PREGUNTAS = [
         ficha: {
             intencion: 'Quiere saber si te conoces y si puedes respaldar lo que dices. Enumerar cualidades («soy responsable, proactivo») no convence; una fortaleza con una situación real que la muestre, sí.',
             informacion: [
-                'Algo que otras personas te piden o reconocen que haces bien',
-                'Una situación donde esa fortaleza se notó: un trabajo del curso, una actividad en tu comunidad, un voluntariado o algo del día a día',
+                'Algo que otras personas te reconocen que haces bien, o que tú notas que haces con facilidad aunque nadie te lo haya dicho',
+                'Una situación donde esa fortaleza se notó: un trabajo del curso, una actividad en tu comunidad, un voluntariado o algo del día a día. No hace falta haber trabajado',
                 'Cómo podría ayudar en la oportunidad a la que postulas',
             ],
             estructura: 'fortaleza-evidencia-uso',
             preguntasGuia: [
-                '¿Qué te dicen los demás que haces bien?',
+                '¿En qué situaciones notas que puedes hacer algo con facilidad, o que otras personas suelen pedirte ayuda?',
                 '¿Cuándo se notó esa fortaleza? ¿Qué pasó?',
                 '¿Cómo te serviría en este puesto?',
             ],
             ideasGuia: [
-                { pregunta: '¿Cuál es una fortaleza que quieras destacar?' },
-                { pregunta: '¿Qué situación real la muestra?' },
+                { pregunta: '¿Qué fortaleza quieres destacar?' },
+                { pregunta: '¿Qué situación la demuestra?' },
                 { pregunta: '¿Cómo la usarías en esta oportunidad?' },
             ],
             ejemplos: [
-                { perfil: 'Estudiante ficticia de Psicología', texto: 'Una de mis fortalezas es escuchar con atención. En un trabajo grupal había dos compañeros que no coincidían; me tomé el tiempo de oír a cada uno y propuse dividir la tarea según lo que cada quien prefería. Terminamos a tiempo y sin discutir. Creo que me serviría para entender bien lo que necesita un equipo antes de actuar.' },
+                { perfil: 'Estudiante ficticia de Psicología', texto: 'Una de mis fortalezas es escuchar con atención y coordinar. En un trabajo grupal cada uno entendía la tarea de una forma distinta. Escuché a cada compañero, anoté lo que entendía y armé un cronograma con las partes de cada uno. Entregamos a tiempo y el docente comentó que el trabajo estaba bien integrado. Creo que me serviría para entender lo que necesita un equipo antes de actuar.' },
                 { perfil: 'Estudiante ficticio de Ingeniería Civil', texto: 'Soy ordenado con los detalles. Cuando ayudé a mi familia con la remodelación de una vivienda, llevé una lista con medidas, materiales y fechas, y evité que se compraran cosas de más. Me gustaría aplicar ese orden en tareas de seguimiento y control.' },
             ],
             repreguntas: [
@@ -228,8 +228,8 @@ const PREGUNTAS = [
                 '¿Y alguien más lo ha reconocido?',
             ],
             rubrica: [
-                'Elegí una o dos fortalezas, no una lista larga',
-                'Conté una situación real que la muestra',
+                'Seleccioné una o dos fortalezas relevantes',
+                'Conté una situación que la demuestra',
                 'Expliqué cómo me serviría en esta oportunidad',
                 'Hablé de lo que hago, no solo de cómo soy',
             ],
@@ -248,11 +248,12 @@ const PREGUNTAS = [
         ficha: {
             intencion: 'Quiere ver si eres honesto contigo y si sabes mejorar. No busca que te descalifiques ni que uses una virtud disfrazada («soy muy perfeccionista»): busca una debilidad real, mostrada con una acción concreta para mejorarla.',
             informacion: [
-                'Algo que de verdad te cuesta y que no sea esencial para el puesto',
+                'Algo que realmente estés trabajando. Piensa cómo podría influir en el puesto: lo importante es que expliques qué haces para mejorar y qué responsabilidad asumes sobre ello',
                 'Qué estás haciendo para mejorarlo, aunque sean pasos pequeños',
                 'Algún avance que ya notes',
             ],
             estructura: 'debilidad-accion-avance',
+            nota: 'No necesitas haberla superado por completo. Reconocer que todavía estás trabajando en ella, y explicar tus avances, es una respuesta honesta.',
             preguntasGuia: [
                 '¿Qué situación te cuesta más y por qué?',
                 '¿Qué has empezado a hacer para mejorarlo?',
@@ -272,10 +273,10 @@ const PREGUNTAS = [
                 '¿Esto te ha afectado alguna vez en un trabajo o proyecto?',
             ],
             rubrica: [
-                'Elegí una debilidad real, no una virtud disfrazada',
-                'Dije qué hago para mejorarla',
-                'Mostré algún avance, aunque sea pequeño',
-                'La debilidad no es esencial para el puesto',
+                'Elegí algo real que estoy trabajando, no una virtud disfrazada',
+                'Expliqué qué hago para mejorar',
+                'Mencioné algún avance, aunque sea pequeño',
+                'Asumí mi parte sin culpar a otros',
             ],
         },
     },
@@ -284,7 +285,7 @@ const PREGUNTAS = [
         tipo: 'general',
         categoria: 'experiencias',
         pregunta: 'Cuéntame de un proyecto del que te sientas orgulloso',
-        variantes: ['¿Cuál ha sido tu mayor logro?', 'Háblame de algo que hayas hecho y te haya dejado satisfecho'],
+        variantes: ['¿Qué proyecto o actividad te ha dejado más satisfecho?', 'Háblame de algo que hayas hecho y te haya dejado orgulloso'],
         competencias: ['logro', 'comunicacion'],
         contexto: 'ambos',
         orden: 7,
@@ -301,15 +302,16 @@ const PREGUNTAS = [
                 '¿Cuál era la situación o el objetivo?',
                 '¿Qué te tocó hacer a ti?',
                 '¿Qué resultó y qué aprendiste?',
+                '¿Qué parte del resultado dependió directamente de tu trabajo?',
             ],
             ideasGuia: [
-                { pregunta: '¿Qué proyecto o experiencia eliges y cuál era el objetivo?' },
-                { pregunta: '¿Qué hiciste tú, en concreto?' },
-                { pregunta: '¿Qué resultado tuvo y qué aprendiste?' },
+                { pregunta: '¿Qué hiciste?' },
+                { pregunta: '¿Cuál fue tu aporte?' },
+                { pregunta: '¿Qué resultado obtuviste?' },
             ],
             ejemplos: [
-                { perfil: 'Estudiante ficticia de Turismo', texto: 'En un curso teníamos que diseñar una ruta turística para un distrito poco conocido. Yo me encargué de visitar los lugares y hablar con los vecinos para armar el recorrido. La ruta quedó entre las mejores del salón y aprendí que ir al lugar cambia mucho lo que se propone.' },
-                { perfil: 'Estudiante ficticio de Ingeniería Ambiental', texto: 'En mi barrio organicé con vecinos una campaña de reciclaje de botellas. Conseguí recipientes, coordiné horarios y llevé el conteo. En dos meses juntamos varios costales y me di cuenta de que lo más difícil era sostener la constancia, no empezar.' },
+                { perfil: 'Estudiante ficticia de Turismo', texto: 'En un curso teníamos que diseñar una ruta turística para un distrito poco conocido. Yo me encargué de investigar el recorrido: visité cinco lugares, hablé con vecinos y ordené las paradas según el tiempo de caminata. El docente eligió nuestra ruta para mostrarla al resto del salón, y aprendí que ir al lugar cambia mucho lo que uno propone.' },
+                { perfil: 'Estudiante ficticio de Ingeniería Ambiental', texto: 'En mi barrio vi muchas botellas tiradas y propuse una campaña de reciclaje. Yo coordiné con los vecinos, conseguí recipientes y llevé el conteo. En dos meses juntamos unos 40 kilos que entregamos a un recolector, y se sumaron doce familias. Aprendí que lo difícil es sostener la constancia, no empezar.' },
             ],
             repreguntas: [
                 '¿Qué parte hiciste tú exactamente?',
@@ -343,17 +345,17 @@ const PREGUNTAS = [
             estructura: 'metodo-ejemplo-ajuste',
             nota: 'Si te piden cómo te organizas, explica tu método. Si te piden una situación concreta, cuéntala con la estructura STAR (situación, tarea, acción, resultado): estas ideas te sirven para ambas.',
             preguntasGuia: [
-                '¿Cómo decides qué hacer primero?',
+                '¿Cómo decides qué tarea atender primero cuando tienes varias pendientes?',
                 '¿Cuándo te funcionó ese método? ¿Qué pasó?',
                 '¿Qué haces cuando algo se complica o se atrasa?',
             ],
             ideasGuia: [
-                { pregunta: '¿Cuál es tu método para organizarte?' },
-                { pregunta: '¿En qué situación real lo aplicaste?' },
-                { pregunta: '¿Qué haces si algo se atrasa o cambia?' },
+                { pregunta: '¿Cómo priorizas?' },
+                { pregunta: '¿Qué método utilizas?' },
+                { pregunta: '¿Cómo respondes a los imprevistos?' },
             ],
             ejemplos: [
-                { perfil: 'Estudiante ficticia de Enfermería', texto: 'Cada domingo reviso mis exámenes, prácticas y guardias de la semana y pongo en una lista lo urgente primero. En una semana con dos evaluaciones y una práctica, dividí el estudio por días y avisé a mi grupo qué parte podía asumir. Cuando algo se cruza, pregunto qué se puede mover y qué no.' },
+                { perfil: 'Estudiante ficticia de Enfermería', texto: 'Cada domingo reviso mis exámenes y actividades prácticas de la semana y pongo en una lista lo urgente primero. En una semana con dos evaluaciones y una práctica, dividí el estudio por días y avisé a mi grupo qué parte podía asumir. Cuando algo se cruza, pregunto qué se puede mover y qué no.' },
                 { perfil: 'Estudiante ficticio de Economía', texto: 'Uso un calendario con fechas de entrega y bloques de estudio. En una época tuve un trabajo final, un examen y a la vez ayudaba en el negocio familiar; ordené por fecha límite y dejé espacio para imprevistos. Entregué todo a tiempo y ahora siempre dejo un día libre por si algo se complica.' },
             ],
             repreguntas: [
@@ -363,7 +365,7 @@ const PREGUNTAS = [
             rubrica: [
                 'Expliqué un método claro, no solo «soy ordenado»',
                 'Lo respaldé con una situación real',
-                'Dije qué hago cuando algo se atrasa o cambia',
+                '(Si corresponde) dije qué hago cuando algo se atrasa o cambia',
                 'Mi respuesta se entiende en menos de dos minutos',
             ],
         },
