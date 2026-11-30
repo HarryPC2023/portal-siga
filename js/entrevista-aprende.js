@@ -26,7 +26,8 @@ function el(tag, props = {}, ...hijos) {
 }
 
 // sel = id de la pregunta abierta; abiertas = categorías desplegadas; borradores = ideas escritas sin guardar (por pregunta)
-const OPCIONES_REVISION = ['Lo tengo claro', 'Necesito trabajarlo', 'Quiero intentarlo de nuevo'];
+const OPCIONES_REVISION = ['Lo hice', 'Necesito mejorarlo', 'Quiero practicarlo'];
+const OPCION_NO_APLICA = 'No aplica en mi respuesta';   // no cuenta como pendiente ni como fallo: simplemente ese punto no corresponde a esta respuesta
 const ui = { revision: new Map(), banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
 
 function leerOcultar() { try { return localStorage.getItem(LS_OCULTAR) === '1'; } catch { return false; } }
@@ -161,7 +162,7 @@ function cuerpoIdeas(p, c, f) {
         const otro = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver otro ejemplo', hidden: f.ejemplos.length < 2 });
         otro.addEventListener('click', () => { ui.ejemplo += 1; pintarEjemplo(); });
         contEjemplo.replaceChildren(
-            el('p', { class: 'ea-nota', text: 'Ejemplo ficticio de otra carrera. Sirve para ver la forma, no el contenido: tu respuesta debe salir de tu experiencia real.' }),
+            el('p', { class: 'ea-nota', text: 'Ejemplo ficticio de otra carrera: los datos y resultados son inventados y no son metas ni resultados esperables. Sirve para ver la forma, no el contenido: tu respuesta debe salir de tu experiencia real.' }),
             el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })), otro);
     }
 
@@ -200,8 +201,8 @@ function cuerpoPracticar(p, c, f) {
     const marcas = ui.revision.get(p.id) || (ui.revision.set(p.id, {}), ui.revision.get(p.id));
     const criterios = f.rubrica.map((texto, k) => {
         const fila = el('div', { class: 'ea-crit', role: 'group', 'aria-label': texto }, el('p', { class: 'ea-crit-t', text: texto }));
-        const botones = OPCIONES_REVISION.map((o) => {
-            const b = el('button', { type: 'button', class: `ea-op${marcas[k] === o ? ' ea-op-on' : ''}`, style: `--c:${c.color}`, 'aria-pressed': String(marcas[k] === o), text: o });
+        const botones = [...OPCIONES_REVISION, OPCION_NO_APLICA].map((o) => {
+            const b = el('button', { type: 'button', class: `ea-op${o === OPCION_NO_APLICA ? ' ea-op-na' : ''}${marcas[k] === o ? ' ea-op-on' : ''}`, style: `--c:${c.color}`, 'aria-pressed': String(marcas[k] === o), text: o });
             b.addEventListener('click', () => { marcas[k] = marcas[k] === o ? null : o; botones.forEach((x) => { const on = x.textContent === marcas[k]; x.classList.toggle('ea-op-on', on); x.setAttribute('aria-pressed', String(on)); }); });
             return b;
         });
@@ -210,7 +211,7 @@ function cuerpoPracticar(p, c, f) {
     });
     return el('div', {},
         caja('Practicar', el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep),
-        caja('Revisa tu práctica', el('p', { text: 'Después de practicar en voz alta, marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }), ...criterios));
+        caja('Revisa tu práctica', el('p', { text: 'Después de practicar en voz alta, marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }), el('p', { class: 'ea-nota', text: 'No todos los puntos aplican a toda respuesta: una buena respuesta puede no incluirlos todos.' }), ...criterios));
 }
 
 // ───────── repaso: todas las ideas en una vista ─────────
