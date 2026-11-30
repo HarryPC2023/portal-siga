@@ -1,0 +1,180 @@
+/* css/admin-entrevista.css — Pestaña «Entrevista» del Admin (revisión de fichas).
+   Reutiliza admin.css (.admin-form-*, .admin-item, .admin-msg) y admin-asesorias.css (.da-btn, .da-cab, .da-filtros, .admin-vacio).
+   Aquí solo va lo propio. Prefijo ent- para no chocar con nada. Archivo NUEVO. */
+
+#panelEntrevista {
+    font-family: 'Poppins', sans-serif;
+}
+
+#panelEntrevista h3,
+#panelEntrevista .admin-form-titulo {
+    font-family: var(--font-heading);
+}
+
+/* Aviso de arriba: amarillo = hay fichas por revisar · verde = todo al día */
+.ent-aviso {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 4px 0 10px;
+}
+
+.ent-aviso-amarillo {
+    background: #FFF4D6;
+    border: 1.5px solid #D9A400;
+    color: #5E4100;
+}
+
+.ent-aviso-verde {
+    background: #E6F6EE;
+    border: 1.5px solid #137A52;
+    color: #0E5C3E;
+}
+
+.ent-ayuda {
+    font-size: 0.82rem;
+    color: #3B3228;
+    margin: 6px 0 10px;
+    line-height: 1.5;
+}
+
+/* Filtros */
+.ent-filtros {
+    margin-top: 6px;
+}
+
+.ent-filtro.activo {
+    background: #6600CC;
+    color: #fff;
+}
+
+.ent-n {
+    display: inline-block;
+    min-width: 16px;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(102, 0, 204, 0.12);
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.ent-filtro.activo .ent-n {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Tarjeta de una ficha */
+.ent-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.ent-chip {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+}
+
+.ent-vigente { background: #E6F6EE; color: #0E5C3E; border-color: #137A52; }
+.ent-sin { background: #FFF4D6; color: #5E4100; border-color: #D9A400; }
+.ent-vencida { background: #FDECEC; color: #8E1B1B; border-color: #C62828; }
+.ent-na { background: #F6F1E6; color: #3B3228; border-color: #D9C9A3; }
+.ent-extra { background: #F1E6FF; color: #4A0094; border-color: #6600CC; }
+.ent-cat { background: #fff; color: #3B3228; }
+
+.ent-titulo {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+}
+
+.ent-meta {
+    font-size: 0.8rem;
+    color: #3B3228;
+    margin: 3px 0;
+    line-height: 1.5;
+}
+
+.ent-etiqueta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6600CC;
+    margin: 10px 0 4px;
+}
+
+.ent-fuentes {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.ent-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.ent-confirmar {
+    margin: 0;
+}
+
+/* Formulario de revisión */
+.ent-form {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #D9C9A3;
+}
+
+.ent-motivos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ent-motivo {
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border: 1.5px solid #D9C9A3;
+    border-radius: 999px;
+    background: #fff;
+    color: #3B3228;
+    cursor: pointer;
+}
+
+.ent-motivo:hover {
+    border-color: #6600CC;
+}
+
+.ent-motivo.activo {
+    background: #F1E6FF;
+    border-color: #6600CC;
+    color: #4A0094;
+    font-weight: 600;
+}
+
+.ent-fuentes-txt {
+    width: 100%;
+    box-sizing: border-box;
+    font: 0.84rem/1.5 'Poppins', sans-serif;
+    padding: 10px 12px;
+    border: 1.5px solid #E5D5F7;
+    border-radius: 12px;
+    background: #FCFAFF;
+    resize: vertical;
+}
+
+.ent-fuentes-txt:focus {
+    outline: none;
+    border-color: #6600CC;
+}

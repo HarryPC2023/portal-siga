@@ -1,8 +1,8 @@
 // js/entrevista-contenido.js — Banco de preguntas de «Prepárate para tu Entrevista».
 //
 // Las pantallas NUNCA leen este archivo directamente: piden el banco con obtenerBanco().
-// Hoy los datos vienen de aquí (3 preguntas provisionales con la forma FINAL de la ficha).
-// Cuando el banco pase a Supabase (tabla entrevista_preguntas) solo cambia obtenerBanco(); las pantallas no se tocan.
+// obtenerBanco() lee las preguntas publicadas de Supabase (tabla entrevista_preguntas). Las 15 fichas generales de este archivo
+// son la copia local: se usan solo si Supabase no responde, viene vacío o una ficha llega mal formada. Categorías y estructuras viven aquí.
 //
 // Forma de una pregunta (las columnas filtrables van arriba; lo narrativo va en `ficha`, que será el jsonb de Supabase):
 //   id, tipo ('general' | 'tecnica'), categoria, pregunta, variantes[], competencias[], contexto, orden, estado
@@ -11,6 +11,8 @@
 //
 // Reglas de contenido: ningún ejemplo es una respuesta para copiar (son ficticios, de carreras distintas y rotan),
 // nada se escribe como si lo hubiera dicho el estudiante y «Cuéntame sobre ti» va sin signos de pregunta (es una indicación).
+
+import { supabase } from './auth-siga.js?v=9';
 
 export const MAX_IDEAS = 4;
 
@@ -766,9 +768,45 @@ const PREGUNTAS = [
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 
-// ÚNICA puerta de entrada al banco. Hoy lee este archivo; después leerá Supabase y devolverá la misma forma.
-export async function obtenerBanco() {
+// Copia local: las 15 fichas generales de este archivo. Es la red de seguridad si Supabase no responde o devuelve algo roto.
+function bancoLocal() {
     return { categorias: copia(CATEGORIAS), estructuras: copia(ESTRUCTURAS), preguntas: copia(PREGUNTAS).sort((a, b) => a.orden - b.orden) };
+}
+
+const COLUMNAS = 'id,tipo,categoria,campo,paquete,pregunta,modalidad,contexto,competencias,variantes,orden,estado,ficha';
+
+// Lee las preguntas publicadas de Supabase y las deja con la misma forma que las locales.
+export async function bancoDesdeSupabase(cliente) {
+    const { data, error } = await cliente.from('entrevista_preguntas').select(COLUMNAS)
+        .eq('estado', 'publicada').order('orden', { ascending: true }).order('id', { ascending: true });
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('banco vacío');
+    const preguntas = data.map(({ campo, paquete, modalidad, ...p }) => ({
+        ...p,
+        ...(campo ? { campo } : {}), ...(paquete ? { paquete } : {}), ...(modalidad ? { modalidad } : {}),
+    }));
+    return { categorias: copia(CATEGORIAS), estructuras: copia(ESTRUCTURAS), preguntas };
+}
+
+// ÚNICA puerta de entrada al banco. Supabase primero; si falla, está vacío o una ficha llega mal formada, se usa la copia local.
+// Una ficha rota no tumba a las demás: se cambia por su copia local (si existe) o se omite, y se avisa en la consola.
+export async function obtenerBanco({ cliente = supabase } = {}) {
+    const local = bancoLocal();
+    let remoto;
+    try { remoto = await bancoDesdeSupabase(cliente); }
+    catch (e) { console.warn('Entrevista: se usa la copia local (Supabase no respondió)', e); return local; }
+
+    const preguntas = [];
+    for (const p of remoto.preguntas) {
+        const problemas = validarBanco({ categorias: remoto.categorias, estructuras: remoto.estructuras, preguntas: [p] });
+        if (!problemas.length) { preguntas.push(p); continue; }
+        console.warn(`Entrevista: la ficha «${p.id}» de Supabase tiene problemas y no se usa`, problemas);
+        const respaldo = local.preguntas.find((x) => x.id === p.id);
+        if (respaldo) preguntas.push(respaldo);
+    }
+    if (!preguntas.length) return local;
+    preguntas.sort((a, b) => a.orden - b.orden);
+    return { categorias: remoto.categorias, estructuras: remoto.estructuras, preguntas };
 }
 
 // Revisión de coherencia del banco: devuelve una lista de problemas (vacía = todo en orden).
