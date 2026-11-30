@@ -2,11 +2,27 @@
    Prefijo am- para no chocar con nada. Archivo NUEVO.
    La barra de pestañas de siempre (.admin-tabs) se oculta aquí: sigue en la página y el menú la controla por detrás. */
 
+/* ── Más amplitud: el Admin deja de estar limitado a 1160 px y centrado (como en Intranotas, usa todo el ancho) ── */
+body.am-ancho .dash-hero {
+    padding: 44px 40px 4px;
+}
+
+body.am-ancho .dash-hero .dash-wrap {
+    max-width: none;
+    margin: 0;
+}
+
+body.am-ancho .dash-detalle.admin-ancho {
+    max-width: none;
+    margin: 0;
+    padding: 20px 40px 100px;
+}
+
 /* ── Disposición: menú a la izquierda, panel a la derecha ── */
 #contenidoAdmin.am-activo {
     display: grid !important;
-    grid-template-columns: 250px minmax(0, 1fr);
-    column-gap: 24px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 40px;
     align-items: start;
 }
 
@@ -17,9 +33,13 @@
 #contenidoAdmin.am-activo > .am-menu {
     grid-column: 1;
     grid-row: 1 / span 80;
+    align-self: start;
+}
+
+/* Solo se queda fijo al bajar si cabe entero en la pantalla (lo decide admin-menu.js); si no, se desplaza con la página y nunca se corta. */
+#contenidoAdmin.am-activo > .am-menu.am-pegajoso {
     position: sticky;
     top: 96px;
-    align-self: start;
 }
 
 #contenidoAdmin.am-activo > :not(.am-menu):not(.admin-tabs) {
@@ -31,12 +51,10 @@
 .am-menu {
     background: linear-gradient(120deg, #FEFDFA 0%, #FAF6EA 50%, #FEFDFA 100%);
     border: 1.5px solid #E6DAB9;
-    border-radius: 16px;
-    padding: 12px;
+    border-radius: 18px;
+    padding: 18px 16px 20px;
     color: #2A2420;
     font-family: inherit;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
 }
 
 .am-movil {
@@ -49,9 +67,9 @@
     gap: 6px;
     background: #fff;
     border: 1.5px solid #D9C9A3;
-    border-radius: 10px;
-    padding: 0 8px 0 4px;
-    margin-bottom: 10px;
+    border-radius: 12px;
+    padding: 2px 10px 2px 6px;
+    margin-bottom: 16px;
 }
 
 .am-buscar:focus-within {
@@ -82,7 +100,7 @@
 
 /* ── Grupos y tarjetas ── */
 .am-grupo {
-    margin-top: 8px;
+    margin-top: 18px;
 }
 
 .am-gh {
@@ -92,9 +110,9 @@
     width: 100%;
     background: none;
     border: none;
-    padding: 6px 4px 4px;
+    padding: 4px 6px 6px;
     font: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #2A2420;
     cursor: pointer;
@@ -123,13 +141,13 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    margin: 4px 0 0;
-    padding: 8px 10px;
+    margin: 8px 0 0;
+    padding: 11px 14px;
     background: #fff;
     border: 1.5px solid var(--c);
-    border-radius: 10px;
+    border-radius: 12px;
     font: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     line-height: 1.25;
     color: #2A2420;
@@ -200,7 +218,8 @@
 .am-cards {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
+    max-width: 920px;
 }
 
 .am-card {
@@ -209,10 +228,10 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    padding: 14px 16px;
+    padding: 18px 20px;
     background: #fff;
     border: 1.5px solid var(--c);
-    border-radius: 12px;
+    border-radius: 14px;
     font: inherit;
     color: #2A2420;
     text-align: left;
@@ -262,6 +281,14 @@
 
 /* ── Celular y pantallas angostas: el menú pasa arriba y se despliega con un botón ── */
 @media (max-width: 860px) {
+    body.am-ancho .dash-hero {
+        padding: 36px 20px 4px;
+    }
+
+    body.am-ancho .dash-detalle.admin-ancho {
+        padding: 16px 20px 80px;
+    }
+
     #contenidoAdmin.am-activo {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 16px;
@@ -270,9 +297,7 @@
     #contenidoAdmin.am-activo > .am-menu {
         grid-column: 1;
         grid-row: auto;
-        position: static;
-        max-height: none;
-        overflow: visible;
+        position: static !important;
     }
 
     #contenidoAdmin.am-activo > :not(.am-menu):not(.admin-tabs) {

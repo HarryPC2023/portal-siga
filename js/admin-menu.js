@@ -84,6 +84,7 @@ export function iniciarMenuAdmin() {
         </div>`;
     contenedor.insertBefore(menu, contenedor.firstChild);
     contenedor.classList.add('am-activo');
+    document.body.classList.add('am-ancho');   // quita el límite de 1160 px del encabezado y del contenido (ver css)
 
     const panel = document.createElement('div');
     panel.id = 'panelPendientes';
@@ -148,10 +149,17 @@ export function iniciarMenuAdmin() {
             </button>`).join('');
     }
 
+    // El menú se queda fijo al bajar solo si cabe entero en la pantalla; si no, se desplaza con la página y nunca se corta.
+    function ajustarPegajoso() {
+        menu.classList.toggle('am-pegajoso', menu.offsetHeight + 110 <= window.innerHeight);
+    }
+    window.addEventListener('resize', ajustarPegajoso);
+
     function refrescar() {
         leer();
         pintarLista();
         if (enPendientes) pintarPendientes();
+        ajustarPegajoso();
     }
 
     // ── Acciones ──
