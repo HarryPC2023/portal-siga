@@ -1,14 +1,15 @@
-// js/entrevista-aprende.js — «Aprende a responder»: biblioteca de preguntas y ficha de cada una.
+// js/entrevista-aprende.js — «Aprende a responder»: una sola pantalla con lista de preguntas (izquierda) y ficha en pestañas (derecha).
 //
-// El contenido llega SOLO por obtenerBanco() (hoy desde JS, luego desde Supabase). Lo que escribe el alumno (sus ideas clave)
-// se guarda como texto en SigaEstado vía entrevista-estado.js. No hay IA ni se inventa experiencia: los ejemplos son ficticios y orientativos.
+// Cambiar de pregunta NO cambia de pantalla ni llena el historial: se usa history.replaceState, así «atrás» te saca de la sección.
+// El contenido llega SOLO por obtenerBanco() (hoy JS, luego Supabase). Lo que escribe el alumno (ideas clave) va como texto a SigaEstado.
+// No hay IA ni se inventa experiencia: los ejemplos son ficticios y orientativos.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
 import { obtenerBanco, validarBanco } from './entrevista-contenido.js?v=1';
 import { crearEntrevistaEstado, MAX_IDEAS, MAX_TITULO, MAX_DETALLE } from './entrevista-estado.js?v=1';
 
-const PAGINA = 6;
 const LS_OCULTAR = 'siga_entrevista_ocultar_ideas';
+const PESTANAS = ['Entender', 'Mis ideas', 'Practicar'];
 const $ = (s) => document.querySelector(s);
 
 function el(tag, props = {}, ...hijos) {
@@ -24,185 +25,223 @@ function el(tag, props = {}, ...hijos) {
     return n;
 }
 
-const ui = { banco: null, datos: null, filtro: null, pagina: 1 };
-let ejemploIdx = 0;
+// sel = id de la pregunta abierta; abiertas = categorías desplegadas; borradores = ideas escritas sin guardar (por pregunta)
+const ui = { banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
 
 function leerOcultar() { try { return localStorage.getItem(LS_OCULTAR) === '1'; } catch { return false; } }
 function guardarOcultar(v) { try { localStorage.setItem(LS_OCULTAR, v ? '1' : '0'); } catch { /* sin almacenamiento: queda solo en pantalla */ } }
+const categoria = (id) => ui.banco.categorias.find((c) => c.id === id) || { nombre: '', color: '#7A1CFF' };
+const pregunta = (id) => ui.banco.preguntas.find((p) => p.id === id);
+const norm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-function avisar(texto) {
-    const a = $('#eaAviso');
-    a.textContent = texto; a.hidden = false;
+function avisar(texto) { const a = $('#eaAviso'); a.textContent = texto; a.hidden = false; }
+
+// ───────── lista izquierda ─────────
+function preguntasVisibles() {
+    const q = norm(ui.q.trim());
+    return ui.banco.preguntas.filter((p) => !q || norm(p.pregunta + ' ' + p.variantes.join(' ')).includes(q));
 }
 
-function categoria(id) { return ui.banco.categorias.find((c) => c.id === id); }
-
-// ───────── biblioteca ─────────
-function pintarChips() {
-    const mk = (id, nombre, color) => {
-        const b = el('button', { type: 'button', class: 'ea-chip', style: `--c:${color}`, 'aria-pressed': String(ui.filtro === id), text: nombre });
-        b.addEventListener('click', () => { ui.filtro = id; ui.pagina = 1; pintarChips(); pintarBiblioteca(); });
-        return b;
-    };
-    $('#eaChips').replaceChildren(mk(null, 'Todas', '#7A1CFF'), ...ui.banco.categorias.map((c) => mk(c.id, c.nombre, c.color)));
-}
-
-function pintarPaginador(total) {
-    const nav = $('#eaPag');
-    const paginas = Math.ceil(total / PAGINA);
-    nav.hidden = paginas <= 1;
-    if (nav.hidden) { nav.replaceChildren(); return; }
-    const desde = (ui.pagina - 1) * PAGINA + 1, hasta = Math.min(total, ui.pagina * PAGINA);
-    const b = (texto, p, { actual = false, apagado = false, etiqueta } = {}) => {
-        const x = el('button', { type: 'button', 'aria-label': etiqueta || `Página ${p}`, text: texto });
-        if (actual) x.setAttribute('aria-current', 'page');
-        if (apagado) x.disabled = true; else x.addEventListener('click', () => { ui.pagina = p; pintarBiblioteca(); $('#eaChips').scrollIntoView({ block: 'start' }); });
-        return x;
-    };
-    const nums = [];
-    for (let p = 1; p <= paginas; p += 1) nums.push(b(String(p), p, { actual: p === ui.pagina }));
-    nav.replaceChildren(
-        el('p', { text: `Mostrando ${desde === hasta ? desde : `${desde}–${hasta}`} de ${total} · Página ${ui.pagina} de ${paginas}` }),
-        el('div', {}, b('‹ Anterior', ui.pagina - 1, { apagado: ui.pagina === 1, etiqueta: 'Página anterior' }), ...nums,
-            b('Siguiente ›', ui.pagina + 1, { apagado: ui.pagina === paginas, etiqueta: 'Página siguiente' })));
-}
-
-function pintarBiblioteca() {
+function pintarLista() {
     const res = ui.datos.resumen();
-    const lista = ui.banco.preguntas.filter((p) => !ui.filtro || p.categoria === ui.filtro);
-    ui.pagina = Math.min(ui.pagina, Math.max(1, Math.ceil(lista.length / PAGINA)));
-    const visibles = lista.slice((ui.pagina - 1) * PAGINA, ui.pagina * PAGINA);
-    const tarjetas = visibles.map((p) => {
-        const c = categoria(p.categoria) || { nombre: '', color: '#7A1CFF' };
-        const n = res.get(p.id) || 0;
-        const card = el('button', { type: 'button', class: 'ea-card', style: `--c:${c.color}` },
-            el('span', { class: 'ea-card-cat', text: c.nombre }),
-            el('h3', { text: p.pregunta }),
-            el('span', { class: `ea-estado${n ? ' ea-estado-ok' : ''}`, text: n ? `Ideas clave guardadas (${n})` : 'Sin empezar' }));
-        card.addEventListener('click', () => { location.hash = p.id; });
-        return card;
-    });
-    $('#eaGrid').replaceChildren(...(tarjetas.length ? tarjetas : [el('p', { text: 'Todavía no hay preguntas en esta categoría.' })]));
-    pintarPaginador(lista.length);
+    const vis = preguntasVisibles();
+    const buscando = !!ui.q.trim();
+    const buscador = el('input', { type: 'search', class: 'ea-buscar', placeholder: 'Buscar pregunta', 'aria-label': 'Buscar pregunta', value: ui.q });
+    buscador.addEventListener('input', () => { ui.q = buscador.value; pintarLista(); const b = $('.ea-buscar'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); });
+    const grupos = ui.banco.categorias.map((c) => {
+        const qs = vis.filter((p) => p.categoria === c.id);
+        const total = ui.banco.preguntas.filter((p) => p.categoria === c.id).length;
+        if (buscando && !qs.length) return null;
+        const abierta = buscando || ui.abiertas.has(c.id);
+        const cab = el('button', { type: 'button', class: 'ea-cat-cab', style: `--c:${c.color}`, 'aria-expanded': String(abierta), disabled: !total },
+            el('span', {}, el('i', { class: 'ea-flecha', text: abierta ? '▾' : '▸' }), c.nombre), el('span', { class: 'ea-cant', text: total ? String(total) : 'pronto' }));
+        cab.addEventListener('click', () => { if (ui.abiertas.has(c.id)) ui.abiertas.delete(c.id); else ui.abiertas.add(c.id); pintarLista(); });
+        const items = abierta ? qs.map((p) => {
+            const b = el('button', { type: 'button', class: `ea-q${p.id === ui.sel ? ' ea-q-sel' : ''}`, style: `--c:${c.color}`, 'aria-current': p.id === ui.sel ? 'true' : null },
+                el('span', { class: `ea-punto${res.get(p.id) ? ' ea-punto-ok' : ''}`, 'aria-hidden': 'true' }),
+                el('span', { text: p.pregunta }),
+                el('span', { class: 'ea-sr', text: res.get(p.id) ? ' (con ideas guardadas)' : ' (sin empezar)' }));
+            b.addEventListener('click', () => abrir(p.id));
+            return b;
+        }) : [];
+        return el('div', { class: 'ea-cat' }, cab, ...items);
+    }).filter(Boolean);
+    $('#eaLista').replaceChildren(buscador, ...(grupos.length ? grupos : [el('p', { class: 'ea-vacio', text: 'No hay preguntas con ese texto.' })]));
+    const p = ui.sel && pregunta(ui.sel);
+    $('#eaToggle').textContent = (p ? 'Pregunta: ' + p.pregunta : 'Elegir pregunta') + (ui.listaAbierta ? '  ▴' : '  ▾');
 }
 
-// ───────── detalle ─────────
-function paso(n, titulo, color, ...hijos) {
-    return el('section', { class: 'ea-paso', style: `--c:${color}` }, el('h2', {}, el('b', { text: String(n) }), titulo), ...hijos);
-}
-
-function pintarDetalle(p) {
-    const c = categoria(p.categoria) || { nombre: '', color: '#7A1CFF' };
+// ───────── ficha derecha ─────────
+function pintarFicha() {
+    const p = pregunta(ui.sel);
+    if (!p) { $('#eaFicha').replaceChildren(el('p', { text: 'Elige una pregunta de la lista.' })); return; }
+    const c = categoria(p.categoria);
     const f = p.ficha;
     const est = ui.banco.estructuras[f.estructura];
-    const volver = el('button', { type: 'button', class: 'ea-volver' }, '← Todas las preguntas');
-    volver.addEventListener('click', () => { location.hash = ''; });
+    const orden = ui.banco.preguntas;
+    const pos = orden.findIndex((x) => x.id === p.id);
 
-    // Ideas en edición (copia local; solo se guarda con «Guardar»).
-    let ideas = ui.datos.leerIdeas(p.id);
-    let guardadas = ideas.length;
+    const tabs = el('div', { class: 'ea-tabs', role: 'tablist', 'aria-label': 'Secciones de la pregunta' }, PESTANAS.map((t) => {
+        const b = el('button', { type: 'button', role: 'tab', class: `ea-tab${ui.tab === t ? ' ea-tab-on' : ''}`, 'aria-selected': String(ui.tab === t), text: t });
+        b.addEventListener('click', () => { ui.tab = t; pintarFicha(); });
+        return b;
+    }));
+
+    let cuerpo;
+    if (ui.tab === 'Entender') cuerpo = cuerpoEntender(p, c, f, est);
+    else if (ui.tab === 'Mis ideas') cuerpo = cuerpoIdeas(p, c, f);
+    else cuerpo = cuerpoPracticar(p, c, f);
+
+    const ant = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: '‹ Anterior', disabled: pos === 0 });
+    const sig = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Siguiente ›', disabled: pos === orden.length - 1 });
+    ant.addEventListener('click', () => abrir(orden[pos - 1].id));
+    sig.addEventListener('click', () => abrir(orden[pos + 1].id));
+
+    $('#eaFicha').style.setProperty('--c', c.color);
+    $('#eaFicha').replaceChildren(
+        el('span', { class: 'ea-pildora', style: `color:${c.color};border-color:${c.color}`, text: c.nombre.toUpperCase() }),
+        el('h2', { class: 'ea-titulo', text: p.pregunta }),
+        p.variantes.length ? el('p', { class: 'ea-vars', text: 'También pueden preguntarlo así: ' + p.variantes.join(' · ') }) : null,
+        tabs, cuerpo,
+        el('div', { class: 'ea-nav' }, ant, el('span', { class: 'ea-pos', text: `${pos + 1} de ${orden.length}` }), sig));
+}
+
+const caja = (titulo, ...hijos) => el('section', { class: 'ea-caja' }, el('h3', { text: titulo }), ...hijos);
+
+function cuerpoEntender(p, c, f, est) {
+    const verHistoria = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver historia' });
+    const avisoHist = el('p', { class: 'ea-msg', role: 'status' });
+    verHistoria.addEventListener('click', () => { avisoHist.textContent = '«Mis historias» se está construyendo y estará lista pronto.'; });
+    return el('div', {},
+        caja('¿Qué busca quien entrevista?', el('p', { text: f.intencion })),
+        caja('Tu información',
+            el('p', { text: 'Antes de armar tu respuesta, piensa qué datos reales tuyos podrías usar:' }),
+            el('ul', {}, f.informacion.map((i) => el('li', { text: i }))),
+            el('p', { class: 'ea-nota', text: 'Si ya tienes una historia que encaja, puedes revisarla. Es solo una sugerencia: no se agrega sola a tus ideas.' }),
+            el('div', { class: 'ea-fila' }, verHistoria, avisoHist)),
+        caja('Orientación: ' + est.nombre,
+            el('ol', {}, est.pasos.map((s) => el('li', { text: s }))),
+            el('p', { class: 'ea-sub', text: 'Preguntas para pensar' }),
+            el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))));
+}
+
+function cuerpoIdeas(p, c, f) {
+    const guardadas = ui.datos.leerIdeas(p.id);
+    let ideas = ui.borradores.get(p.id) || guardadas.map((i) => ({ ...i }));
     const campos = el('div');
     const msg = el('span', { class: 'ea-msg', role: 'status' });
-    const btnMas = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: '+ Agregar idea' });
     const contEjemplo = el('div');
+    const btnMas = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: '+ Agregar idea' });
 
-    function sincronizarIdeasDesdeCampos() {
-        ideas = [...campos.querySelectorAll('.ea-idea')].map((d) => ({ t: d.querySelector('input').value, d: d.querySelector('textarea').value }));
-    }
+    const leerCampos = () => { ideas = [...campos.querySelectorAll('.ea-idea')].map((d) => ({ t: d.querySelector('input').value, d: d.querySelector('textarea').value })); ui.borradores.set(p.id, ideas); };
     function pintarCampos() {
         const total = Math.max(ideas.length, Math.min(f.ideasGuia.length, MAX_IDEAS), 1);
         while (ideas.length < total) ideas.push({ t: '', d: '' });
         campos.replaceChildren(...ideas.map((i, k) => {
             const guia = f.ideasGuia[k] ? f.ideasGuia[k].pregunta : 'Otra idea que quieras recordar';
-            const idIn = `ea-t-${k}`;
-            const inp = el('input', { id: idIn, type: 'text', maxlength: MAX_TITULO, placeholder: 'Idea breve (no un párrafo)' });
+            const inp = el('input', { id: `ea-t-${k}`, type: 'text', maxlength: MAX_TITULO, placeholder: 'Idea breve (no un párrafo)' });
             inp.value = i.t;
             const ta = el('textarea', { maxlength: MAX_DETALLE, 'aria-label': `Detalle opcional de la idea ${k + 1}`, placeholder: 'Detalle opcional' });
             ta.value = i.d;
-            return el('div', { class: 'ea-idea' }, el('label', { for: idIn, text: guia }), inp, ta);
+            [inp, ta].forEach((x) => x.addEventListener('input', () => { leerCampos(); msg.textContent = 'Sin guardar.'; }));
+            return el('div', { class: 'ea-idea' }, el('label', { for: `ea-t-${k}`, text: guia }), inp, ta);
         }));
         btnMas.hidden = ideas.length >= MAX_IDEAS;
     }
-    btnMas.addEventListener('click', () => { sincronizarIdeasDesdeCampos(); if (ideas.length < MAX_IDEAS) ideas.push({ t: '', d: '' }); pintarCampos(); });
+    btnMas.addEventListener('click', () => { leerCampos(); if (ideas.length < MAX_IDEAS) ideas.push({ t: '', d: '' }); pintarCampos(); });
 
     function pintarEjemplo() {
-        if (!guardadas) {
+        if (!ui.datos.leerIdeas(p.id).length) {
             contEjemplo.replaceChildren(el('div', { class: 'ea-bloqueo', text: 'Guarda al menos una idea clave y se desbloquea un ejemplo orientativo. Así lo usas para comparar, no para copiar.' }));
             return;
         }
-        const e = f.ejemplos[ejemploIdx % f.ejemplos.length];
-        const otro = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver otro ejemplo' });
-        otro.hidden = f.ejemplos.length < 2;
-        otro.addEventListener('click', () => { ejemploIdx += 1; pintarEjemplo(); });
+        const e = f.ejemplos[ui.ejemplo % f.ejemplos.length];
+        const otro = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver otro ejemplo', hidden: f.ejemplos.length < 2 });
+        otro.addEventListener('click', () => { ui.ejemplo += 1; pintarEjemplo(); });
         contEjemplo.replaceChildren(
             el('p', { class: 'ea-nota', text: 'Ejemplo ficticio de otra carrera. Sirve para ver la forma, no el contenido: tu respuesta debe salir de tu experiencia real.' }),
-            el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })),
-            otro);
+            el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })), otro);
     }
 
-    const btnGuardar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Guardar' });
-    btnGuardar.addEventListener('click', () => {
-        sincronizarIdeasDesdeCampos();
+    const guardar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Guardar' });
+    guardar.addEventListener('click', () => {
+        leerCampos();
         const r = ui.datos.guardarIdeas(p.id, ideas);
         if (!r.ok) { msg.textContent = 'No se pudo guardar. Inténtalo de nuevo.'; return; }
-        ideas = r.ideas; guardadas = r.ideas.length;
-        pintarCampos(); pintarEjemplo();
-        msg.textContent = guardadas ? 'Guardado.' : 'No hay ideas con contenido: la pregunta vuelve a «Sin empezar».';
+        ideas = r.ideas; ui.borradores.delete(p.id);
+        pintarCampos(); pintarEjemplo(); pintarLista();
+        msg.textContent = r.ideas.length ? 'Guardado.' : 'No hay ideas con contenido: la pregunta vuelve a «Sin empezar».';
     });
 
     const ocultar = el('input', { type: 'checkbox', id: 'eaOcultar' });
     ocultar.checked = leerOcultar();
     ocultar.addEventListener('change', () => guardarOcultar(ocultar.checked));
 
-    const aviso = el('p', { class: 'ea-msg', role: 'status' });
-    const btnPracticar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Practicar esta pregunta' });
-    const btnSesion = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Añadir a una sesión' });
-    [btnPracticar, btnSesion].forEach((b) => b.addEventListener('click', () => { aviso.textContent = '«' + b.textContent + '» se está construyendo y estará lista pronto.'; }));
-    const reprev = el('div', { hidden: true }, el('ul', {}, f.repreguntas.map((r) => el('li', { text: r }))));
-    const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible' });
-    btnRep.addEventListener('click', () => { reprev.hidden = !reprev.hidden; });
-
-    const verHistoria = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver historia' });
-    const avisoHist = el('p', { class: 'ea-msg', role: 'status' });
-    verHistoria.addEventListener('click', () => { avisoHist.textContent = '«Mis historias» se está construyendo y estará lista pronto.'; });
-
     pintarCampos(); pintarEjemplo();
-
-    $('#eaDetalle').replaceChildren(
-        volver,
-        el('div', { class: 'ea-det-cab' },
-            el('span', { class: 'ea-pildora', style: `color:${c.color};border-color:${c.color}`, text: c.nombre.toUpperCase() }),
-            el('h1', { text: p.pregunta }),
-            p.variantes.length ? el('p', { class: 'ea-vars', text: 'También pueden preguntarlo así: ' + p.variantes.join(' · ') }) : null),
-        paso(1, '¿Qué busca quien entrevista?', c.color, el('p', { text: f.intencion })),
-        paso(2, 'Tu información', c.color,
-            el('p', { text: 'Antes de armar tu respuesta, piensa qué datos reales tuyos podrías usar:' }),
-            el('ul', {}, f.informacion.map((i) => el('li', { text: i }))),
-            el('p', { class: 'ea-nota', text: 'Si ya tienes una historia que encaja, puedes revisarla. Es solo una sugerencia: no se agrega sola a tus ideas.' }),
-            el('div', { class: 'ea-fila' }, verHistoria, avisoHist)),
-        paso(3, 'Orientación', c.color,
-            el('p', { class: 'ea-sub', text: 'Estructura sugerida: ' + est.nombre }),
-            el('ol', {}, est.pasos.map((s) => el('li', { text: s }))),
-            el('p', { class: 'ea-sub', text: 'Preguntas para pensar' }),
-            el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))),
-        paso(4, 'Mis ideas clave', c.color,
+    return el('div', {},
+        caja('Mis ideas clave',
             el('p', { text: `Anota hasta ${MAX_IDEAS} ideas breves. No escribas la respuesta completa: son recordatorios para hablar con naturalidad.` }),
-            campos,
-            el('div', { class: 'ea-fila' }, btnMas, btnGuardar, msg),
+            campos, el('div', { class: 'ea-fila' }, btnMas, guardar, msg),
             el('div', { class: 'ea-fila ea-ocultas' }, ocultar, el('label', { for: 'eaOcultar', text: 'Ocultar mis ideas al practicar' }))),
-        paso(5, 'Ejemplo orientativo', c.color, contEjemplo),
-        paso(6, 'Practicar', c.color,
-            el('div', { class: 'ea-fila' }, btnPracticar, btnSesion, btnRep), aviso, reprev));
+        caja('Ejemplo orientativo', contEjemplo));
 }
 
-// ───────── navegación (el hash es el id de la pregunta: sirve el botón «atrás») ─────────
-function mostrar() {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ''));
-    const p = id && ui.banco.preguntas.find((x) => x.id === id);
-    $('#eaBiblioteca').hidden = !!p;
-    $('#eaDetalle').hidden = !p;
-    if (p) { ejemploIdx = 0; pintarDetalle(p); } else pintarBiblioteca();
-    window.scrollTo({ top: 0 });
+function cuerpoPracticar(p, c, f) {
+    const aviso = el('p', { class: 'ea-msg', role: 'status' });
+    const practicar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Practicar esta pregunta' });
+    const sesion = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Añadir a una sesión' });
+    [practicar, sesion].forEach((b) => b.addEventListener('click', () => { aviso.textContent = '«' + b.textContent + '» se está construyendo y estará lista pronto.'; }));
+    const rep = el('div', { hidden: true }, el('p', { class: 'ea-sub', text: 'Una repregunta posible:' }), el('ul', {}, f.repreguntas.map((r) => el('li', { text: r }))));
+    const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible' });
+    btnRep.addEventListener('click', () => { rep.hidden = !rep.hidden; });
+    return caja('Practicar', el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep);
+}
+
+// ───────── repaso: todas las ideas en una vista ─────────
+function pintarRepaso() {
+    const imprimir = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: '--c:#7A1CFF', text: 'Imprimir hoja de repaso' });
+    imprimir.addEventListener('click', () => window.print());
+    const bloques = ui.banco.categorias.map((c) => {
+        const qs = ui.banco.preguntas.filter((p) => p.categoria === c.id);
+        if (!qs.length) return null;
+        return el('section', { class: 'ea-rep-cat', style: `--c:${c.color}` }, el('h3', { text: c.nombre }),
+            qs.map((p) => {
+                const ideas = ui.datos.leerIdeas(p.id);
+                const ir = el('button', { type: 'button', class: 'ea-rep-q', text: p.pregunta });
+                ir.addEventListener('click', () => { cambiarVista('preguntas'); abrir(p.id, 'Mis ideas'); });
+                return el('div', { class: 'ea-rep-item' }, ir,
+                    ideas.length ? el('ul', {}, ideas.map((i) => el('li', {}, el('b', { text: i.t }), i.d ? ' — ' + i.d : ''))) : el('p', { class: 'ea-rep-vacio', text: 'Sin ideas guardadas todavía.' }));
+            }));
+    }).filter(Boolean);
+    $('#eaRepaso').replaceChildren(
+        el('p', { class: 'ea-intro', text: 'Tu hoja de repaso: todas las preguntas con las ideas que guardaste, en un solo lugar. Toca una pregunta para editarla.' }),
+        el('div', { class: 'ea-fila' }, imprimir), ...bloques);
+}
+
+// ───────── navegación ─────────
+function cambiarVista(v) {
+    ui.vista = v;
+    $('#eaApp').hidden = v !== 'preguntas';
+    $('#eaRepaso').hidden = v !== 'repaso';
+    document.querySelectorAll('[data-vista]').forEach((b) => {
+        const on = b.dataset.vista === v;
+        b.classList.toggle('ea-acceso-activo', on); b.setAttribute('aria-pressed', String(on));
+    });
+    if (v === 'repaso') pintarRepaso();
+}
+
+// Cambiar de pregunta: no cambia de pantalla y no añade historial (replaceState).
+let primera = true;
+function abrir(id, tab) {
+    const p = pregunta(id);
+    if (!p) return;
+    ui.sel = id; ui.tab = tab || 'Entender'; ui.ejemplo = 0; ui.listaAbierta = false;
+    ui.abiertas.add(p.categoria);
+    $('#eaApp').classList.remove('ea-lista-abierta');
+    history.replaceState(null, '', '#' + id);
+    pintarLista(); pintarFicha();
+    if (!primera && window.matchMedia && window.matchMedia('(max-width: 860px)').matches) $('#eaToggle').scrollIntoView({ block: 'start' });
+    primera = false;
 }
 
 async function iniciar() {
@@ -212,11 +251,19 @@ async function iniciar() {
     const problemas = validarBanco(ui.banco);
     if (problemas.length) console.warn('Banco de entrevista con problemas:', problemas);
     ui.datos = crearEntrevistaEstado(SigaEstado);
-    ui.datos.alCambiar(() => { if (!$('#eaBiblioteca').hidden) pintarBiblioteca(); });
+    ui.datos.alCambiar(() => { pintarLista(); if (ui.vista === 'repaso') pintarRepaso(); });
     document.querySelectorAll('[data-pronto]').forEach((b) => b.addEventListener('click', () => avisar('«' + b.dataset.pronto + '» se está construyendo y estará lista pronto.')));
-    pintarChips();
-    window.addEventListener('hashchange', mostrar);
-    mostrar();
+    document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => cambiarVista(b.dataset.vista)));
+    $('#eaToggle').addEventListener('click', () => {
+        ui.listaAbierta = !ui.listaAbierta;
+        $('#eaApp').classList.toggle('ea-lista-abierta', ui.listaAbierta);
+        $('#eaToggle').setAttribute('aria-expanded', String(ui.listaAbierta));
+        pintarLista();
+    });
+    window.addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (pregunta(id) && id !== ui.sel) abrir(id); });
+    ui.banco.categorias.forEach((c) => { if (ui.banco.preguntas.some((p) => p.categoria === c.id)) ui.abiertas.add(c.id); });   // al entrar se ve todo el banco; la persona pliega lo que no quiera
+    const inicial = decodeURIComponent(location.hash.slice(1));
+    abrir(pregunta(inicial) ? inicial : ui.banco.preguntas[0].id);
 }
 
 iniciar();
