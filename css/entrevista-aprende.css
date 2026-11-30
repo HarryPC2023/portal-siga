@@ -1,0 +1,64 @@
+/* css/entrevista-aprende.css — «Aprende a responder» (entrevista-aprende.html). Prefijo ea-. Ningún texto en gris: tinta #1E2530, cuerpo #2F3A4D. */
+.ea { --tinta: #1E2530; --cuerpo: #2F3A4D; --azul: #2F63D6; --vio: #7A1CFF; --nar: #D97800; --ver: #0B7A5A; --rojo: #C0262D;
+      max-width: 1100px; margin: 0 auto; padding: 38px 28px 90px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
+.ea[hidden], .ea [hidden] { display: none !important; }
+.ea *, .ea *::before, .ea *::after { box-sizing: border-box; }
+.ea a { text-decoration: none; }
+.ea-volver { display: inline-block; font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--azul); margin-bottom: 8px; background: none; border: 0; cursor: pointer; padding: 0; }
+.ea-volver:hover { text-decoration: underline; }
+.ea-pildora { display: inline-block; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .12em; color: var(--vio); border: 2px solid var(--vio); border-radius: 999px; padding: 4px 12px; background: #fff; }
+.ea-h1 { margin: 12px 0 8px; font: 400 clamp(28px, 4vw, 40px)/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
+.ea-intro { margin: 0 0 20px; font-size: 16px; line-height: 1.55; max-width: 720px; }
+.ea-accesos { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.ea-acceso { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--vio); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.ea-acceso i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 4px; }
+.ea-acceso-activo { background: var(--vio); color: #fff; }
+.ea-aviso { margin: 10px 0 0; padding: 11px 15px; border-radius: 10px; border: 2px solid #F97316; background: #fff; font-size: 15px; color: var(--tinta); }
+.ea-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.ea-chip { font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c, var(--vio)); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.ea-chip[aria-pressed="true"] { background: var(--c, var(--vio)); color: #fff; }
+.ea-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ea-card { text-align: left; font: inherit; color: var(--cuerpo); background: #fff; border: 2px solid var(--c); border-radius: 16px; padding: 18px 20px; cursor: pointer;
+           box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent), 0 0 16px color-mix(in srgb, var(--c) 40%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.ea-card:hover { transform: translateY(-2px); }
+.ea-card:focus-visible, .ea-btn:focus-visible, .ea-chip:focus-visible, .ea-acceso:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+.ea-card-cat { font: 700 12px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.ea-card-cat::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.ea-card h3 { margin: 0; font: 400 21px/1.25 'Racing Sans One', sans-serif; color: var(--tinta); }
+.ea-estado { align-self: flex-start; font: 700 12px 'Montserrat Alternates', sans-serif; color: var(--tinta); border-radius: 999px; padding: 3px 10px; background: #EEF2FA; border: 1.5px solid var(--tinta); }
+.ea-estado-ok { background: #DDF5E9; }
+.ea-pag { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px auto 0; }
+.ea-pag p { margin: 0; font: 600 13px 'Poppins', sans-serif; color: var(--tinta); }
+.ea-pag div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ea-pag button { min-width: 34px; height: 34px; padding: 0 10px; font: 700 13px 'Montserrat Alternates', sans-serif; border: 2px solid var(--vio); background: #fff; color: var(--tinta); border-radius: 999px; cursor: pointer; }
+.ea-pag button[aria-current="page"] { background: var(--vio); color: #fff; }
+.ea-pag button:disabled { opacity: .4; cursor: default; }
+
+/* detalle */
+.ea-det-cab { margin: 10px 0 18px; }
+.ea-det-cab h1 { margin: 8px 0 6px; font: 400 clamp(26px, 3.6vw, 36px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
+.ea-vars { margin: 0; font-size: 14px; }
+.ea-paso { background: #fff; border: 2px solid var(--c); border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
+           box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent), 0 0 14px color-mix(in srgb, var(--c) 36%, transparent); }
+.ea-paso h2 { margin: 0 0 10px; font: 400 21px/1.2 'Racing Sans One', sans-serif; color: var(--tinta); display: flex; gap: 10px; align-items: center; }
+.ea-paso h2 b { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #fff; font: 700 15px 'Montserrat Alternates', sans-serif; align-items: center; justify-content: center; flex: none; }
+.ea-paso p { margin: 0 0 8px; line-height: 1.55; }
+.ea-paso ul, .ea-paso ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.6; }
+.ea-sub { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); margin: 10px 0 4px; }
+.ea-nota { font-size: 14px; border-left: 4px solid var(--c); padding-left: 10px; }
+.ea-idea { margin-bottom: 12px; }
+.ea-idea label { display: block; font: 600 14px 'Poppins', sans-serif; color: var(--tinta); margin-bottom: 4px; }
+.ea-idea input, .ea-idea textarea { width: 100%; font: 400 15px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--tinta); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; }
+.ea-idea textarea { min-height: 62px; resize: vertical; }
+.ea-idea input:focus, .ea-idea textarea:focus { outline: 3px solid #FFB000; outline-offset: 1px; }
+.ea-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.ea-btn { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c, var(--vio)); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.ea-btn-lleno { background: var(--c, var(--vio)); color: #fff; }
+.ea-btn:disabled { opacity: .45; cursor: default; }
+.ea-msg { font-size: 14px; color: var(--tinta); font-weight: 600; }
+.ea-bloqueo { border: 2px dashed var(--tinta); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--tinta); background: #fff; }
+.ea-ejemplo { border: 2px solid var(--tinta); border-radius: 12px; padding: 12px 14px; margin: 8px 0; background: #fff; }
+.ea-ejemplo b { display: block; font: 700 13px 'Montserrat Alternates', sans-serif; margin-bottom: 4px; color: var(--tinta); }
+.ea-ocultas { font-size: 14px; }
+@media (max-width: 760px) { .ea { padding: 28px 16px 80px; } .ea-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ea-card:hover { transform: none; } }

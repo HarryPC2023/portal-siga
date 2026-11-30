@@ -1,0 +1,65 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprende a responder - SIGA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Montserrat+Alternates:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  {% include tema-anti-flash.html %}
+  {% include gate-anti-flash.html %}
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tema-siga.css?v=1">
+  <link rel="stylesheet" href="css/entrevista-aprende.css?v=1">
+  <script type="module" src="js/landing.js"></script>
+  <script type="module" src="js/gate.js"></script>
+  <script type="module" src="js/entrevista-aprende.js?v=1"></script>
+  <script type="module" src="js/tema-siga.js?v=1"></script>
+  <script type="module" src="js/carnet-aviso.js"></script>
+  <link rel="icon" href="/portal-siga/icons/siga_web.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/portal-siga/icons/siga_escritorio.png">
+  <link rel="apple-touch-icon" href="/portal-siga/icons/siga_apple.png">
+  <link rel="manifest" href="/portal-siga/manifest.json">
+  <meta name="theme-color" content="#000000">
+</head>
+
+<body>
+
+  {% include nav.html activo="desarrollo" %}
+
+  <main class="ea" id="dpMain" hidden>
+    <a class="ea-volver" href="entrevista.html">← Prepárate para tu Entrevista</a>
+
+    <!-- vista 1: biblioteca -->
+    <section id="eaBiblioteca">
+      <span class="ea-pildora">APRENDE A RESPONDER</span>
+      <h1 class="ea-h1">Entiende la pregunta antes de responderla</h1>
+      <p class="ea-intro">Elige una pregunta, descubre qué busca quien entrevista y arma tus ideas clave con tu propia información. Sin respuestas para copiar.</p>
+      <div class="ea-accesos">
+        <button type="button" class="ea-acceso ea-acceso-activo" data-acceso="generales">Preguntas generales</button>
+        <button type="button" class="ea-acceso" data-pronto="Mi área profesional">Mi área profesional <i>opcional</i></button>
+        <button type="button" class="ea-acceso" data-pronto="Mis historias">Mis historias</button>
+      </div>
+      <p class="ea-aviso" id="eaAviso" role="status" hidden></p>
+      <div class="ea-chips" id="eaChips" aria-label="Filtrar por categoría"></div>
+      <div class="ea-grid" id="eaGrid"></div>
+      <nav class="ea-pag" id="eaPag" aria-label="Páginas" hidden></nav>
+    </section>
+
+    <!-- vista 2: detalle -->
+    <section id="eaDetalle" hidden></section>
+  </main>
+
+  <a href="#" class="volver-arriba" id="volverArriba" aria-label="Volver arriba">↑</a>
+</body>
+
+</html>
