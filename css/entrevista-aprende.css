@@ -69,6 +69,16 @@
 .ea-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1.5px solid var(--tinta); }
 .ea-pos { font: 600 13px 'Poppins', sans-serif; color: var(--tinta); }
 
+/* autorrevisión de la rúbrica (sin notas) */
+.ea-crit { padding: 8px 0; border-top: 1.5px solid var(--tinta); }
+.ea-crit:first-of-type { border-top: 0; }
+.ea-crit-t { margin: 0 0 6px; font-weight: 600; color: var(--tinta); }
+.ea-op { font: 600 13px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--c); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.ea-op-on { background: var(--c); color: #fff; }
+.ea-op-na { border-style: dashed; border-color: var(--tinta); }
+.ea-op-na.ea-op-on { background: var(--tinta); color: #fff; }
+.ea-op:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+
 /* repaso */
 .ea-rep-cat { background: #fff; border: 1.5px solid var(--c); border-radius: 16px; padding: 14px 20px; margin: 14px 0; }
 .ea-rep-cat h3 { margin: 0 0 8px; font: 400 21px/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }

@@ -26,7 +26,8 @@ function el(tag, props = {}, ...hijos) {
 }
 
 // sel = id de la pregunta abierta; abiertas = categorías desplegadas; borradores = ideas escritas sin guardar (por pregunta)
-const ui = { banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
+const OPCIONES_REVISION = ['Lo tengo claro', 'Necesito trabajarlo', 'Quiero intentarlo de nuevo'];
+const ui = { revision: new Map(), banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
 
 function leerOcultar() { try { return localStorage.getItem(LS_OCULTAR) === '1'; } catch { return false; } }
 function guardarOcultar(v) { try { localStorage.setItem(LS_OCULTAR, v ? '1' : '0'); } catch { /* sin almacenamiento: queda solo en pantalla */ } }
@@ -121,6 +122,7 @@ function cuerpoEntender(p, c, f, est) {
             el('div', { class: 'ea-fila' }, verHistoria, avisoHist)),
         caja('Orientación: ' + est.nombre,
             el('ol', {}, est.pasos.map((s) => el('li', { text: s }))),
+            f.nota ? el('p', { class: 'ea-nota', text: f.nota }) : null,
             el('p', { class: 'ea-sub', text: 'Preguntas para pensar' }),
             el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))));
 }
@@ -194,7 +196,21 @@ function cuerpoPracticar(p, c, f) {
     const rep = el('div', { hidden: true }, el('p', { class: 'ea-sub', text: 'Una repregunta posible:' }), el('ul', {}, f.repreguntas.map((r) => el('li', { text: r }))));
     const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible' });
     btnRep.addEventListener('click', () => { rep.hidden = !rep.hidden; });
-    return caja('Practicar', el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep);
+    // Autorrevisión sin notas: cada criterio se marca con tu propia percepción. Solo vive en pantalla (no se guarda).
+    const marcas = ui.revision.get(p.id) || (ui.revision.set(p.id, {}), ui.revision.get(p.id));
+    const criterios = f.rubrica.map((texto, k) => {
+        const fila = el('div', { class: 'ea-crit', role: 'group', 'aria-label': texto }, el('p', { class: 'ea-crit-t', text: texto }));
+        const botones = OPCIONES_REVISION.map((o) => {
+            const b = el('button', { type: 'button', class: `ea-op${marcas[k] === o ? ' ea-op-on' : ''}`, style: `--c:${c.color}`, 'aria-pressed': String(marcas[k] === o), text: o });
+            b.addEventListener('click', () => { marcas[k] = marcas[k] === o ? null : o; botones.forEach((x) => { const on = x.textContent === marcas[k]; x.classList.toggle('ea-op-on', on); x.setAttribute('aria-pressed', String(on)); }); });
+            return b;
+        });
+        fila.append(el('div', { class: 'ea-fila' }, botones));
+        return fila;
+    });
+    return el('div', {},
+        caja('Practicar', el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep),
+        caja('Revisa tu práctica', el('p', { text: 'Después de practicar en voz alta, marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }), ...criterios));
 }
 
 // ───────── repaso: todas las ideas en una vista ─────────
