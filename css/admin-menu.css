@@ -1,0 +1,311 @@
+/* css/admin-menu.css — Menú lateral del Admin (champagne suavizado, tarjetas con borde fino de color).
+   Prefijo am- para no chocar con nada. Archivo NUEVO.
+   La barra de pestañas de siempre (.admin-tabs) se oculta aquí: sigue en la página y el menú la controla por detrás. */
+
+/* ── Disposición: menú a la izquierda, panel a la derecha ── */
+#contenidoAdmin.am-activo {
+    display: grid !important;
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+}
+
+#contenidoAdmin.am-activo > .admin-tabs {
+    display: none;
+}
+
+#contenidoAdmin.am-activo > .am-menu {
+    grid-column: 1;
+    grid-row: 1 / span 80;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+}
+
+#contenidoAdmin.am-activo > :not(.am-menu):not(.admin-tabs) {
+    grid-column: 2;
+    min-width: 0;
+}
+
+/* ── Menú: fondo champagne más suave que el del encabezado ── */
+.am-menu {
+    background: linear-gradient(120deg, #FEFDFA 0%, #FAF6EA 50%, #FEFDFA 100%);
+    border: 1.5px solid #E6DAB9;
+    border-radius: 16px;
+    padding: 12px;
+    color: #2A2420;
+    font-family: inherit;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+.am-movil {
+    display: none;
+}
+
+.am-buscar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid #D9C9A3;
+    border-radius: 10px;
+    padding: 0 8px 0 4px;
+    margin-bottom: 10px;
+}
+
+.am-buscar:focus-within {
+    border-color: #6600CC;
+}
+
+.am-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font: inherit;
+    font-size: 13px;
+    color: #2A2420;
+    padding: 8px 6px;
+}
+
+.am-kbd {
+    font: inherit;
+    font-size: 10px;
+    border: 1px solid #D9C9A3;
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #2A2420;
+    background: #FCF8EE;
+}
+
+/* ── Grupos y tarjetas ── */
+.am-grupo {
+    margin-top: 8px;
+}
+
+.am-gh {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 6px 4px 4px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2A2420;
+    cursor: pointer;
+    text-align: left;
+}
+
+.am-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c);
+    flex: none;
+}
+
+.am-gn {
+    flex: 1;
+}
+
+.am-ch {
+    font-size: 11px;
+    flex: none;
+}
+
+.am-it {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1.5px solid var(--c);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #2A2420;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.am-it:hover {
+    background: var(--cf);
+}
+
+.am-it.on {
+    background: var(--cf);
+    color: var(--ct);
+    box-shadow: 0 0 0 1px var(--c);
+}
+
+.am-inicio {
+    margin-top: 0;
+}
+
+.am-it:focus-visible,
+.am-gh:focus-visible,
+.am-card:focus-visible {
+    outline: 2px solid #6600CC;
+    outline-offset: 2px;
+}
+
+.am-n {
+    margin-left: auto;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #DC2626;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.am-gh .am-n {
+    margin-left: 4px;
+}
+
+.am-vacio {
+    font-size: 13px;
+    margin: 10px 4px 0;
+}
+
+/* ── Pantalla «Pendientes» ── */
+.am-titulo {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.am-sub {
+    font-size: 0.9rem;
+    margin: 0;
+    color: #2A2420;
+}
+
+.am-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.am-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1.5px solid var(--c);
+    border-radius: 12px;
+    font: inherit;
+    color: #2A2420;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.am-card:hover {
+    background: var(--cf);
+}
+
+.am-card b {
+    display: block;
+    font-size: 0.95rem;
+}
+
+.am-card span {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+.am-card-n {
+    font-size: 0.85rem;
+    color: var(--ct);
+    background: var(--cf);
+    border: 1.5px solid var(--c);
+    border-radius: 999px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+.am-ok {
+    cursor: default;
+    border-color: #137A52;
+    background: #E6F6EE;
+}
+
+.am-ok:hover {
+    background: #E6F6EE;
+}
+
+.am-ok b,
+.am-ok span {
+    color: #0E5C3E;
+}
+
+/* ── Celular y pantallas angostas: el menú pasa arriba y se despliega con un botón ── */
+@media (max-width: 860px) {
+    #contenidoAdmin.am-activo {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+    }
+
+    #contenidoAdmin.am-activo > .am-menu {
+        grid-column: 1;
+        grid-row: auto;
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+
+    #contenidoAdmin.am-activo > :not(.am-menu):not(.admin-tabs) {
+        grid-column: 1;
+    }
+
+    .am-movil {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 10px;
+        background: #fff;
+        border: 1.5px solid #D9C9A3;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2A2420;
+        cursor: pointer;
+    }
+
+    .am-caja {
+        display: none;
+        margin-top: 10px;
+    }
+
+    .am-menu.am-abierto .am-caja {
+        display: block;
+    }
+
+    .am-kbd {
+        display: none;
+    }
+}

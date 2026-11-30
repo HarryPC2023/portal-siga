@@ -10,6 +10,7 @@ import { iniciarFaqAsesorias } from './admin-faq.js?v=1';
 import { iniciarBandejaPreguntas } from './admin-bandeja.js?v=1';
 import { iniciarProyectosAdmin } from './admin-proyectos.js?v=2';
 import { iniciarEntrevistaAdmin } from './admin-entrevista.js?v=1';
+import { iniciarMenuAdmin } from './admin-menu.js?v=1';
 import { iniciarAvisoPersonal, decorarCorreos } from './admin-aviso-personal.js?v=4';
 import { nombreCursoLegible } from './nombres-curso.js?v=1';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
@@ -77,6 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     iniciarBandejaPreguntas({ confirmarAccion, escapeHtml, formatearFecha });
     iniciarProyectosAdmin({ confirmarAccion });   // va la última: su pestaña se oculta sola al elegir cualquier otra
     iniciarEntrevistaAdmin({ confirmarAccion });
+    iniciarMenuAdmin();   // va al final: arma el menú lateral con todas las pestañas ya creadas
 
     document.querySelectorAll('.admin-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
