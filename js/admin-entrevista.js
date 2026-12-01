@@ -3,7 +3,8 @@
 // Qué hace:
 //   · Muestra el estado de revisión de cada ficha (Vigente · Sin revisar · Revisión vencida · No aplica), calculado por la base en hora de Lima.
 //   · «Pendiente» es un filtro, no un estado: sin revisar, vencida o con revisión extraordinaria solicitada.
-//   · «Marcar como revisada hoy»: pide el motivo y las fuentes, y registra la fecha. NO modifica la ficha.
+//   · Cada ficha con control muestra sus enlaces con «Abrir» y un solo botón, «Ya comprobé que abren»: registra la fecha de hoy.
+//     El motivo y las fuentes se arman solos a partir de los recursos de la ficha. NO modifica la ficha.
 //   · «Solicitar / Resolver revisión extraordinaria»: solo enciende o apaga el indicador. No cambia fechas ni fuentes.
 //   · «Descargar respaldo»: copia de las dos tablas en un JSON.
 // Editar el contenido de una ficha NO está aquí todavía (próximo paso).
@@ -14,10 +15,9 @@
 //
 // La seguridad real está en la base (RLS, vista y funciones solo para el correo de Harry); esto es solo la pantalla.
 import { supabase } from './auth-siga.js?v=9';
-import { CATEGORIAS } from './entrevista-contenido.js?v=1';
+import { CATEGORIAS, urlOficial } from './entrevista-contenido.js?v=1';
 import {
-    MOTIVOS, ESTADOS, TEXTO_EXTRAORDINARIA,
-    textoAFuentes, validarFuentes, motivoValido, textoMotivo, fechaCorta,
+    ESTADOS, TEXTO_EXTRAORDINARIA, fechaCorta,
     filtrarFilas, contarFiltros, resumenAviso, esPendiente,
 } from './entrevista-revision.js?v=1';
 
@@ -28,8 +28,7 @@ let panel = null;
 let tabBtn = null;
 let filas = [];                 // filas de la vista entrevista_control_estado
 let filtro = 'pendiente';       // 'pendiente' | 'vigente' | 'todas'
-let abierta = null;             // id de la ficha cuyo formulario de revisión está abierto
-let motivoElegido = '';         // motivo marcado en el formulario abierto
+let recursos = {};              // id de ficha → enlaces (recursos) que se comprueban
 let cargado = false;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
@@ -70,6 +69,16 @@ async function cargar() {
     filas = data || [];
     // La primera vez, si no hay nada pendiente, se abre en «Todas» para no mostrar una lista vacía.
     if (!cargado && !filas.some(esPendiente)) filtro = 'todas';
+    const ids = filas.filter((f) => f.tiene_control).map((f) => f.id);
+    recursos = {};
+    if (ids.length) {
+        const r = await supabase.from('entrevista_preguntas').select('id, ficha').in('id', ids);
+        if (r.error) console.warn('Entrevista (Admin): no se pudieron leer los enlaces de las fichas', r.error);
+        else (r.data || []).forEach((x) => {
+            const l = x.ficha && x.ficha.recursos;
+            recursos[x.id] = Array.isArray(l) ? l.filter((q) => q && q.texto && urlOficial(q.url)) : [];
+        });
+    }
     cargado = true;
     pintar();
 }
@@ -114,36 +123,36 @@ function datosRevision(f) {
     partes.push(f.revisado_en ? `Última revisión: ${esc(fechaCorta(f.revisado_en))}` : 'Todavía no se ha revisado');
     if (f.proxima_revision_en) partes.push(`Próxima: ${esc(fechaCorta(f.proxima_revision_en))}`);
     let h = `<p class="ent-meta">${partes.join(' · ')}</p>`;
-    if (f.motivo_ultima_revision) h += `<p class="ent-meta">Motivo de la última revisión: ${esc(textoMotivo(f.motivo_ultima_revision))}</p>`;
     if (Array.isArray(f.fuentes) && f.fuentes.length) {
-        h += `<p class="ent-etiqueta">Fuentes consultadas</p><ul class="ent-fuentes">${f.fuentes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+        h += `<p class="ent-etiqueta">Enlaces comprobados</p><ul class="ent-fuentes">${f.fuentes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     }
     return h;
 }
 
-function formularioRevision(f) {
-    const motivos = MOTIVOS.map((m) => `<button type="button" class="ent-motivo${motivoElegido === m.id ? ' activo' : ''}" data-motivo="${esc(m.id)}" aria-pressed="${motivoElegido === m.id}">${esc(m.texto)}</button>`).join('');
+function panelEnlaces(f) {
+    const lista = recursos[f.id] || [];
+    if (!lista.length) {
+        return '<p class="ent-ayuda">No se pudieron cargar los enlaces de esta ficha. Cierra y vuelve a abrir la pestaña.</p>';
+    }
+    const items = lista.map((r) => `<li><span>${esc(r.texto)}</span><a class="da-btn ent-abrir" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Abrir</a></li>`).join('');
     return `
-        <div class="ent-form" data-form="${esc(f.id)}">
-            <p class="ent-ayuda">Esto registra que comprobaste los recursos externos de la ficha: que cada enlace abre y lleva a la fuente que dice. <b>No se revisa contenido legal ni salarios, y no modifica la ficha.</b> La próxima revisión se calcula desde hoy (${esc(f.meses_revision)} ${f.meses_revision === 1 ? 'mes' : 'meses'}).</p>
-            <p class="ent-etiqueta">Motivo de esta revisión</p>
-            <div class="ent-motivos">${motivos}</div>
-            <p class="ent-etiqueta">Fuentes consultadas (una por línea)</p>
-            <textarea class="ent-fuentes-txt" rows="4" spellcheck="false" placeholder="Ej.: Guía del MTPE sobre derechos de los practicantes (gob.pe) — enlace comprobado el 01/12/2026"></textarea>
-            <p class="ent-ayuda">Cada fuente debe poder identificarse: nombre del recurso y cuándo comprobaste el enlace. «Internet» o «Google» no valen.</p>
+        <div class="ent-enlaces">
+            <p class="ent-etiqueta">Enlaces de esta ficha</p>
+            <ul class="ent-lista-enlaces">${items}</ul>
+            <p class="ent-ayuda">Abre cada enlace. Si todos cargan, pulsa el botón: SIGA guarda la fecha de hoy y la próxima revisión se calcula desde hoy (${esc(f.meses_revision)} ${f.meses_revision === 1 ? 'mes' : 'meses'}).</p>
             <div class="ent-acciones">
-                <button type="button" class="admin-form-submit ent-confirmar" data-accion="confirmar">Confirmar revisión de hoy</button>
-                <button type="button" class="da-btn" data-accion="cancelar">Cancelar</button>
+                <button type="button" class="admin-form-submit ent-confirmar" data-accion="confirmar">Ya comprobé que abren</button>
             </div>
             <p class="admin-msg" data-msg="${esc(f.id)}"></p>
         </div>`;
 }
 
 function itemHTML(f) {
+    let enlaces = '';
     let acciones = '';
     if (f.tiene_control) {
+        enlaces = panelEnlaces(f);
         acciones = `<div class="ent-acciones">
-            <button type="button" class="da-btn" data-accion="revisar">${abierta === f.id ? 'Cerrar formulario' : 'Marcar como revisada hoy'}</button>
             <button type="button" class="da-btn" data-accion="${f.revision_extraordinaria ? 'resolver' : 'solicitar'}">${f.revision_extraordinaria ? 'Resolver revisión extraordinaria' : 'Solicitar revisión extraordinaria'}</button>
         </div>`;
     }
@@ -152,8 +161,8 @@ function itemHTML(f) {
             <div class="ent-chips">${chips(f)}</div>
             <h4 class="ent-titulo">${esc(f.pregunta)}</h4>
             ${datosRevision(f)}
+            ${enlaces}
             ${acciones}
-            ${abierta === f.id ? formularioRevision(f) : ''}
         </div>`;
 }
 
@@ -180,20 +189,26 @@ async function llamar(nombre, args, errorTexto) {
     return null;
 }
 
+// Fecha de hoy en Lima como dd/mm/aaaa, sin depender de la zona horaria del navegador.
+function hoyLima() {
+    const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' }).split('-');
+    return `${d}/${m}/${y}`;
+}
+
 async function confirmarRevision(f, caja) {
     const m = caja.querySelector(`[data-msg="${CSS.escape(f.id)}"]`);
     const decir = (t, tipo = 'error') => { m.textContent = t; m.className = t ? `admin-msg ${tipo}` : 'admin-msg'; };
-    if (!motivoValido(motivoElegido)) { decir('Elige el motivo de esta revisión.'); return; }
-    const v = validarFuentes(textoAFuentes(caja.querySelector('.ent-fuentes-txt').value));
-    if (!v.ok) { decir(v.errores.join(' ')); return; }
+    const lista = recursos[f.id] || [];
+    if (!lista.length) { decir('Esta ficha no tiene enlaces cargados. Vuelve a abrir la pestaña.'); return; }
+    const fecha = hoyLima();
+    const fuentes = lista.map((r) => `${r.texto} — enlace comprobado el ${fecha}`.slice(0, 500));
     const boton = caja.querySelector('.ent-confirmar');
     boton.disabled = true; decir('Guardando…', 'exito');
-    const fallo = await llamar('entrevista_marcar_revisada', { p_id: f.id, p_fuentes: v.fuentes, p_motivo: motivoElegido }, 'No se pudo guardar la revisión. Inténtalo otra vez.');
+    const fallo = await llamar('entrevista_marcar_revisada', { p_id: f.id, p_fuentes: fuentes, p_motivo: 'fuentes-revisadas' }, 'No se pudo guardar la revisión. Inténtalo otra vez.');
     boton.disabled = false;
     if (fallo) { decir(fallo); return; }
-    abierta = null; motivoElegido = '';
     await cargar();
-    msg('entMsg', `«${f.pregunta}» quedó revisada hoy.`);
+    msg('entMsg', `«${f.pregunta}» quedó comprobada hoy.`);
 }
 
 async function cambiarExtraordinaria(f, solicitada) {
@@ -205,26 +220,12 @@ async function cambiarExtraordinaria(f, solicitada) {
 }
 
 async function alClicLista(e) {
-    const motivo = e.target.closest('.ent-motivo');
     const boton = e.target.closest('[data-accion]');
     const item = e.target.closest('.ent-item');
-    if (!item) return;
+    if (!item || !boton) return;
     const f = filas.find((x) => x.id === item.dataset.id);
     if (!f) return;
-
-    if (motivo) {
-        motivoElegido = motivo.dataset.motivo;
-        item.querySelectorAll('.ent-motivo').forEach((b) => {
-            const on = b.dataset.motivo === motivoElegido;
-            b.classList.toggle('activo', on);
-            b.setAttribute('aria-pressed', String(on));
-        });
-        return;
-    }
-    if (!boton) return;
     const accion = boton.dataset.accion;
-    if (accion === 'revisar') { abierta = abierta === f.id ? null : f.id; motivoElegido = ''; msg('entMsg', ''); pintar(); return; }
-    if (accion === 'cancelar') { abierta = null; motivoElegido = ''; pintar(); return; }
     if (accion === 'confirmar') { await confirmarRevision(f, item); return; }
     if (accion === 'solicitar') { await cambiarExtraordinaria(f, true); return; }
     if (accion === 'resolver') { await cambiarExtraordinaria(f, false); }
@@ -313,7 +314,6 @@ function conectar() {
     $('entRespaldo').addEventListener('click', descargarRespaldo);
     panel.querySelectorAll('.ent-filtro').forEach((b) => b.addEventListener('click', () => {
         filtro = b.dataset.filtro;
-        abierta = null; motivoElegido = '';
         pintar();
     }));
     $('entLista').addEventListener('click', alClicLista);

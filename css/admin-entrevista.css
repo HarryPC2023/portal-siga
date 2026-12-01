@@ -128,53 +128,33 @@
     margin: 0;
 }
 
-/* Formulario de revisión */
-.ent-form {
+/* Enlaces de la ficha y botón único de comprobación */
+.ent-enlaces {
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px dashed #D9C9A3;
 }
 
-.ent-motivos {
+.ent-lista-enlaces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 8px;
 }
 
-.ent-motivo {
-    font: inherit;
-    font-size: 0.82rem;
-    padding: 6px 12px;
-    border: 1.5px solid #D9C9A3;
-    border-radius: 999px;
-    background: #fff;
-    color: #3B3228;
-    cursor: pointer;
+.ent-lista-enlaces li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.86rem;
+    line-height: 1.4;
 }
 
-.ent-motivo:hover {
-    border-color: #6600CC;
-}
-
-.ent-motivo.activo {
-    background: #F1E6FF;
-    border-color: #6600CC;
-    color: #4A0094;
-    font-weight: 600;
-}
-
-.ent-fuentes-txt {
-    width: 100%;
-    box-sizing: border-box;
-    font: 0.84rem/1.5 'Poppins', sans-serif;
-    padding: 10px 12px;
-    border: 1.5px solid #E5D5F7;
-    border-radius: 12px;
-    background: #FCFAFF;
-    resize: vertical;
-}
-
-.ent-fuentes-txt:focus {
-    outline: none;
-    border-color: #6600CC;
+.ent-abrir {
+    text-decoration: none;
+    display: inline-block;
 }
