@@ -35,8 +35,18 @@ export const EJEMPLO_LOTE = {
             intencion: 'Comprueba si entiendes la base de la información financiera de una organización.',
             puntos: ['Es una foto de la situación a una fecha', 'Muestra activo, pasivo y patrimonio', 'Debe cumplirse la igualdad contable'],
             errores: ['Confundirlo con el estado de resultados, que mide un período'],
-            repreguntas: ['¿Qué diferencia hay entre activo corriente y no corriente?'],
+            nivel: 'basico',
+            repreguntas: [
+                { tipo: 'comprension', texto: '¿Qué diferencia hay entre activo corriente y no corriente?' },
+                { tipo: 'experiencia', texto: '¿Has preparado o leído un balance alguna vez?' },
+            ],
+            ejemplo: {
+                perfil: 'Estudiante ficticio de Contabilidad',
+                texto: 'Un balance general muestra la situación de una empresa en una fecha: qué tiene, qué debe y cuánto le pertenece a sus dueños.',
+                aprendizaje: ['Define con tus palabras', 'Nombra sus tres partes', 'Aclara que es una foto y no un período'],
+            },
         },
+        revision_especialista: 'pendiente',
     }],
 };
 
@@ -78,8 +88,16 @@ function fichaResumen(p) {
     }
     const bloque = (titulo, xs) => (lista(xs).length
         ? `<p class="imp-sub">${esc(titulo)}</p><ul>${lista(xs).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
-    return `<p><strong>Qué evalúa:</strong> ${esc(f.intencion || '')}</p>
-        ${bloque('Una buena respuesta toca', f.puntos)}${bloque('Errores frecuentes', f.errores)}${bloque('Repreguntas posibles', f.repreguntas)}`;
+    const TIPOS_REPREGUNTA = { comprension: 'comprensión', aplicacion: 'aplicación', experiencia: 'experiencia' };
+    const reps = lista(f.repreguntas).map((r) => (r && typeof r === 'object' ? `<span class="imp-tipo">${esc(TIPOS_REPREGUNTA[r.tipo] || r.tipo || '?')}</span> ${esc(r.texto || '')}` : esc(r)));
+    const ej = f.ejemplo && typeof f.ejemplo === 'object' ? f.ejemplo : null;
+    const bloqueEjemplo = ej
+        ? `<p class="imp-sub">Ejemplo de respuesta orientativa · ${esc(ej.perfil || '')}</p><p class="imp-ejemplo">${esc(ej.texto || '')}</p>
+           ${bloque('Qué aprender del ejemplo', ej.aprendizaje)}${ej.alternativa ? `<p class="imp-meta"><strong>Otra posibilidad:</strong> ${esc(ej.alternativa)}</p>` : ''}`
+        : '';
+    return `<p><strong>Qué evalúa:</strong> ${esc(f.intencion || '')}${f.nivel ? ` <span class="imp-meta">· nivel ${esc(f.nivel)}</span>` : ''}</p>
+        ${bloque('Una buena respuesta toca', f.puntos)}${bloque('Errores frecuentes', f.errores)}
+        ${reps.length ? `<p class="imp-sub">Repreguntas posibles</p><ul>${reps.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}${bloqueEjemplo}`;
 }
 
 export function htmlVistaPrevia(lote) {
@@ -300,7 +318,7 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
     // ── Datos compartidos (banco y catálogo) ──
     async function leerTodo() {
         const [p, f, c] = await Promise.all([
-            cliente.from('entrevista_preguntas').select('id,tipo,capa,familia,carreras,categoria,pregunta,estado,validacion,paquete,orden,actualizado_en,ficha').order('actualizado_en', { ascending: false }).limit(2000),
+            cliente.from('entrevista_preguntas').select('id,tipo,capa,familia,carreras,categoria,pregunta,estado,validacion,revision_especialista,paquete,orden,actualizado_en,ficha').order('actualizado_en', { ascending: false }).limit(2000),
             cliente.from('entrevista_familias').select('id,nombre,orden').order('orden', { ascending: true }),
             cliente.from('entrevista_carreras').select('id,nombre,alias,familias,estado').order('nombre', { ascending: true }),
         ]);
@@ -329,6 +347,8 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         if (p.tipo === 'tecnica') h += p.validacion === 'validada'
             ? '<span class="ent-chip imp-validada">Validada</span>'
             : '<span class="ent-chip ent-extra">Investigada · sin revisión técnica</span>';
+        if (p.tipo === 'tecnica' && p.revision_especialista === 'pendiente') h += '<span class="ent-chip ent-extra">Revisión especializada pendiente</span>';
+        if (p.tipo === 'tecnica' && p.revision_especialista === 'hecha') h += '<span class="ent-chip imp-validada">Revisión especializada hecha</span>';
         if (p.paquete) h += `<span class="ent-chip ent-na">lote ${esc(p.paquete)}</span>`;
         return h;
     }
@@ -339,7 +359,12 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         if (p.estado === 'borrador') lista2.push(b('publicar', 'Publicar'), b('archivar', 'Archivar'));
         else if (p.estado === 'publicada') lista2.push(b('borrador', 'Despublicar (volver a borrador)'), b('archivar', 'Archivar'));
         else lista2.push(b('borrador', 'Volver a borrador'));
-        if (p.tipo === 'tecnica') lista2.push(p.validacion === 'validada' ? b('invalidar', 'Quitar «validada»') : b('validar', 'Marcar como validada'));
+        if (p.tipo === 'tecnica') {
+            if (p.revision_especialista === 'pendiente') lista2.push(b('revision-hecha', 'Marcar revisión especializada como hecha'));
+            else if (p.revision_especialista === 'hecha') lista2.push(b('revision-pendiente', 'Volver a pedir revisión'));
+            else lista2.push(b('revision-pendiente', 'Pedir revisión especializada'));
+            lista2.push(p.validacion === 'validada' ? b('invalidar', 'Quitar «validada»') : b('validar', 'Marcar como validada'));
+        }
         return `<div class="ent-acciones">${lista2.join('')}</div>`;
     }
 
@@ -379,6 +404,7 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         const cambios = {
             publicar: { estado: 'publicada' }, archivar: { estado: 'archivada' }, borrador: { estado: 'borrador' },
             validar: { validacion: 'validada' }, invalidar: { validacion: 'investigada' },
+            'revision-hecha': { revision_especialista: 'hecha' }, 'revision-pendiente': { revision_especialista: 'pendiente', validacion: 'investigada' },
         }[boton.dataset.accion];
         if (!cambios) return;
         const msg = $q(raiz, '#impMsgBanco');
@@ -387,6 +413,12 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
                 ? 'Esta pregunta técnica todavía no está marcada como validada: nadie con conocimientos de la carrera la ha revisado. Los alumnos la verán igual.'
                 : 'Los alumnos verán esta pregunta de inmediato.';
             if (!(await confirmarAccion(aviso, { titulo: '¿Publicar esta pregunta?', textoBoton: 'Sí, publicar' }))) return;
+        }
+        if (boton.dataset.accion === 'validar' && p.revision_especialista === 'pendiente') {
+            mensaje(msg, 'Esta pregunta tiene la revisión especializada pendiente: márcala como hecha cuando alguien de la carrera la revise y luego valídala.', 'error'); return;
+        }
+        if (boton.dataset.accion === 'revision-hecha') {
+            if (!(await confirmarAccion('Márcala como hecha solo si alguien con conocimientos de esa carrera ya revisó el contenido.', { titulo: '¿La revisión ya se hizo?', textoBoton: 'Sí, ya se revisó' }))) return;
         }
         if (boton.dataset.accion === 'validar') {
             if (!(await confirmarAccion('Márcala como validada solo si alguien con conocimientos de esa carrera ya la revisó.', { titulo: '¿Marcar como validada?', textoBoton: 'Sí, está validada' }))) return;

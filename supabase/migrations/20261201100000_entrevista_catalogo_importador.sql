@@ -6,7 +6,8 @@
 -- Qué agrega:
 --   1. entrevista_familias y entrevista_carreras: catálogo común, SIN universidad ni facultad (la facultad es solo nuestro orden de trabajo).
 --   2. entrevista_preguntas: columnas capa (general | familia | carrera), familia (UNA principal) y carreras (lista opcional).
---   3. entrevista_importar(): valida un lote JSON y lo guarda TODO o NADA, siempre como borrador. Solo el administrador.
+--   3. revision_especialista (no-requerida / pendiente / hecha): una técnica con revisión pendiente no puede marcarse como validada.
+--   4. entrevista_importar(): valida un lote JSON y lo guarda TODO o NADA, siempre como borrador. Solo el administrador.
 -- ============================================================================
 
 -- ── Catálogo ────────────────────────────────────────────────────────────────
@@ -49,6 +50,27 @@ alter table public.entrevista_preguntas
     add column if not exists capa     text not null default 'general',
     add column if not exists familia  text,
     add column if not exists carreras text[] not null default '{}';
+
+-- Revisión especializada (alguien de esa carrera revisa el contenido técnico). Solo la ve y la cambia el administrador desde el banco.
+--   no-requerida → no hace falta · pendiente → falta que alguien la revise · hecha → ya la revisaron
+alter table public.entrevista_preguntas
+    add column if not exists revision_especialista text not null default 'no-requerida';
+alter table public.entrevista_preguntas drop constraint if exists entrevista_revision_valida;
+alter table public.entrevista_preguntas add constraint entrevista_revision_valida
+    check (revision_especialista in ('no-requerida', 'pendiente', 'hecha') and (tipo = 'tecnica' or revision_especialista = 'no-requerida'));
+
+create or replace function public.entrevista_validacion_requiere_revision()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+    if new.validacion = 'validada' and new.revision_especialista = 'pendiente' then
+        raise exception 'No se puede marcar como validada: la revisión especializada sigue pendiente' using errcode = '23514';
+    end if;
+    return new;
+end $$;
+
+drop trigger if exists entrevista_validacion_requiere_revision on public.entrevista_preguntas;
+create trigger entrevista_validacion_requiere_revision before insert or update of validacion, revision_especialista on public.entrevista_preguntas
+    for each row execute function public.entrevista_validacion_requiere_revision();
 
 -- Las capas deben ser coherentes con el tipo:
 --   general → sin familia ni carreras · familia → exige familia (carreras opcional: restringe o amplía)
@@ -249,7 +271,7 @@ declare
     it jsonb; f jsonb;
     idx int; i int; n int;
     v_id text; v_ref text; v_extra text; v_capa text; v_cat text; v_est text;
-    v_existe boolean; v_tipo_db text; v_estado_db text; v_valid_db text;
+    v_existe boolean; v_tipo_db text; v_estado_db text; v_valid_db text; v_rev_db text; v_g jsonb;
     v_fam_db text[]; v_car_db text[]; v_preg_db text[];
     v_fam_lote text[] := '{}'; v_car_lote text[] := '{}'; v_preg_lote text[] := '{}';
     v_norm text[] := '{}'; v_norm_car text[] := '{}'; v_nombres text[];
@@ -394,7 +416,7 @@ begin
             if jsonb_typeof(it) <> 'object' then
                 v_err := v_err || private.eimp_err('preguntas', v_ref, 'Cada pregunta debe ser un objeto.'); continue;
             end if;
-            v_extra := private.eimp_claves_extra(it, array['id', 'capa', 'familia', 'carreras', 'categoria', 'pregunta', 'modalidad', 'contexto', 'competencias', 'variantes', 'orden', 'ficha']);
+            v_extra := private.eimp_claves_extra(it, array['id', 'capa', 'familia', 'carreras', 'categoria', 'pregunta', 'modalidad', 'contexto', 'competencias', 'variantes', 'orden', 'ficha', 'revision_especialista']);
             if v_extra is not null then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Campos no reconocidos: ' || v_extra || '. El estado y la validación no se envían: los pone SIGA.'); end if;
             if not private.eimp_slug(it -> 'id', 3, 80) then
                 v_err := v_err || private.eimp_err('preguntas', v_ref, 'El id debe tener 3 a 80 caracteres: minúsculas, números y guiones.'); continue;
@@ -403,8 +425,8 @@ begin
             if v_id = any (v_preg_lote) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'El id está repetido dentro del lote.'); continue; end if;
             v_preg_lote := v_preg_lote || v_id;
             v_existe := v_id = any (v_preg_db);
-            v_tipo_db := null; v_estado_db := null; v_valid_db := null;
-            if v_existe then select tipo, estado, validacion into v_tipo_db, v_estado_db, v_valid_db from public.entrevista_preguntas where id = v_id; end if;
+            v_tipo_db := null; v_estado_db := null; v_valid_db := null; v_rev_db := null;
+            if v_existe then select tipo, estado, validacion, revision_especialista into v_tipo_db, v_estado_db, v_valid_db, v_rev_db from public.entrevista_preguntas where id = v_id; end if;
             if p_modo = 'crear' and v_existe then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ya existe: no se pisa en silencio. Para cambiarla usa el modo «actualizar».'); end if;
             if p_modo = 'actualizar' and not v_existe then v_err := v_err || private.eimp_err('preguntas', v_ref, 'No existe todavía. Para crearla usa el modo «crear».'); end if;
 
@@ -436,6 +458,14 @@ begin
                         v_err := v_err || private.eimp_err('preguntas', v_ref, 'La carrera «' || v_est || '» no existe en el catálogo ni en este lote.');
                     end if;
                 end loop;
+            end if;
+
+            if it ? 'revision_especialista' then
+                if v_capa = 'general' then
+                    v_err := v_err || private.eimp_err('preguntas', v_ref, 'La revisión especializada solo aplica a preguntas técnicas.');
+                elsif coalesce(it ->> 'revision_especialista', '') not in ('no-requerida', 'pendiente') then
+                    v_err := v_err || private.eimp_err('preguntas', v_ref, '«revision_especialista» debe ser no-requerida o pendiente. «hecha» la marca el administrador en el banco, cuando alguien ya revisó.');
+                end if;
             end if;
 
             v_cat := it ->> 'categoria';
@@ -476,18 +506,45 @@ begin
                 end if;
             elsif v_capa in ('familia', 'carrera') then
                 -- Ficha ligera
-                v_extra := private.eimp_claves_extra(f, array['intencion', 'puntos', 'errores', 'repreguntas']);
-                if v_extra is not null then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: campos no reconocidos: ' || v_extra || '. Usa intencion, puntos, errores y repreguntas.'); end if;
-                if not private.eimp_texto(f -> 'intencion', 10, 400) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «intencion» debe tener entre 10 y 400 caracteres.'); end if;
-                if not private.eimp_lista(f -> 'puntos', 2, 6, 3, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «puntos» debe ser una lista de 2 a 6 textos.'); end if;
-                if not private.eimp_lista(f -> 'errores', 1, 4, 3, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «errores» debe ser una lista de 1 a 4 textos.'); end if;
-                if f ? 'repreguntas' and not private.eimp_lista(f -> 'repreguntas', 0, 3, 5, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «repreguntas» debe ser una lista de hasta 3 textos.'); end if;
+                v_extra := private.eimp_claves_extra(f, array['intencion', 'puntos', 'errores', 'repreguntas', 'ejemplo', 'nivel']);
+                if v_extra is not null then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: campos no reconocidos: ' || v_extra || '. Usa intencion, puntos, errores, repreguntas, ejemplo y nivel.'); end if;
+                if not private.eimp_texto(f -> 'intencion', 10, 400) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «intencion» (qué evalúa) debe tener entre 10 y 400 caracteres.'); end if;
+                if not private.eimp_lista(f -> 'puntos', 2, 6, 3, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «puntos» (elementos de una buena respuesta) debe ser una lista de 2 a 6 textos.'); end if;
+                if not private.eimp_lista(f -> 'errores', 1, 4, 3, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «errores» (errores frecuentes) debe ser una lista de 1 a 4 textos.'); end if;
+                if f ? 'nivel' and coalesce(f ->> 'nivel', '') not in ('basico', 'intermedio', 'avanzado') then
+                    v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «nivel» debe ser basico, intermedio o avanzado.');
+                end if;
+                if f ? 'repreguntas' then
+                    if private.eimp_len(f -> 'repreguntas') not between 0 and 4 then
+                        v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «repreguntas» debe ser una lista de hasta 4 elementos {tipo, texto}.');
+                    elsif exists (select 1 from jsonb_array_elements(f -> 'repreguntas') g
+                                   where case when jsonb_typeof(g) <> 'object' then true
+                                              else private.eimp_claves_extra(g, array['tipo', 'texto']) is not null
+                                                   or coalesce(g ->> 'tipo', '') not in ('comprension', 'aplicacion', 'experiencia')
+                                                   or not private.eimp_texto(g -> 'texto', 5, 200) end) then
+                        v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: cada repregunta necesita «tipo» (comprension, aplicacion o experiencia) y «texto» de 5 a 200 caracteres.');
+                    end if;
+                end if;
+                if f ? 'ejemplo' then
+                    v_g := f -> 'ejemplo';
+                    if jsonb_typeof(v_g) is distinct from 'object' then
+                        v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «ejemplo» debe ser un objeto {perfil, texto, aprendizaje, alternativa?}.');
+                    else
+                        v_extra := private.eimp_claves_extra(v_g, array['perfil', 'texto', 'aprendizaje', 'alternativa']);
+                        if v_extra is not null then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: el ejemplo tiene campos no reconocidos: ' || v_extra || '.'); end if;
+                        if not private.eimp_texto(v_g -> 'perfil', 3, 120) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «ejemplo.perfil» debe tener entre 3 y 120 caracteres.'); end if;
+                        if not private.eimp_texto(v_g -> 'texto', 20, 1500) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «ejemplo.texto» debe tener entre 20 y 1500 caracteres.'); end if;
+                        if not private.eimp_lista(v_g -> 'aprendizaje', 2, 5, 3, 200) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «ejemplo.aprendizaje» (qué aprender del ejemplo) debe ser una lista de 2 a 5 textos.'); end if;
+                        if v_g ? 'alternativa' and not private.eimp_texto(v_g -> 'alternativa', 20, 800) then v_err := v_err || private.eimp_err('preguntas', v_ref, 'Ficha ligera: «ejemplo.alternativa» debe tener entre 20 y 800 caracteres.'); end if;
+                    end if;
+                end if;
             end if;
 
             -- Advertencias al actualizar lo que ya existe
             if p_modo = 'actualizar' and v_existe then
                 if v_estado_db = 'publicada' then v_adv := v_adv || private.eimp_err('preguntas', v_ref, 'Ya está publicada: al guardar, los alumnos verán el cambio de inmediato.'); end if;
                 if v_valid_db = 'validada' then v_adv := v_adv || private.eimp_err('preguntas', v_ref, 'Estaba «validada»: al cambiar su contenido vuelve a «investigada» hasta que alguien la revise otra vez.'); end if;
+                if v_rev_db = 'hecha' and coalesce(it ->> 'revision_especialista', 'pendiente') <> 'no-requerida' then v_adv := v_adv || private.eimp_err('preguntas', v_ref, 'Tenía la revisión especializada hecha: al cambiar su contenido vuelve a «pendiente».'); end if;
             end if;
         end loop;
     end if;
@@ -539,7 +596,7 @@ begin
                 v_capa := it ->> 'capa';
                 if p_modo = 'crear' then
                     insert into public.entrevista_preguntas
-                        (id, tipo, categoria, paquete, pregunta, modalidad, contexto, competencias, variantes, orden, estado, validacion, ficha, capa, familia, carreras)
+                        (id, tipo, categoria, paquete, pregunta, modalidad, contexto, competencias, variantes, orden, estado, validacion, ficha, capa, familia, carreras, revision_especialista)
                     values (it ->> 'id',
                             case when v_capa = 'general' then 'general' else 'tecnica' end,
                             it ->> 'categoria',
@@ -555,7 +612,8 @@ begin
                             it -> 'ficha',
                             v_capa,
                             case when v_capa = 'familia' then it ->> 'familia' else null end,
-                            coalesce(array(select a from jsonb_array_elements_text(it -> 'carreras') a), '{}'));
+                            coalesce(array(select a from jsonb_array_elements_text(it -> 'carreras') a), '{}'),
+                            case when v_capa = 'general' then 'no-requerida' else coalesce(it ->> 'revision_especialista', 'no-requerida') end);
                 else
                     update public.entrevista_preguntas p set
                            categoria = it ->> 'categoria',
@@ -570,7 +628,11 @@ begin
                            familia = case when v_capa = 'familia' then it ->> 'familia' else null end,
                            carreras = coalesce(array(select a from jsonb_array_elements_text(it -> 'carreras') a), '{}'),
                            paquete = case when p.tipo = 'tecnica' then v_lote else p.paquete end,
-                           validacion = case when p.tipo = 'tecnica' then 'investigada' else p.validacion end
+                           validacion = case when p.tipo = 'tecnica' then 'investigada' else p.validacion end,
+                           revision_especialista = case when p.tipo <> 'tecnica' then p.revision_especialista
+                                                        when it ? 'revision_especialista' then it ->> 'revision_especialista'
+                                                        when p.revision_especialista = 'hecha' then 'pendiente'
+                                                        else p.revision_especialista end
                      where p.id = it ->> 'id';
                 end if;
             end loop;

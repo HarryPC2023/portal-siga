@@ -11,7 +11,8 @@
 //            busqueda? { intro?, ejemplos[] (búsquedas para copiar), pasos[] },
 //            recursos? [{ texto, url (https de gob.pe), descripcion? }] }
 //
-// Las preguntas técnicas (tipo 'tecnica', capas familia y carrera) llevan una ficha LIGERA: { intencion, puntos[], errores[], repreguntas[]? }.
+// Las preguntas técnicas (tipo 'tecnica', capas familia y carrera) llevan una ficha LIGERA: { intencion (qué evalúa), puntos[] (buena respuesta), errores[] (error frecuente),
+//   repreguntas[{ tipo: comprension|aplicacion|experiencia, texto }]?, ejemplo? { perfil, texto, aprendizaje[], alternativa? }, nivel? basico|intermedio|avanzado }.
 // Se importan desde el Admin (js/admin-entrevista-importar.js) y se usarán en Simula; «Aprende a responder» solo muestra las generales.
 //
 // Regla de SIGA: lo que depende de información externa que SIGA no mantiene (leyes, sueldos) no se reproduce como propio:
@@ -867,7 +868,14 @@ export function validarBanco(banco) {
             if (!f.intencion) problemas.push(`${p.id}: falta intención`);
             if (!textos(f.puntos, 2, 6)) problemas.push(`${p.id}: puntos debe tener entre 2 y 6 textos`);
             if (!textos(f.errores, 1, 4)) problemas.push(`${p.id}: errores debe tener entre 1 y 4 textos`);
-            if (f.repreguntas != null && !textos(f.repreguntas, 0, 3)) problemas.push(`${p.id}: repreguntas inválidas`);
+            const TIPOS = ['comprension', 'aplicacion', 'experiencia'];
+            if (f.repreguntas != null && !(Array.isArray(f.repreguntas) && f.repreguntas.length <= 4
+                && f.repreguntas.every((r) => r && TIPOS.includes(r.tipo) && typeof r.texto === 'string' && r.texto.trim()))) problemas.push(`${p.id}: repreguntas inválidas (cada una lleva tipo y texto)`);
+            if (f.nivel != null && !['basico', 'intermedio', 'avanzado'].includes(f.nivel)) problemas.push(`${p.id}: nivel inválido`);
+            if (f.ejemplo != null) {
+                const e = f.ejemplo;
+                if (!e || typeof e !== 'object' || !e.perfil || !e.texto || !textos(e.aprendizaje, 2, 5)) problemas.push(`${p.id}: ejemplo incompleto (perfil, texto y aprendizaje)`);
+            }
             continue;
         }
         if (!cats.has(p.categoria)) problemas.push(`${p.id}: categoría inexistente (${p.categoria})`);

@@ -198,3 +198,7 @@
 .imp-capa-carrera { background: #137A52; }
 .imp-validada { background: #E6F6EE; border-color: #137A52; color: #0E5C3E; }
 .imp-fam { margin-bottom: 8px; }
+
+/* Ficha ligera de preguntas técnicas: tipo de repregunta y ejemplo orientativo */
+.imp-tipo { display: inline-block; padding: 1px 8px; margin-right: 4px; border-radius: 999px; background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 600; }
+.imp-ejemplo { margin: 4px 0 8px; padding: 10px 12px; border-left: 3px solid #A78BFA; background: #F5F3FF; border-radius: 6px; font-size: 14px; line-height: 1.5; }
