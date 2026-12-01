@@ -98,6 +98,23 @@
     .ea-lista-abierta .ea-lista { display: block; }
     .ea-ficha { padding: 16px 14px; }
 }
+/* ── Escritorio: el menú de preguntas queda pegado al borde izquierdo y a toda la altura, fijo al bajar (igual que el panel de Intranotas).
+      El encabezado y la ficha viven en la columna derecha. En celular nada de esto aplica: sigue el desplegable de arriba. ── */
+@media (min-width: 861px) {
+    .ea { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-content: start; max-width: none; padding: 0; }
+    .ea-app { display: contents; }
+    .ea-lista { grid-column: 1; grid-row: 1 / span 30; align-self: start; position: sticky; top: 0; height: 100vh; height: 100dvh; max-height: none;
+                border-width: 0 1.5px 0 0; border-radius: 0; padding: 28px 18px 32px; scrollbar-width: thin;
+                box-shadow: 6px 0 26px rgba(122, 28, 255, .16); }
+    .ea > :not(.ea-app), .ea-ficha { grid-column: 2; margin-left: 44px; margin-right: 44px; }
+    .ea-volver { margin-top: 44px; justify-self: start; }
+    .ea-pildora { justify-self: start; }
+    .ea-ficha, .ea-repaso { margin-bottom: 100px; }
+    /* en «Mis ideas de todas» no hay menú: el contenido ocupa todo el ancho */
+    .ea:has(.ea-app[hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .ea:has(.ea-app[hidden]) > * { grid-column: 1; }
+}
+
 @media print {
     .ea-volver, .ea-pildora, .ea-h1, .ea-accesos, .ea-aviso, .ea-app, .ea-fila, nav, .volver-arriba { display: none !important; }
     .ea-repaso { display: block !important; }
