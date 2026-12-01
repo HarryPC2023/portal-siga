@@ -125,7 +125,36 @@ function cuerpoEntender(p, c, f, est) {
             el('ol', {}, est.pasos.map((s) => el('li', { text: s }))),
             f.nota ? el('p', { class: 'ea-nota', text: f.nota }) : null,
             el('p', { class: 'ea-sub', text: 'Preguntas para pensar' }),
-            el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))));
+            el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))),
+        f.busqueda ? cajaBusqueda(c, f.busqueda) : null,
+        f.recursos && f.recursos.length ? cajaRecursos(f.recursos) : null);
+}
+
+// Búsquedas listas para copiar. SIGA no da el resultado: enseña cómo conseguirlo.
+function cajaBusqueda(c, b) {
+    const lista = el('ul', { class: 'ea-busq' }, (b.ejemplos || []).map((q) => {
+        const btn = el('button', { type: 'button', class: 'ea-btn ea-copiar', style: `--c:${c.color}`, text: 'Copiar' });
+        btn.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(q); btn.textContent = 'Copiado'; }
+            catch { btn.textContent = 'Selecciónala y cópiala'; }
+            setTimeout(() => { btn.textContent = 'Copiar'; }, 1800);
+        });
+        return el('li', {}, el('code', { text: q }), btn);
+    }));
+    return caja('Cómo buscar una referencia',
+        el('p', { text: b.intro || 'Prueba con búsquedas como estas y adáptalas a tu puesto:' }),
+        lista,
+        (b.pasos || []).length ? el('p', { class: 'ea-sub', text: 'Después' }) : null,
+        (b.pasos || []).length ? el('ol', {}, b.pasos.map((s) => el('li', { text: s }))) : null);
+}
+
+// Enlaces oficiales (validados como https de gob.pe en entrevista-contenido.js). Se abren en pestaña nueva.
+function cajaRecursos(lista) {
+    return caja('Dónde consultarlo',
+        el('ul', {}, lista.map((r) => el('li', {},
+            el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', text: r.texto }),
+            r.descripcion ? ' — ' + r.descripcion : null))),
+        el('p', { class: 'ea-nota', text: 'SIGA no mantiene ni interpreta esta información: consúltala directamente en cada fuente.' }));
 }
 
 function cuerpoIdeas(p, c, f) {

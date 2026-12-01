@@ -102,3 +102,10 @@
     .ea-repaso { display: block !important; }
     .ea-rep-cat { break-inside: avoid; border-color: #000; }
 }
+
+/* búsquedas para copiar y enlaces de consulta */
+.ea-busq { list-style: none; padding-left: 0; }
+.ea-busq li { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 8px 0; }
+.ea-busq code { font: 600 14px 'Poppins', sans-serif; color: var(--tinta); background: color-mix(in srgb, var(--c, var(--vio)) 10%, #fff); border: 1.5px solid var(--c, var(--vio)); border-radius: 10px; padding: 6px 10px; word-break: break-word; }
+.ea-copiar { padding: 6px 14px; font-size: 13px; }
+.ea-caja a { color: var(--tinta); font-weight: 700; text-decoration: underline; text-decoration-color: var(--c, var(--vio)); text-decoration-thickness: 2px; text-underline-offset: 3px; }

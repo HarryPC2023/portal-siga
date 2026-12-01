@@ -125,12 +125,12 @@ function formularioRevision(f) {
     const motivos = MOTIVOS.map((m) => `<button type="button" class="ent-motivo${motivoElegido === m.id ? ' activo' : ''}" data-motivo="${esc(m.id)}" aria-pressed="${motivoElegido === m.id}">${esc(m.texto)}</button>`).join('');
     return `
         <div class="ent-form" data-form="${esc(f.id)}">
-            <p class="ent-ayuda">Esto registra que verificaste la información. <b>No modifica la ficha.</b> La próxima revisión se calcula desde hoy (${esc(f.meses_revision)} ${f.meses_revision === 1 ? 'mes' : 'meses'}).</p>
+            <p class="ent-ayuda">Esto registra que comprobaste los recursos externos de la ficha: que cada enlace abre y lleva a la fuente que dice. <b>No se revisa contenido legal ni salarios, y no modifica la ficha.</b> La próxima revisión se calcula desde hoy (${esc(f.meses_revision)} ${f.meses_revision === 1 ? 'mes' : 'meses'}).</p>
             <p class="ent-etiqueta">Motivo de esta revisión</p>
             <div class="ent-motivos">${motivos}</div>
             <p class="ent-etiqueta">Fuentes consultadas (una por línea)</p>
-            <textarea class="ent-fuentes-txt" rows="4" spellcheck="false" placeholder="Ej.: Ley N.º 28518, art. 12 — consultada el 30/11/2026"></textarea>
-            <p class="ent-ayuda">Cada fuente debe poder identificarse: documento, norma o página, y cuándo la consultaste. «Internet» o «Google» no valen.</p>
+            <textarea class="ent-fuentes-txt" rows="4" spellcheck="false" placeholder="Ej.: Guía del MTPE sobre derechos de los practicantes (gob.pe) — enlace comprobado el 01/12/2026"></textarea>
+            <p class="ent-ayuda">Cada fuente debe poder identificarse: nombre del recurso y cuándo comprobaste el enlace. «Internet» o «Google» no valen.</p>
             <div class="ent-acciones">
                 <button type="button" class="admin-form-submit ent-confirmar" data-accion="confirmar">Confirmar revisión de hoy</button>
                 <button type="button" class="da-btn" data-accion="cancelar">Cancelar</button>

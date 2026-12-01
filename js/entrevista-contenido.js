@@ -7,7 +7,12 @@
 // Forma de una pregunta (las columnas filtrables van arriba; lo narrativo va en `ficha`, que será el jsonb de Supabase):
 //   id, tipo ('general' | 'tecnica'), categoria, pregunta, variantes[], competencias[], contexto, orden, estado
 //   ficha: { intencion, informacion[], estructura, preguntasGuia[], ideasGuia[{ pregunta }], ejemplos[{ perfil, texto }],
-//            repreguntas[], rubrica[], nota? (aclaración opcional que se muestra en Orientación) }
+//            repreguntas[], rubrica[], nota? (aclaración opcional que se muestra en Orientación),
+//            busqueda? { intro?, ejemplos[] (búsquedas para copiar), pasos[] },
+//            recursos? [{ texto, url (https de gob.pe), descripcion? }] }
+//
+// Regla de SIGA: lo que depende de información externa que SIGA no mantiene (leyes, sueldos) no se reproduce como propio:
+// se enseña dónde consultarlo (recursos) y cómo buscarlo (busqueda). La única revisión editorial es comprobar que los enlaces abren.
 //
 // Reglas de contenido: ningún ejemplo es una respuesta para copiar (son ficticios, de carreras distintas y rotan),
 // nada se escribe como si lo hubiera dicho el estudiante y «Cuéntame sobre ti» va sin signos de pregunta (es una indicación).
@@ -84,8 +89,8 @@ export const ESTRUCTURAS = {
         pasos: ['Tu horario real: clases, exámenes y compromisos actuales (y qué necesitas confirmar)', 'Lo que puedes ofrecer con claridad: horarios y fecha de inicio', 'Lo que conversarías: dónde podrías ajustar y dónde no'],
     },
     'criterio-expectativas': {
-        nombre: 'Investiga → define → comunica o pregunta → mira la oferta completa',
-        pasos: ['Investiga las condiciones de puestos similares', 'Define qué expectativas tienes y qué flexibilidad existe', 'Comunica tu expectativa o pregunta por el rango de la organización', 'Considera la oferta completa, no solamente la remuneración'],
+        nombre: 'Identifica el puesto → investiga → considera tu caso → comunica o pregunta',
+        pasos: ['Identifica el puesto al que postulas, no te quedes solo con el nombre de tu carrera', 'Consulta referencias de puestos similares', 'Considera experiencia, responsabilidades, ubicación y condiciones', 'Comunica tu expectativa o pregunta qué rango de remuneración tiene previsto la organización'],
     },
 };
 
@@ -691,7 +696,7 @@ const PREGUNTAS = [
                 'Si todavía no conoces tu horario del siguiente ciclo, identifica tus compromisos actuales y qué necesitarías confirmar antes de aceptar una propuesta',
             ],
             estructura: 'criterio-disponibilidad',
-            nota: 'Di lo que realmente puedes cumplir. Es mejor decir con claridad qué horarios no puedes que aceptar y luego fallar. Las condiciones concretas de cada oferta compruébalas en cada proceso de selección.',
+            nota: 'Di lo que realmente puedes cumplir. Es mejor decir con claridad qué horarios no puedes que aceptar y luego fallar. Las condiciones concretas de cada oferta compruébalas en cada proceso de selección. Si usas el generador de Horarios de SIGA, ahí puedes ver tus bloques libres del ciclo.',
             preguntasGuia: [
                 '¿Cuáles son tus horarios de clases y exámenes?',
                 '¿Desde cuándo podrías empezar?',
@@ -731,13 +736,35 @@ const PREGUNTAS = [
         ficha: {
             intencion: 'Quiere saber si tus expectativas encajan con lo que pueden ofrecer y si las has pensado con criterio. No es un examen de cifras.',
             informacion: [
-                'Qué has investigado de puestos parecidos',
+                'Para qué puesto concreto postulas: no te quedes solo con el nombre de tu carrera',
+                'Qué referencias salariales encontraste de puestos parecidos',
+                'Qué pesa además en la oferta: experiencia que piden, responsabilidades, ubicación y condiciones',
                 'Qué necesitas para cubrir tus gastos y qué considerarías justo',
-                'Qué más valoras además del monto: aprendizaje, horarios, experiencia',
-                'Si es una práctica o un primer empleo: las condiciones suelen ser distintas',
+                'Si es una práctica: confirma por escrito qué subvención económica recibirás y qué incluye antes de aceptar',
             ],
             estructura: 'criterio-expectativas',
-            nota: 'No uses cifras de ejemplos ajenos. Los montos y las normas cambian y varían por carrera, organización y ciudad: infórmate en fuentes actuales y confirma las reglas vigentes. Si es una práctica, pregunta si es remunerada y cómo. En algunas entrevistas es razonable preguntar primero qué rango maneja la organización.',
+            nota: 'No necesitas inventar una cifra. Si todavía no tienes una referencia suficiente, puedes preguntar qué rango de remuneración tiene previsto la organización para el puesto. SIGA no publica sueldos ni interpreta normas: los montos cambian y dependen del puesto, la organización y la ciudad.',
+            busqueda: {
+                intro: 'Prueba con búsquedas como estas y adáptalas a tu puesto y a tu ciudad:',
+                ejemplos: [
+                    'practicante de desarrollo de software Lima sueldo',
+                    'asistente de recursos humanos Lima salario',
+                    'analista de datos junior Perú remuneración',
+                    'ingeniero de sistemas sin experiencia sueldo',
+                ],
+                pasos: [
+                    'Compara ofertas del mismo puesto o de puestos parecidos',
+                    'Fíjate en la ubicación y en la experiencia que piden',
+                    'Comprueba si la cifra es mensual y si es bruta o neta, cuando lo indiquen',
+                    'No tomes una sola oferta como referencia definitiva',
+                ],
+            },
+            recursos: [
+                { texto: 'Mi Carrera (MTPE)', url: 'https://micarrera.trabajo.gob.pe/', descripcion: 'remuneración promedio por carrera, de trabajadores formales. Es una referencia general: no es el sueldo de un puesto ni de una práctica.' },
+                { texto: 'Observatorio Laboral (MTPE)', url: 'https://www.gob.pe/institucion/mtpe/campa%C3%B1as/18520-observatorio-laboral', descripcion: 'evolución de salarios y demanda por ocupación.' },
+                { texto: 'Empleos Perú (MTPE)', url: 'https://www.empleosperu.gob.pe/', descripcion: 'bolsa de trabajo oficial: compara las condiciones de ofertas vigentes.' },
+                { texto: 'Guía del MTPE: derechos de los practicantes', url: 'https://www.gob.pe/institucion/mtpe/informes-publicaciones/4872339-derechos-de-los-practicantes-pre-y-profesionales-en-el-regimen-laboral-de-la-actividad-privada', descripcion: 'guía publicada el 21/11/2023 para prácticas del régimen laboral de la actividad privada; no se aplica automáticamente al sector público.' },
+            ],
             preguntasGuia: [
                 '¿Qué investigaste de puestos parecidos?',
                 '¿Qué necesitas y qué considerarías justo?',
@@ -751,6 +778,7 @@ const PREGUNTAS = [
             ejemplos: [
                 { perfil: 'Estudiante ficticia de Arquitectura', texto: 'Investigué lo que suelen ofrecer en puestos parecidos y tengo una expectativa en mente. Antes de decirla, me gustaría conocer las funciones y el rango que ustedes manejan para esta posición. Estoy abierta a conversarlo.' },
                 { perfil: 'Estudiante ficticio de Comunicación (práctica)', texto: 'Entiendo que en las prácticas la compensación puede variar. Me gustaría saber cuál es la que contemplan y qué aprendizaje incluye, porque para mí también cuenta lo que voy a aprender.' },
+                { perfil: 'Estudiante ficticio de Ingeniería de Sistemas', texto: 'Me gustaría conocer un poco más sobre las responsabilidades de la posición. ¿Podría comentarme qué rango de remuneración tienen previsto?' },
             ],
             repreguntas: [
                 '¿Qué te parece el rango que ofrecemos?',
@@ -809,6 +837,12 @@ export async function obtenerBanco({ cliente = supabase } = {}) {
     return { categorias: remoto.categorias, estructuras: remoto.estructuras, preguntas };
 }
 
+// Solo se aceptan enlaces https de gob.pe (o subdominios): los recursos vienen de Supabase y se muestran como enlaces.
+export function urlOficial(url) {
+    try { const u = new URL(String(url)); return u.protocol === 'https:' && (u.hostname === 'gob.pe' || u.hostname.endsWith('.gob.pe')); }
+    catch { return false; }
+}
+
 // Revisión de coherencia del banco: devuelve una lista de problemas (vacía = todo en orden).
 // Sirve hoy como prueba y mañana para avisar si una pregunta cargada de Supabase llega mal formada.
 export function validarBanco(banco) {
@@ -825,6 +859,15 @@ export function validarBanco(banco) {
         if (!(f.estructura in banco.estructuras)) problemas.push(`${p.id}: estructura inexistente (${f.estructura})`);
         if (!Array.isArray(f.ideasGuia) || f.ideasGuia.length < 1 || f.ideasGuia.length > MAX_IDEAS) problemas.push(`${p.id}: ideasGuia debe tener entre 1 y ${MAX_IDEAS}`);
         if (!Array.isArray(f.ejemplos) || !f.ejemplos.length) problemas.push(`${p.id}: falta al menos un ejemplo`);
+        if (f.busqueda != null) {
+            const b = f.busqueda;
+            if (!b || !Array.isArray(b.ejemplos) || !b.ejemplos.length || !b.ejemplos.every((x) => typeof x === 'string' && x.trim())) problemas.push(`${p.id}: busqueda.ejemplos inválidos`);
+            if (!b || (b.pasos != null && !(Array.isArray(b.pasos) && b.pasos.every((x) => typeof x === 'string' && x.trim())))) problemas.push(`${p.id}: busqueda.pasos inválidos`);
+        }
+        if (f.recursos != null) {
+            if (!Array.isArray(f.recursos)) problemas.push(`${p.id}: recursos debe ser una lista`);
+            else f.recursos.forEach((r, i) => { if (!r || !r.texto || !urlOficial(r.url)) problemas.push(`${p.id}: recurso ${i + 1} sin texto o con enlace que no es https de gob.pe`); });
+        }
     }
     return problemas;
 }
