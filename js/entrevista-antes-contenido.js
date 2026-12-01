@@ -1,8 +1,10 @@
 // js/entrevista-antes-contenido.js — Contenido de «Antes, durante y después» (entrevista-antes.html).
 //
-// REGLA DE LA SECCIÓN (decisión del 30 nov): SIGA no verifica, interpreta ni mantiene información sobre leyes, derechos laborales ni montos.
-// Aquí solo se enseña QUÉ PREGUNTAR, CÓMO y A QUIÉN, y DÓNDE LEER (el nombre de la sección de la guía del MTPE, nunca un número de página
-// porque la guía puede actualizarse). Sin cifras, sin derechos explicados. Para editar un texto, cámbialo aquí: no hace falta tocar nada más.
+// REGLA DE LA SECCIÓN (decisión del 30 nov): SIGA no verifica, interpreta ni mantiene información sobre leyes, derechos laborales, contratos ni montos.
+// Aquí solo se enseña QUÉ PREGUNTAR, CÓMO y A QUIÉN, y DÓNDE LEER. La guía es NEUTRAL: sirve para una práctica y para un empleo.
+// Las referencias a la guía del MTPE son solo para prácticas (el nombre de la sección, nunca un número de página porque la guía puede actualizarse).
+// Para empleos solo se dirige a la lista de guías del MTPE: no se citan apartados de guías que no hemos leído completas.
+// Sin cifras, sin derechos explicados. Para editar un texto, cámbialo aquí: no hace falta tocar nada más.
 //
 // Los enlaces deben ser https de gob.pe: los demás no se muestran (ver esEnlaceGobPe).
 
@@ -16,78 +18,87 @@ export const ETAPAS = [
 export const ANTES_PRONTO = ['Investigar la organización', 'Qué preparar', 'Revisa tu CV antes de postular (filtros digitales)'];
 
 export const GUIA_MTPE = {
-    nombre: 'Guía del MTPE: Derechos de los practicantes pre y profesionales en el régimen laboral de la actividad privada',
+    nombre: 'Derechos de los practicantes pre y profesionales en el régimen laboral de la actividad privada',
     pdf: 'https://cdn.www.gob.pe/uploads/document/file/5458164/4872339-19_guia_derechos_practicantes_pre-y-profesionales-1.pdf',
     pagina: 'https://www.gob.pe/institucion/mtpe/informes-publicaciones/4872339-derechos-de-los-practicantes-pre-y-profesionales-en-el-regimen-laboral-de-la-actividad-privada',
     fecha: '21/11/2023',
-    aclaracion: 'Esta guía es para el régimen laboral de la actividad privada; no se aplica automáticamente al sector público.',
+    aclaracion: 'La guía del MTPE sobre prácticas es para el régimen laboral de la actividad privada; no se aplica automáticamente al sector público.',
+};
+
+// Para empleos: solo la lista de materiales del MTPE (no se citan secciones de guías que no hemos leído).
+export const GUIAS_EMPLEO = {
+    texto: 'Guías del MTPE sobre derechos laborales',
+    url: 'https://www2.trabajo.gob.pe/el-ministerio-2/sector-trabajo/dir-gen-de-insp-del-trab/materiales-de-difusion/',
 };
 
 export const CONSULTA_RUC = { texto: 'Consultar RUC (SUNAT en gob.pe)', url: 'https://www.gob.pe/565-consultar-ruc' };
 
 // Siete preguntas. «como» es la frase que la persona puede decir tal cual (sin «»; se muestran y se copian solas).
-// color: 1..7, mismas familias de color de la portada. nota: consejo opcional.
+// color: 1..7, mismas familias de color de la portada. nota: consejo opcional. aparte: algo que se consulta por separado (no a Recursos Humanos).
+// donde: secciones de la guía del MTPE de PRÁCTICAS (solo se muestran como «Si es una práctica…»).
 export const PREGUNTAS = [
     {
-        id: 'modalidad', color: 1, titulo: 'Modalidad y documento',
-        que: 'Con qué modalidad te vincularán y qué documento se firmará.',
-        como: '¿La práctica será preprofesional o profesional? ¿Qué documento debemos firmar y podrían enviármelo antes de empezar?',
-        cuando: 'Recursos Humanos y tu institución educativa. Consulta también qué trámite necesitas hacer en tu institución.',
-        donde: ['Prácticas preprofesionales', 'Contenido de los convenios'],
+        id: 'documento', color: 1, titulo: 'Documento y formalización',
+        que: 'Qué documento formaliza la oportunidad y si puedes revisarlo antes de firmar.',
+        como: '¿Qué documento formaliza esta oportunidad y podría revisarlo antes de firmar?',
+        cuando: 'Recursos Humanos, al conversar la propuesta.',
+        aparte: 'Si estudias, consulta en tu universidad o instituto si necesitas algún trámite para formalizarla.',
+        donde: ['Prácticas preprofesionales', 'Prácticas profesionales', 'Contenido de los convenios'],
+        nota: 'Si es una práctica, el documento puede ser un convenio; si es un empleo, un contrato. Consulta cuál corresponde a tu caso.',
     },
     {
         id: 'actividades', color: 2, titulo: 'Actividades y aprendizaje',
-        que: 'Qué tareas harás y qué podrás aprender.',
-        como: '¿Podrían darme algunos ejemplos de las tareas que realizaré durante las primeras semanas?',
+        que: 'Qué tareas harías y cómo se relacionan con tu formación o experiencia.',
+        como: '¿Cuáles serían las principales actividades que realizaría y cómo se relacionan con mi formación o experiencia?',
         cuando: 'Responsable del área o supervisor, durante la entrevista.',
         donde: ['Adecuación formativo laboral'],
-        nota: 'Es una de las preguntas más importantes: te ayuda a ver si lo que harás se relaciona con lo que quieres aprender.',
+        nota: 'Es una de las preguntas más importantes: te ayuda a ver si lo que harás se relaciona con lo que quieres aprender o aportar.',
     },
     {
-        id: 'supervision', color: 3, titulo: 'Supervisión y orientación',
-        que: 'Quién te acompañará y cómo recibirás orientación.',
-        como: '¿Quién será la persona que me acompañe durante la práctica? ¿Con qué frecuencia recibiré retroalimentación?',
+        id: 'supervision', color: 3, titulo: 'Supervisión y retroalimentación',
+        que: 'Quién supervisaría tu trabajo y cómo se haría el seguimiento.',
+        como: '¿Quién sería mi supervisor o responsable directo y cómo se haría el seguimiento de mi trabajo?',
         cuando: 'Responsable del área o supervisor.',
         donde: ['Obligaciones de la empresa'],
     },
     {
-        id: 'horario', color: 4, titulo: 'Horario y modalidad de trabajo',
-        que: 'Cuál sería tu horario, cuánto duraría la práctica y si es presencial, remota o híbrida.',
-        como: '¿Cuál sería el horario, cuánto duraría la práctica y sería presencial, remota o híbrida?',
+        id: 'horario', color: 4, titulo: 'Horario y modalidad',
+        que: 'Cuál sería tu horario, cuánto duraría y si es presencial, remoto o híbrido.',
+        como: '¿Cuál sería el horario, la duración y la modalidad (presencial, remota o híbrida)?',
         cuando: 'Reclutador o Recursos Humanos.',
         donde: ['Duración de la jornada formativa'],
-        nota: 'Si tienes clases o evaluaciones, explícalo con claridad y pregunta si es posible coordinar. Antes de aceptar, compara el horario ofrecido con tus clases, evaluaciones y otros compromisos, y asegúrate de que puedas cumplirlo.',
+        nota: 'Si tienes clases, evaluaciones u otros compromisos, explícalos con claridad y pregunta si es posible coordinar. Antes de aceptar, compara el horario ofrecido con tus compromisos y asegúrate de que puedas cumplirlo.',
     },
     {
         id: 'economico', color: 5, titulo: 'Condiciones económicas',
-        que: 'Si hay subvención económica, de cuánto es y cómo se paga.',
-        como: '¿La práctica contempla una subvención económica? ¿Cuál sería el monto y cómo se realizaría el pago?',
+        que: 'Qué compensación económica ofrece el puesto, de cuánto es y cómo se paga.',
+        como: '¿Qué compensación económica ofrece el puesto, cuál sería el monto y cómo y cuándo se realizaría el pago?',
         cuando: 'Reclutador o Recursos Humanos.',
         donde: ['Monto de la subvención económica mensual'],
-        nota: 'No es una pregunta incómoda ni inapropiada: es razonable querer conocer las condiciones de la propuesta.',
+        nota: 'Según el tipo de oportunidad, se puede hablar de remuneración o de subvención económica. Preguntar por las condiciones económicas es razonable: no es una pregunta incómoda ni inapropiada.',
     },
     {
-        id: 'seguro', color: 6, titulo: 'Seguro y permisos',
-        que: 'Qué cobertura de seguro contempla la práctica y cómo se coordinan los permisos.',
-        como: '¿Qué cobertura de seguro contempla la práctica? ¿Cómo se coordinan los permisos cuando tengo exámenes u otros compromisos académicos?',
+        id: 'seguro', color: 6, titulo: 'Seguro y ausencias',
+        que: 'Qué cobertura de seguro contempla la oportunidad y cómo se solicitan permisos o ausencias.',
+        como: '¿Qué cobertura de seguro contempla esta oportunidad y cómo se solicitan los permisos o ausencias?',
         cuando: 'Recursos Humanos.',
         donde: ['Obligaciones de la empresa'],
-        nota: 'SIGA no explica qué cobertura o permisos te corresponden: solo te dice qué consultar. La guía del MTPE no trata los permisos por estudios, así que pregúntalo directamente y pide la respuesta por escrito.',
+        nota: 'SIGA no explica qué cobertura o permisos te corresponden: solo te dice qué consultar. Pide la respuesta por escrito.',
     },
     {
-        id: 'termino', color: 7, titulo: 'Qué sucede al terminar',
-        que: 'Si podrías continuar o ampliar la práctica y si te entregan un certificado al finalizar.',
-        como: '¿Existe posibilidad de continuar o ampliar la práctica? ¿Se entrega un certificado al finalizar? ¿Qué requisitos debo cumplir?',
+        id: 'continuidad', color: 7, titulo: 'Continuidad',
+        que: 'Qué ocurre al finalizar la oportunidad, si podrías continuar y si se entrega un certificado o constancia.',
+        como: '¿Qué ocurre al finalizar esta oportunidad? ¿Existe posibilidad de continuar y se entrega algún certificado o constancia?',
         cuando: 'Recursos Humanos.',
         donde: ['Obligaciones de la empresa', 'Desnaturalización de las prácticas pre y profesionales'],
-        nota: 'Pregunta también cuánto tarda la entrega del certificado y cómo se formalizaría una ampliación. Consulta en tu institución si el documento sirve para el trámite que necesitas.',
+        nota: 'Si el puesto no tiene fecha de término, pregunta cómo sería la continuidad y qué documento se entrega si la relación termina. Si necesitas el certificado o la constancia para un trámite, por ejemplo de tu universidad o instituto, consulta allí si te sirve.',
     },
 ];
 
 export const ALERTAS = [
     {
         titulo: 'Te piden dinero para postular o asegurar una vacante',
-        texto: 'No realices pagos sin verificar con cuidado el motivo y quién los solicita. En la guía del MTPE, revisa la sección «Obligaciones de la empresa».',
+        texto: 'Tómalo como una señal de precaución: no realices pagos sin verificar con cuidado el motivo y quién los solicita. Si es una práctica, revisa en la guía del MTPE la sección «Obligaciones de la empresa».',
     },
     {
         titulo: 'No puedes identificar a la empresa o a la persona que te contacta',
@@ -95,7 +106,7 @@ export const ALERTAS = [
     },
     {
         titulo: 'Te ofrecen condiciones importantes, pero evitan dejarlas por escrito',
-        texto: 'Pide la información de la propuesta y de las condiciones antes de comprometerte. En la guía del MTPE, revisa «Contenido de los convenios».',
+        texto: 'Pide la información de la propuesta y de las condiciones antes de comprometerte. Si es una práctica, revisa en la guía del MTPE la sección «Contenido de los convenios».',
     },
 ];
 
@@ -115,6 +126,6 @@ export function esEnlaceGobPe(url) {
 
 // Texto para copiar todas las preguntas juntas.
 export function textoTodasLasPreguntas() {
-    return 'Preguntas para hacer antes de aceptar una práctica\n\n'
+    return 'Preguntas para hacer antes de aceptar una oportunidad\n\n'
         + PREGUNTAS.map((p, i) => (i + 1) + '. ' + p.titulo + '\n' + p.como).join('\n\n');
 }

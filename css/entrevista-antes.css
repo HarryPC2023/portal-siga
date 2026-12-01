@@ -48,7 +48,7 @@
 .ee-cuerpo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px 28px; padding: 20px 22px 22px; }
 .ee-bloque h3 { margin: 0 0 6px; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta); }
 .ee-bloque p { margin: 0; line-height: 1.55; }
-.ee-frase { margin: 0 0 8px; padding: 12px 14px; border: 2px solid var(--c); border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, #fff); color: var(--tinta); font-size: 16px; line-height: 1.5; }
+.ee-bloque .ee-frase { margin: 0 0 16px; padding: 12px 14px; border: 2px solid var(--c); border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, #fff); color: var(--tinta); font-size: 16px; line-height: 1.5; }
 .ee-copiar { font-size: 13px; padding: 6px 14px; }
 .ee-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ee-chips li { font: 600 13px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--c); border-radius: 999px; padding: 4px 12px; }

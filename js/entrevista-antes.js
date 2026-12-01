@@ -3,7 +3,7 @@
 // Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. No guarda nada del alumno ni usa la nube.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, ANTES_PRONTO, GUIA_MTPE, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas } from './entrevista-antes-contenido.js?v=1';
+import { ETAPAS, ANTES_PRONTO, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas } from './entrevista-antes-contenido.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 
@@ -60,8 +60,9 @@ function pintarPregunta(p, i) {
             botonCopiar(p.como, 'Copiar frase', 'ee-btn ee-copiar')));
     const derecha = el('div', {},
         el('div', { class: 'ee-bloque' }, el('h3', { text: 'Cuándo y a quién' }), el('p', { text: p.cuando })),
+        p.aparte ? el('div', { class: 'ee-bloque', style: 'margin-top:16px' }, el('h3', { text: 'Consulta aparte' }), el('p', { text: p.aparte })) : null,
         el('div', { class: 'ee-bloque', style: 'margin-top:16px' },
-            el('h3', { text: 'Dónde leerlo en la guía del MTPE' }),
+            el('h3', { text: 'Si es una práctica: dónde leerlo en la guía del MTPE' }),
             el('ul', { class: 'ee-chips' }, p.donde.map((d) => el('li', { text: '«' + d + '»' })))));
     const d = el('details', { class: 'ee-q ee-c' + p.color, id: 'q-' + p.id },
         el('summary', {}, el('span', { class: 'ee-num', text: String(i + 1) }), el('span', { text: p.titulo }), el('span', { class: 'ee-flecha', 'aria-hidden': 'true' })),
@@ -80,13 +81,14 @@ function pintarGuia() {
     });
     const acciones = el('div', { class: 'ee-acciones' },
         botonCopiar(textoTodasLasPreguntas(), 'Copiar mis 7 preguntas', 'ee-btn ee-btn-lleno'),
-        enlace(GUIA_MTPE.pdf, 'Abrir la guía del MTPE (PDF)', 'ee-btn'),
-        enlace(GUIA_MTPE.pagina, 'Página del MTPE', 'ee-btn'),
+        enlace(GUIA_MTPE.pdf, 'Guía del MTPE para prácticas (PDF)', 'ee-btn'),
+        enlace(GUIA_MTPE.pagina, 'Página de la guía de prácticas', 'ee-btn'),
+        enlace(GUIAS_EMPLEO.url, GUIAS_EMPLEO.texto + ' (empleos)', 'ee-btn'),
         toggle);
     return el('section', { class: 'ee-guia', 'aria-labelledby': 'eeGuiaT' },
-        el('h2', { id: 'eeGuiaT', text: 'Antes de aceptar una práctica: qué preguntar' }),
-        el('p', { text: 'Una práctica también se elige. Estas 7 preguntas te ayudan a conocer las condiciones antes de decir que sí. SIGA no verifica ni interpreta normas: te dice qué preguntar, cómo hacerlo y dónde leer más.' }),
-        el('p', { text: 'Para leer más: ' + GUIA_MTPE.nombre + ' (' + GUIA_MTPE.fecha + ').' }),
+        el('h2', { id: 'eeGuiaT', text: 'Antes de aceptar una oportunidad: qué preguntar' }),
+        el('p', { text: 'Una oportunidad también se elige, sea una práctica o un empleo. Estas 7 preguntas te ayudan a conocer las condiciones antes de decir que sí. SIGA no verifica ni interpreta normas ni contratos: te dice qué preguntar, cómo hacerlo y dónde leer más.' }),
+        el('p', { text: 'Si es una práctica, las secciones que citamos son de la guía del MTPE «' + GUIA_MTPE.nombre + '» (' + GUIA_MTPE.fecha + '). Si es un empleo, el MTPE publica otras guías en su lista de materiales.' }),
         el('p', { class: 'ee-aclara', text: GUIA_MTPE.aclaracion }),
         acciones);
 }
