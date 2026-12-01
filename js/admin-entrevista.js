@@ -7,7 +7,8 @@
 //     El motivo y las fuentes se arman solos a partir de los recursos de la ficha. NO modifica la ficha.
 //   · «Solicitar / Resolver revisión extraordinaria»: solo enciende o apaga el indicador. No cambia fechas ni fuentes.
 //   · «Descargar respaldo»: copia de las dos tablas en un JSON.
-// Editar el contenido de una ficha NO está aquí todavía (próximo paso).
+// Importar preguntas y catálogo (JSON), el banco de preguntas y el catálogo viven en admin-entrevista-importar.js.
+// Editar el contenido de una ficha suelta NO está aquí todavía.
 //
 // Se carga desde admin.js, igual que admin-proyectos.js:
 //     import { iniciarEntrevistaAdmin } from './admin-entrevista.js?v=1';
@@ -16,6 +17,7 @@
 // La seguridad real está en la base (RLS, vista y funciones solo para el correo de Harry); esto es solo la pantalla.
 import { supabase } from './auth-siga.js?v=9';
 import { CATEGORIAS, urlOficial } from './entrevista-contenido.js?v=1';
+import { iniciarBancoAdmin } from './admin-entrevista-importar.js?v=1';
 import {
     ESTADOS, TEXTO_EXTRAORDINARIA, fechaCorta,
     filtrarFilas, contarFiltros, resumenAviso, esPendiente,
@@ -288,6 +290,8 @@ function construirPestana() {
 
         <div id="entLista"><p class="admin-vacio">Cargando…</p></div>
 
+        <div id="entBanco"></div>
+
         <div class="admin-form-caja">
             <h2 class="admin-form-titulo">Respaldo de las fichas</h2>
             <p class="ent-ayuda">Descarga las fichas y su control de revisión en un archivo JSON. Guárdalo en tu computadora: es tu copia por si algo se daña en Supabase.</p>
@@ -317,6 +321,8 @@ function conectar() {
         pintar();
     }));
     $('entLista').addEventListener('click', alClicLista);
+    // Importador de preguntas y catálogo, banco de preguntas y catálogo (módulo aparte). Al publicar o importar se refresca el estado de revisión.
+    iniciarBancoAdmin({ contenedor: $('entBanco'), cliente: supabase, confirmarAccion: ayuda.confirmarAccion, alCambiar: () => cargar() });
 }
 
 // ───────────── Punto de entrada ─────────────

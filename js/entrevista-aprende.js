@@ -294,6 +294,7 @@ async function iniciar() {
     if (!(await accesoPermitido())) return;
     await SigaEstado.listo;
     ui.banco = await obtenerBanco();
+    ui.banco.preguntas = ui.banco.preguntas.filter((p) => p.tipo !== 'tecnica');   // Aprende muestra solo las generales; las técnicas son para Simula
     const problemas = validarBanco(ui.banco);
     if (problemas.length) console.warn('Banco de entrevista con problemas:', problemas);
     ui.datos = crearEntrevistaEstado(SigaEstado);

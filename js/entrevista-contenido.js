@@ -11,6 +11,9 @@
 //            busqueda? { intro?, ejemplos[] (búsquedas para copiar), pasos[] },
 //            recursos? [{ texto, url (https de gob.pe), descripcion? }] }
 //
+// Las preguntas técnicas (tipo 'tecnica', capas familia y carrera) llevan una ficha LIGERA: { intencion, puntos[], errores[], repreguntas[]? }.
+// Se importan desde el Admin (js/admin-entrevista-importar.js) y se usarán en Simula; «Aprende a responder» solo muestra las generales.
+//
 // Regla de SIGA: lo que depende de información externa que SIGA no mantiene (leyes, sueldos) no se reproduce como propio:
 // se enseña dónde consultarlo (recursos) y cómo buscarlo (busqueda). La única revisión editorial es comprobar que los enlaces abren.
 //
@@ -20,6 +23,9 @@
 import { supabase } from './auth-siga.js?v=9';
 
 export const MAX_IDEAS = 4;
+
+// Las preguntas técnicas (tipo 'tecnica') usan esta categoría. NO está en CATEGORIAS a propósito: «Aprende a responder» muestra solo las generales.
+export const CATEGORIA_TECNICA = 'tecnica';
 
 // Una sola categoría principal por pregunta; las competencias van aparte, como etiquetas.
 export const CATEGORIAS = [
@@ -853,8 +859,18 @@ export function validarBanco(banco) {
         if (!p.id || !/^[a-z0-9-]+$/.test(p.id) || p.id.length > 80) problemas.push(`id inválido: ${p.id}`);
         if (ids.has(p.id)) problemas.push(`id repetido: ${p.id}`);
         ids.add(p.id);
-        if (!cats.has(p.categoria)) problemas.push(`${p.id}: categoría inexistente (${p.categoria})`);
         const f = p.ficha || {};
+        if (p.tipo === 'tecnica') {
+            // Ficha ligera: intencion, puntos, errores y repreguntas (opcional). Sin estructura, ideas guía ni ejemplos.
+            const textos = (xs, min, max) => Array.isArray(xs) && xs.length >= min && xs.length <= max && xs.every((x) => typeof x === 'string' && x.trim());
+            if (p.categoria !== CATEGORIA_TECNICA) problemas.push(`${p.id}: la categoría de una técnica debe ser ${CATEGORIA_TECNICA}`);
+            if (!f.intencion) problemas.push(`${p.id}: falta intención`);
+            if (!textos(f.puntos, 2, 6)) problemas.push(`${p.id}: puntos debe tener entre 2 y 6 textos`);
+            if (!textos(f.errores, 1, 4)) problemas.push(`${p.id}: errores debe tener entre 1 y 4 textos`);
+            if (f.repreguntas != null && !textos(f.repreguntas, 0, 3)) problemas.push(`${p.id}: repreguntas inválidas`);
+            continue;
+        }
+        if (!cats.has(p.categoria)) problemas.push(`${p.id}: categoría inexistente (${p.categoria})`);
         if (!f.intencion) problemas.push(`${p.id}: falta intención`);
         if (!(f.estructura in banco.estructuras)) problemas.push(`${p.id}: estructura inexistente (${f.estructura})`);
         if (!Array.isArray(f.ideasGuia) || f.ideasGuia.length < 1 || f.ideasGuia.length > MAX_IDEAS) problemas.push(`${p.id}: ideasGuia debe tener entre 1 y ${MAX_IDEAS}`);
