@@ -2,12 +2,14 @@
 //
 // Qué hace:
 //   · Muestra el estado de revisión de cada ficha (Vigente · Sin revisar · Revisión vencida · No aplica), calculado por la base en hora de Lima.
-//   · «Pendiente» es un filtro, no un estado: sin revisar, vencida o con revisión extraordinaria solicitada.
-//   · Cada ficha con control muestra sus enlaces con «Abrir» y un solo botón, «Ya comprobé que abren»: registra la fecha de hoy.
+//   · «Pendiente» no es un estado: es sin revisar, vencida o con revisión extraordinaria solicitada.
+//   · Las fichas con control viven en la barra desplegable «Fichas con enlaces externos» (cerrada por defecto; se abre sola si hay pendientes).
+//     Cada una muestra sus enlaces con «Abrir» y un solo botón, «Ya comprobé que abren»: registra la fecha de hoy.
 //     El motivo y las fuentes se arman solos a partir de los recursos de la ficha. NO modifica la ficha.
 //   · «Solicitar / Resolver revisión extraordinaria»: solo enciende o apaga el indicador. No cambia fechas ni fuentes.
 //   · «Descargar respaldo»: copia de las dos tablas en un JSON.
-// Importar preguntas y catálogo (JSON), el banco de preguntas y el catálogo viven en admin-entrevista-importar.js.
+// La lista de preguntas (pestañas Generales y Técnicas, cuadrícula y panel) vive en admin-entrevista-preguntas.js.
+// Importar preguntas y catálogo (JSON) y el catálogo de carreras viven en admin-entrevista-importar.js.
 // Editar el contenido de una ficha suelta NO está aquí todavía.
 //
 // Se carga desde admin.js, igual que admin-proyectos.js:
@@ -18,9 +20,10 @@
 import { supabase } from './auth-siga.js?v=9';
 import { CATEGORIAS, urlOficial } from './entrevista-contenido.js?v=1';
 import { iniciarBancoAdmin } from './admin-entrevista-importar.js?v=1';
+import { iniciarPreguntasAdmin } from './admin-entrevista-preguntas.js?v=1';
 import {
     ESTADOS, TEXTO_EXTRAORDINARIA, fechaCorta,
-    filtrarFilas, contarFiltros, resumenAviso, esPendiente,
+    contarFiltros, resumenAviso, esPendiente,
 } from './entrevista-revision.js?v=1';
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +32,8 @@ let ayuda = { confirmarAccion: null };
 let panel = null;
 let tabBtn = null;
 let filas = [];                 // filas de la vista entrevista_control_estado
-let filtro = 'pendiente';       // 'pendiente' | 'vigente' | 'todas'
+let barraManual = false;        // true cuando Harry abrió o cerró la barra: ya no se abre sola
+let preguntasApi = null;
 let recursos = {};              // id de ficha → enlaces (recursos) que se comprueban
 let cargado = false;
 
@@ -65,12 +69,10 @@ async function cargar() {
         console.warn('Entrevista (Admin): no se pudo leer el estado de revisión', error);
         cargado = false;
         $('entResumen').textContent = 'No se pudo cargar el estado de revisión. Revisa tu conexión y vuelve a abrir la pestaña.';
-        $('entLista').innerHTML = '';
+        $('entBarraCuerpo').innerHTML = '';
         return;
     }
     filas = data || [];
-    // La primera vez, si no hay nada pendiente, se abre en «Todas» para no mostrar una lista vacía.
-    if (!cargado && !filas.some(esPendiente)) filtro = 'todas';
     const ids = filas.filter((f) => f.tiene_control).map((f) => f.id);
     recursos = {};
     if (ids.length) {
@@ -99,11 +101,6 @@ function pintarCabecera() {
     $('entResumen').textContent = filas.length
         ? `${filas.length} fichas · ${conControl} con control de revisión · ${c.pendiente} ${c.pendiente === 1 ? 'pendiente' : 'pendientes'}`
         : 'Todavía no hay fichas cargadas en Supabase.';
-    panel.querySelectorAll('.ent-filtro').forEach((b) => {
-        const f = b.dataset.filtro;
-        b.classList.toggle('activo', f === filtro);
-        b.querySelector('.ent-n').textContent = String(c[f]);
-    });
     pintarGlobito(c.pendiente);
 }
 
@@ -168,14 +165,27 @@ function itemHTML(f) {
         </div>`;
 }
 
+function pintarBarra() {
+    const conControl = filas.filter((f) => f.tiene_control);
+    const pend = conControl.filter(esPendiente);
+    const proxima = conControl.map((f) => f.proxima_revision_en).filter(Boolean).sort()[0];
+    let resumen;
+    if (!conControl.length) resumen = '<span class="ent-meta">Ninguna ficha tiene enlaces para comprobar.</span>';
+    else if (pend.length) resumen = `<span class="ent-chip ent-sin">${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'}</span>`;
+    else resumen = `<span class="ent-chip ent-vigente">Todo vigente</span>${proxima ? `<span class="ent-meta">Próxima revisión: ${esc(fechaCorta(proxima))}</span>` : ''}`;
+    $('entBarraResumen').innerHTML = resumen;
+    $('entBarraCuerpo').innerHTML = conControl.length
+        ? conControl.map(itemHTML).join('')
+        : '<p class="admin-vacio">Cuando una ficha dependa de enlaces externos, aparecerá aquí para comprobarlos una vez al año.</p>';
+    // Se abre sola mientras haya algo pendiente, salvo que Harry ya la haya abierto o cerrado a mano.
+    if (!barraManual) $('entBarra').open = pend.length > 0;
+}
+
 function pintar() {
     if (!panel) return;
     pintarAviso();
     pintarCabecera();
-    const visibles = filtrarFilas(filas, filtro);
-    $('entLista').innerHTML = visibles.length
-        ? visibles.map(itemHTML).join('')
-        : `<p class="admin-vacio">${filtro === 'pendiente' ? 'No hay fichas pendientes de revisión.' : 'No hay fichas en esta vista.'}</p>`;
+    pintarBarra();
 }
 
 // ───────────── Acciones ─────────────
@@ -282,13 +292,16 @@ function construirPestana() {
         <div class="ent-aviso ent-aviso-verde" id="entAviso" role="status">Cargando…</div>
         <p class="admin-msg" id="entMsg"></p>
 
-        <div class="da-filtros ent-filtros">
-            <button type="button" class="da-btn ent-filtro activo" data-filtro="pendiente">Pendiente <span class="ent-n">0</span></button>
-            <button type="button" class="da-btn ent-filtro" data-filtro="vigente">Vigentes <span class="ent-n">0</span></button>
-            <button type="button" class="da-btn ent-filtro" data-filtro="todas">Todas <span class="ent-n">0</span></button>
-        </div>
+        <details class="ent-barra" id="entBarra">
+            <summary class="ent-barra-sum" id="entBarraSum">
+                <span class="ent-barra-tit">Fichas con enlaces externos</span>
+                <span class="ent-barra-res" id="entBarraResumen"></span>
+                <span class="ent-barra-ver">Revisar</span>
+            </summary>
+            <div class="ent-barra-cuerpo" id="entBarraCuerpo"><p class="admin-vacio">Cargando…</p></div>
+        </details>
 
-        <div id="entLista"><p class="admin-vacio">Cargando…</p></div>
+        <div id="entPreguntas"></div>
 
         <div id="entBanco"></div>
 
@@ -316,13 +329,15 @@ function construirPestana() {
 
 function conectar() {
     $('entRespaldo').addEventListener('click', descargarRespaldo);
-    panel.querySelectorAll('.ent-filtro').forEach((b) => b.addEventListener('click', () => {
-        filtro = b.dataset.filtro;
-        pintar();
-    }));
-    $('entLista').addEventListener('click', alClicLista);
-    // Importador de preguntas y catálogo, banco de preguntas y catálogo (módulo aparte). Al publicar o importar se refresca el estado de revisión.
-    iniciarBancoAdmin({ contenedor: $('entBanco'), cliente: supabase, confirmarAccion: ayuda.confirmarAccion, alCambiar: () => cargar() });
+    $('entBarraSum').addEventListener('click', () => { barraManual = true; });
+    $('entBarraCuerpo').addEventListener('click', alClicLista);
+    // Lista de preguntas (cuadrícula, filtros y panel de detalle) y, aparte, el importador con el catálogo.
+    // Al publicar, validar o importar se refresca también el estado de revisión de arriba.
+    preguntasApi = iniciarPreguntasAdmin({ contenedor: $('entPreguntas'), cliente: supabase, confirmarAccion: ayuda.confirmarAccion, alCambiar: () => cargar() });
+    iniciarBancoAdmin({
+        contenedor: $('entBanco'), cliente: supabase, confirmarAccion: ayuda.confirmarAccion,
+        alCambiar: () => { cargar(); if (preguntasApi) preguntasApi.recargar(); },
+    });
 }
 
 // ───────────── Punto de entrada ─────────────

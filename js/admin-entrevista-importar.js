@@ -1,9 +1,10 @@
-// js/admin-entrevista-importar.js — Importador de preguntas y catálogo, banco de preguntas y catálogo (pestaña «Entrevista» del Admin).
+// js/admin-entrevista-importar.js — Importador de preguntas y catálogo de carreras y familias (pestaña «Entrevista» del Admin).
 //
 // Qué hace:
 //   · Importar: pegas (o cargas) un lote JSON con las secciones «familias», «carreras» y/o «preguntas». Se valida EN EL SERVIDOR
 //     (función entrevista_importar de Supabase, todo o nada), ves una vista previa y recién entonces se guarda COMO BORRADOR.
-//   · Banco de preguntas: borradores, publicadas y archivadas. Publicar, despublicar, archivar y marcar como validada son acciones aparte.
+//   · La lista de preguntas (cuadrícula, filtros y acciones de publicar y validar) vive en admin-entrevista-preguntas.js.
+//     Este archivo solo le presta fichaResumen().
 //   · Catálogo: familias y carreras con cuántas preguntas tiene cada una.
 //
 // La seguridad real está en la base (RLS y la función solo para el correo de Harry). Aquí no se valida nada «de confianza»:
@@ -80,7 +81,7 @@ const CAPAS = {
 
 const lista = (xs) => (Array.isArray(xs) ? xs : []);
 
-function fichaResumen(p) {
+export function fichaResumen(p) {
     const f = (p && p.ficha) || {};
     if (p.capa === 'general' || p.tipo === 'general') {
         return `<p><strong>Qué busca:</strong> ${esc(f.intencion || '')}</p>
@@ -145,7 +146,7 @@ export function htmlInforme(res) {
         if (r.carreras) partes.push(`${r.carreras} ${r.carreras === 1 ? 'carrera' : 'carreras'}`);
         if (r.preguntas) partes.push(`${r.preguntas} ${r.preguntas === 1 ? 'pregunta' : 'preguntas'}`);
         h += res.guardado
-            ? `<div class="imp-caja imp-verde"><p><strong>Guardado como borrador:</strong> ${esc(partes.join(', '))}. Revísalo en «Banco de preguntas» y publícalo cuando esté listo.</p></div>`
+            ? `<div class="imp-caja imp-verde"><p><strong>Guardado como borrador:</strong> ${esc(partes.join(', '))}. Revísalo en «Preguntas» (pestaña Técnicas si son técnicas) y publícalo cuando esté listo.</p></div>`
             : `<div class="imp-caja imp-verde"><p><strong>Todo en orden:</strong> ${esc(partes.join(', '))} listas para guardar como borrador. Nada se ha guardado todavía.</p></div>`;
     }
     if (adv.length) {
@@ -207,18 +208,6 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
             <div id="impPrevia"></div>
         </details>
 
-        <details class="admin-form-caja imp-bloque" id="impDetBanco">
-            <summary class="imp-resumen">Banco de preguntas <span class="ent-n" id="impNBorradores" title="Borradores por revisar"></span></summary>
-            <p class="ent-ayuda">Aquí decides qué ven los alumnos. «Publicar» muestra la pregunta; «Validada» solo se marca cuando alguien con conocimientos de esa carrera la revisó.</p>
-            <div class="da-filtros ent-filtros">
-                <button type="button" class="da-btn imp-estado activo" data-estado="borrador">Borradores <span class="ent-n">0</span></button>
-                <button type="button" class="da-btn imp-estado" data-estado="publicada">Publicadas <span class="ent-n">0</span></button>
-                <button type="button" class="da-btn imp-estado" data-estado="archivada">Archivadas <span class="ent-n">0</span></button>
-            </div>
-            <p class="admin-msg" id="impMsgBanco"></p>
-            <div id="impBanco"><p class="admin-vacio">Se carga al abrir esta sección.</p></div>
-        </details>
-
         <details class="admin-form-caja imp-bloque" id="impDetCatalogo">
             <summary class="imp-resumen">Catálogo de carreras y familias</summary>
             <p class="ent-ayuda">Catálogo común, independiente de la universidad. Una carrera puede estar en varias familias y hereda las preguntas de todas.</p>
@@ -226,7 +215,7 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         </details>`;
 
     const raiz = contenedor;
-    const estado = { validado: null, modo: 'crear', filtro: 'borrador', preguntas: [], familias: [], carreras: [], bancoCargado: false, catalogoCargado: false };
+    const estado = { validado: null, modo: 'crear', preguntas: [], familias: [], carreras: [], catalogoCargado: false };
 
     // ── Importar ──
     const txt = $q(raiz, '#impTexto');
@@ -286,10 +275,8 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         mensaje(msg, '');
         $q(raiz, '#impPrevia').innerHTML = '';
         estado.validado = null; txt.value = '';
-        estado.bancoCargado = false; estado.catalogoCargado = false;
-        if ($q(raiz, '#impDetBanco').open) cargarBanco();
+        estado.catalogoCargado = false;
         if ($q(raiz, '#impDetCatalogo').open) cargarCatalogo();
-        cargarContadorBorradores();
         alCambiar();
     });
 
@@ -315,7 +302,7 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         $q(raiz, '#impInforme').innerHTML = ''; $q(raiz, '#impPrevia').innerHTML = ''; mensaje($q(raiz, '#impMsg'), '');
     });
 
-    // ── Datos compartidos (banco y catálogo) ──
+    // ── Datos del catálogo ──
     async function leerTodo() {
         const [p, f, c] = await Promise.all([
             cliente.from('entrevista_preguntas').select('id,tipo,capa,familia,carreras,categoria,pregunta,estado,validacion,revision_especialista,paquete,orden,actualizado_en,ficha').order('actualizado_en', { ascending: false }).limit(2000),
@@ -329,108 +316,6 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
     }
     const nombreFam = (id) => (estado.familias.find((x) => x.id === id) || {}).nombre || id;
     const nombreCar = (id) => (estado.carreras.find((x) => x.id === id) || {}).nombre || id;
-
-    async function cargarContadorBorradores() {
-        const { count, error } = await cliente.from('entrevista_preguntas').select('id', { count: 'exact', head: true }).eq('estado', 'borrador');
-        const g = $q(raiz, '#impNBorradores');
-        if (error || !g) return;
-        g.textContent = count ? String(count) : '';
-        g.style.display = count ? '' : 'none';
-    }
-
-    // ── Banco ──
-    function chipsPregunta(p) {
-        const capa = p.tipo === 'general' ? CAPAS.general : (CAPAS[p.capa] || CAPAS.carrera);
-        let h = `<span class="imp-capa ${capa.clase}">${capa.texto}</span>`;
-        if (p.familia) h += `<span class="ent-chip ent-cat">${esc(nombreFam(p.familia))}</span>`;
-        lista(p.carreras).forEach((c) => { h += `<span class="ent-chip ent-na">${esc(nombreCar(c))}</span>`; });
-        if (p.tipo === 'tecnica') h += p.validacion === 'validada'
-            ? '<span class="ent-chip imp-validada">Validada</span>'
-            : '<span class="ent-chip ent-extra">Investigada · sin revisión técnica</span>';
-        if (p.tipo === 'tecnica' && p.revision_especialista === 'pendiente') h += '<span class="ent-chip ent-extra">Revisión especializada pendiente</span>';
-        if (p.tipo === 'tecnica' && p.revision_especialista === 'hecha') h += '<span class="ent-chip imp-validada">Revisión especializada hecha</span>';
-        if (p.paquete) h += `<span class="ent-chip ent-na">lote ${esc(p.paquete)}</span>`;
-        return h;
-    }
-
-    function botonesPregunta(p) {
-        const b = (accion, texto) => `<button type="button" class="da-btn" data-accion="${accion}">${texto}</button>`;
-        const lista2 = [];
-        if (p.estado === 'borrador') lista2.push(b('publicar', 'Publicar'), b('archivar', 'Archivar'));
-        else if (p.estado === 'publicada') lista2.push(b('borrador', 'Despublicar (volver a borrador)'), b('archivar', 'Archivar'));
-        else lista2.push(b('borrador', 'Volver a borrador'));
-        if (p.tipo === 'tecnica') {
-            if (p.revision_especialista === 'pendiente') lista2.push(b('revision-hecha', 'Marcar revisión especializada como hecha'));
-            else if (p.revision_especialista === 'hecha') lista2.push(b('revision-pendiente', 'Volver a pedir revisión'));
-            else lista2.push(b('revision-pendiente', 'Pedir revisión especializada'));
-            lista2.push(p.validacion === 'validada' ? b('invalidar', 'Quitar «validada»') : b('validar', 'Marcar como validada'));
-        }
-        return `<div class="ent-acciones">${lista2.join('')}</div>`;
-    }
-
-    function pintarBanco() {
-        const cuentas = { borrador: 0, publicada: 0, archivada: 0 };
-        estado.preguntas.forEach((p) => { cuentas[p.estado] = (cuentas[p.estado] || 0) + 1; });
-        raiz.querySelectorAll('.imp-estado').forEach((b) => {
-            b.classList.toggle('activo', b.dataset.estado === estado.filtro);
-            b.querySelector('.ent-n').textContent = String(cuentas[b.dataset.estado] || 0);
-        });
-        const visibles = estado.preguntas.filter((p) => p.estado === estado.filtro);
-        $q(raiz, '#impBanco').innerHTML = visibles.length
-            ? visibles.map((p) => `<div class="admin-item ent-item" data-id="${esc(p.id)}">
-                    <div class="ent-chips">${chipsPregunta(p)}</div>
-                    <h4 class="ent-titulo">${esc(p.pregunta)}</h4>
-                    <details class="imp-pregunta"><summary>Ver ficha</summary>${fichaResumen(p)}</details>
-                    ${botonesPregunta(p)}
-                </div>`).join('')
-            : `<p class="admin-vacio">${estado.filtro === 'borrador' ? 'No hay borradores por revisar.' : 'No hay preguntas en esta vista.'}</p>`;
-    }
-
-    async function cargarBanco() {
-        $q(raiz, '#impBanco').innerHTML = '<p class="admin-vacio">Cargando…</p>';
-        if (!(await leerTodo())) { $q(raiz, '#impBanco').innerHTML = '<p class="admin-vacio">No se pudo cargar el banco. Revisa tu conexión y vuelve a abrir la sección.</p>'; return; }
-        estado.bancoCargado = true;
-        pintarBanco();
-    }
-
-    raiz.querySelectorAll('.imp-estado').forEach((b) => b.addEventListener('click', () => { estado.filtro = b.dataset.estado; pintarBanco(); }));
-
-    $q(raiz, '#impBanco').addEventListener('click', async (e) => {
-        const boton = e.target.closest('[data-accion]');
-        const item = e.target.closest('.ent-item');
-        if (!boton || !item) return;
-        const p = estado.preguntas.find((x) => x.id === item.dataset.id);
-        if (!p) return;
-        const cambios = {
-            publicar: { estado: 'publicada' }, archivar: { estado: 'archivada' }, borrador: { estado: 'borrador' },
-            validar: { validacion: 'validada' }, invalidar: { validacion: 'investigada' },
-            'revision-hecha': { revision_especialista: 'hecha' }, 'revision-pendiente': { revision_especialista: 'pendiente', validacion: 'investigada' },
-        }[boton.dataset.accion];
-        if (!cambios) return;
-        const msg = $q(raiz, '#impMsgBanco');
-        if (boton.dataset.accion === 'publicar') {
-            const aviso = p.tipo === 'tecnica' && p.validacion !== 'validada'
-                ? 'Esta pregunta técnica todavía no está marcada como validada: nadie con conocimientos de la carrera la ha revisado. Los alumnos la verán igual.'
-                : 'Los alumnos verán esta pregunta de inmediato.';
-            if (!(await confirmarAccion(aviso, { titulo: '¿Publicar esta pregunta?', textoBoton: 'Sí, publicar' }))) return;
-        }
-        if (boton.dataset.accion === 'validar' && p.revision_especialista === 'pendiente') {
-            mensaje(msg, 'Esta pregunta tiene la revisión especializada pendiente: márcala como hecha cuando alguien de la carrera la revise y luego valídala.', 'error'); return;
-        }
-        if (boton.dataset.accion === 'revision-hecha') {
-            if (!(await confirmarAccion('Márcala como hecha solo si alguien con conocimientos de esa carrera ya revisó el contenido.', { titulo: '¿La revisión ya se hizo?', textoBoton: 'Sí, ya se revisó' }))) return;
-        }
-        if (boton.dataset.accion === 'validar') {
-            if (!(await confirmarAccion('Márcala como validada solo si alguien con conocimientos de esa carrera ya la revisó.', { titulo: '¿Marcar como validada?', textoBoton: 'Sí, está validada' }))) return;
-        }
-        boton.disabled = true;
-        const { error } = await cliente.from('entrevista_preguntas').update(cambios).eq('id', p.id);
-        boton.disabled = false;
-        if (error) { console.warn('Entrevista (Admin): cambiar pregunta', error); mensaje(msg, textoErrorRed(error), 'error'); return; }
-        Object.assign(p, cambios);
-        mensaje(msg, `«${p.pregunta}» actualizada.`);
-        pintarBanco(); cargarContadorBorradores(); alCambiar();
-    });
 
     // ── Catálogo ──
     function pintarCatalogo() {
@@ -463,9 +348,7 @@ export function iniciarBancoAdmin({ contenedor, cliente, confirmarAccion, alCamb
         pintarCatalogo();
     }
 
-    $q(raiz, '#impDetBanco').addEventListener('toggle', (e) => { if (e.target.open && !estado.bancoCargado) cargarBanco(); });
     $q(raiz, '#impDetCatalogo').addEventListener('toggle', (e) => { if (e.target.open && !estado.catalogoCargado) cargarCatalogo(); });
 
-    cargarContadorBorradores();
-    return { cargarBanco, cargarCatalogo };
+    return { cargarCatalogo };
 }

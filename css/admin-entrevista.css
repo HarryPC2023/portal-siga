@@ -202,3 +202,63 @@
 /* Ficha ligera de preguntas técnicas: tipo de repregunta y ejemplo orientativo */
 .imp-tipo { display: inline-block; padding: 1px 8px; margin-right: 4px; border-radius: 999px; background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 600; }
 .imp-ejemplo { margin: 4px 0 8px; padding: 10px 12px; border-left: 3px solid #A78BFA; background: #F5F3FF; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+
+/* ───────── Barra desplegable «Fichas con enlaces externos» ───────── */
+.ent-barra { margin: 8px 0 14px; border: 1.5px solid #D9C9A3; border-radius: 14px; background: #fff; }
+.ent-barra-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 11px 16px; cursor: pointer; list-style: none; }
+.ent-barra-sum::-webkit-details-marker { display: none; }
+.ent-barra-tit { font-family: var(--font-heading); font-weight: 600; font-size: 0.98rem; color: #2B2118; }
+.ent-barra-res { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ent-barra-ver { margin-left: auto; font-size: 0.82rem; font-weight: 600; color: #6600CC; }
+.ent-barra-ver::after { content: ' ▾'; }
+.ent-barra[open] .ent-barra-ver::after { content: ' ▴'; }
+.ent-barra[open] .ent-barra-sum { border-bottom: 1px dashed #D9C9A3; }
+.ent-barra-cuerpo { padding: 6px 16px 14px; }
+.ent-barra-cuerpo .ent-item { border: 0; box-shadow: none; padding: 10px 0 0; margin: 0; background: transparent; }
+
+/* ───────── Lista de preguntas: pestañas, filtros, cuadrícula y panel (prefijo ep-) ───────── */
+.ep-caja { margin-top: 14px; }
+.ep-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.ep-cab .admin-form-titulo { margin: 0; }
+.ep-vista { display: flex; gap: 6px; }
+.ep-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.ep-pestana.activo, .ep-vista-btn.activo { background: #6600CC; color: #fff; }
+.ep-pestana.activo .ent-n { background: rgba(255, 255, 255, 0.25); }
+.ep-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ep-campo { padding: 8px 10px; border: 1.5px solid #D9C9A3; border-radius: 10px; background: #fff; font: inherit; font-size: 0.84rem; max-width: 100%; }
+.ep-campo[hidden] { display: none; }
+.ep-busca { flex: 1 1 220px; min-width: 160px; }
+.ep-campo:focus { outline: 2px solid #6600CC; outline-offset: 1px; }
+.ep-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #3B3228; }
+
+.ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+.ep-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1.5px solid #E6DAB9; border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .15s, transform .15s; }
+.ep-card:hover { border-color: #6600CC; transform: translateY(-1px); }
+.ep-card:focus-visible, .ep-fila:focus-visible { outline: 2px solid #6600CC; outline-offset: 2px; }
+.ep-card .ent-chip { align-self: flex-start; }
+.ep-titulo { margin: 0; font-family: var(--font-heading); font-size: 0.95rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+.ep-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; }
+.ep-estado { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: #3B3228; }
+.ep-punto { width: 9px; height: 9px; border-radius: 50%; background: #9A8F7A; }
+.ep-publicada { background: #137A52; }
+.ep-borrador { background: #D9A400; }
+.ep-archivada { background: #9A8F7A; }
+
+.ep-filas { margin-top: 8px; border: 1.5px solid #E6DAB9; border-radius: 12px; background: #fff; overflow: hidden; }
+.ep-fila { display: grid; grid-template-columns: 150px minmax(0, 1fr) 80px 110px auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #F0E7CF; cursor: pointer; font-size: 0.86rem; }
+.ep-fila:last-child { border-bottom: 0; }
+.ep-fila:hover { background: #FAF6EA; }
+.ep-fila-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-fila-marcas { display: flex; gap: 6px; flex-wrap: wrap; }
+.ep-paginas { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+
+.ep-panel { position: fixed; top: 0; right: 0; z-index: 1000; width: min(520px, 100vw); height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 18px 20px 28px; background: #FFFDF7; border-left: 2px solid #6600CC; box-shadow: -10px 0 30px rgba(43, 33, 24, 0.18); font-family: 'Poppins', sans-serif; }
+.ep-panel[hidden] { display: none; }
+.ep-panel-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ep-ficha { margin: 8px 0; font-size: 0.88rem; line-height: 1.5; }
+
+@media (max-width: 720px) {
+    .ep-fila { grid-template-columns: minmax(0, 1fr) auto; }
+    .ep-fila > .ent-chip, .ep-fila > .imp-capa, .ep-fila-marcas { display: none; }
+    .ep-panel { width: 100vw; border-left: 0; }
+}
