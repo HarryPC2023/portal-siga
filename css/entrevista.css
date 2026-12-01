@@ -46,9 +46,11 @@
 .en-ic { width: 100px; height: 100px; display: block; margin: 0 auto 14px; }
 .en-card h2 { margin: 0 0 8px; font: 700 19px/1.2 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .en-card p { margin: 0 0 16px; font-size: 15px; line-height: 1.45; flex: 1; }
-.en-go { display: block; padding: 11px; border-radius: 8px; font: 700 15px 'Montserrat Alternates', sans-serif; transition: background .15s ease;
-         background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 70%, #000); }
-.en-go:hover { background: color-mix(in srgb, var(--c) 24%, #fff); }
+.en-go { display: block; padding: 11px; border-radius: 10px; font: 700 15px 'Montserrat Alternates', sans-serif; transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+         background: #fff; border: 2px solid var(--c); color: color-mix(in srgb, var(--c) 70%, #000);
+         box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+.en-go:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 6%, #fff);
+               box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent), 0 0 20px color-mix(in srgb, var(--c) 60%, transparent); }
 /* alternan tonos intensos (morado, azul) y claros (naranja, verde) */
 .en-c1 { --c: #8B5CF6; --f: #E4DCFD; --bg: #C4B5FD; --d: #5B3CC4; --m: #8B6CF0; }
 .en-c2 { --c: #F97316; --f: #FFEDD5; --bg: #FDBA74; --d: #C2410C; --m: #F97316; border-width: 3px; }
@@ -61,13 +63,13 @@
 .en-aviso[hidden] { display: none; }
 
 /* ───── consejo ───── */
-.en-consejo { margin-top: 34px; display: flex; align-items: center; gap: 22px; padding: 20px 28px; border-radius: 16px; border: 2px solid #BE05FF; background: #fff;
+.en-consejo { margin: 34px auto 0; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 26px; padding: 20px 32px; border-radius: 16px; border: 2px solid #BE05FF; background: #fff;
               box-shadow: 0 0 0 3px rgba(190, 5, 255, .14), 0 0 16px rgba(190, 5, 255, .4); }
 .en-foco { height: 92px; width: auto; flex: none; display: block; }
 .en-consejo-txt { min-width: 0; flex: 0 1 auto; }
 .en-consejo h2 { margin: 0 0 6px; font: 400 24px/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .en-consejo p { margin: 0; font-size: 16px; line-height: 1.5; }
-.en-mano { flex: none; margin: 0 auto; text-align: center; transform: rotate(-4deg); font: italic 400 27px/1.02 'Racing Sans One', sans-serif; letter-spacing: 0; word-spacing: 0; color: var(--rojo); }
+.en-mano { flex: none; margin: 0 0 0 6px; text-align: center; transform: rotate(-4deg); font: italic 400 27px/1.02 'Racing Sans One', sans-serif; letter-spacing: 0; word-spacing: 0; color: var(--rojo); }
 .en-mano b { display: block; font-weight: 400; }
 .en-mano i { display: block; height: 3px; border-radius: 3px; background: var(--rojo); margin-top: 4px; }
 
@@ -78,9 +80,10 @@
     .en-h1 { white-space: normal; }
     .en-consejo { flex-wrap: wrap; }
     .en-mano { margin: 6px auto 0; }
+    .en-consejo { width: auto; }
 }
 @media (max-width: 560px) { .en-cards { grid-template-columns: 1fr; } .en-sub { font-size: 20px; } }
-@media (prefers-reduced-motion: reduce) { .en-btn, .en-go { transition: none; } .en-btn:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .en-btn, .en-go { transition: none; } .en-btn:hover, .en-go:hover { transform: none; } }
 
 @media (max-width: 1180px) { .en-hero-img { flex: 1 1 420px; max-width: 480px; } }   /* en pantallas medianas vuelve a crecer para no quedar suelta al envolverse */
 @media (min-width: 1300px) { .en-hero-img { margin-right: -56px; } }   /* empuja la imagen un poco hacia el borde derecho, sin pasarse */

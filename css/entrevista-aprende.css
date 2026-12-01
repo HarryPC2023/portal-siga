@@ -1,6 +1,6 @@
 /* css/entrevista-aprende.css — «Aprende a responder» (entrevista-aprende.html). Prefijo ea-. Ningún texto en gris: tinta #1E2530, cuerpo #2F3A4D. */
 .ea { --tinta: #1E2530; --cuerpo: #2F3A4D; --azul: #2F63D6; --vio: #7A1CFF; --nar: #D97800; --ver: #0B7A5A; --rojo: #C0262D;
-      max-width: 1240px; margin: 0 auto; padding: 38px 28px 90px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
+      max-width: 1680px; margin: 0 auto; padding: 44px 40px 100px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
 .ea[hidden], .ea [hidden] { display: none !important; }
 .ea *, .ea *::before, .ea *::after { box-sizing: border-box; }
 .ea a { text-decoration: none; }
@@ -18,20 +18,20 @@
 .ea-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* dos zonas: lista fija + ficha */
-.ea-app { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ea-app { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 36px; align-items: start; }
 .ea-lista-toggle { display: none; }
-.ea-lista { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow-y: auto; background: #fff; border: 1.5px solid var(--vio); border-radius: 16px; padding: 12px;
+.ea-lista { position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; background: linear-gradient(120deg, #FEFDFA 0%, #FAF6EA 50%, #FEFDFA 100%); border: 1.5px solid var(--vio); border-radius: 18px; padding: 18px 16px 20px;
             box-shadow: 0 0 0 3px rgba(122, 28, 255, .14), 0 0 16px rgba(122, 28, 255, .3); }
-.ea-buscar { width: 100%; font: 400 14px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
-.ea-cat { margin: 2px 0; }
-.ea-cat-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--tinta);
-              background: none; border: 0; border-left: 4px solid var(--c); border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; }
-.ea-cat-cab:hover:not(:disabled) { background: #F1EEFF; }
+.ea-buscar { width: 100%; font: 400 14px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
+.ea-cat { margin: 6px 0; }
+.ea-cat-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta);
+              background: none; border: 0; border-left: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; cursor: pointer; text-align: left; }
+.ea-cat-cab:hover:not(:disabled) { background: rgba(255, 255, 255, .75); }
 .ea-cat-cab:disabled { cursor: default; }
 .ea-flecha { font-style: normal; display: inline-block; width: 16px; }
-.ea-cant { font-size: 12px; font-weight: 500; }
-.ea-q { width: 100%; display: flex; align-items: flex-start; gap: 8px; font: 500 13px/1.35 'Poppins', sans-serif; color: var(--cuerpo); background: none; border: 0; border-radius: 8px; padding: 7px 10px 7px 22px; cursor: pointer; text-align: left; }
-.ea-q:hover { background: #F1EEFF; }
+.ea-cant { font-size: 13px; font-weight: 500; }
+.ea-q { width: 100%; display: flex; align-items: flex-start; gap: 8px; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--cuerpo); background: none; border: 0; border-radius: 8px; padding: 9px 12px 9px 24px; cursor: pointer; text-align: left; }
+.ea-q:hover { background: rgba(255, 255, 255, .75); }
 .ea-q-sel { background: var(--c); color: #fff; }
 .ea-q-sel:hover { background: var(--c); }
 .ea-punto { flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; border: 1.5px solid currentColor; }
@@ -39,7 +39,7 @@
 .ea-vacio { font-size: 14px; color: var(--tinta); padding: 6px 8px; }
 
 /* ficha */
-.ea-ficha { min-width: 0; background: #fff; border: 1.5px solid var(--c, var(--vio)); border-radius: 16px; padding: 20px 24px 18px;
+.ea-ficha { min-width: 0; background: #fff; border: 1.5px solid var(--c, var(--vio)); border-radius: 18px; padding: 28px 34px 24px;
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--vio)) 14%, transparent), 0 0 16px color-mix(in srgb, var(--c, var(--vio)) 36%, transparent); }
 .ea-titulo { margin: 10px 0 6px; font: 400 clamp(24px, 3vw, 32px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .ea-vars { margin: 0; font-size: 14px; }
@@ -48,8 +48,8 @@
 .ea-tab-on { border-bottom-color: var(--c); color: var(--c); }
 .ea-caja { border: 1.5px solid var(--tinta); border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; background: #fff; }
 .ea-caja h3 { margin: 0 0 8px; font: 400 19px/1.25 'Racing Sans One', sans-serif; color: var(--tinta); }
-.ea-caja p { margin: 0 0 8px; line-height: 1.55; }
-.ea-caja ul, .ea-caja ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.6; }
+.ea-caja p { margin: 0 0 8px; line-height: 1.55; max-width: 110ch; }
+.ea-caja ul, .ea-caja ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.6; max-width: 110ch; }
 .ea-sub { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); margin: 10px 0 4px; }
 .ea-nota { font-size: 14px; border-left: 4px solid var(--c); padding-left: 10px; }
 .ea-idea { margin-bottom: 12px; }
@@ -91,6 +91,7 @@
 
 @media (max-width: 860px) {
     .ea { padding: 28px 16px 80px; }
+    .ea-lista { padding: 12px; }
     .ea-app { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .ea-lista-toggle { display: block; width: 100%; text-align: left; font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--vio); border-radius: 12px; padding: 11px 14px; cursor: pointer; }
     .ea-lista { display: none; position: static; max-height: 60vh; }
