@@ -1,6 +1,6 @@
 /* css/entrevista-aprende.css — «Aprende a responder» (entrevista-aprende.html). Prefijo ea-. Ningún texto en gris: tinta #1E2530, cuerpo #2F3A4D. */
 .ea { --tinta: #1E2530; --cuerpo: #2F3A4D; --azul: #2F63D6; --vio: #7A1CFF; --nar: #D97800; --ver: #0B7A5A; --rojo: #C0262D;
-      max-width: 1680px; margin: 0 auto; padding: 44px 40px 100px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
+      max-width: none; margin: 0; padding: 44px 40px 100px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
 .ea[hidden], .ea [hidden] { display: none !important; }
 .ea *, .ea *::before, .ea *::after { box-sizing: border-box; }
 .ea a { text-decoration: none; }
@@ -18,10 +18,9 @@
 .ea-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* dos zonas: lista fija + ficha */
-.ea-app { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 36px; align-items: start; }
+.ea-app { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: start; }
 .ea-lista-toggle { display: none; }
-.ea-lista { position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; background: linear-gradient(120deg, #FEFDFA 0%, #FAF6EA 50%, #FEFDFA 100%); border: 1.5px solid var(--vio); border-radius: 18px; padding: 18px 16px 20px;
-            box-shadow: 0 0 0 3px rgba(122, 28, 255, .14), 0 0 16px rgba(122, 28, 255, .3); }
+.ea-lista { position: sticky; top: 24px; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; background: linear-gradient(120deg, #FEFDFA 0%, #FAF6EA 50%, #FEFDFA 100%); border: 1.5px solid #E6DAB9; border-radius: 18px; padding: 18px 16px 20px; }
 .ea-buscar { width: 100%; font: 400 14px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
 .ea-cat { margin: 6px 0; }
 .ea-cat-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta);
@@ -98,23 +97,6 @@
     .ea-lista-abierta .ea-lista { display: block; }
     .ea-ficha { padding: 16px 14px; }
 }
-/* ── Escritorio: el menú de preguntas queda pegado al borde izquierdo y a toda la altura, fijo al bajar (igual que el panel de Intranotas).
-      El encabezado y la ficha viven en la columna derecha. En celular nada de esto aplica: sigue el desplegable de arriba. ── */
-@media (min-width: 861px) {
-    .ea { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-content: start; max-width: none; padding: 0; }
-    .ea-app { display: contents; }
-    .ea-lista { grid-column: 1; grid-row: 1 / span 30; align-self: start; position: sticky; top: 0; height: 100vh; height: 100dvh; max-height: none;
-                border-width: 0 1.5px 0 0; border-radius: 0; padding: 28px 18px 32px; scrollbar-width: thin;
-                box-shadow: 6px 0 26px rgba(122, 28, 255, .16); }
-    .ea > :not(.ea-app), .ea-ficha { grid-column: 2; margin-left: 44px; margin-right: 44px; }
-    .ea-volver { margin-top: 44px; justify-self: start; }
-    .ea-pildora { justify-self: start; }
-    .ea-ficha, .ea-repaso { margin-bottom: 100px; }
-    /* en «Mis ideas de todas» no hay menú: el contenido ocupa todo el ancho */
-    .ea:has(.ea-app[hidden]) { grid-template-columns: minmax(0, 1fr); }
-    .ea:has(.ea-app[hidden]) > * { grid-column: 1; }
-}
-
 @media print {
     .ea-volver, .ea-pildora, .ea-h1, .ea-accesos, .ea-aviso, .ea-app, .ea-fila, nav, .volver-arriba { display: none !important; }
     .ea-repaso { display: block !important; }
