@@ -52,5 +52,6 @@ async function iniciar() {
     s.addEventListener('change', () => { sel = s.value; mostrar(); depurar(); });
     $('#pRefrescar').addEventListener('click', depurar);
     mostrar(); depurar();
+    setInterval(depurar, 1500);   // solo para la prueba: el panel se mantiene al día
 }
 iniciar();
