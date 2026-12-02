@@ -57,9 +57,10 @@ const nuevoId = () => Math.random().toString(36).slice(2, 10);
 
 // opciones:
 //   pregunta {id, pregunta}, ficha, color, datos (crearEntrevistaEstado), contexto ('individual' | 'sesion'),
-//   ideas() → array de ideas o null si están ocultas, alVolver() → regresa a la ficha, alTerminar?(resumen) → aviso para una sesión.
+//   ideas() → array de ideas o null si están ocultas, alVolver() → regresa a la ficha (o sale de la sesión), alTerminar?(resumen) → aviso para una sesión,
+//   etiquetaSalir → texto del botón de salida, siguiente?: { texto, alSiguiente } → en una sesión, el cierre ofrece pasar a la siguiente pregunta en vez de «Practicar de nuevo».
 // Devuelve { nodo, iniciar(), estado() }. Mientras no se pulse «Terminé mi respuesta» no hay nada registrado.
-export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, contexto = 'individual', ideas = () => [], alVolver = () => {}, alTerminar = null }) {
+export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, contexto = 'individual', ideas = () => [], alVolver = () => {}, alTerminar = null, etiquetaSalir = 'Volver a la ficha', siguiente = null }) {
     const repreguntas = repreguntasDe(ficha);
     const criterios = criteriosDe(ficha);
     const nodo = el('div', { class: 'ea-pr', style: `--c:${color}` });
@@ -72,7 +73,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
     }
     const parar = () => { if (reloj) { clearInterval(reloj); reloj = null; } };
     const mostrar = (...hijos) => { parar(); nodo.replaceChildren(...hijos); };
-    const botonSalir = () => { const b = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' }); b.addEventListener('click', () => { parar(); ronda = null; alVolver(); }); return b; };
+    const botonSalir = () => { const b = el('button', { type: 'button', class: 'ea-btn', text: etiquetaSalir }); b.addEventListener('click', () => { parar(); ronda = null; alVolver(); }); return b; };
     const msgError = () => el('p', { class: 'ea-msg', role: 'alert', text: 'No se pudo registrar. Inténtalo de nuevo: no se duplicará.' });
 
     function registrar(tipo, id, extra, alExito, alFallo) {
@@ -87,7 +88,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         const cron = el('p', { class: 'ea-pr-cron', role: 'timer', 'aria-label': 'Tiempo de tu respuesta', text: '00:00' });
         const aviso = el('div');
         const terminar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Terminé mi respuesta' });
-        const salir = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' });
+        const salir = el('button', { type: 'button', class: 'ea-btn', text: etiquetaSalir });
         salir.addEventListener('click', () => { parar(); ronda = null; alVolver(); });
         terminar.addEventListener('click', () => {
             terminar.disabled = true;
@@ -176,9 +177,9 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         repasar.addEventListener('change', () => {
             registrar('repasar', nuevoId(), { valor: repasar.checked }, () => { aviso.textContent = repasar.checked ? 'Anotada para repasar.' : 'Quitada de tu lista de repaso.'; }, () => { aviso.textContent = 'No se pudo guardar este cambio.'; });
         });
-        const otra = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Practicar de nuevo' });
-        const volver = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' });
-        otra.addEventListener('click', () => { iniciar(); });
+        const otra = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: siguiente ? siguiente.texto : 'Practicar de nuevo' });
+        const volver = el('button', { type: 'button', class: 'ea-btn', text: etiquetaSalir });
+        otra.addEventListener('click', () => { if (siguiente) { ronda = null; siguiente.alSiguiente(); } else iniciar(); });
         volver.addEventListener('click', () => { ronda = null; alVolver(); });
         if (alTerminar && !avisada) { avisada = true; try { alTerminar({ preguntaId: pregunta.id, respondidas: ronda.respondidas, saltadas: ronda.saltadas, criterios: ronda.autorrevision }); } catch (e) { console.error(e); } }
         const linea = [
