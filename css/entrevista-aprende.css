@@ -127,3 +127,9 @@
 .si-sesion p { margin: 2px 0 4px; }
 .si-progreso { font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); margin: 0 0 10px; }
 a.ea-btn { text-decoration: none; display: inline-block; }
+.ea-pr-etq { display: block; font: 600 14px 'Poppins', sans-serif; color: var(--tinta); margin: 10px 0 4px; }
+.ea-pr-texto { width: 100%; font: 400 15px/1.5 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 10px 12px; resize: vertical; min-height: 140px; }
+.ea-pr-texto:focus { outline: 3px solid #FFB000; outline-offset: 1px; }
+.ea-pr-escrito { border: 1.5px dashed var(--tinta); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; background: #fff; }
+.ea-pr-escrito summary { font: 700 14px 'Montserrat Alternates', sans-serif; cursor: pointer; }
+.ea-pr-texto-ver { white-space: pre-wrap; margin-top: 8px; line-height: 1.55; max-height: 260px; overflow: auto; }

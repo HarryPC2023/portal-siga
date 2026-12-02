@@ -7,10 +7,18 @@
 //   · La autorrevisión es independiente: si no se guarda, la práctica cuenta pero no suma criterios de «Expresarte».
 //   · Todo se registra con crearEntrevistaEstado(...).registrar(), con un id propio por acción (doble clic o reintento = sin duplicados).
 //   · No se guarda ningún texto de la respuesta: solo contadores. La rúbrica por criterio vive en pantalla; solo se guarda cuántos marcaste.
+//   · Se puede practicar HABLANDO o ESCRIBIENDO. Lo escrito vive solo en la memoria de esta pantalla: no se guarda, no se envía y desaparece al salir
+//     (se puede copiar). Solo se recuerda, en este navegador, qué modo prefieres.
 import { crearEntrevistaEstado } from './entrevista-estado.js?v=1';
 
 export const OPCIONES_REVISION = ['Lo hice', 'Necesito mejorarlo', 'Quiero practicarlo'];
 export const OPCION_NO_APLICA = 'No aplica en mi respuesta';
+export const MAX_TEXTO = 3000;
+const LS_MODO = 'siga_entrevista_modo';
+let modoMemoria = null;
+function leerModo() { if (modoMemoria) return modoMemoria; try { modoMemoria = localStorage.getItem(LS_MODO) === 'escrita' ? 'escrita' : 'voz'; } catch { modoMemoria = 'voz'; } return modoMemoria; }
+function guardarModo(m) { modoMemoria = m; try { localStorage.setItem(LS_MODO, m); } catch { /* sin almacenamiento: queda solo en pantalla */ } }
+
 export const AVISO_AGOTADA = 'Tu práctica quedó guardada en este dispositivo. Aún no se sincronizó con tu cuenta; no necesitas repetirla.';
 
 const ETIQUETA_REPREGUNTA = {
@@ -69,7 +77,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
     let avisada = false;
 
     function nuevaRonda() {
-        return { ids: { practica: nuevoId(), autorrev: nuevoId(), rep: repreguntas.map(() => nuevoId()) }, paso: 'respuesta', rep: 0, marcas: {}, practicada: false, respondidas: 0, saltadas: 0, autorrevision: null, t0: Date.now() };
+        return { ids: { practica: nuevoId(), autorrev: nuevoId(), rep: repreguntas.map(() => nuevoId()) }, paso: 'respuesta', rep: 0, marcas: {}, texto: '', practicada: false, respondidas: 0, saltadas: 0, autorrevision: null, t0: Date.now() };
     }
     const parar = () => { if (reloj) { clearInterval(reloj); reloj = null; } };
     const mostrar = (...hijos) => { parar(); nodo.replaceChildren(...hijos); };
@@ -82,7 +90,20 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         if (r.ok) alExito(); else alFallo();
     }
 
-    // Pasos 2: respuesta principal (con cronómetro y, si quieres, tus ideas)
+    // Copiar lo escrito (sirve para guardarlo donde la persona quiera: SIGA no lo conserva)
+    function botonCopiar() {
+        const b = el('button', { type: 'button', class: 'ea-btn', text: 'Copiar mi respuesta' });
+        b.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(ronda.texto); b.textContent = 'Copiada'; } catch { b.textContent = 'Selecciónala y cópiala'; }
+            setTimeout(() => { b.textContent = 'Copiar mi respuesta'; }, 1800);
+        });
+        return b;
+    }
+    const cajaTextoEscrito = () => (ronda.texto.trim()
+        ? el('details', { class: 'ea-pr-escrito', open: true }, el('summary', { text: 'Tu respuesta escrita (solo está en esta pantalla)' }), el('div', { class: 'ea-pr-texto-ver', text: ronda.texto }), el('div', { class: 'ea-fila' }, botonCopiar()))
+        : null);
+
+    // Paso 2: respuesta principal (con cronómetro; hablando o escribiendo)
     function pasoRespuesta() {
         const lista = ideas();
         const cron = el('p', { class: 'ea-pr-cron', role: 'timer', 'aria-label': 'Tiempo de tu respuesta', text: '00:00' });
@@ -90,25 +111,50 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         const terminar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Terminé mi respuesta' });
         const salir = el('button', { type: 'button', class: 'ea-btn', text: etiquetaSalir });
         salir.addEventListener('click', () => { parar(); ronda = null; alVolver(); });
+
+        const privacidad = el('p', { class: 'ea-nota' });
+        const zona = el('div');
+        const bVoz = el('button', { type: 'button', class: 'ea-op', text: 'Hablando' });
+        const bEscrita = el('button', { type: 'button', class: 'ea-op', text: 'Escribiendo' });
+        const pintarModo = () => {
+            const escribe = leerModo() === 'escrita';
+            [[bVoz, !escribe], [bEscrita, escribe]].forEach(([b, on]) => { b.classList.toggle('ea-op-on', on); b.setAttribute('aria-pressed', String(on)); });
+            privacidad.textContent = escribe
+                ? 'Lo que escribas no se guarda ni se envía a ningún lado, y nadie más lo ve: se queda solo en esta pantalla y desaparece al salir. Si quieres conservarlo, cópialo.'
+                : 'Contesta en voz alta, como en la entrevista. No se graba nada ni se guarda lo que digas: solo se registra que practicaste.';
+            if (!escribe) { zona.replaceChildren(); return; }
+            const ta = el('textarea', { id: 'eaPrTexto-' + pregunta.id, class: 'ea-pr-texto', rows: '8', maxlength: String(MAX_TEXTO), placeholder: 'Escribe tu respuesta como la dirías en la entrevista' });
+            ta.value = ronda.texto;
+            const cuenta = el('span', { class: 'ea-msg', text: `${ronda.texto.length} / ${MAX_TEXTO}` });
+            ta.addEventListener('input', () => { ronda.texto = ta.value; cuenta.textContent = `${ta.value.length} / ${MAX_TEXTO}`; });
+            zona.replaceChildren(el('label', { class: 'ea-pr-etq', for: ta.id, text: 'Tu respuesta' }), ta, cuenta);
+        };
+        bVoz.addEventListener('click', () => { guardarModo('voz'); pintarModo(); });
+        bEscrita.addEventListener('click', () => { guardarModo('escrita'); pintarModo(); });
+        pintarModo();
+
         terminar.addEventListener('click', () => {
+            if (leerModo() === 'escrita' && !ronda.texto.trim()) { aviso.replaceChildren(el('p', { class: 'ea-msg', role: 'alert', text: 'Escribe tu respuesta antes de terminar, o cambia a «Hablando».' })); return; }
             terminar.disabled = true;
             registrar('practica', ronda.ids.practica, { contexto },
                 () => { ronda.practicada = true; siguienteTrasRespuesta(); },
                 () => { terminar.disabled = false; aviso.replaceChildren(msgError()); });
         });
         mostrar(
-            caja('Responde en voz alta',
+            caja('Responde la pregunta',
                 el('p', { class: 'ea-pr-pregunta', text: pregunta.pregunta }),
-                el('p', { class: 'ea-nota', text: 'Contesta como si estuvieras en la entrevista. Nada de lo que digas se graba ni se guarda: solo se registra que practicaste.' }),
+                el('div', { class: 'ea-fila', role: 'group', 'aria-label': 'Cómo quieres practicar' }, el('span', { class: 'ea-msg', text: 'Quiero practicar:' }), bVoz, bEscrita),
+                privacidad,
                 cron,
                 lista === null ? el('p', { class: 'ea-msg', text: 'Tus ideas están ocultas para esta práctica.' })
                     : lista.length ? el('div', {}, el('p', { class: 'ea-sub', text: 'Tus ideas clave' }), el('ul', {}, lista.map((i) => el('li', {}, el('b', { text: i.t }), i.d ? ' — ' + i.d : ''))))
                         : el('p', { class: 'ea-msg', text: 'Aún no guardaste ideas clave para esta pregunta. Puedes practicar igual.' }),
+                zona,
                 el('div', { class: 'ea-fila' }, terminar, salir), aviso));
         const pintar = () => {
             if (!nodo.isConnected && reloj) { parar(); return; }
-            const s = Math.floor((Date.now() - ronda.t0) / 1000);
-            cron.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+            const sg = Math.floor((Date.now() - ronda.t0) / 1000);
+            cron.textContent = String(Math.floor(sg / 60)).padStart(2, '0') + ':' + String(sg % 60).padStart(2, '0');
         };
         reloj = setInterval(pintar, 1000);
     }
@@ -164,6 +210,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         mostrar(caja('Revisa tu práctica',
             el('p', { text: 'Marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }),
             el('p', { class: 'ea-nota', text: 'No todos los puntos aplican a toda respuesta: una buena respuesta puede no incluirlos todos.' }),
+            cajaTextoEscrito(),
             ...filas, el('div', { class: 'ea-fila' }, guardar, omitir, botonSalir()), aviso));
     }
 
@@ -189,6 +236,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         ].filter(Boolean).join(' ');
         mostrar(caja('Muy bien: terminaste',
             el('p', { text: linea }),
+            ronda.texto.trim() ? el('div', {}, el('p', { class: 'ea-nota', text: 'Tu respuesta escrita no se guardó. Si quieres conservarla, cópiala ahora: desaparecerá al salir o practicar de nuevo.' }), el('div', { class: 'ea-fila' }, botonCopiar())) : null,
             el('p', { class: 'ea-nota', text: `Llevas ${reg.contadorPracticas} práctica(s) de esta pregunta.` }),
             el('div', { class: 'ea-fila' }, repasar, el('label', { for: repasar.id, text: 'Quiero repasarla' })), aviso,
             el('div', { class: 'ea-fila' }, otra, volver)));
