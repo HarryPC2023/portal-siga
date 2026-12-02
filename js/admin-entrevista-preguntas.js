@@ -1,11 +1,11 @@
 // js/admin-entrevista-preguntas.js — Lista de preguntas del Admin de «Prepárate para tu Entrevista».
 //
 // Qué hace:
-//   · Pestañas «Generales» y «Técnicas»: cada una con su propio control (revisión de enlaces vs. validación y revisión especializada).
+//   · Pestañas «Generales» y «Técnicas»: las generales llevan su control de revisión de enlaces; las técnicas solo se publican, archivan o vuelven a borrador.
 //   · Buscador y filtros (categoría, familia, carrera, estado, «solo pendientes»).
 //   · Cuadrícula de tarjetas pequeñas (o lista compacta) con paginación de 24 en 24.
 //   · Al tocar una tarjeta se abre el detalle en un panel lateral, con la ficha completa y las acciones:
-//     publicar, despublicar, archivar, pedir/marcar la revisión especializada y validar.
+//     publicar, despublicar y archivar.
 // Solo es pantalla: la seguridad real está en la base (RLS, triggers y función solo para el correo de Harry).
 //
 // Se carga desde admin-entrevista.js:
@@ -165,7 +165,8 @@ export function iniciarPreguntasAdmin({ contenedor, cliente, confirmarAccion, al
         $q('#epCategoria').hidden = tecnicas;
         $q('#epFamilia').hidden = !tecnicas;
         $q('#epCarrera').hidden = !tecnicas;
-        $q('#epPendTexto').textContent = tecnicas ? 'Solo con revisión especializada pendiente' : 'Solo con revisión de enlaces pendiente';
+        $q('#epPend').closest('label').style.display = tecnicas ? 'none' : '';
+        $q('#epPendTexto').textContent = 'Solo con revisión de enlaces pendiente';
         raiz.querySelectorAll('.ep-pestana').forEach((b) => {
             const on = b.dataset.pestana === estado.pestana;
             b.classList.toggle('activo', on); b.setAttribute('aria-selected', String(on));
@@ -189,11 +190,7 @@ export function iniciarPreguntasAdmin({ contenedor, cliente, confirmarAccion, al
 
     function marcas(p) {
         const m = [];
-        if (p.tipo === 'tecnica') {
-            if (p.validacion === 'validada') m.push('<span class="ent-chip imp-validada">Validada</span>');
-            if (p.revision_especialista === 'pendiente') m.push('<span class="ent-chip ent-extra">Revisión pendiente</span>');
-            if (p.revision_especialista === 'hecha') m.push('<span class="ent-chip imp-validada">Revisión hecha</span>');
-        } else {
+        if (p.tipo !== 'tecnica') {
             const k = estado.control[p.id];
             if (k && k.tiene_control) m.push(`<span class="ent-chip ${k.pendiente ? 'ent-sin' : 'ent-vigente'}">${esc(ESTADOS_REVISION[k.estado_revision] || 'Con control')}</span>`);
         }
@@ -260,7 +257,6 @@ export function iniciarPreguntasAdmin({ contenedor, cliente, confirmarAccion, al
         if (c) h += `<span class="ent-chip ent-cat" style="border-color:${esc(c.color)}">${esc(c.nombre)}</span>`;
         if (p.familia) h += `<span class="ent-chip ent-cat">${esc(nombreFam(p.familia))}</span>`;
         lista(p.carreras).forEach((x) => { h += `<span class="ent-chip ent-na">${esc(nombreCar(x))}</span>`; });
-        if (p.tipo === 'tecnica' && p.validacion !== 'validada') h += '<span class="ent-chip ent-extra">Investigada · sin revisión técnica</span>';
         return h + marcas(p);
     }
 
@@ -270,12 +266,6 @@ export function iniciarPreguntasAdmin({ contenedor, cliente, confirmarAccion, al
         if (p.estado === 'borrador') l.push(b('publicar', 'Publicar'), b('archivar', 'Archivar'));
         else if (p.estado === 'publicada') l.push(b('borrador', 'Despublicar (volver a borrador)'), b('archivar', 'Archivar'));
         else l.push(b('borrador', 'Volver a borrador'));
-        if (p.tipo === 'tecnica') {
-            if (p.revision_especialista === 'pendiente') l.push(b('revision-hecha', 'Marcar revisión especializada como hecha'));
-            else if (p.revision_especialista === 'hecha') l.push(b('revision-pendiente', 'Volver a pedir revisión'));
-            else l.push(b('revision-pendiente', 'Pedir revisión especializada'));
-            l.push(p.validacion === 'validada' ? b('invalidar', 'Quitar «validada»') : b('validar', 'Marcar como validada'));
-        }
         return `<div class="ent-acciones">${l.join('')}</div>`;
     }
 
@@ -321,25 +311,12 @@ export function iniciarPreguntasAdmin({ contenedor, cliente, confirmarAccion, al
         const accion = boton.dataset.accion;
         const cambios = {
             publicar: { estado: 'publicada' }, archivar: { estado: 'archivada' }, borrador: { estado: 'borrador' },
-            validar: { validacion: 'validada' }, invalidar: { validacion: 'investigada' },
-            'revision-hecha': { revision_especialista: 'hecha' }, 'revision-pendiente': { revision_especialista: 'pendiente', validacion: 'investigada' },
         }[accion];
         if (!cambios) return;
         const decir = (t, tipo) => mensaje('#epMsgPanel', t, tipo);
         if (accion === 'publicar') {
-            const aviso = p.tipo === 'tecnica' && p.validacion !== 'validada'
-                ? 'Esta pregunta técnica todavía no está marcada como validada: nadie con conocimientos de la carrera la ha revisado. Los alumnos la verán igual.'
-                : 'Los alumnos verán esta pregunta de inmediato.';
+            const aviso = 'Los alumnos verán esta pregunta de inmediato.';
             if (!(await confirmarAccion(aviso, { titulo: '¿Publicar esta pregunta?', textoBoton: 'Sí, publicar' }))) return;
-        }
-        if (accion === 'validar' && p.revision_especialista === 'pendiente') {
-            decir('Esta pregunta tiene la revisión especializada pendiente: márcala como hecha cuando alguien de la carrera la revise y luego valídala.', 'error'); return;
-        }
-        if (accion === 'revision-hecha') {
-            if (!(await confirmarAccion('Márcala como hecha solo si alguien con conocimientos de esa carrera ya revisó el contenido.', { titulo: '¿La revisión ya se hizo?', textoBoton: 'Sí, ya se revisó' }))) return;
-        }
-        if (accion === 'validar') {
-            if (!(await confirmarAccion('Márcala como validada solo si alguien con conocimientos de esa carrera ya la revisó.', { titulo: '¿Marcar como validada?', textoBoton: 'Sí, está validada' }))) return;
         }
         boton.disabled = true;
         const { error } = await cliente.from('entrevista_preguntas').update(cambios).eq('id', p.id);
