@@ -77,7 +77,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
     let avisada = false;
 
     function nuevaRonda() {
-        return { ids: { practica: nuevoId(), autorrev: nuevoId(), rep: repreguntas.map(() => nuevoId()) }, paso: 'respuesta', rep: 0, marcas: {}, texto: '', practicada: false, respondidas: 0, saltadas: 0, autorrevision: null, t0: Date.now() };
+        return { ids: { practica: nuevoId(), autorrev: nuevoId(), rep: repreguntas.map(() => nuevoId()) }, paso: 'respuesta', empezo: false, rep: 0, marcas: {}, texto: '', textosRep: [], practicada: false, respondidas: 0, saltadas: 0, autorrevision: null, t0: Date.now() };
     }
     const parar = () => { if (reloj) { clearInterval(reloj); reloj = null; } };
     const mostrar = (...hijos) => { parar(); nodo.replaceChildren(...hijos); };
@@ -106,7 +106,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
     // «Compara con una respuesta orientativa»: aparece DESPUÉS de responder (autorrevisión y cierre), cerrada por defecto.
     // Generales: ejemplos ficticios de la ficha. Técnicas: ejemplo con aprendizajes y errores frecuentes. Es para comparar, no para copiar.
     let ejemploVisto = 0;
-    function cajaGuia() {
+    function cajaGuia(abierta = false) {
         const f = ficha || {};
         const lista = (xs) => (Array.isArray(xs) && xs.length ? el('ul', {}, xs.map((x) => el('li', { text: String(x) }))) : null);
         const cuerpo = el('div');
@@ -129,7 +129,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         };
         pintar();
         if (!cuerpo.childNodes.length) return null;
-        return el('details', { class: 'ea-pr-escrito' }, el('summary', { text: 'Compara con una respuesta orientativa' }), cuerpo);
+        return el('details', { class: 'ea-pr-escrito', open: abierta }, el('summary', { text: 'Compara con una respuesta orientativa' }), cuerpo);
     }
 
     // Paso 2: respuesta principal (con cronómetro; hablando o escribiendo)
@@ -138,6 +138,8 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         const cron = el('p', { class: 'ea-pr-cron', role: 'timer', 'aria-label': 'Tiempo de tu respuesta', text: '00:00' });
         const aviso = el('div');
         const terminar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Terminé mi respuesta' });
+        const empezar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Empezar a responder' });
+        empezar.addEventListener('click', () => { ronda.empezo = true; ronda.t0 = Date.now(); pasoRespuesta(); });
         const salir = el('button', { type: 'button', class: 'ea-btn', text: etiquetaSalir });
         salir.addEventListener('click', () => { parar(); ronda = null; alVolver(); });
 
@@ -151,7 +153,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
             privacidad.replaceChildren(el('b', { text: 'Es un ensayo. ' }), escribe
                 ? 'Lo que escribas no se guarda ni se envía a ningún lado, nadie lo revisa después y desaparece al salir: dura solo este momento. Sirve para ordenar tus ideas; si quieres conservarlo, cópialo.'
                 : 'Contesta en voz alta, como en la entrevista. Tu voz no se graba ni se guarda en ningún lado, y nadie la revisa: dura solo este momento. SIGA solo anota que practicaste.');
-            if (!escribe) { zona.replaceChildren(); return; }
+            if (!escribe || !ronda.empezo) { zona.replaceChildren(); return; }
             const ta = el('textarea', { id: 'eaPrTexto-' + pregunta.id, class: 'ea-pr-texto', rows: '8', maxlength: String(MAX_TEXTO), placeholder: 'Escribe tu respuesta como la dirías en la entrevista' });
             ta.value = ronda.texto;
             const cuenta = el('span', { class: 'ea-msg', text: `${ronda.texto.length} / ${MAX_TEXTO}` });
@@ -174,40 +176,66 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
                 el('p', { class: 'ea-pr-pregunta', text: pregunta.pregunta }),
                 el('div', { class: 'ea-fila', role: 'group', 'aria-label': 'Cómo quieres practicar' }, el('span', { class: 'ea-msg', text: 'Quiero practicar:' }), bVoz, bEscrita),
                 privacidad,
-                cron,
+                ronda.empezo ? cron : el('p', { class: 'ea-nota', text: 'Léela con calma. Cuando estés listo, pulsa «Empezar a responder»: ahí arranca el cronómetro.' }),
                 lista === null ? el('p', { class: 'ea-msg', text: 'Tus ideas están ocultas para esta práctica.' })
                     : lista.length ? el('div', {}, el('p', { class: 'ea-sub', text: 'Tus ideas clave' }), el('ul', {}, lista.map((i) => el('li', {}, el('b', { text: i.t }), i.d ? ' — ' + i.d : ''))))
                         : el('p', { class: 'ea-msg', text: 'Aún no guardaste ideas clave para esta pregunta. Puedes practicar igual.' }),
                 zona,
-                el('div', { class: 'ea-fila' }, terminar, salir), aviso));
+                el('div', { class: 'ea-fila' }, ronda.empezo ? terminar : empezar, salir), aviso));
         const pintar = () => {
             if (!nodo.isConnected && reloj) { parar(); return; }
             const sg = Math.floor((Date.now() - ronda.t0) / 1000);
             cron.textContent = String(Math.floor(sg / 60)).padStart(2, '0') + ':' + String(sg % 60).padStart(2, '0');
         };
-        reloj = setInterval(pintar, 1000);
+        if (ronda.empezo) reloj = setInterval(pintar, 1000);
     }
 
-    function siguienteTrasRespuesta() { if (repreguntas.length) { ronda.paso = 'repregunta'; ronda.rep = 0; pasoRepregunta(); } else pasoAutorrevision(); }
+    function siguienteTrasRespuesta() { if (cajaGuia()) { ronda.paso = 'orientacion'; pasoOrientacion(); } else seguirTrasOrientacion(); }
+    function seguirTrasOrientacion() { if (repreguntas.length) { ronda.paso = 'repregunta'; ronda.rep = 0; pasoRepregunta(); } else pasoAutorrevision(); }
+
+    // Paso 2b: justo después de responder, una guía orientativa opcional para comparar (antes de las repreguntas)
+    function pasoOrientacion() {
+        const seguir = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: repreguntas.length ? 'Seguir con las repreguntas' : 'Seguir a mi revisión' });
+        seguir.addEventListener('click', seguirTrasOrientacion);
+        mostrar(caja('Respuesta lista',
+            el('p', { text: 'Ya quedó registrada tu práctica. Si quieres, compárala ahora con una respuesta orientativa; es opcional.' }),
+            cajaTextoEscrito(), cajaGuia(true),
+            el('div', { class: 'ea-fila' }, seguir, botonSalir())));
+    }
 
     // Paso 3: una repregunta a la vez; «Saltar» siempre visible
     function pasoRepregunta() {
         const k = ronda.rep;
         const r = repreguntas[k];
+        const escribe = leerModo() === 'escrita';
         const aviso = el('div');
-        const respondi = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'La respondí' });
+        const respondi = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: escribe ? 'Terminé mi respuesta' : 'Ya respondí en voz alta' });
         const saltar = el('button', { type: 'button', class: 'ea-btn', text: 'Saltar' });
         const avanzar = () => { ronda.rep += 1; if (ronda.rep < repreguntas.length) pasoRepregunta(); else pasoAutorrevision(); };
         const accion = (tipo, ok) => () => {
             respondi.disabled = saltar.disabled = true;
             registrar(tipo, ronda.ids.rep[k], {}, () => { ok(); avanzar(); }, () => { respondi.disabled = saltar.disabled = false; aviso.replaceChildren(msgError()); });
         };
-        respondi.addEventListener('click', accion('repregunta_respondida', () => { ronda.respondidas += 1; }));
+        const alRespondi = accion('repregunta_respondida', () => { ronda.respondidas += 1; });
+        respondi.addEventListener('click', () => {
+            if (escribe && !(ronda.textosRep[k] || '').trim()) { aviso.replaceChildren(el('p', { class: 'ea-msg', role: 'alert', text: 'Escribe tu respuesta, o pulsa «Saltar» si prefieres no responderla ahora.' })); return; }
+            alRespondi();
+        });
         saltar.addEventListener('click', accion('repregunta_saltada', () => { ronda.saltadas += 1; }));
+        let zona = null;
+        if (escribe) {
+            const ta = el('textarea', { id: 'eaPrRep-' + pregunta.id + '-' + k, class: 'ea-pr-texto', rows: '5', maxlength: String(MAX_TEXTO), placeholder: 'Escribe tu respuesta a esta repregunta' });
+            ta.value = ronda.textosRep[k] || '';
+            ta.addEventListener('input', () => { ronda.textosRep[k] = ta.value; });
+            zona = el('div', {}, el('label', { class: 'ea-pr-etq', for: ta.id, text: 'Tu respuesta' }), ta);
+        }
         mostrar(caja(`Repregunta ${k + 1} de ${repreguntas.length}`,
             r.tipo && ETIQUETA_REPREGUNTA[r.tipo] ? el('p', { class: 'ea-sub', text: ETIQUETA_REPREGUNTA[r.tipo] }) : null,
             el('p', { class: 'ea-pr-pregunta', text: r.texto }),
-            el('p', { class: 'ea-nota', text: 'Un entrevistador puede profundizar así. Respóndela en voz alta; si prefieres no hacerlo ahora, salta.' }),
+            el('p', { class: 'ea-nota', text: escribe
+                ? 'Un entrevistador puede profundizar así. Escribe aquí tu respuesta como la dirías; es un ensayo y no se guarda. Si prefieres no responderla ahora, salta.'
+                : 'Un entrevistador puede profundizar así. Respóndela en voz alta, como en la entrevista, y cuando termines pulsa «Ya respondí en voz alta». Si prefieres no hacerlo ahora, salta.' }),
+            zona,
             el('div', { class: 'ea-fila' }, respondi, saltar, botonSalir()), aviso));
     }
 
@@ -278,6 +306,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
     function retomar() {
         if (!ronda) return iniciar();
         if (ronda.paso === 'respuesta') pasoRespuesta();
+        else if (ronda.paso === 'orientacion') pasoOrientacion();
         else if (ronda.paso === 'repregunta') pasoRepregunta();
         else if (ronda.paso === 'autorrevision') pasoAutorrevision();
         else pasoCierre();

@@ -133,3 +133,16 @@ a.ea-btn { text-decoration: none; display: inline-block; }
 .ea-pr-escrito { border: 1.5px dashed var(--tinta); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; background: #fff; }
 .ea-pr-escrito summary { font: 700 14px 'Montserrat Alternates', sans-serif; cursor: pointer; }
 .ea-pr-texto-ver { white-space: pre-wrap; margin-top: 8px; line-height: 1.55; max-height: 260px; overflow: auto; }
+
+/* Simula: banco de preguntas como notas sueltas */
+.si-notas { display: flex; flex-wrap: wrap; gap: 14px 16px; margin: 10px 0 16px; align-items: flex-start; }
+.si-nota { flex: 1 1 var(--w, 280px); max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--c, var(--vio)) 11%, #fff); border: 1.5px solid var(--c, var(--vio)); border-left-width: 6px; box-shadow: 3px 4px 0 color-mix(in srgb, var(--c, var(--vio)) 35%, transparent);
+    transform: rotate(var(--giro, 0deg)); transition: transform .15s ease, box-shadow .15s ease; text-decoration: none !important; color: var(--tinta); }
+.si-nota b { font: 600 15px/1.4 'Poppins', sans-serif; color: var(--tinta); text-decoration: none; }
+.si-nota:hover, .si-nota:focus-visible { transform: rotate(0deg) translateY(-3px); box-shadow: 5px 7px 0 color-mix(in srgb, var(--c, var(--vio)) 45%, transparent); }
+.si-nota:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+.si-ver { font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--c, var(--vio)); filter: brightness(.7); margin-top: auto; }
+.si-grupo { margin: 6px 0 0; }
+.si-grupo > summary { font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); cursor: pointer; padding: 6px 0; }
+@media (prefers-reduced-motion: reduce) { .si-nota { transition: none; transform: none; } }

@@ -30,6 +30,16 @@ function el(tag, props = {}, ...hijos) {
 const caja = (titulo, ...hijos) => el('section', { class: 'ea-caja' }, el('h3', { text: titulo }), ...hijos);
 function avisar(texto) { const a = $('#eaAviso'); a.textContent = texto; a.hidden = false; }
 
+const GIROS = ['-1.1deg', '.7deg', '-.4deg', '1deg', '-.8deg', '.5deg'];
+const ANCHOS = ['250px', '300px', '270px', '330px'];
+// Tarjeta tipo nota: enlaza a la ficha de «Aprende a responder» (esa pantalla abre directo en la pregunta).
+function notaPregunta(p, i, etiqueta, color) {
+    return el('a', { class: 'si-nota', href: `entrevista-aprende.html#${encodeURIComponent(p.id)}`, style: `--c:${color || colorDe(p)};--giro:${GIROS[i % GIROS.length]};--w:${ANCHOS[(i * 3 + 1) % ANCHOS.length]}` },
+        el('b', { text: p.pregunta }),
+        etiqueta ? el('span', { class: 'si-etq', text: etiqueta }) : null,
+        el('span', { class: 'si-ver', text: 'Ver cómo responderla ›' }));
+}
+
 function pintarMenu() {
     const cat = ui.catalogo;
     const msg = el('span', { class: 'ea-msg', role: 'status' });
@@ -53,9 +63,13 @@ function pintarMenu() {
     msg.id = 'siMsg';
 
     const d = disponibles(ui.banco.preguntas, ui.area, cat);
-    const lista = d.tecnicas.length
-        ? el('ul', { class: 'si-lista' }, d.tecnicas.map((t) => el('li', {}, el('b', { text: t.pregunta.pregunta }), t.etiqueta ? el('span', { class: 'si-etq', text: t.etiqueta }) : null)))
+    const tecnicas = d.tecnicas.length
+        ? el('div', { class: 'si-notas' }, d.tecnicas.map((t, i) => notaPregunta(t.pregunta, i, t.etiqueta)))
         : el('p', { class: 'ea-nota', text: ui.area.familia ? 'Por ahora no hay preguntas técnicas publicadas para esta área. Seguirán saliendo las generales y se irán sumando más.' : 'Sin área elegida, practicas solo con las preguntas generales. Elige tu área para añadir preguntas técnicas.' });
+    const porCategoria = ui.banco.categorias.map((c) => ({ c, ps: d.generales.filter((p) => p.categoria === c.id) })).filter((g) => g.ps.length);
+    const generales = el('details', { class: 'si-grupo' },
+        el('summary', { text: `Preguntas generales (${d.generales.length})` }),
+        porCategoria.map((g) => el('div', {}, el('p', { class: 'ea-sub', text: g.c.nombre }), el('div', { class: 'si-notas' }, g.ps.map((p, i) => notaPregunta(p, i, '', g.c.color))))));
 
     $('#siApp').replaceChildren(
         caja('Tu área',
@@ -63,11 +77,15 @@ function pintarMenu() {
             el('div', { class: 'ea-idea' }, el('label', { for: 'siFamilia', text: 'Familia profesional' }), selFam),
             el('div', { class: 'ea-idea' }, el('label', { for: 'siCarrera', text: 'Carrera (opcional)' }), selCar),
             msg),
-        caja('Preguntas que te pueden salir',
-            el('p', { text: `${d.generales.length} generales${ui.area.familia ? ` y ${d.tecnicas.length} técnicas de tu área` : ''}.` }),
-            lista),
+        caja('Banco de preguntas de tu área',
+            el('p', { text: `Tu sesión toma algunas de estas ${d.generales.length + d.tecnicas.length} preguntas (${d.generales.length} generales${ui.area.familia ? ` y ${d.tecnicas.length} técnicas` : ''}), así que quizá no salga la que más te interesa.` }),
+            el('p', { class: 'ea-nota', text: 'Toca cualquiera para ver cómo responderla, con ejemplos, y practicarla sola cuando quieras.' }),
+            d.tecnicas.length ? el('p', { class: 'ea-sub', text: 'De tu área' }) : null,
+            tecnicas, generales),
         cajaSesiones(d));
 }
+
+const hayIdeas = () => ui.banco.preguntas.some((p) => ui.datos.leerIdeas(p.id).length > 0);
 
 function cajaSesiones(d) {
     const sin = el('input', { type: 'checkbox', id: 'siSinIdeas' });
@@ -77,12 +95,12 @@ function cajaSesiones(d) {
         const n = def.id === 'primera' ? Math.min(TAM_SESION, d.generales.length) : Math.min(TAM_SESION, d.generales.length + d.tecnicas.length);
         const b = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${NARANJA}`, text: 'Empezar', disabled: n < 1 });
         b.addEventListener('click', () => empezar(def.id, d));
-        return el('div', { class: 'si-sesion' }, el('div', {}, el('b', { text: def.nombre }), el('p', { text: def.descripcion }), el('span', { class: 'si-etq', text: `${n} ${n === 1 ? 'pregunta' : 'preguntas'}` })), b);
+        return el('div', { class: 'si-sesion' }, el('div', {}, el('b', { text: def.nombre }), el('p', { text: def.descripcion }), el('span', { class: 'si-etq', text: def.id === 'primera' ? `${n} ${n === 1 ? 'pregunta' : 'preguntas'}: una por tema, de las ${d.generales.length} generales` : `${n} ${n === 1 ? 'pregunta' : 'preguntas'} al azar de las ${d.generales.length + d.tecnicas.length} de tu banco` })), b);
     };
     return caja('Elige una sesión',
-        el('p', { text: `Cada sesión son hasta ${TAM_SESION} preguntas sin repetir. Respondes en voz alta, practicas las repreguntas y revisas cómo te sentiste.` }),
+        el('p', { text: `Cada sesión toma hasta ${TAM_SESION} preguntas de tu banco, sin repetir. En cada una respondes (hablando o escribiendo), practicas las repreguntas y revisas cómo te sentiste.` }),
         Object.values(SESIONES).map(tarjeta),
-        el('div', { class: 'ea-fila ea-ocultas' }, sin, el('label', { for: 'siSinIdeas', text: 'Practicar sin ver mis ideas clave' })));
+        hayIdeas() ? el('div', {}, el('div', { class: 'ea-fila ea-ocultas' }, sin, el('label', { for: 'siSinIdeas', text: 'Practicar sin mirar mis ideas clave' })), el('p', { class: 'ea-nota', text: 'Tus ideas clave son las que guardas en «Aprende a responder». Si marcas esto, no se te muestran durante la sesión, como en una entrevista real.' })) : null);
 }
 
 function empezar(tipo, d) {
