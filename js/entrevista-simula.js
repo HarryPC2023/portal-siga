@@ -51,7 +51,7 @@ function pintar() {
 
     const d = disponibles(ui.banco.preguntas, ui.area, cat);
     const lista = d.tecnicas.length
-        ? el('ul', { class: 'si-lista' }, d.tecnicas.map((t) => el('li', {}, el('b', { text: t.pregunta.pregunta }), el('span', { class: 'si-etq', text: t.etiqueta }))))
+        ? el('ul', { class: 'si-lista' }, d.tecnicas.map((t) => el('li', {}, el('b', { text: t.pregunta.pregunta }), t.etiqueta ? el('span', { class: 'si-etq', text: t.etiqueta }) : null)))
         : el('p', { class: 'ea-nota', text: ui.area.familia ? 'Por ahora no hay preguntas técnicas publicadas para esta área. Seguirán saliendo las generales y se irán sumando más.' : 'Sin área elegida, practicas solo con las preguntas generales. Elige tu área para añadir preguntas técnicas.' });
 
     $('#siApp').replaceChildren(

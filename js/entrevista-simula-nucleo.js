@@ -9,6 +9,8 @@
 //                               más las universales de cualquier familia a la que pertenezca esa carrera.
 // Una pregunta técnica es de capa 'carrera' (carreras: lista, sin familia) o de capa 'familia' (familia + carreras opcionales).
 
+import { limpiarArea } from './entrevista-estado.js?v=1';
+
 export const TAM_SESION = 5;
 export const SESIONES = {
     sorprendeme: { id: 'sorprendeme', nombre: 'Sorpréndeme', descripcion: 'Cinco preguntas al azar entre todas las que te pueden salir.' },
@@ -21,12 +23,8 @@ const lista = (x) => (Array.isArray(x) ? x : []);
 export const esTecnica = (p) => p && p.tipo === 'tecnica';
 export const capaDe = (p) => (!esTecnica(p) ? 'general' : (p.capa === 'carrera' ? 'carrera' : 'familia'));
 
-// Limpia lo que se guarda como «mi área»: ids en minúscula; la carrera solo vale si hay familia.
-export function limpiarArea(a) {
-    const id = (x) => (typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x.trim()) ? x.trim() : '');
-    const familia = id(a && a.familia);
-    return { familia, carrera: familia ? id(a && a.carrera) : '' };
-}
+// «Mi área» se limpia con la misma función que la guarda (vive en entrevista-estado.js).
+export { limpiarArea };
 
 // Carreras activas de una familia (las que la tienen en su lista de familias).
 export const carrerasDeFamilia = (catalogo, familiaId) => lista(catalogo && catalogo.carreras).filter((c) => c.estado !== 'archivada' && lista(c.familias).includes(familiaId));
@@ -41,7 +39,7 @@ export function catalogoEfectivo(preguntas, catalogo) {
 }
 
 // Devuelve { generales, tecnicas: [{ pregunta, alcance, etiqueta }], area }.
-//   alcance: 'carrera' | 'familia-acotada' | 'universal'
+//   alcance: 'carrera' | 'familia-acotada' | 'universal'. etiqueta: texto corto solo cuando aporta algo ('' = sin etiqueta).
 export function disponibles(preguntas, areaCruda, catalogoCrudo) {
     const area = limpiarArea(areaCruda);
     const catalogo = catalogoEfectivo(preguntas, catalogoCrudo);
@@ -54,11 +52,11 @@ export function disponibles(preguntas, areaCruda, catalogoCrudo) {
         for (const p of preguntas.filter(esTecnica)) {
             const cars = lista(p.carreras);
             if (carrera) {
-                if (capaDe(p) === 'carrera' && cars.includes(carrera.id)) tecnicas.push({ pregunta: p, alcance: 'carrera', etiqueta: 'De tu carrera' });
-                else if (capaDe(p) === 'familia' && cars.length && cars.includes(carrera.id)) tecnicas.push({ pregunta: p, alcance: 'familia-acotada', etiqueta: 'De tu familia, incluye tu carrera' });
-                else if (capaDe(p) === 'familia' && !cars.length && familiasDeCarrera.includes(p.familia)) tecnicas.push({ pregunta: p, alcance: 'universal', etiqueta: 'De tu familia, aplica a todas sus carreras' });
+                if (capaDe(p) === 'carrera' && cars.includes(carrera.id)) tecnicas.push({ pregunta: p, alcance: 'carrera', etiqueta: 'Específica de tu carrera' });
+                else if (capaDe(p) === 'familia' && cars.length && cars.includes(carrera.id)) tecnicas.push({ pregunta: p, alcance: 'familia-acotada', etiqueta: '' });
+                else if (capaDe(p) === 'familia' && !cars.length && familiasDeCarrera.includes(p.familia)) tecnicas.push({ pregunta: p, alcance: 'universal', etiqueta: '' });
             } else if (capaDe(p) === 'familia' && p.familia === area.familia) {
-                if (!cars.length) tecnicas.push({ pregunta: p, alcance: 'universal', etiqueta: 'Aplica a todas las carreras de esta familia' });
+                if (!cars.length) tecnicas.push({ pregunta: p, alcance: 'universal', etiqueta: '' });
                 else tecnicas.push({ pregunta: p, alcance: 'familia-acotada', etiqueta: enFamilia ? `Aplica a ${Math.min(cars.length, enFamilia)} de las ${enFamilia} carreras de esta familia` : 'Aplica a algunas carreras de esta familia', _peso: cars.length });
             }
         }
