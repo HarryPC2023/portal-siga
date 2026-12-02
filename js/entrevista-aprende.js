@@ -242,7 +242,7 @@ function cuerpoPracticar(p, c, f) {
     btnRep.addEventListener('click', () => { rep.hidden = !rep.hidden; });
     return el('div', {},
         caja('Practicar',
-            el('p', { text: 'Responde en voz alta, con tus ideas clave a la vista. Al terminar podrás practicar repreguntas y revisar cómo sientes tu respuesta.' }),
+            el('p', { text: 'Es un ensayo: respondes en voz alta o escribiendo, con tus ideas clave a la vista. No se graba ni se guarda lo que digas o escribas. Al terminar podrás practicar repreguntas, revisar cómo sientes tu respuesta y compararla con una guía orientativa.' }),
             veces ? el('p', { class: 'ea-nota', text: `Has practicado esta pregunta ${veces} ${veces === 1 ? 'vez' : 'veces'}.` }) : null,
             el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep));
 }

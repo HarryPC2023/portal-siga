@@ -103,6 +103,35 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         ? el('details', { class: 'ea-pr-escrito', open: true }, el('summary', { text: 'Tu respuesta escrita (solo está en esta pantalla)' }), el('div', { class: 'ea-pr-texto-ver', text: ronda.texto }), el('div', { class: 'ea-fila' }, botonCopiar()))
         : null);
 
+    // «Compara con una respuesta orientativa»: aparece DESPUÉS de responder (autorrevisión y cierre), cerrada por defecto.
+    // Generales: ejemplos ficticios de la ficha. Técnicas: ejemplo con aprendizajes y errores frecuentes. Es para comparar, no para copiar.
+    let ejemploVisto = 0;
+    function cajaGuia() {
+        const f = ficha || {};
+        const lista = (xs) => (Array.isArray(xs) && xs.length ? el('ul', {}, xs.map((x) => el('li', { text: String(x) }))) : null);
+        const cuerpo = el('div');
+        const pintar = () => {
+            const partes = [];
+            if (Array.isArray(f.ejemplos) && f.ejemplos.length) {
+                const e = f.ejemplos[ejemploVisto % f.ejemplos.length];
+                partes.push(el('p', { class: 'ea-nota', text: 'Ejemplo ficticio de otra carrera: los datos son inventados. Sirve para ver la forma, no el contenido: tu respuesta debe salir de tu experiencia real.' }),
+                    el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })));
+                if (f.ejemplos.length > 1) { const otro = el('button', { type: 'button', class: 'ea-btn', text: 'Ver otro ejemplo' }); otro.addEventListener('click', () => { ejemploVisto += 1; pintar(); }); partes.push(otro); }
+            } else if (f.ejemplo && f.ejemplo.texto) {
+                const e = f.ejemplo;
+                partes.push(el('p', { class: 'ea-nota', text: 'Ejemplo orientativo ficticio. Sirve para comparar, no para copiar: tu respuesta debe salir de lo que tú sabes y has hecho.' }),
+                    el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })));
+                if (lista(e.aprendizaje)) partes.push(el('p', { class: 'ea-sub', text: 'Qué puedes rescatar de este ejemplo' }), lista(e.aprendizaje));
+                if (typeof e.alternativa === 'string' && e.alternativa.trim()) partes.push(el('p', { class: 'ea-sub', text: 'Otra forma de plantearlo' }), el('p', { text: e.alternativa }));
+            }
+            if (lista(f.errores)) partes.push(el('p', { class: 'ea-sub', text: 'Errores frecuentes' }), lista(f.errores));
+            cuerpo.replaceChildren(...partes);
+        };
+        pintar();
+        if (!cuerpo.childNodes.length) return null;
+        return el('details', { class: 'ea-pr-escrito' }, el('summary', { text: 'Compara con una respuesta orientativa' }), cuerpo);
+    }
+
     // Paso 2: respuesta principal (con cronómetro; hablando o escribiendo)
     function pasoRespuesta() {
         const lista = ideas();
@@ -119,9 +148,9 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         const pintarModo = () => {
             const escribe = leerModo() === 'escrita';
             [[bVoz, !escribe], [bEscrita, escribe]].forEach(([b, on]) => { b.classList.toggle('ea-op-on', on); b.setAttribute('aria-pressed', String(on)); });
-            privacidad.textContent = escribe
-                ? 'Lo que escribas no se guarda ni se envía a ningún lado, y nadie más lo ve: se queda solo en esta pantalla y desaparece al salir. Si quieres conservarlo, cópialo.'
-                : 'Contesta en voz alta, como en la entrevista. No se graba nada ni se guarda lo que digas: solo se registra que practicaste.';
+            privacidad.replaceChildren(el('b', { text: 'Es un ensayo. ' }), escribe
+                ? 'Lo que escribas no se guarda ni se envía a ningún lado, nadie lo revisa después y desaparece al salir: dura solo este momento. Sirve para ordenar tus ideas; si quieres conservarlo, cópialo.'
+                : 'Contesta en voz alta, como en la entrevista. Tu voz no se graba ni se guarda en ningún lado, y nadie la revisa: dura solo este momento. SIGA solo anota que practicaste.');
             if (!escribe) { zona.replaceChildren(); return; }
             const ta = el('textarea', { id: 'eaPrTexto-' + pregunta.id, class: 'ea-pr-texto', rows: '8', maxlength: String(MAX_TEXTO), placeholder: 'Escribe tu respuesta como la dirías en la entrevista' });
             ta.value = ronda.texto;
@@ -210,7 +239,7 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         mostrar(caja('Revisa tu práctica',
             el('p', { text: 'Marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }),
             el('p', { class: 'ea-nota', text: 'No todos los puntos aplican a toda respuesta: una buena respuesta puede no incluirlos todos.' }),
-            cajaTextoEscrito(),
+            cajaTextoEscrito(), cajaGuia(),
             ...filas, el('div', { class: 'ea-fila' }, guardar, omitir, botonSalir()), aviso));
     }
 
@@ -237,7 +266,9 @@ export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, 
         mostrar(caja('Muy bien: terminaste',
             el('p', { text: linea }),
             ronda.texto.trim() ? el('div', {}, el('p', { class: 'ea-nota', text: 'Tu respuesta escrita no se guardó. Si quieres conservarla, cópiala ahora: desaparecerá al salir o practicar de nuevo.' }), el('div', { class: 'ea-fila' }, botonCopiar())) : null,
+            cajaGuia(),
             el('p', { class: 'ea-nota', text: `Llevas ${reg.contadorPracticas} práctica(s) de esta pregunta.` }),
+            el('p', { class: 'ea-nota', text: 'Fue un ensayo: no quedó nada grabado ni escrito en SIGA, solo el registro de que practicaste.' }),
             el('div', { class: 'ea-fila' }, repasar, el('label', { for: repasar.id, text: 'Quiero repasarla' })), aviso,
             el('div', { class: 'ea-fila' }, otra, volver)));
     }
