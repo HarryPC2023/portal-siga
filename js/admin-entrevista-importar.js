@@ -47,7 +47,7 @@ export const EJEMPLO_LOTE = {
                 aprendizaje: ['Define con tus palabras', 'Nombra sus tres partes', 'Aclara que es una foto y no un período'],
             },
         },
-        revision_especialista: 'pendiente',
+        revision_especialista: 'no-requerida',
     }],
 };
 
