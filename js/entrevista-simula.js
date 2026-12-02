@@ -30,11 +30,18 @@ function el(tag, props = {}, ...hijos) {
 const caja = (titulo, ...hijos) => el('section', { class: 'ea-caja' }, el('h3', { text: titulo }), ...hijos);
 function avisar(texto) { const a = $('#eaAviso'); a.textContent = texto; a.hidden = false; }
 
-const GIROS = ['-1.1deg', '.7deg', '-.4deg', '1deg', '-.8deg', '.5deg'];
+const GIROS = ['-2.6deg', '1.8deg', '-1deg', '2.8deg', '-1.8deg', '1.1deg', '-3deg'];
 const ANCHOS = ['250px', '300px', '270px', '330px'];
-// Tarjeta tipo nota: enlaza a la ficha de «Aprende a responder» (esa pantalla abre directo en la pregunta).
-function notaPregunta(p, i, etiqueta, color) {
-    return el('a', { class: 'si-nota', href: `entrevista-aprende.html#${encodeURIComponent(p.id)}`, style: `--c:${color || colorDe(p)};--giro:${GIROS[i % GIROS.length]};--w:${ANCHOS[(i * 3 + 1) % ANCHOS.length]}` },
+const DESNIVEL = ['0px', '14px', '4px', '20px', '8px'];
+// Papelitos de colores (de arriba a abajo) y colores de chincheta/cinta
+const PAPELES = [['#9AD7FF', '#6FBDF5'], ['#FFB8CC', '#FF93B3'], ['#FFF27F', '#FFE34F'], ['#BDF58F', '#92E866'], ['#D8BCFF', '#BC92FF'], ['#FFC785', '#FFA652'], ['#A2EDE2', '#74DED1']];
+const SUJETA = ['#E53935', '#1E88E5', '#43A047', '#F9A825', '#8E24AA'];
+// Tarjeta tipo nota adhesiva: enlaza a la ficha de «Aprende a responder» (esa pantalla abre directo en la pregunta).
+function notaPregunta(p, i, etiqueta) {
+    const papel = PAPELES[(i * 3 + 1) % PAPELES.length];
+    const suj = (i % 3 === 1) ? 'cinta' : 'pin';
+    return el('a', { class: 'si-nota', 'data-suj': suj, href: `entrevista-aprende.html#${encodeURIComponent(p.id)}`,
+        style: `--p1:${papel[0]};--p2:${papel[1]};--pin:${SUJETA[(i * 2 + 1) % SUJETA.length]};--giro:${GIROS[i % GIROS.length]};--w:${ANCHOS[(i * 3 + 1) % ANCHOS.length]};--dy:${DESNIVEL[(i * 2) % DESNIVEL.length]}` },
         el('b', { text: p.pregunta }),
         etiqueta ? el('span', { class: 'si-etq', text: etiqueta }) : null,
         el('span', { class: 'si-ver', text: 'Ver cómo responderla ›' }));

@@ -134,15 +134,26 @@ a.ea-btn { text-decoration: none; display: inline-block; }
 .ea-pr-escrito summary { font: 700 14px 'Montserrat Alternates', sans-serif; cursor: pointer; }
 .ea-pr-texto-ver { white-space: pre-wrap; margin-top: 8px; line-height: 1.55; max-height: 260px; overflow: auto; }
 
-/* Simula: banco de preguntas como notas sueltas */
-.si-notas { display: flex; flex-wrap: wrap; gap: 14px 16px; margin: 10px 0 16px; align-items: flex-start; }
-.si-nota { flex: 1 1 var(--w, 280px); max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 12px; border-radius: 14px;
-    background: color-mix(in srgb, var(--c, var(--vio)) 11%, #fff); border: 1.5px solid var(--c, var(--vio)); border-left-width: 6px; box-shadow: 3px 4px 0 color-mix(in srgb, var(--c, var(--vio)) 35%, transparent);
-    transform: rotate(var(--giro, 0deg)); transition: transform .15s ease, box-shadow .15s ease; text-decoration: none !important; color: var(--tinta); }
-.si-nota b { font: 600 15px/1.4 'Poppins', sans-serif; color: var(--tinta); text-decoration: none; }
-.si-nota:hover, .si-nota:focus-visible { transform: rotate(0deg) translateY(-3px); box-shadow: 5px 7px 0 color-mix(in srgb, var(--c, var(--vio)) 45%, transparent); }
-.si-nota:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
-.si-ver { font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--c, var(--vio)); filter: brightness(.7); margin-top: auto; }
+/* Simula: banco de preguntas como notas adhesivas pegadas en un tablero */
+.si-notas { display: flex; flex-wrap: wrap; gap: 26px 22px; margin: 14px 0 22px; padding: 10px 6px 6px; align-items: flex-start; }
+.si-nota { position: relative; flex: 1 1 var(--w, 260px); max-width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 30px 18px 14px; margin-top: var(--dy, 0px);
+    background: linear-gradient(165deg, var(--p1, #FFF07A), var(--p2, #FFE24D)); border-radius: 3px 3px 3px 14px;
+    box-shadow: 2px 6px 10px rgba(30, 37, 48, .22), 0 1px 2px rgba(30, 37, 48, .18);
+    transform: rotate(var(--giro, 0deg)); transition: transform .18s ease, box-shadow .18s ease; text-decoration: none !important; color: #1E2530; }
+/* esquina doblada */
+.si-nota::after { content: ''; position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 0 0 0 10px;
+    background: linear-gradient(315deg, rgba(255, 255, 255, .0) 50%, rgba(30, 37, 48, .16) 50%, rgba(255, 255, 255, .55) 100%); box-shadow: -2px -2px 4px rgba(30, 37, 48, .10); }
+/* chincheta */
+.si-nota[data-suj="pin"]::before { content: ''; position: absolute; top: 7px; left: 50%; width: 15px; height: 15px; margin-left: -8px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--pin, #E53935) 14% 70%, rgba(0, 0, 0, .35) 100%); box-shadow: 2px 4px 5px rgba(30, 37, 48, .35); }
+/* cinta */
+.si-nota[data-suj="cinta"]::before { content: ''; position: absolute; top: -9px; left: 50%; width: 74px; height: 22px; margin-left: -37px; transform: rotate(-3deg);
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .78) 0 9px, var(--pin, #E53935) 9px 18px); opacity: .85; box-shadow: 0 1px 3px rgba(30, 37, 48, .25); }
+.si-nota b { font: 600 15px/1.4 'Poppins', sans-serif; color: #1E2530; text-decoration: none; }
+.si-nota:hover, .si-nota:focus-visible { transform: rotate(0deg) translateY(-4px) scale(1.02); box-shadow: 4px 12px 16px rgba(30, 37, 48, .28); z-index: 1; }
+.si-nota:focus-visible { outline: 3px solid #1E2530; outline-offset: 3px; }
+.si-ver { font: 700 13px 'Montserrat Alternates', sans-serif; color: #1E2530; margin-top: auto; text-decoration: underline; text-underline-offset: 3px; }
+.si-nota .si-etq { color: #1E2530; opacity: .85; }
 .si-grupo { margin: 6px 0 0; }
 .si-grupo > summary { font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); cursor: pointer; padding: 6px 0; }
-@media (prefers-reduced-motion: reduce) { .si-nota { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .si-nota { transition: none; } .si-nota:hover, .si-nota:focus-visible { transform: none; } }
