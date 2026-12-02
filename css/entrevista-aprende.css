@@ -114,3 +114,12 @@
 .ea-pr-pregunta { font: 700 18px/1.4 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .ea-pr-cron { font: 400 34px/1 'Racing Sans One', sans-serif; color: var(--c, var(--vio)); margin: 6px 0 12px; }
 .ea-pr .ea-btn:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+
+/* Simula: selector de área y lista de preguntas */
+.ea-select { width: 100%; max-width: 520px; font: 400 15px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 9px 12px; }
+.ea-select:focus { outline: 3px solid #FFB000; outline-offset: 1px; }
+.ea-select:disabled { opacity: .55; }
+.si-lista { list-style: none; margin: 8px 0 0; padding: 0; }
+.si-lista li { padding: 8px 0; border-top: 1.5px solid var(--tinta); display: flex; flex-direction: column; gap: 2px; }
+.si-lista li:first-child { border-top: 0; }
+.si-etq { font-size: 13px; color: var(--tinta); opacity: .8; }

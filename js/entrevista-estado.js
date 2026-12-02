@@ -6,6 +6,7 @@
 // Claves nuevas del módulo «desarrollo»:
 //   entrevista:respuesta:<id de la pregunta> → { ideas: [{ t, d }], actualizado }
 //       t = título breve de la idea (hasta 80 caracteres), d = detalle opcional (hasta 300); como máximo MAX_IDEAS ideas.
+//   entrevista:area → { familia, carrera, actualizado }: el área elegida para Simula (carrera opcional; se cambia cuando quieras).
 //   entrevista:practica:<id de la pregunta> → registro de práctica (solo contadores, fechas e identificadores; NUNCA la respuesta).
 //       Ver «Registro de práctica» más abajo: se escribe por INTENCIONES (+1 práctica, repregunta saltada…), no por valores calculados.
 //
@@ -14,11 +15,19 @@
 
 export const MODULO = 'desarrollo';
 export const PREFIJO_RESPUESTA = 'entrevista:respuesta:';
+export const CLAVE_AREA = 'entrevista:area';   // → { familia, carrera, actualizado } (la preferencia de área de Simula)
 export const MAX_IDEAS = 4;
 export const MAX_TITULO = 80;
 export const MAX_DETALLE = 300;
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
+
+// La misma limpieza que usa el núcleo de Simula (se repite aquí para que este archivo no dependa de la pantalla).
+export function limpiarArea(a) {
+    const id = (x) => (typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x.trim()) ? x.trim() : '');
+    const familia = id(a && a.familia);
+    return { familia, carrera: familia ? id(a && a.carrera) : '' };
+}
 
 // Deja solo ideas con contenido, recorta a los máximos y respeta el tope. No inventa ni completa nada.
 export function limpiarIdeas(ideas, max = MAX_IDEAS) {
@@ -118,6 +127,17 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
     function leerIdeas(id) {
         const v = estado.leer(MODULO, clave(id));
         return v && typeof v === 'object' ? limpiarIdeas(v.ideas) : [];
+    }
+
+    // «Mi área» (familia y carrera opcional) para Simula: una sola fila por persona; es una preferencia, gana lo último que se guardó.
+    function leerArea() { return limpiarArea(estado.leer(MODULO, CLAVE_AREA)); }
+    function guardarArea(a) {
+        const l = limpiarArea(a);
+        try {
+            if (l.familia) estado.guardar(MODULO, CLAVE_AREA, { ...l, actualizado: ahora() });
+            else estado.borrar(MODULO, CLAVE_AREA);
+            return { ok: true, area: l };
+        } catch (e) { console.error('entrevista: no se pudo guardar el área', e); return { ok: false, area: l }; }
     }
 
     // Guarda las ideas de una pregunta. Si no queda ninguna con contenido, borra la fila (la pregunta vuelve a «Sin empezar»).
@@ -239,5 +259,5 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
         return () => { quitar.forEach((f) => { try { f && f(); } catch { /* ignorar */ } }); if (reloj) clearInterval(reloj); if (pendienteCorrer !== null) clearTimeout(pendienteCorrer); };
     }
 
-    return { leerIdeas, guardarIdeas, resumen, alCambiar, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
+    return { leerArea, guardarArea, leerIdeas, guardarIdeas, resumen, alCambiar, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
 }

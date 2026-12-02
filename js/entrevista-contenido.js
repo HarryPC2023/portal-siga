@@ -808,7 +808,7 @@ function bancoLocal() {
     return { categorias: copia(CATEGORIAS), estructuras: copia(ESTRUCTURAS), preguntas: copia(PREGUNTAS).sort((a, b) => a.orden - b.orden) };
 }
 
-const COLUMNAS = 'id,tipo,categoria,campo,paquete,pregunta,modalidad,contexto,competencias,variantes,orden,estado,ficha';
+const COLUMNAS = 'id,tipo,capa,familia,carreras,categoria,campo,paquete,pregunta,modalidad,contexto,competencias,variantes,orden,estado,ficha';
 
 // Lee las preguntas publicadas de Supabase y las deja con la misma forma que las locales.
 export async function bancoDesdeSupabase(cliente) {
@@ -816,9 +816,10 @@ export async function bancoDesdeSupabase(cliente) {
         .eq('estado', 'publicada').order('orden', { ascending: true }).order('id', { ascending: true });
     if (error) throw error;
     if (!data || !data.length) throw new Error('banco vacío');
-    const preguntas = data.map(({ campo, paquete, modalidad, ...p }) => ({
+    const preguntas = data.map(({ campo, paquete, modalidad, capa, familia, carreras, ...p }) => ({
         ...p,
         ...(campo ? { campo } : {}), ...(paquete ? { paquete } : {}), ...(modalidad ? { modalidad } : {}),
+        ...(capa ? { capa } : {}), ...(familia ? { familia } : {}), ...(Array.isArray(carreras) && carreras.length ? { carreras } : {}),
     }));
     return { categorias: copia(CATEGORIAS), estructuras: copia(ESTRUCTURAS), preguntas };
 }
@@ -842,6 +843,19 @@ export async function obtenerBanco({ cliente = supabase } = {}) {
     if (!preguntas.length) return local;
     preguntas.sort((a, b) => a.orden - b.orden);
     return { categorias: remoto.categorias, estructuras: remoto.estructuras, preguntas };
+}
+
+// Catálogo común de familias y carreras (lo leen los alumnos para elegir su área). Si no responde, se devuelve vacío:
+// Simula deduce entonces las familias de las propias preguntas y sigue funcionando.
+export async function obtenerCatalogo({ cliente = supabase } = {}) {
+    try {
+        const [f, c] = await Promise.all([
+            cliente.from('entrevista_familias').select('id,nombre,orden').order('orden', { ascending: true }),
+            cliente.from('entrevista_carreras').select('id,nombre,alias,familias,estado').eq('estado', 'activa').order('nombre', { ascending: true }),
+        ]);
+        if (f.error || c.error) throw (f.error || c.error);
+        return { familias: f.data || [], carreras: c.data || [] };
+    } catch (e) { console.warn('Entrevista: no se pudo leer el catálogo de familias y carreras', e); return { familias: [], carreras: [] }; }
 }
 
 // Solo se aceptan enlaces https de gob.pe (o subdominios): los recursos vienen de Supabase y se muestran como enlaces.
