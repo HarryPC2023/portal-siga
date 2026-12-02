@@ -1,0 +1,206 @@
+// js/entrevista-practica.js — Pieza de práctica REUTILIZABLE («Aprende a responder» hoy; Simula después).
+//
+// Una sola pieza, un solo flujo (opción B): respuesta → repreguntas (una a la vez) → autorrevisión → cierre.
+// Reglas (acordadas):
+//   · La práctica se registra SOLO al pulsar «Terminé mi respuesta». Abrir la pantalla o el cronómetro no cuenta.
+//   · Cada repregunta se registra aparte: «La respondí» o «Saltar». Si se cierra la pantalla, NO se registra nada por esa repregunta.
+//   · La autorrevisión es independiente: si no se guarda, la práctica cuenta pero no suma criterios de «Expresarte».
+//   · Todo se registra con crearEntrevistaEstado(...).registrar(), con un id propio por acción (doble clic o reintento = sin duplicados).
+//   · No se guarda ningún texto de la respuesta: solo contadores. La rúbrica por criterio vive en pantalla; solo se guarda cuántos marcaste.
+import { crearEntrevistaEstado } from './entrevista-estado.js?v=1';
+
+export const OPCIONES_REVISION = ['Lo hice', 'Necesito mejorarlo', 'Quiero practicarlo'];
+export const OPCION_NO_APLICA = 'No aplica en mi respuesta';
+export const AVISO_AGOTADA = 'Tu práctica quedó guardada en este dispositivo. Aún no se sincronizó con tu cuenta; no necesitas repetirla.';
+
+const ETIQUETA_REPREGUNTA = {
+    comprension: 'Para comprobar si lo entiendes',
+    aplicacion: 'Para aplicarlo',
+    experiencia: 'Sobre tu experiencia',
+};
+
+// Las generales traen las repreguntas como texto; las técnicas como { tipo, texto }. Aquí quedan iguales para la pantalla.
+export function repreguntasDe(ficha) {
+    const lista = ficha && Array.isArray(ficha.repreguntas) ? ficha.repreguntas : [];
+    return lista.map((r) => (typeof r === 'string' ? { tipo: '', texto: r } : { tipo: String((r && r.tipo) || ''), texto: String((r && r.texto) || '') }))
+        .filter((r) => r.texto.trim());
+}
+
+// Criterios de la autorrevisión: la rúbrica de las generales; en las técnicas (sin rúbrica) los puntos de una buena respuesta.
+export function criteriosDe(ficha) {
+    if (ficha && Array.isArray(ficha.rubrica) && ficha.rubrica.length) return ficha.rubrica.map(String);
+    if (ficha && Array.isArray(ficha.puntos)) return ficha.puntos.map(String);
+    return [];
+}
+
+// Abre los datos de entrevista con la cola local y deja la conciliación funcionando. Lo usan Aprende, Simula y la página de prueba.
+export function abrirDatosEntrevista(estado, alAvisar) {
+    const datos = crearEntrevistaEstado(estado, { almacen: window.localStorage, uid: estado.uid() });
+    datos.iniciarConciliacion({ alAvisar: (lista) => { if (alAvisar) alAvisar(AVISO_AGOTADA, lista); } });
+    return datos;
+}
+
+function el(tag, props = {}, ...hijos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else if (k === 'style') n.setAttribute('style', v);
+        else n.setAttribute(k, v === true ? '' : v);
+    }
+    hijos.flat().forEach((h) => { if (h != null && h !== false) n.append(h.nodeType ? h : document.createTextNode(String(h))); });
+    return n;
+}
+const caja = (titulo, ...hijos) => el('section', { class: 'ea-caja' }, el('h3', { text: titulo }), ...hijos);
+const nuevoId = () => Math.random().toString(36).slice(2, 10);
+
+// opciones:
+//   pregunta {id, pregunta}, ficha, color, datos (crearEntrevistaEstado), contexto ('individual' | 'sesion'),
+//   ideas() → array de ideas o null si están ocultas, alVolver() → regresa a la ficha, alTerminar?(resumen) → aviso para una sesión.
+// Devuelve { nodo, iniciar(), estado() }. Mientras no se pulse «Terminé mi respuesta» no hay nada registrado.
+export function crearPiezaPractica({ pregunta, ficha, color = '#7A1CFF', datos, contexto = 'individual', ideas = () => [], alVolver = () => {}, alTerminar = null }) {
+    const repreguntas = repreguntasDe(ficha);
+    const criterios = criteriosDe(ficha);
+    const nodo = el('div', { class: 'ea-pr', style: `--c:${color}` });
+    let ronda = null;   // { ids, paso, rep, marcas, resultado, t0 }
+    let reloj = null;
+    let avisada = false;
+
+    function nuevaRonda() {
+        return { ids: { practica: nuevoId(), autorrev: nuevoId(), rep: repreguntas.map(() => nuevoId()) }, paso: 'respuesta', rep: 0, marcas: {}, practicada: false, respondidas: 0, saltadas: 0, autorrevision: null, t0: Date.now() };
+    }
+    const parar = () => { if (reloj) { clearInterval(reloj); reloj = null; } };
+    const mostrar = (...hijos) => { parar(); nodo.replaceChildren(...hijos); };
+    const botonSalir = () => { const b = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' }); b.addEventListener('click', () => { parar(); ronda = null; alVolver(); }); return b; };
+    const msgError = () => el('p', { class: 'ea-msg', role: 'alert', text: 'No se pudo registrar. Inténtalo de nuevo: no se duplicará.' });
+
+    function registrar(tipo, id, extra, alExito, alFallo) {
+        let r;
+        try { r = datos.registrar(pregunta.id, { id, tipo, datos: extra }); } catch (e) { console.error(e); r = { ok: false }; }
+        if (r.ok) alExito(); else alFallo();
+    }
+
+    // Pasos 2: respuesta principal (con cronómetro y, si quieres, tus ideas)
+    function pasoRespuesta() {
+        const lista = ideas();
+        const cron = el('p', { class: 'ea-pr-cron', role: 'timer', 'aria-label': 'Tiempo de tu respuesta', text: '00:00' });
+        const aviso = el('div');
+        const terminar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Terminé mi respuesta' });
+        const salir = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' });
+        salir.addEventListener('click', () => { parar(); ronda = null; alVolver(); });
+        terminar.addEventListener('click', () => {
+            terminar.disabled = true;
+            registrar('practica', ronda.ids.practica, { contexto },
+                () => { ronda.practicada = true; siguienteTrasRespuesta(); },
+                () => { terminar.disabled = false; aviso.replaceChildren(msgError()); });
+        });
+        mostrar(
+            caja('Responde en voz alta',
+                el('p', { class: 'ea-pr-pregunta', text: pregunta.pregunta }),
+                el('p', { class: 'ea-nota', text: 'Contesta como si estuvieras en la entrevista. Nada de lo que digas se graba ni se guarda: solo se registra que practicaste.' }),
+                cron,
+                lista === null ? el('p', { class: 'ea-msg', text: 'Tus ideas están ocultas para esta práctica.' })
+                    : lista.length ? el('div', {}, el('p', { class: 'ea-sub', text: 'Tus ideas clave' }), el('ul', {}, lista.map((i) => el('li', {}, el('b', { text: i.t }), i.d ? ' — ' + i.d : ''))))
+                        : el('p', { class: 'ea-msg', text: 'Aún no guardaste ideas clave para esta pregunta. Puedes practicar igual.' }),
+                el('div', { class: 'ea-fila' }, terminar, salir), aviso));
+        const pintar = () => {
+            if (!nodo.isConnected && reloj) { parar(); return; }
+            const s = Math.floor((Date.now() - ronda.t0) / 1000);
+            cron.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        };
+        reloj = setInterval(pintar, 1000);
+    }
+
+    function siguienteTrasRespuesta() { if (repreguntas.length) { ronda.paso = 'repregunta'; ronda.rep = 0; pasoRepregunta(); } else pasoAutorrevision(); }
+
+    // Paso 3: una repregunta a la vez; «Saltar» siempre visible
+    function pasoRepregunta() {
+        const k = ronda.rep;
+        const r = repreguntas[k];
+        const aviso = el('div');
+        const respondi = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'La respondí' });
+        const saltar = el('button', { type: 'button', class: 'ea-btn', text: 'Saltar' });
+        const avanzar = () => { ronda.rep += 1; if (ronda.rep < repreguntas.length) pasoRepregunta(); else pasoAutorrevision(); };
+        const accion = (tipo, ok) => () => {
+            respondi.disabled = saltar.disabled = true;
+            registrar(tipo, ronda.ids.rep[k], {}, () => { ok(); avanzar(); }, () => { respondi.disabled = saltar.disabled = false; aviso.replaceChildren(msgError()); });
+        };
+        respondi.addEventListener('click', accion('repregunta_respondida', () => { ronda.respondidas += 1; }));
+        saltar.addEventListener('click', accion('repregunta_saltada', () => { ronda.saltadas += 1; }));
+        mostrar(caja(`Repregunta ${k + 1} de ${repreguntas.length}`,
+            r.tipo && ETIQUETA_REPREGUNTA[r.tipo] ? el('p', { class: 'ea-sub', text: ETIQUETA_REPREGUNTA[r.tipo] }) : null,
+            el('p', { class: 'ea-pr-pregunta', text: r.texto }),
+            el('p', { class: 'ea-nota', text: 'Un entrevistador puede profundizar así. Respóndela en voz alta; si prefieres no hacerlo ahora, salta.' }),
+            el('div', { class: 'ea-fila' }, respondi, saltar, botonSalir()), aviso));
+    }
+
+    // Paso 4: autorrevisión (solo tu percepción, sin notas)
+    function pasoAutorrevision() {
+        ronda.paso = 'autorrevision';
+        if (!criterios.length) { pasoCierre(); return; }
+        const aviso = el('div');
+        const guardar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Guardar autorrevisión' });
+        const omitir = el('button', { type: 'button', class: 'ea-btn', text: 'Terminar sin autorrevisión' });
+        const filas = criterios.map((texto, k) => {
+            const fila = el('div', { class: 'ea-crit', role: 'group', 'aria-label': texto }, el('p', { class: 'ea-crit-t', text: texto }));
+            const botones = [...OPCIONES_REVISION, OPCION_NO_APLICA].map((o) => {
+                const b = el('button', { type: 'button', class: `ea-op${o === OPCION_NO_APLICA ? ' ea-op-na' : ''}${ronda.marcas[k] === o ? ' ea-op-on' : ''}`, 'aria-pressed': String(ronda.marcas[k] === o), text: o });
+                b.addEventListener('click', () => { ronda.marcas[k] = ronda.marcas[k] === o ? null : o; botones.forEach((x) => { const on = x.textContent === ronda.marcas[k]; x.classList.toggle('ea-op-on', on); x.setAttribute('aria-pressed', String(on)); }); });
+                return b;
+            });
+            fila.append(el('div', { class: 'ea-fila' }, botones));
+            return fila;
+        });
+        guardar.addEventListener('click', () => {
+            const efectivos = Object.values(ronda.marcas).filter((m) => m && m !== OPCION_NO_APLICA).length;
+            guardar.disabled = omitir.disabled = true;
+            registrar('autorrevision', ronda.ids.autorrev, { criterios: efectivos },
+                () => { ronda.autorrevision = efectivos; pasoCierre(); },
+                () => { guardar.disabled = omitir.disabled = false; aviso.replaceChildren(msgError()); });
+        });
+        omitir.addEventListener('click', () => pasoCierre());
+        mostrar(caja('Revisa tu práctica',
+            el('p', { text: 'Marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }),
+            el('p', { class: 'ea-nota', text: 'No todos los puntos aplican a toda respuesta: una buena respuesta puede no incluirlos todos.' }),
+            ...filas, el('div', { class: 'ea-fila' }, guardar, omitir, botonSalir()), aviso));
+    }
+
+    // Paso 5: cierre
+    function pasoCierre() {
+        ronda.paso = 'cierre';
+        const reg = datos.leerPractica(pregunta.id);
+        const repasar = el('input', { type: 'checkbox', id: 'eaPrRepasar-' + pregunta.id });
+        repasar.checked = !!reg.quieroRepasarla;
+        const aviso = el('p', { class: 'ea-msg', role: 'status' });
+        repasar.addEventListener('change', () => {
+            registrar('repasar', nuevoId(), { valor: repasar.checked }, () => { aviso.textContent = repasar.checked ? 'Anotada para repasar.' : 'Quitada de tu lista de repaso.'; }, () => { aviso.textContent = 'No se pudo guardar este cambio.'; });
+        });
+        const otra = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', text: 'Practicar de nuevo' });
+        const volver = el('button', { type: 'button', class: 'ea-btn', text: 'Volver a la ficha' });
+        otra.addEventListener('click', () => { iniciar(); });
+        volver.addEventListener('click', () => { ronda = null; alVolver(); });
+        if (alTerminar && !avisada) { avisada = true; try { alTerminar({ preguntaId: pregunta.id, respondidas: ronda.respondidas, saltadas: ronda.saltadas, criterios: ronda.autorrevision }); } catch (e) { console.error(e); } }
+        const linea = [
+            'Práctica registrada.',
+            repreguntas.length ? `Repreguntas: ${ronda.respondidas} respondida(s), ${ronda.saltadas} saltada(s).` : null,
+            ronda.autorrevision != null ? `Autorrevisión guardada (${ronda.autorrevision} punto(s) marcados).` : (criterios.length ? 'Sin autorrevisión esta vez.' : null),
+        ].filter(Boolean).join(' ');
+        mostrar(caja('Muy bien: terminaste',
+            el('p', { text: linea }),
+            el('p', { class: 'ea-nota', text: `Llevas ${reg.contadorPracticas} práctica(s) de esta pregunta.` }),
+            el('div', { class: 'ea-fila' }, repasar, el('label', { for: repasar.id, text: 'Quiero repasarla' })), aviso,
+            el('div', { class: 'ea-fila' }, otra, volver)));
+    }
+
+    function iniciar() { ronda = nuevaRonda(); pasoRespuesta(); }
+    // Si la persona sale de la pantalla a mitad y vuelve, retoma donde iba (sin registrar nada nuevo).
+    function retomar() {
+        if (!ronda) return iniciar();
+        if (ronda.paso === 'respuesta') pasoRespuesta();
+        else if (ronda.paso === 'repregunta') pasoRepregunta();
+        else if (ronda.paso === 'autorrevision') pasoAutorrevision();
+        else pasoCierre();
+    }
+    return { nodo, iniciar, retomar, enCurso: () => !!ronda };
+}

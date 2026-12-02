@@ -6,7 +6,8 @@
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
 import { obtenerBanco, validarBanco } from './entrevista-contenido.js?v=1';
-import { crearEntrevistaEstado, MAX_IDEAS, MAX_TITULO, MAX_DETALLE } from './entrevista-estado.js?v=1';
+import { MAX_IDEAS, MAX_TITULO, MAX_DETALLE } from './entrevista-estado.js?v=1';
+import { crearPiezaPractica, abrirDatosEntrevista, repreguntasDe } from './entrevista-practica.js?v=1';
 
 const LS_OCULTAR = 'siga_entrevista_ocultar_ideas';
 const PESTANAS = ['Entender', 'Mis ideas', 'Practicar'];
@@ -26,9 +27,7 @@ function el(tag, props = {}, ...hijos) {
 }
 
 // sel = id de la pregunta abierta; abiertas = categorías desplegadas; borradores = ideas escritas sin guardar (por pregunta)
-const OPCIONES_REVISION = ['Lo hice', 'Necesito mejorarlo', 'Quiero practicarlo'];
-const OPCION_NO_APLICA = 'No aplica en mi respuesta';   // no cuenta como pendiente ni como fallo: simplemente ese punto no corresponde a esta respuesta
-const ui = { revision: new Map(), banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
+const ui = { piezas: new Map(), enPractica: new Set(), banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
 
 function leerOcultar() { try { return localStorage.getItem(LS_OCULTAR) === '1'; } catch { return false; } }
 function guardarOcultar(v) { try { localStorage.setItem(LS_OCULTAR, v ? '1' : '0'); } catch { /* sin almacenamiento: queda solo en pantalla */ } }
@@ -219,28 +218,33 @@ function cuerpoIdeas(p, c, f) {
 }
 
 function cuerpoPracticar(p, c, f) {
+    // La práctica vive en una pieza reutilizable (js/entrevista-practica.js). Aquí solo se muestra la ficha de partida o la pieza en curso.
+    let pieza = ui.piezas.get(p.id);
+    if (!pieza) {
+        pieza = crearPiezaPractica({
+            pregunta: p, ficha: f, color: c.color, datos: ui.datos, contexto: 'individual',
+            ideas: () => (leerOcultar() ? null : ui.datos.leerIdeas(p.id)),
+            alVolver: () => { ui.enPractica.delete(p.id); pintarFicha(); },
+        });
+        ui.piezas.set(p.id, pieza);
+    }
+    if (ui.enPractica.has(p.id)) { pieza.retomar(); return pieza.nodo; }
+
+    const veces = ui.datos.leerPractica(p.id).contadorPracticas;
     const aviso = el('p', { class: 'ea-msg', role: 'status' });
     const practicar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Practicar esta pregunta' });
+    practicar.addEventListener('click', () => { ui.enPractica.add(p.id); pintarFicha(); });
     const sesion = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Añadir a una sesión' });
-    [practicar, sesion].forEach((b) => b.addEventListener('click', () => { aviso.textContent = '«' + b.textContent + '» se está construyendo y estará lista pronto.'; }));
-    const rep = el('div', { hidden: true }, el('p', { class: 'ea-sub', text: 'Una repregunta posible:' }), el('ul', {}, f.repreguntas.map((r) => el('li', { text: r }))));
-    const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible' });
+    sesion.addEventListener('click', () => { aviso.textContent = '«Añadir a una sesión» se está construyendo y estará lista pronto.'; });
+    const reps = repreguntasDe(f);
+    const rep = el('div', { hidden: true }, el('p', { class: 'ea-sub', text: reps.length > 1 ? 'Repreguntas posibles:' : 'Una repregunta posible:' }), el('ul', {}, reps.map((r) => el('li', { text: r.texto }))));
+    const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible', hidden: !reps.length });
     btnRep.addEventListener('click', () => { rep.hidden = !rep.hidden; });
-    // Autorrevisión sin notas: cada criterio se marca con tu propia percepción. Solo vive en pantalla (no se guarda).
-    const marcas = ui.revision.get(p.id) || (ui.revision.set(p.id, {}), ui.revision.get(p.id));
-    const criterios = f.rubrica.map((texto, k) => {
-        const fila = el('div', { class: 'ea-crit', role: 'group', 'aria-label': texto }, el('p', { class: 'ea-crit-t', text: texto }));
-        const botones = [...OPCIONES_REVISION, OPCION_NO_APLICA].map((o) => {
-            const b = el('button', { type: 'button', class: `ea-op${o === OPCION_NO_APLICA ? ' ea-op-na' : ''}${marcas[k] === o ? ' ea-op-on' : ''}`, style: `--c:${c.color}`, 'aria-pressed': String(marcas[k] === o), text: o });
-            b.addEventListener('click', () => { marcas[k] = marcas[k] === o ? null : o; botones.forEach((x) => { const on = x.textContent === marcas[k]; x.classList.toggle('ea-op-on', on); x.setAttribute('aria-pressed', String(on)); }); });
-            return b;
-        });
-        fila.append(el('div', { class: 'ea-fila' }, botones));
-        return fila;
-    });
     return el('div', {},
-        caja('Practicar', el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep),
-        caja('Revisa tu práctica', el('p', { text: 'Después de practicar en voz alta, marca cómo sientes cada punto. Es tu propia percepción: no hay notas ni respuestas correctas.' }), el('p', { class: 'ea-nota', text: 'No todos los puntos aplican a toda respuesta: una buena respuesta puede no incluirlos todos.' }), ...criterios));
+        caja('Practicar',
+            el('p', { text: 'Responde en voz alta, con tus ideas clave a la vista. Al terminar podrás practicar repreguntas y revisar cómo sientes tu respuesta.' }),
+            veces ? el('p', { class: 'ea-nota', text: `Has practicado esta pregunta ${veces} ${veces === 1 ? 'vez' : 'veces'}.` }) : null,
+            el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep));
 }
 
 // ───────── repaso: todas las ideas en una vista ─────────
@@ -297,7 +301,7 @@ async function iniciar() {
     ui.banco.preguntas = ui.banco.preguntas.filter((p) => p.tipo !== 'tecnica');   // Aprende muestra solo las generales; las técnicas son para Simula
     const problemas = validarBanco(ui.banco);
     if (problemas.length) console.warn('Banco de entrevista con problemas:', problemas);
-    ui.datos = crearEntrevistaEstado(SigaEstado);
+    ui.datos = abrirDatosEntrevista(SigaEstado, avisar);   // con cola local y conciliación: la práctica no se pierde ni se duplica
     ui.datos.alCambiar(() => { pintarLista(); if (ui.vista === 'repaso') pintarRepaso(); });
     document.querySelectorAll('[data-pronto]').forEach((b) => b.addEventListener('click', () => avisar('«' + b.dataset.pronto + '» se está construyendo y estará lista pronto.')));
     document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => cambiarVista(b.dataset.vista)));

@@ -109,3 +109,8 @@
 .ea-busq code { font: 600 14px 'Poppins', sans-serif; color: var(--tinta); background: color-mix(in srgb, var(--c, var(--vio)) 10%, #fff); border: 1.5px solid var(--c, var(--vio)); border-radius: 10px; padding: 6px 10px; word-break: break-word; }
 .ea-copiar { padding: 6px 14px; font-size: 13px; }
 .ea-caja a { color: var(--tinta); font-weight: 700; text-decoration: underline; text-decoration-color: var(--c, var(--vio)); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* pieza de práctica */
+.ea-pr-pregunta { font: 700 18px/1.4 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.ea-pr-cron { font: 400 34px/1 'Racing Sans One', sans-serif; color: var(--c, var(--vio)); margin: 6px 0 12px; }
+.ea-pr .ea-btn:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }

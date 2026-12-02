@@ -91,6 +91,8 @@ export const SigaEstado = {
     leer: delegar('leer'), listar: delegar('listar'), guardar: delegar('guardar'), borrar: delegar('borrar'),
     alCambiar: delegar('alCambiar'), alConflicto: delegar('alConflicto'),
     sincronizar: delegar('sincronizar'), estado: delegar('estado'),
+    // pendientes: envíos aún no subidos (los usa la conciliación de Entrevista). uid: usuario actual (para guardar cosas locales por persona).
+    pendientes: delegar('pendientes'), uid: () => uidActual,
     // Para el botón "Cerrar sesión": sube lo pendiente y, si todo llegó a la nube, borra lo local de este navegador.
     // Devuelve { ok:true } o { ok:false, pendientes:N } (en ese caso NO borra: la pantalla debe preguntar).
     async prepararSalida(opciones) { return actual ? actual.prepararSalida(opciones) : { ok: true, pendientes: 0 }; },
