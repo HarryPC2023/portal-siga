@@ -72,22 +72,21 @@ function pintarMenu() {
 
     const d = disponibles(ui.banco.preguntas, ui.area, cat);
     if (!ui.grupo) ui.grupo = armarGrupo(d, (id) => ui.datos.leerPractica(id), { vistas: ui.vistas });
-    const exploracion = cajaExplorar(d);
-
     $('#siApp').replaceChildren(
         caja('Tu área',
             el('p', { text: 'Elige tu familia profesional y, si quieres, tu carrera. Puedes cambiarla cuando quieras: solo decide qué preguntas técnicas te pueden salir.' }),
             el('div', { class: 'ea-idea' }, el('label', { for: 'siFamilia', text: 'Familia profesional' }), selFam),
             el('div', { class: 'ea-idea' }, el('label', { for: 'siCarrera', text: 'Carrera (opcional)' }), selCar),
             msg),
-        ui.grupo.length ? cajaRonda(d) : null,
-        exploracion,
+        cajaPreguntas(d),
         cajaSesiones(d));
 }
 
-// Única forma de recorrer todo el banco: un botón por categoría («De tu área» primero) y debajo solo las preguntas de la elegida.
-function cajaExplorar(d) {
+// Un solo bloque de preguntas: una fila de botones («Esta ronda» primero, luego «De tu área» y cada categoría) y debajo las tarjetas de la elegida.
+// «Esta ronda» son las preguntas en juego para Sorpréndeme: se ven todas, no se sabe cuáles 5 salen, y cada una se puede abrir y practicar ya.
+function cajaPreguntas(d) {
     const grupos = [];
+    if (ui.grupo.length) grupos.push({ id: 'ronda', nombre: 'Esta ronda', color: NARANJA });
     if (d.tecnicas.length) grupos.push({ id: 'area', nombre: 'De tu área', color: NARANJA, notas: d.tecnicas.map((t) => ({ p: t.pregunta, etq: t.etiqueta })) });
     ui.banco.categorias.forEach((c) => {
         const ps = d.generales.filter((p) => p.categoria === c.id);
@@ -102,24 +101,23 @@ function cajaExplorar(d) {
         b.addEventListener('click', () => { ui.cat = g.id; pintarMenu(); });
         return b;
     });
-    return caja('Todas las preguntas',
-        el('div', { class: 'si-cats' }, botones),
-        el('div', { class: 'si-notas si-notas-cat' }, actual.notas.map((n, i) => notaPregunta(n.p, i, n.etq))));
-}
-
-// «Esta ronda»: las preguntas que están en juego para Sorpréndeme. Se ven todas, no se sabe cuáles 5 salen, y cada una se puede abrir y practicar ya.
-function cajaRonda(d) {
-    const etiq = new Map(d.tecnicas.map((t) => [t.pregunta.id, t.etiqueta]));
-    const hayRepaso = ui.grupo.some((g) => g.repaso);
-    const n = Math.min(TAM_SESION, ui.grupo.length);
-    const otras = el('button', { type: 'button', class: 'ea-btn', style: `--c:${NARANJA}`, text: `Ver otras ${TAM_GRUPO} ↻`, disabled: d.generales.length + d.tecnicas.length <= ui.grupo.length });
-    otras.addEventListener('click', () => { ui.grupo.forEach((g) => ui.vistas.add(g.pregunta.id)); ui.grupo = null; pintarMenu(); });
-    return caja('Preguntas de esta ronda',
-        el('p', { text: `Estas ${ui.grupo.length} preguntas están en juego para tu sesión «Sorpréndeme»: se eligen ${n} sin decirte cuáles.` }),
-        hayRepaso ? el('p', { class: 'ea-nota', text: 'Las marcadas «Repaso» ya las practicaste: una de ellas entrará en tu sesión para que sigas mejorando.' }) : null,
-        el('p', { class: 'ea-nota', text: 'Toca cualquiera para ver cómo responderla, con ejemplos, y practicarla ya, sin esperar a que te toque.' }),
-        el('div', { class: 'si-notas' }, ui.grupo.map((g, i) => notaPregunta(g.pregunta, i, g.repaso ? 'Repaso' : (etiq.get(g.pregunta.id) || '')))),
-        el('div', { class: 'ea-fila' }, otras));
+    let contenido;
+    if (actual.id === 'ronda') {
+        const etiq = new Map(d.tecnicas.map((t) => [t.pregunta.id, t.etiqueta]));
+        const hayRepaso = ui.grupo.some((g) => g.repaso);
+        const n = Math.min(TAM_SESION, ui.grupo.length);
+        const otras = el('button', { type: 'button', class: 'ea-btn', style: `--c:${NARANJA}`, text: `Ver otras ${TAM_GRUPO} ↻`, disabled: d.generales.length + d.tecnicas.length <= ui.grupo.length });
+        otras.addEventListener('click', () => { ui.grupo.forEach((g) => ui.vistas.add(g.pregunta.id)); ui.grupo = null; pintarMenu(); });
+        contenido = [
+            el('p', { text: `Estas ${ui.grupo.length} preguntas están en juego para tu sesión «Sorpréndeme»: se eligen ${n} sin decirte cuáles.` }),
+            hayRepaso ? el('p', { class: 'ea-nota', text: 'Las marcadas «Repaso» ya las practicaste: una de ellas entrará en tu sesión para que sigas mejorando.' }) : null,
+            el('p', { class: 'ea-nota', text: 'Toca cualquiera para ver cómo responderla, con ejemplos, y practicarla ya, sin esperar a que te toque.' }),
+            el('div', { class: 'si-notas' }, ui.grupo.map((g, i) => notaPregunta(g.pregunta, i, g.repaso ? 'Repaso' : (etiq.get(g.pregunta.id) || '')))),
+            el('div', { class: 'ea-fila' }, otras)];
+    } else {
+        contenido = [el('div', { class: 'si-notas si-notas-cat' }, actual.notas.map((n, i) => notaPregunta(n.p, i, n.etq)))];
+    }
+    return caja('Preguntas para practicar', el('div', { class: 'si-cats' }, botones), ...contenido);
 }
 
 const hayIdeas = () => ui.banco.preguntas.some((p) => ui.datos.leerIdeas(p.id).length > 0);
