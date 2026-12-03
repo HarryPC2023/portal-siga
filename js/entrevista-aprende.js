@@ -5,12 +5,17 @@
 // No hay IA ni se inventa experiencia: los ejemplos son ficticios y orientativos.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
-import { obtenerBanco, validarBanco } from './entrevista-contenido.js?v=1';
+import { obtenerBanco, obtenerCatalogo, validarBanco } from './entrevista-contenido.js?v=1';
+import { listaAprende, catalogoEfectivo } from './entrevista-simula-nucleo.js?v=1';
 import { MAX_IDEAS, MAX_TITULO, MAX_DETALLE } from './entrevista-estado.js?v=1';
 import { crearPiezaPractica, abrirDatosEntrevista, repreguntasDe } from './entrevista-practica.js?v=1';
 
 const LS_OCULTAR = 'siga_entrevista_ocultar_ideas';
 const PESTANAS = ['Entender', 'Mis ideas', 'Practicar'];
+// Las técnicas de tu área (las que ves en Simula) viven en un grupo propio arriba de la lista.
+const CAT_TEC = { id: 'tecnica', nombre: 'De tu área', color: '#EA580C' };
+const NIVELES = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' };
+const esTec = (p) => !!p && p.tipo === 'tecnica';
 const $ = (s) => document.querySelector(s);
 
 function el(tag, props = {}, ...hijos) {
@@ -27,12 +32,20 @@ function el(tag, props = {}, ...hijos) {
 }
 
 // sel = id de la pregunta abierta; abiertas = categorías desplegadas; borradores = ideas escritas sin guardar (por pregunta)
-const ui = { piezas: new Map(), enPractica: new Set(), banco: null, datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
+const ui = { piezas: new Map(), enPractica: new Set(), banco: null, tecnicas: [], todasTec: [], datos: null, sel: null, tab: 'Entender', vista: 'preguntas', q: '', abiertas: new Set(), borradores: new Map(), ejemplo: 0, listaAbierta: false };
 
 function leerOcultar() { try { return localStorage.getItem(LS_OCULTAR) === '1'; } catch { return false; } }
 function guardarOcultar(v) { try { localStorage.setItem(LS_OCULTAR, v ? '1' : '0'); } catch { /* sin almacenamiento: queda solo en pantalla */ } }
 const categoria = (id) => ui.banco.categorias.find((c) => c.id === id) || { nombre: '', color: '#7A1CFF' };
-const pregunta = (id) => ui.banco.preguntas.find((p) => p.id === id);
+const pregunta = (id) => ui.banco.preguntas.find((p) => p.id === id) || ui.tecnicas.find((p) => p.id === id);
+const catDe = (p) => (esTec(p) ? CAT_TEC : categoria(p.categoria));
+const categoriasVisibles = () => (ui.tecnicas.length ? [CAT_TEC, ...ui.banco.categorias] : ui.banco.categorias);
+const enGrupo = (c) => (c.id === CAT_TEC.id ? ui.tecnicas : ui.banco.preguntas.filter((p) => p.categoria === c.id));
+// Si llegas con el enlace de una técnica que no es de tu área, se agrega a la lista para que se abra esa y no otra.
+function asegurar(id) {
+    if (!pregunta(id)) { const t = ui.todasTec.find((x) => x.id === id); if (t) ui.tecnicas.push(t); }
+    return pregunta(id);
+}
 const norm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 function avisar(texto) { const a = $('#eaAviso'); a.textContent = texto; a.hidden = false; }
@@ -40,7 +53,7 @@ function avisar(texto) { const a = $('#eaAviso'); a.textContent = texto; a.hidde
 // ───────── lista izquierda ─────────
 function preguntasVisibles() {
     const q = norm(ui.q.trim());
-    return ui.banco.preguntas.filter((p) => !q || norm(p.pregunta + ' ' + p.variantes.join(' ')).includes(q));
+    return [...ui.tecnicas, ...ui.banco.preguntas].filter((p) => !q || norm(p.pregunta + ' ' + (p.variantes || []).join(' ')).includes(q));
 }
 
 function pintarLista() {
@@ -49,9 +62,9 @@ function pintarLista() {
     const buscando = !!ui.q.trim();
     const buscador = el('input', { type: 'search', class: 'ea-buscar', placeholder: 'Buscar pregunta', 'aria-label': 'Buscar pregunta', value: ui.q });
     buscador.addEventListener('input', () => { ui.q = buscador.value; pintarLista(); const b = $('.ea-buscar'); b.focus(); b.setSelectionRange(b.value.length, b.value.length); });
-    const grupos = ui.banco.categorias.map((c) => {
-        const qs = vis.filter((p) => p.categoria === c.id);
-        const total = ui.banco.preguntas.filter((p) => p.categoria === c.id).length;
+    const grupos = categoriasVisibles().map((c) => {
+        const qs = vis.filter((p) => enGrupo(c).includes(p));
+        const total = enGrupo(c).length;
         if (buscando && !qs.length) return null;
         const abierta = buscando || ui.abiertas.has(c.id);
         const cab = el('button', { type: 'button', class: 'ea-cat-cab', style: `--c:${c.color}`, 'aria-expanded': String(abierta), disabled: !total },
@@ -76,10 +89,10 @@ function pintarLista() {
 function pintarFicha() {
     const p = pregunta(ui.sel);
     if (!p) { $('#eaFicha').replaceChildren(el('p', { text: 'Elige una pregunta de la lista.' })); return; }
-    const c = categoria(p.categoria);
+    const c = catDe(p);
     const f = p.ficha;
     const est = ui.banco.estructuras[f.estructura];
-    const orden = ui.banco.preguntas;
+    const orden = esTec(p) ? ui.tecnicas : ui.banco.preguntas;
     const pos = orden.findIndex((x) => x.id === p.id);
 
     const tabs = el('div', { class: 'ea-tabs', role: 'tablist', 'aria-label': 'Secciones de la pregunta' }, PESTANAS.map((t) => {
@@ -89,7 +102,7 @@ function pintarFicha() {
     }));
 
     let cuerpo;
-    if (ui.tab === 'Entender') cuerpo = cuerpoEntender(p, c, f, est);
+    if (ui.tab === 'Entender') cuerpo = esTec(p) ? cuerpoEntenderTecnico(p, c, f) : cuerpoEntender(p, c, f, est);
     else if (ui.tab === 'Mis ideas') cuerpo = cuerpoIdeas(p, c, f);
     else cuerpo = cuerpoPracticar(p, c, f);
 
@@ -102,7 +115,7 @@ function pintarFicha() {
     $('#eaFicha').replaceChildren(
         el('span', { class: 'ea-pildora', style: `color:${c.color};border-color:${c.color}`, text: c.nombre.toUpperCase() }),
         el('h2', { class: 'ea-titulo', text: p.pregunta }),
-        p.variantes.length ? el('p', { class: 'ea-vars', text: 'También pueden preguntarlo así: ' + p.variantes.join(' · ') }) : null,
+        (p.variantes || []).length ? el('p', { class: 'ea-vars', text: 'También pueden preguntarlo así: ' + p.variantes.join(' · ') }) : null,
         tabs, cuerpo,
         el('div', { class: 'ea-nav' }, ant, el('span', { class: 'ea-pos', text: `${pos + 1} de ${orden.length}` }), sig));
 }
@@ -122,6 +135,19 @@ function cuerpoEntender(p, c, f, est) {
             el('ul', {}, f.preguntasGuia.map((g) => el('li', { text: g })))),
         f.busqueda ? cajaBusqueda(c, f.busqueda) : null,
         f.recursos && f.recursos.length ? cajaRecursos(f.recursos) : null);
+}
+
+// Ficha de una pregunta técnica (ficha ligera): qué evalúa, qué incluye una buena respuesta y el error más frecuente.
+// Son orientaciones para ordenar tus ideas, no un guion ni requisitos: así lo dice la propia pantalla.
+function cuerpoEntenderTecnico(p, c, f) {
+    const errores = Array.isArray(f.errores) ? f.errores : [];
+    return el('div', {},
+        NIVELES[f.nivel] ? el('p', { class: 'ea-nota', text: 'Nivel: ' + NIVELES[f.nivel] }) : null,
+        caja('¿Qué evalúa quien entrevista?', el('p', { text: f.intencion })),
+        caja('Una buena respuesta incluye',
+            el('ul', {}, (f.puntos || []).map((x) => el('li', { text: x }))),
+            el('p', { class: 'ea-nota', text: 'No tiene que incluirlo todo ni decirse con estas palabras: son puntos para ordenar tus ideas, no un guion.' })),
+        errores.length ? caja(errores.length > 1 ? 'Errores frecuentes' : 'Error frecuente', el('ul', {}, errores.map((x) => el('li', { text: x })))) : null);
 }
 
 // Búsquedas listas para copiar. SIGA no da el resultado: enseña cómo conseguirlo.
@@ -153,6 +179,7 @@ function cajaRecursos(lista) {
 
 function cuerpoIdeas(p, c, f) {
     const guardadas = ui.datos.leerIdeas(p.id);
+    const ejemplos = f.ejemplos || (f.ejemplo ? [f.ejemplo] : []);   // las generales traen varios; las técnicas, uno (opcional)
     let ideas = ui.borradores.get(p.id) || guardadas.map((i) => ({ ...i }));
     const campos = el('div');
     const msg = el('span', { class: 'ea-msg', role: 'status' });
@@ -161,10 +188,10 @@ function cuerpoIdeas(p, c, f) {
 
     const leerCampos = () => { ideas = [...campos.querySelectorAll('.ea-idea')].map((d) => ({ t: d.querySelector('input').value, d: d.querySelector('textarea').value })); ui.borradores.set(p.id, ideas); };
     function pintarCampos() {
-        const total = Math.max(ideas.length, Math.min(f.ideasGuia.length, MAX_IDEAS), 1);
+        const total = Math.max(ideas.length, Math.min((f.ideasGuia || []).length, MAX_IDEAS), 1);
         while (ideas.length < total) ideas.push({ t: '', d: '' });
         campos.replaceChildren(...ideas.map((i, k) => {
-            const guia = f.ideasGuia[k] ? f.ideasGuia[k].pregunta : 'Otra idea que quieras recordar';
+            const guia = (f.ideasGuia || [])[k] ? f.ideasGuia[k].pregunta : (k === 0 && !(f.ideasGuia || []).length ? 'Una idea que quieras recordar' : 'Otra idea que quieras recordar');
             const inp = el('input', { id: `ea-t-${k}`, type: 'text', maxlength: MAX_TITULO, placeholder: 'Idea breve (no un párrafo)' });
             inp.value = i.t;
             const ta = el('textarea', { maxlength: MAX_DETALLE, 'aria-label': `Detalle opcional de la idea ${k + 1}`, placeholder: 'Detalle opcional' });
@@ -177,16 +204,20 @@ function cuerpoIdeas(p, c, f) {
     btnMas.addEventListener('click', () => { leerCampos(); if (ideas.length < MAX_IDEAS) ideas.push({ t: '', d: '' }); pintarCampos(); });
 
     function pintarEjemplo() {
+        if (!ejemplos.length) return;
         if (!ui.datos.leerIdeas(p.id).length) {
             contEjemplo.replaceChildren(el('div', { class: 'ea-bloqueo', text: 'Guarda al menos una idea clave y se desbloquea un ejemplo orientativo. Así lo usas para comparar, no para copiar.' }));
             return;
         }
-        const e = f.ejemplos[ui.ejemplo % f.ejemplos.length];
-        const otro = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver otro ejemplo', hidden: f.ejemplos.length < 2 });
+        const e = ejemplos[ui.ejemplo % ejemplos.length];
+        const otro = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver otro ejemplo', hidden: ejemplos.length < 2 });
         otro.addEventListener('click', () => { ui.ejemplo += 1; pintarEjemplo(); });
         contEjemplo.replaceChildren(
             el('p', { class: 'ea-nota', text: 'Ejemplo ficticio de otra carrera: los datos y resultados son inventados y no son metas ni resultados esperables. Sirve para ver la forma, no el contenido: tu respuesta debe salir de tu experiencia real.' }),
-            el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })), otro);
+            el('div', { class: 'ea-ejemplo' }, el('b', { text: e.perfil }), el('span', { text: e.texto })),
+            Array.isArray(e.aprendizaje) && e.aprendizaje.length ? el('div', {}, el('p', { class: 'ea-sub', text: 'Qué aprender de este ejemplo' }), el('ul', {}, e.aprendizaje.map((x) => el('li', { text: x })))) : null,
+            typeof e.alternativa === 'string' && e.alternativa.trim() ? el('div', {}, el('p', { class: 'ea-sub', text: 'Otra forma de plantearlo' }), el('p', { text: e.alternativa })) : null,
+            otro);
     }
 
     const guardar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Guardar' });
@@ -209,7 +240,7 @@ function cuerpoIdeas(p, c, f) {
             el('p', { text: `Anota hasta ${MAX_IDEAS} ideas breves. No escribas la respuesta completa: son recordatorios para hablar con naturalidad.` }),
             campos, el('div', { class: 'ea-fila' }, btnMas, guardar, msg),
             el('div', { class: 'ea-fila ea-ocultas' }, ocultar, el('label', { for: 'eaOcultar', text: 'Ocultar mis ideas al practicar' }))),
-        caja('Ejemplo orientativo', contEjemplo));
+        ejemplos.length ? caja('Ejemplo orientativo', contEjemplo) : null);
 }
 
 function cuerpoPracticar(p, c, f) {
@@ -244,8 +275,8 @@ function cuerpoPracticar(p, c, f) {
 function pintarRepaso() {
     const imprimir = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: '--c:#7A1CFF', text: 'Imprimir hoja de repaso' });
     imprimir.addEventListener('click', () => window.print());
-    const bloques = ui.banco.categorias.map((c) => {
-        const qs = ui.banco.preguntas.filter((p) => p.categoria === c.id);
+    const bloques = categoriasVisibles().map((c) => {
+        const qs = enGrupo(c);
         if (!qs.length) return null;
         return el('section', { class: 'ea-rep-cat', style: `--c:${c.color}` }, el('h3', { text: c.nombre }),
             qs.map((p) => {
@@ -279,7 +310,7 @@ function abrir(id, tab) {
     const p = pregunta(id);
     if (!p) return;
     ui.sel = id; ui.tab = tab || 'Entender'; ui.ejemplo = 0; ui.listaAbierta = false;
-    ui.abiertas.add(p.categoria);
+    ui.abiertas.add(esTec(p) ? CAT_TEC.id : p.categoria);
     $('#eaApp').classList.remove('ea-lista-abierta');
     history.replaceState(null, '', '#' + id);
     pintarLista(); pintarFicha();
@@ -290,11 +321,16 @@ function abrir(id, tab) {
 async function iniciar() {
     if (!(await accesoPermitido())) return;
     await SigaEstado.listo;
-    ui.banco = await obtenerBanco();
-    ui.banco.preguntas = ui.banco.preguntas.filter((p) => p.tipo !== 'tecnica');   // Aprende muestra solo las generales; las técnicas son para Simula
+    const [banco, catalogoCrudo] = await Promise.all([obtenerBanco(), obtenerCatalogo()]);
+    ui.banco = banco;
+    const todas = banco.preguntas;
+    ui.todasTec = todas.filter(esTec);
+    ui.banco.preguntas = todas.filter((p) => !esTec(p));   // la lista de siempre; las técnicas de tu área van en su propio grupo arriba
     const problemas = validarBanco(ui.banco);
     if (problemas.length) console.warn('Banco de entrevista con problemas:', problemas);
     ui.datos = abrirDatosEntrevista(SigaEstado, avisar);   // con cola local y conciliación: la práctica no se pierde ni se duplica
+    // Técnicas de tu área (la que elegiste en Simula) y, si llegas con el enlace de otra, también esa: ninguna nota de Simula lleva a otra pregunta.
+    ui.tecnicas = listaAprende(todas, ui.datos.leerArea(), catalogoEfectivo(todas, catalogoCrudo), decodeURIComponent(location.hash.slice(1))).tecnicas;
     ui.datos.alCambiar(() => { pintarLista(); if (ui.vista === 'repaso') pintarRepaso(); });
     document.querySelectorAll('[data-pronto]').forEach((b) => b.addEventListener('click', () => avisar('«' + b.dataset.pronto + '» se está construyendo y estará lista pronto.')));
     document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => cambiarVista(b.dataset.vista)));
@@ -304,8 +340,9 @@ async function iniciar() {
         $('#eaToggle').setAttribute('aria-expanded', String(ui.listaAbierta));
         pintarLista();
     });
-    window.addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (pregunta(id) && id !== ui.sel) abrir(id); });
-    ui.banco.categorias.forEach((c) => { if (ui.banco.preguntas.some((p) => p.categoria === c.id)) ui.abiertas.add(c.id); });   // al entrar se ve todo el banco; la persona pliega lo que no quiera
+    window.addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (asegurar(id) && id !== ui.sel) abrir(id); });
+    ui.banco.categorias.forEach((c) => { if (ui.banco.preguntas.some((p) => p.categoria === c.id)) ui.abiertas.add(c.id); });
+    if (ui.tecnicas.length) ui.abiertas.add(CAT_TEC.id);   // al entrar se ve todo el banco; la persona pliega lo que no quiera
     const inicial = decodeURIComponent(location.hash.slice(1));
     abrir(pregunta(inicial) ? inicial : ui.banco.preguntas[0].id);
 }

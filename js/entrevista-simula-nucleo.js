@@ -12,8 +12,9 @@
 import { limpiarArea } from './entrevista-estado.js?v=1';
 
 export const TAM_SESION = 5;
+export const TAM_GRUPO = 8;   // preguntas que se muestran en «esta ronda»; Sorpréndeme elige TAM_SESION de ellas sin decir cuáles
 export const SESIONES = {
-    sorprendeme: { id: 'sorprendeme', nombre: 'Sorpréndeme', descripcion: 'Cinco preguntas al azar entre todas las que te pueden salir.' },
+    sorprendeme: { id: 'sorprendeme', nombre: 'Sorpréndeme', descripcion: 'Cinco de las ocho preguntas de esta ronda, sin saber cuáles te tocan.' },
     primera: { id: 'primera', nombre: 'Primera práctica', descripcion: 'Cinco preguntas generales muy habituales, para empezar con calma.' },
 };
 // «Primera práctica»: una pregunta de cada una de estas categorías, en este orden.
@@ -68,6 +69,16 @@ export function disponibles(preguntas, areaCruda, catalogoCrudo) {
     return { generales, tecnicas, area };
 }
 
+// Qué preguntas puede abrir «Aprende a responder»: todas las generales y las técnicas de tu área.
+// Si llegas con el enlace de una técnica que no es de tu área (idExtra), también se abre, para que ningún enlace lleve a otra pregunta.
+// Simula y Aprende usan ESTA función: así cada nota de Simula lleva a una pregunta que existe.
+export function listaAprende(preguntas, areaCruda, catalogoCrudo, idExtra = '') {
+    const d = disponibles(preguntas, areaCruda, catalogoCrudo);
+    const tecnicas = d.tecnicas.map((t) => t.pregunta);
+    const extra = idExtra && !tecnicas.some((p) => p.id === idExtra) ? preguntas.find((p) => esTecnica(p) && p.id === idExtra) : null;
+    return { generales: d.generales, tecnicas: extra ? [...tecnicas, extra] : tecnicas };
+}
+
 // Mezcla (Fisher–Yates) con una fuente de azar inyectable para poder probarla.
 export function barajar(xs, azar = Math.random) {
     const a = xs.slice();
@@ -75,8 +86,45 @@ export function barajar(xs, azar = Math.random) {
     return a;
 }
 
+// «Esta ronda»: hasta TAM_GRUPO preguntas del banco para mostrar (y de las que Sorpréndeme elige).
+//   · Prioriza las que nunca practicaste (practicada = la terminaste; «Pasar sin practicar» no cuenta).
+//   · Desde que ya practicaste alguna, entra UNA de repaso: primero las marcadas «Quiero repasarla», luego la practicada hace más tiempo.
+//   · Si no quedan suficientes nuevas, se completa con más repasos (las más antiguas); solo se repite lo justo.
+//   · `vistas` (ids que ya se mostraron en esta visita) pasan al final, así «Ver otras» recorre todo antes de repetir.
+// reg(id) devuelve { contadorPracticas, ultimaPractica, quieroRepasarla }. Devuelve [{ pregunta, repaso, rango }] mezclado.
+export function armarGrupo(disp, reg, { vistas = new Set(), n = TAM_GRUPO, azar = Math.random } = {}) {
+    const todas = [...disp.generales, ...disp.tecnicas.map((t) => t.pregunta)];
+    const leer = (p) => (reg && reg(p.id)) || {};
+    const nuevas = todas.filter((p) => !leer(p).contadorPracticas);
+    const hechas = todas.filter((p) => leer(p).contadorPracticas);
+    const vista = (p) => (vistas.has(p.id) ? 1 : 0);
+    const barajadas = barajar(nuevas, azar);
+    const nuevasOrden = [...barajadas.filter((p) => !vista(p)), ...barajadas.filter((p) => vista(p))];
+    const repasoOrden = hechas.slice().sort((a, b) => vista(a) - vista(b)
+        || (leer(b).quieroRepasarla ? 1 : 0) - (leer(a).quieroRepasarla ? 1 : 0)
+        || (leer(a).ultimaPractica || 0) - (leer(b).ultimaPractica || 0)
+        || a.id.localeCompare(b.id));
+    const total = Math.min(n, todas.length);
+    const nRepaso = hechas.length ? Math.min(hechas.length, Math.max(1, total - nuevas.length)) : 0;
+    const nNuevas = Math.min(nuevas.length, total - nRepaso);
+    return barajar([
+        ...nuevasOrden.slice(0, nNuevas).map((pregunta) => ({ pregunta, repaso: false, rango: 0 })),
+        ...repasoOrden.slice(0, nRepaso).map((pregunta, i) => ({ pregunta, repaso: true, rango: i })),
+    ], azar);
+}
+
+// Sorpréndeme: de la ronda que se ve, elige n sin decir cuáles. Si hay repaso, siempre entra el de mayor prioridad (más si faltan nuevas).
+export function armarSesionDeGrupo(grupo, { n = TAM_SESION, azar = Math.random } = {}) {
+    const nuevas = grupo.filter((g) => !g.repaso).map((g) => g.pregunta);
+    const repasos = grupo.filter((g) => g.repaso).sort((a, b) => a.rango - b.rango).map((g) => g.pregunta);
+    const nRepaso = repasos.length ? Math.min(repasos.length, Math.max(1, n - nuevas.length)) : 0;
+    const nNuevas = Math.min(nuevas.length, n - nRepaso);
+    return barajar([...barajar(nuevas, azar).slice(0, nNuevas), ...repasos.slice(0, nRepaso)], azar);
+}
+
 // Arma una sesión: lista de preguntas SIN repetir (hasta n). Si no hay suficientes, devuelve las que haya.
-export function armarSesion(tipo, disp, { n = TAM_SESION, azar = Math.random } = {}) {
+// Sorpréndeme usa la ronda que se está mostrando (opciones.grupo); sin ella, arma una ronda sin historial.
+export function armarSesion(tipo, disp, { n = TAM_SESION, azar = Math.random, grupo = null } = {}) {
     if (tipo === 'primera') {
         const porOrden = disp.generales.slice().sort((a, b) => a.orden - b.orden);
         const elegidas = [];
@@ -85,8 +133,7 @@ export function armarSesion(tipo, disp, { n = TAM_SESION, azar = Math.random } =
         return elegidas.slice(0, n);
     }
     if (tipo === 'sorprendeme') {
-        const pool = [...disp.generales, ...disp.tecnicas.map((t) => t.pregunta)];
-        return barajar(pool, azar).slice(0, n);
+        return armarSesionDeGrupo(grupo || armarGrupo(disp, () => ({}), { azar }), { n, azar });
     }
     throw new Error('Simula: sesión desconocida: ' + tipo);
 }
