@@ -1,0 +1,96 @@
+/* css/entrevista-historias.css — «Mis historias» (entrevista-historias.html). Prefijo eh-. Ningún texto en gris: tinta #1E2530, cuerpo #2F3A4D. */
+.eh { --tinta: #1E2530; --cuerpo: #2F3A4D; --azul: #2F63D6; --vio: #7A1CFF; --nar: #D97800; --ver: #0B7A5A; --rojo: #C0262D;
+      max-width: none; margin: 0; padding: 44px 40px 100px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }
+.eh[hidden], .eh [hidden] { display: none !important; }
+.eh *, .eh *::before, .eh *::after { box-sizing: border-box; }
+.eh a { text-decoration: none; }
+.eh-volver { display: block; width: fit-content; font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--azul); margin-bottom: 8px; }
+.eh-volver:hover { text-decoration: underline; }
+.eh-pildora { display: inline-block; margin-top: 4px; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .12em; color: var(--vio); border: 1.5px solid var(--vio); border-radius: 999px; padding: 4px 12px; background: #fff; }
+.eh-h1 { margin: 12px 0 8px; font: 400 clamp(26px, 3.6vw, 38px)/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
+.eh-h2 { margin: 0; font: 400 clamp(20px, 2.4vw, 25px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
+.eh-intro { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 780px; }
+.eh-privado { margin: 0 0 16px; padding: 10px 14px; border: 1.5px solid var(--tinta); border-radius: 10px; background: #fff; font-size: 14.5px; line-height: 1.5; max-width: 780px; color: var(--tinta); }
+.eh-aviso { margin: 0 0 14px; padding: 11px 15px; border-radius: 10px; border: 1.5px solid #F97316; background: #fff; font-size: 15px; color: var(--tinta); }
+.eh-bloque { margin-top: 28px; }
+.eh-ayuda { margin: 6px 0 12px; font-size: 15px; }
+.eh-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+
+.eh-btn { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--vio); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.eh-btn:hover { background: #F4EBFF; }
+.eh-btn-borrar { border-color: var(--rojo); color: var(--rojo); }
+.eh-btn-borrar:hover { background: #FDEDEE; }
+.eh-btn-rojo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.eh-btn-rojo:hover { background: #9E1D23; }
+.eh button:focus-visible, .eh a:focus-visible, .eh input:focus-visible, .eh textarea:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
+
+/* situaciones */
+.eh-situaciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.eh-sit { text-align: left; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+.eh-sit:hover { border-color: var(--vio); background: #F4EBFF; }
+
+/* tarjetas */
+.eh-lista { display: flex; flex-direction: column; gap: 12px; }
+.eh-vacio { margin: 0; padding: 14px 16px; border: 1.5px dashed var(--tinta); border-radius: 12px; background: #fff; font-size: 15px; }
+.eh-card { background: #fff; border: 1.5px solid var(--tinta); border-radius: 14px; overflow: hidden; }
+.eh-card-abierta { border-color: var(--vio); box-shadow: 0 0 0 3px rgba(122, 28, 255, .12), 0 0 16px rgba(122, 28, 255, .3); }
+.eh-card-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: none; border: 0; padding: 14px 18px; cursor: pointer; }
+.eh-card-cab:hover { background: #FAF6EA; }
+.eh-card-meta { flex: none; font: 500 13px 'Poppins', sans-serif; color: var(--cuerpo); }
+.eh-flecha { display: inline-block; width: 18px; font-style: normal; }
+.eh-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; padding: 6px 18px 18px; border-top: 1.5px solid var(--tinta); }
+.eh-cuerpo.eh-sin-ejemplo { grid-template-columns: minmax(0, 1fr); }
+
+/* formulario */
+.eh-campo { margin-top: 14px; }
+.eh-campo label, .eh-comp-tit { display: block; font: 600 14px 'Poppins', sans-serif; color: var(--tinta); margin-bottom: 4px; }
+.eh-campo input, .eh-campo textarea { width: 100%; font: 400 15px/1.5 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 9px 12px; }
+.eh-campo textarea { min-height: 76px; resize: vertical; }
+.eh-campo ::placeholder { color: #55607A; opacity: 1; }
+.eh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.eh-chip { font: 600 13.5px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.eh-chip:hover { border-color: var(--vio); }
+.eh-chip[aria-pressed="true"] { background: var(--vio); border-color: var(--vio); color: #fff; }
+
+/* sugerencias */
+.eh-sugs { margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--ver); border-radius: 12px; background: #F3FBF8; font-size: 14.5px; line-height: 1.5; }
+.eh-sugs h4 { margin: 0 0 6px; font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-sugs p { margin: 0; }
+.eh-sug { padding: 7px 0; border-top: 1px solid #BFE3D6; }
+.eh-sug:first-of-type { border-top: 0; }
+.eh-sug a { font-weight: 600; color: var(--azul); }
+.eh-sug a:hover { text-decoration: underline; }
+.eh-co { display: block; font-size: 13px; }
+.eh-nota-sug { margin-top: 8px !important; font-size: 13px; }
+.eh-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.eh-estado { font-size: 13.5px; color: var(--tinta); }
+.eh-confirma { flex-basis: 100%; padding: 12px 14px; border: 1.5px solid var(--rojo); border-radius: 12px; background: #FDEDEE; font-size: 14.5px; color: var(--tinta); }
+.eh-confirma p { margin: 0 0 10px; }
+.eh-confirma .eh-fila { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ejemplo de referencia */
+.eh-ejemplo { align-self: start; position: sticky; top: 24px; margin-top: 14px; padding: 14px 16px; border: 1.5px dashed var(--nar); border-radius: 14px; background: #FFFAF0; font-size: 14px; line-height: 1.5; }
+.eh-ej-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.eh-ej-sello { font: 600 11px 'Orbitron', sans-serif; letter-spacing: .08em; color: var(--nar); border: 1.5px solid var(--nar); border-radius: 999px; padding: 3px 10px; background: #fff; }
+.eh-ej-perfil { margin: 0 0 6px; font-weight: 600; color: var(--tinta); }
+.eh-ej-tit { margin: 0 0 8px; font: 700 15px/1.3 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-ej-campo { margin: 0 0 8px; }
+.eh-ej-campo b { display: block; font-size: 12.5px; color: var(--nar); }
+.eh-ej-porque { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--nar); background: #fff; font-size: 13.5px; }
+.eh-ej-porque ul { margin: 4px 0 0; padding-left: 18px; }
+.eh-ej-aviso { margin: 8px 0 0; font-size: 12.5px; }
+.eh-ej-toggle { font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--nar); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.eh-ej-toggle:hover { background: #FFF1D6; }
+.eh-ej-fuera { margin-top: 14px; }
+
+@media (max-width: 860px) {
+  .eh { padding: 28px 16px 90px; }
+  .eh-cuerpo { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px 14px 16px; }
+  .eh-ejemplo { position: static; order: -1; }
+  .eh-card-cab { padding: 12px 14px; font-size: 15px; }
+  .eh-card-meta { display: none; }
+}
+
+/* ejemplo plegado: queda solo su encabezado, encima del formulario */
+.eh-sin-ejemplo .eh-ejemplo { order: -1; position: static; padding: 8px 14px; }
+.eh-sin-ejemplo .eh-ej-cab { margin-bottom: 0; }

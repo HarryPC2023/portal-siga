@@ -1,0 +1,233 @@
+// js/entrevista-historias-nucleo.js — Lógica pura de «Mis historias» (sin pantalla ni nube, para poder probarla).
+//
+// Una historia es una experiencia real del alumno que luego le sirve para responder varias preguntas. Se guarda como TEXTO en SigaEstado
+// (módulo «desarrollo», una fila por historia: entrevista:historia:<id>). SIGA no escribe la historia por él: aquí solo hay guías y ejemplos ficticios.
+//
+// Reglas acordadas:
+//  · Todos los campos son opcionales y no hay mínimo de palabras. No se obliga a que la historia haya terminado bien.
+//  · Las competencias las marca el alumno; nunca se sugieren por las palabras escritas ni se cuentan como «demostradas».
+//  · Las preguntas relacionadas NO se guardan: se calculan con las competencias actuales (si una etiqueta de la pregunta cambia, se actualiza sola).
+//  · Las sugerencias salen solo de las preguntas generales donde contar una experiencia ayuda a responder; las técnicas no llevan sugerencias.
+
+export const PREFIJO_HISTORIA = 'entrevista:historia:';
+export const MAX_TITULO = 100;
+export const MAX_CAMPO = 1500;
+export const MAX_SUGERENCIAS = 5;
+
+// Categorías de las preguntas generales donde una historia propia ayuda a responder.
+// Quedan fuera presentación, motivación, propuesta de valor, proyección y cierre, y condiciones (disponibilidad, salario).
+export const CATEGORIAS_CON_HISTORIA = ['experiencias', 'conductuales', 'autoconocimiento'];
+
+// Etiquetas que el alumno puede marcar: solo las que hoy llevan a alguna pregunta. Los ids son los de `competencias[]` del banco.
+export const COMPETENCIAS = [
+    { id: 'comunicacion', nombre: 'Comunicación' },
+    { id: 'colaboracion', nombre: 'Colaboración' },
+    { id: 'responsabilidad', nombre: 'Responsabilidad' },
+    { id: 'organizacion', nombre: 'Organización' },
+    { id: 'iniciativa', nombre: 'Iniciativa' },
+    { id: 'aprendizaje', nombre: 'Aprendizaje' },
+    { id: 'resolucion-de-conflictos', nombre: 'Resolución de conflictos' },
+    { id: 'gestion-del-tiempo', nombre: 'Gestión del tiempo' },
+    { id: 'logro', nombre: 'Logro' },
+];
+const IDS_COMPETENCIA = COMPETENCIAS.map((c) => c.id);
+export const nombreCompetencia = (id) => (COMPETENCIAS.find((c) => c.id === id) || { nombre: id }).nombre;
+
+// Los cuatro campos que ve el alumno (los nombres internos son los del modelo de datos).
+export const CAMPOS = [
+    { id: 'situacion', etiqueta: '¿Qué pasó?' },
+    { id: 'participacion', etiqueta: '¿Qué hiciste tú?' },
+    { id: 'resultado', etiqueta: '¿Cómo terminó?' },
+    { id: 'aprendizaje', etiqueta: '¿Qué aprendiste?' },
+];
+
+// Ayuda cuando no se eligió una situación.
+export const GUIA_GENERAL = {
+    situacion: 'Cuenta el contexto en una o dos frases: dónde fue, con quién y qué había que lograr.',
+    participacion: 'Cuenta tus acciones, no las del grupo: qué propusiste, decidiste o resolviste tú.',
+    resultado: 'Cuenta cómo terminó de verdad. No tiene que haber salido perfecto; también sirve lo que quedó pendiente.',
+    aprendizaje: 'Di qué harías igual y qué cambiarías si volviera a pasar.',
+};
+
+// Las seis situaciones que ayudan a recordar una experiencia. Cada una trae su propia guía por campo y un ejemplo ficticio.
+// Los ejemplos son para orientarse, nunca para copiarse: son de carreras distintas y están marcados como ficticios.
+export const SITUACIONES = [
+    {
+        id: 'grupo',
+        titulo: 'Trabajaste en un proyecto o curso en grupo',
+        guia: {
+            situacion: '¿Qué proyecto era, quiénes participaban y qué había que entregar?',
+            participacion: 'Cuenta tu parte, no la del grupo: qué tarea tomaste, qué propusiste o a quién ayudaste.',
+            resultado: '¿Qué se entregó y cómo salió? Puedes decir qué quedó pendiente.',
+            aprendizaje: '¿Qué harías igual y qué cambiarías la próxima vez que trabajes en grupo?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Arquitectura',
+            titulo: 'La maqueta que se quedó sin responsable de acabados',
+            situacion: 'En un taller de diseño éramos cinco para entregar una maqueta en tres semanas. A mitad de camino nadie se había hecho cargo de los acabados y la fecha se acercaba.',
+            participacion: 'Propuse repartir lo que faltaba en una lista con nombre y fecha para cada tarea. Yo tomé los acabados y avisé cuando necesité ayuda con la pintura.',
+            resultado: 'Entregamos a tiempo. Los acabados no quedaron perfectos, pero la maqueta se entendió bien y la profesora destacó la presentación.',
+            aprendizaje: 'Que una tarea sin nombre no la hace nadie. Ahora, al empezar un trabajo en grupo, pido que dividamos todo por escrito.',
+            competencias: ['colaboracion', 'organizacion', 'responsabilidad'],
+            porQue: ['Dice qué hizo la persona, no solo el grupo.', 'Reconoce que no quedó perfecto.', 'Termina con algo que ahora hace distinto.'],
+        },
+    },
+    {
+        id: 'fallo',
+        titulo: 'Algo no salió como esperabas',
+        guia: {
+            situacion: '¿Qué esperabas que pasara y qué pasó en realidad?',
+            participacion: '¿Qué hiciste cuando te diste cuenta? ¿Avisaste, corregiste, pediste ayuda?',
+            resultado: '¿Pudiste arreglarlo del todo, en parte o nada? Cuéntalo tal como fue.',
+            aprendizaje: '¿Qué haces ahora para que no se repita?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Contabilidad',
+            titulo: 'El informe que entregué con una cifra mal copiada',
+            situacion: 'Entregué un trabajo de costos y, al recibir la nota, vi que había copiado mal una cifra y el resultado final cambiaba.',
+            participacion: 'Escribí a la profesora ese mismo día, expliqué el error sin excusas y le adjunté el cálculo corregido.',
+            resultado: 'La nota no cambió, pero la profesora valoró que lo reportara y el siguiente trabajo lo entregué sin errores.',
+            aprendizaje: 'Ahora reviso cada cifra contra la fuente antes de entregar, y dejo una hora para eso.',
+            competencias: ['responsabilidad', 'aprendizaje'],
+            porQue: ['Reconoce el error sin culpar a nadie.', 'Muestra qué hizo al darse cuenta.', 'El resultado no fue perfecto y aun así la historia sirve.'],
+        },
+    },
+    {
+        id: 'aprender',
+        titulo: 'Tuviste que aprender algo nuevo con poco tiempo',
+        guia: {
+            situacion: '¿Qué tenías que aprender, para qué y de cuánto tiempo disponías?',
+            participacion: '¿Cómo lo aprendiste? Di qué pasos seguiste, qué recursos usaste o a quién le pediste ayuda.',
+            resultado: '¿Qué lograste con lo aprendido? Puedes decir qué quedó a medias.',
+            aprendizaje: '¿Qué método te funcionó y usarías otra vez?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Psicología',
+            titulo: 'Aprender un programa estadístico en cuatro días',
+            situacion: 'Para un trabajo final debíamos analizar encuestas con un programa estadístico que nunca había usado, y quedaban cuatro días.',
+            participacion: 'Separé una hora diaria, seguí un tutorial corto y practiqué con una base pequeña antes de usar la real. Pedí a un compañero que revisara mis resultados.',
+            resultado: 'Presenté el análisis completo. La parte de gráficos me tomó más de lo previsto y la dejé más simple de lo que quería.',
+            aprendizaje: 'Practicar primero con datos pequeños me ahorra errores. Ahora empiezo así con cualquier herramienta nueva.',
+            competencias: ['aprendizaje', 'iniciativa', 'gestion-del-tiempo'],
+            porQue: ['Muestra un método, no solo que «aprendió rápido».', 'Reconoce lo que quedó simple.', 'Deja un hábito que sigue usando.'],
+        },
+    },
+    {
+        id: 'desacuerdo',
+        titulo: 'Tuviste que ponerte de acuerdo con alguien que tenía una opinión diferente',
+        guia: {
+            situacion: '¿Sobre qué no estaban de acuerdo y por qué importaba decidirlo?',
+            participacion: '¿Qué hiciste tú para entender su postura y llegar a un acuerdo?',
+            resultado: '¿Qué decidieron? No hace falta que hayas tenido la razón.',
+            aprendizaje: '¿Qué harías hoy distinto en un desacuerdo parecido?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Educación',
+            titulo: 'Dos formas de empezar la misma clase',
+            situacion: 'Mi compañera y yo debíamos preparar una clase simulada. Ella quería empezar con una dinámica y yo con una explicación breve, y llevábamos dos días sin decidir.',
+            participacion: 'Escuché sus razones antes de dar las mías y le propuse probar ambas en un ensayo corto, comparando cuál ayudaba más a quien escucha.',
+            resultado: 'El ensayo mostró que funcionaba mejor una dinámica de dos minutos seguida de la explicación. Usamos esa mezcla y la clase salió bien.',
+            aprendizaje: 'Comparar con un criterio común ayuda más que insistir en mi idea.',
+            competencias: ['resolucion-de-conflictos', 'comunicacion', 'colaboracion'],
+            porQue: ['Muestra que escuchó antes de proponer.', 'La solución nació de un criterio, no de ganar.', 'Admite que la idea final no fue solo suya.'],
+        },
+    },
+    {
+        id: 'organizar',
+        titulo: 'Organizaste una actividad, un evento o una tarea',
+        guia: {
+            situacion: '¿Qué había que organizar, para quién y para cuándo?',
+            participacion: '¿Qué decidiste y qué hiciste tú: calendario, reparto de tareas, avisos, reservas?',
+            resultado: '¿Cómo resultó? Puedes decir cuántas personas participaron o qué falló.',
+            aprendizaje: '¿Qué ajustarías si lo organizaras de nuevo?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Biología',
+            titulo: 'Un repaso grupal antes de un examen difícil',
+            situacion: 'Antes de un examen muy difícil, varios compañeros no sabíamos por dónde empezar a repasar.',
+            participacion: 'Armé un calendario de tres sesiones, pedí a cada persona un tema para explicar, reservé un salón y envié un recordatorio el día anterior.',
+            resultado: 'A la primera sesión llegaron ocho personas y a las otras dos, seis. Casi todos aprobamos; quienes no asistieron a ninguna no.',
+            aprendizaje: 'Repartir los temas hizo que todos participaran. La próxima vez haría sesiones más cortas para que asista más gente.',
+            competencias: ['organizacion', 'iniciativa', 'comunicacion'],
+            porQue: ['Usa datos concretos sin exagerar.', 'Dice qué decidió él, no «se hizo».', 'Cierra con una mejora realista.'],
+        },
+    },
+    {
+        id: 'logro',
+        titulo: 'Lograste algo de lo que te sientes orgulloso',
+        guia: {
+            situacion: '¿Qué querías lograr y qué lo hacía difícil?',
+            participacion: '¿Qué decisiones tomaste y qué hiciste tú para conseguirlo?',
+            resultado: '¿Qué lograste exactamente? Mejor un resultado concreto que una frase general.',
+            aprendizaje: '¿Qué te dejó este logro que te sirve para otras cosas?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Ingeniería Ambiental',
+            titulo: 'Completar mi primer muestreo de agua en campo',
+            situacion: 'Debía recoger muestras de agua en tres puntos de un río para un curso. Era mi primera salida de campo y la lluvia casi la cancela.',
+            participacion: 'Preparé el material la noche anterior, cambié la ruta cuando un punto se inundó y anoté cada muestra con hora y lugar para evitar dudas.',
+            resultado: 'Recogí dos de los tres puntos previstos y expliqué en el informe por qué faltaba el tercero. La profesora valoró el registro ordenado.',
+            aprendizaje: 'Ajustar el plan a tiempo vale más que insistir en cumplirlo tal cual.',
+            competencias: ['logro', 'responsabilidad', 'organizacion'],
+            porQue: ['El logro es concreto, no una frase general.', 'Cuenta lo que no pudo hacer.', 'Muestra una decisión suya ante un imprevisto.'],
+        },
+    },
+];
+export const situacionPorId = (id) => SITUACIONES.find((s) => s.id === id) || null;
+const IDS_SITUACION = SITUACIONES.map((s) => s.id);
+
+const texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+const idValido = (x) => typeof x === 'string' && /^[a-z0-9]{1,16}$/.test(x);
+
+// Deja la historia con la forma y los límites esperados. Ignora lo que no conoce y no inventa nada.
+// `origen` guarda desde qué situación empezó (solo para mostrar su guía y su ejemplo al volver a abrirla).
+export function limpiarHistoria(h) {
+    const o = h && typeof h === 'object' ? h : {};
+    const competencias = [];
+    for (const c of Array.isArray(o.competencias) ? o.competencias : []) if (IDS_COMPETENCIA.includes(c) && !competencias.includes(c)) competencias.push(c);
+    return {
+        titulo: texto(o.titulo, MAX_TITULO),
+        situacion: texto(o.situacion, MAX_CAMPO),
+        participacion: texto(o.participacion, MAX_CAMPO),
+        resultado: texto(o.resultado, MAX_CAMPO),
+        aprendizaje: texto(o.aprendizaje, MAX_CAMPO),
+        competencias,
+        origen: IDS_SITUACION.includes(o.origen) ? o.origen : '',
+    };
+}
+
+// Una historia sin nada escrito ni etiquetas no se guarda (el título que viene de una situación no cuenta como contenido).
+export function estaVacia(h) {
+    const l = limpiarHistoria(h);
+    return !l.situacion && !l.participacion && !l.resultado && !l.aprendizaje && !l.competencias.length && (!l.titulo || l.titulo === tituloDe(l.origen));
+}
+function tituloDe(origen) { const s = situacionPorId(origen); return s ? s.titulo : ''; }
+
+// Punto de partida de una historia nueva: con el título de la situación elegida (el alumno puede cambiarlo).
+export function historiaNueva(origen = '') {
+    return limpiarHistoria({ titulo: tituloDe(origen), origen });
+}
+
+export const idHistoriaValido = idValido;
+
+// Más recientes primero. `lista` = [{ id, ...historia, actualizado }].
+export function ordenarHistorias(lista) {
+    return [...lista].sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0) || String(a.id).localeCompare(String(b.id)));
+}
+
+// Preguntas en las que la historia puede servir, según las competencias compartidas. Función pura sobre el banco publicado.
+//  · Solo preguntas generales de las categorías CATEGORIAS_CON_HISTORIA.
+//  · Más coincidencias primero; en empate, el orden del banco (estable). Tope MAX_SUGERENCIAS.
+//  · Devuelve las competencias en que coinciden, sin puntajes. Sin competencias marcadas no hay sugerencias.
+export function sugerirPreguntas(historia, preguntas, max = MAX_SUGERENCIAS) {
+    const marcadas = new Set(limpiarHistoria(historia).competencias);
+    if (!marcadas.size || !Array.isArray(preguntas)) return [];
+    const res = [];
+    preguntas.forEach((p, i) => {
+        if (!p || p.tipo === 'tecnica' || !CATEGORIAS_CON_HISTORIA.includes(p.categoria)) return;
+        const coincide = (Array.isArray(p.competencias) ? p.competencias : []).filter((c) => marcadas.has(c));
+        if (coincide.length) res.push({ pregunta: p, coincide, orden: Number.isFinite(p.orden) ? p.orden : i, i });
+    });
+    res.sort((a, b) => b.coincide.length - a.coincide.length || a.orden - b.orden || a.i - b.i);
+    return res.slice(0, max).map(({ pregunta, coincide }) => ({ pregunta, coincide }));
+}

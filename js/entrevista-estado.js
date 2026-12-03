@@ -7,11 +7,14 @@
 //   entrevista:respuesta:<id de la pregunta> → { ideas: [{ t, d }], actualizado }
 //       t = título breve de la idea (hasta 80 caracteres), d = detalle opcional (hasta 300); como máximo MAX_IDEAS ideas.
 //   entrevista:area → { familia, carrera, actualizado }: el área elegida para Simula (carrera opcional; se cambia cuando quieras).
+//   entrevista:historia:<id> → { titulo, situacion, participacion, resultado, aprendizaje, competencias[], origen, actualizado }: una historia del alumno (ver entrevista-historias-nucleo.js).
 //   entrevista:practica:<id de la pregunta> → registro de práctica (solo contadores, fechas e identificadores; NUNCA la respuesta).
 //       Ver «Registro de práctica» más abajo: se escribe por INTENCIONES (+1 práctica, repregunta saltada…), no por valores calculados.
 //
 // IMPORTANTE: aquí solo va TEXTO. Las grabaciones de la entrevista grabada NUNCA se guardan en SigaEstado
 // (se sincroniza con la nube): viven en memoria durante la sesión y, si el alumno lo decide, en IndexedDB de su dispositivo.
+
+import { PREFIJO_HISTORIA, limpiarHistoria, estaVacia, idHistoriaValido, ordenarHistorias } from './entrevista-historias-nucleo.js?v=1';
 
 export const MODULO = 'desarrollo';
 export const PREFIJO_RESPUESTA = 'entrevista:respuesta:';
@@ -163,6 +166,39 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
         return m;
     }
 
+    // ───────────── Mis historias ─────────────
+    // Una fila por historia. Con `id` se actualiza esa; sin `id` se crea una nueva. Una historia sin nada escrito no se guarda.
+    function leerHistorias() {
+        const lista = [];
+        for (const { clave: c, valor } of estado.listar(MODULO, PREFIJO_HISTORIA)) {
+            const id = c.slice(PREFIJO_HISTORIA.length);
+            if (!idHistoriaValido(id) || !valor || typeof valor !== 'object') continue;
+            lista.push({ id, ...limpiarHistoria(valor), actualizado: Number.isFinite(valor.actualizado) ? valor.actualizado : 0 });
+        }
+        return ordenarHistorias(lista);
+    }
+    function guardarHistoria(h) {
+        const limpia = limpiarHistoria(h);
+        const id = idHistoriaValido(h && h.id) ? h.id : nuevoId().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'h' + ahora().toString(36);
+        if (estaVacia(limpia)) return { ok: true, id, vacia: true };
+        try {
+            const actualizado = ahora();
+            estado.guardar(MODULO, PREFIJO_HISTORIA + id, { ...limpia, actualizado });
+            return { ok: true, id, historia: { id, ...limpia, actualizado } };
+        } catch (e) { console.error('entrevista: no se pudo guardar la historia', id, e); return { ok: false, id }; }
+    }
+    // Borra SOLO esa historia: no toca preguntas, ideas clave ni prácticas.
+    function borrarHistoria(id) {
+        if (!idHistoriaValido(id)) return { ok: false };
+        try { estado.borrar(MODULO, PREFIJO_HISTORIA + id); return { ok: true }; }
+        catch (e) { console.error('entrevista: no se pudo borrar la historia', id, e); return { ok: false }; }
+    }
+    function alCambiarHistorias(fn) {
+        return estado.alCambiar(MODULO, null, (ev) => {
+            if (ev.origen !== 'local' && String(ev.clave || '').startsWith(PREFIJO_HISTORIA)) fn(ev);
+        });
+    }
+
     // Avisos de cambios que llegan de OTRO dispositivo u otra pestaña (los propios se ignoran).
     function alCambiar(fn) {
         return estado.alCambiar(MODULO, null, (ev) => {
@@ -259,5 +295,5 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
         return () => { quitar.forEach((f) => { try { f && f(); } catch { /* ignorar */ } }); if (reloj) clearInterval(reloj); if (pendienteCorrer !== null) clearTimeout(pendienteCorrer); };
     }
 
-    return { leerArea, guardarArea, leerIdeas, guardarIdeas, resumen, alCambiar, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
+    return { leerArea, guardarArea, leerIdeas, guardarIdeas, resumen, alCambiar, leerHistorias, guardarHistoria, borrarHistoria, alCambiarHistorias, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
 }

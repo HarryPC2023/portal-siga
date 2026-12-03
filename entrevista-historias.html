@@ -1,0 +1,66 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis historias - SIGA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Montserrat+Alternates:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  {% include tema-anti-flash.html %}
+  {% include gate-anti-flash.html %}
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tema-siga.css?v=1">
+  <link rel="stylesheet" href="css/entrevista-historias.css?v=1">
+  <script type="module" src="js/landing.js"></script>
+  <script type="module" src="js/gate.js"></script>
+  <script type="module" src="js/entrevista-historias.js?v=1"></script>
+  <script type="module" src="js/tema-siga.js?v=1"></script>
+  <script type="module" src="js/carnet-aviso.js"></script>
+  <link rel="icon" href="/portal-siga/icons/siga_web.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/portal-siga/icons/siga_escritorio.png">
+  <link rel="apple-touch-icon" href="/portal-siga/icons/siga_apple.png">
+  <link rel="manifest" href="/portal-siga/manifest.json">
+  <meta name="theme-color" content="#000000">
+</head>
+
+<body>
+
+  {% include nav.html activo="desarrollo" %}
+
+  <main class="eh" id="dpMain" hidden>
+    <a class="eh-volver" href="entrevista-aprende.html">← Aprende a responder</a>
+
+    <span class="eh-pildora">MIS HISTORIAS</span>
+    <h1 class="eh-h1">Tus experiencias, listas para contarlas</h1>
+    <p class="eh-intro">Guarda las historias que te ayuden a reconocer y organizar tus experiencias. Son tuyas y con tus palabras: SIGA no las escribe por ti, solo te muestra en qué preguntas pueden servirte. Puedes editarlas cuando quieras.</p>
+    <p class="eh-privado"><span aria-hidden="true">🔒</span> Tus historias se guardan en tu cuenta de SIGA. Evita nombres reales y datos confidenciales de organizaciones.</p>
+    <p class="eh-aviso" id="ehAviso" role="status" hidden></p>
+
+    <section class="eh-bloque" aria-labelledby="ehSitTit">
+      <h2 class="eh-h2" id="ehSitTit">¿No sabes qué historia contar?</h2>
+      <p class="eh-ayuda">Toca una situación que hayas vivido y empieza con ese título. Puedes cambiarlo.</p>
+      <div class="eh-situaciones" id="ehSituaciones"></div>
+    </section>
+
+    <section class="eh-bloque" aria-labelledby="ehListaTit">
+      <div class="eh-cab">
+        <h2 class="eh-h2" id="ehListaTit">Tus historias</h2>
+        <button type="button" class="eh-btn" id="ehNueva">+ Empezar una en blanco</button>
+      </div>
+      <div class="eh-lista" id="ehLista"></div>
+    </section>
+  </main>
+
+  <a href="#" class="volver-arriba" id="volverArriba" aria-label="Volver arriba">↑</a>
+</body>
+
+</html>

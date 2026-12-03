@@ -31,6 +31,7 @@
           transition: transform .15s ease, box-shadow .15s ease; }
 .en-btn:hover { transform: translateY(-2px); }
 .en-btn:focus-visible, .en-go:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+.en-go-sec { margin-top: 4px; }
 .en-btn-naranja { background: var(--nar); border-color: #F97316; color: #fff; box-shadow: 0 0 0 3px rgba(249, 115, 22, .16), 0 0 16px rgba(249, 115, 22, .45); }
 .en-btn-blanco { background: #fff; border-color: #8B5CF6; color: var(--tinta); box-shadow: 0 0 0 3px rgba(139, 92, 246, .16), 0 0 16px rgba(139, 92, 246, .42); }
 .en-lema { margin: 18px 0 0; font: italic 400 clamp(19px, 2.4vw, 26px)/1.3 'Racing Sans One', sans-serif; color: var(--tinta); }
