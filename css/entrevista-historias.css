@@ -11,7 +11,6 @@
 .eh-h3 { margin: 0 0 10px; font: 400 clamp(18px, 2vw, 22px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .eh-h2 { margin: 0; font: 400 clamp(20px, 2.4vw, 25px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .eh-intro { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 780px; }
-.eh-privado { margin: 0 0 16px; padding: 10px 14px; border: 1.5px solid var(--tinta); border-radius: 10px; background: #fff; font-size: 14.5px; line-height: 1.5; max-width: 780px; color: var(--tinta); }
 .eh-aviso { margin: 0 0 14px; padding: 11px 15px; border-radius: 10px; border: 1.5px solid #F97316; background: #fff; font-size: 15px; color: var(--tinta); }
 .eh-bloque { margin-top: 28px; }
 .eh-ayuda { margin: 6px 0 12px; font-size: 15px; }
@@ -26,7 +25,9 @@
 .eh button:focus-visible, .eh a:focus-visible, .eh input:focus-visible, .eh textarea:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
 
 /* situaciones */
-.eh-situaciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.eh-situaciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 860px) { .eh-situaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .eh-situaciones { grid-template-columns: minmax(0, 1fr); } }
 .eh-sit { text-align: left; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c, var(--tinta)); border-radius: 12px; padding: 12px 14px; cursor: pointer; box-shadow: none; }
 .eh-sit:hover { background: color-mix(in srgb, var(--c, var(--vio)) 7%, #fff); }
 
@@ -54,10 +55,32 @@
 .eh-chip[aria-pressed="true"] { background: var(--vio); border-color: var(--vio); color: #fff; }
 
 /* sugerencias */
-.eh-para { max-width: 980px; margin: 0 0 14px; }
-.eh-para-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.eh-para-it { display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border: 1.5px solid var(--tinta); border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.45; }
-.eh-para-it b { font: 700 14.5px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-para { max-width: 980px; margin: 18px 0 16px; }
+.eh-flujo { display: grid; grid-template-columns: minmax(180px, 250px) minmax(50px, 110px) minmax(0, 1fr); align-items: stretch; }
+.eh-flujo-h { align-self: center; display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 16px 18px; border: 2px solid var(--vio); border-radius: 14px; background: color-mix(in srgb, var(--vio) 7%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vio) 14%, transparent), 0 0 16px color-mix(in srgb, var(--vio) 28%, transparent); }
+.eh-flujo-h b { font: 400 22px/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
+.eh-flujo-h span { font-size: 13.5px; line-height: 1.4; color: var(--cuerpo); }
+.eh-flujo-r { width: 100%; height: 100%; min-height: 150px; display: block; }
+.eh-flujo-r path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.eh-flujo-p { display: grid; grid-template-rows: repeat(3, 1fr); }
+.eh-flujo-f { display: flex; align-items: center; padding: 7px 0; }
+.eh-pregunta { width: 100%; padding: 10px 14px; border: 2px solid var(--c); border-radius: 12px; background: #fff; font-size: 14.5px; line-height: 1.4; color: var(--tinta); font-weight: 600; }
+.eh-caja { margin-top: 18px; padding: 18px 20px; border: 1.5px solid var(--tinta); border-radius: 14px; background: #fff; }
+.eh-para-t { margin: 0 0 14px; text-align: center; font: 400 clamp(20px, 2.6vw, 26px)/1.25 'Racing Sans One', sans-serif; color: var(--tinta); }
+.eh-para-t em { font-style: normal; color: var(--vio); }
+.eh-para-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.eh-para-it { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
+.eh-para-it b { display: block; font: 700 14.5px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-ck { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.eh-privado { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 7px 18px; border: 1.5px solid var(--tinta); border-radius: 999px; background: #fff; font-size: 14px; line-height: 1.4; color: var(--tinta); }
+.eh-privado svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 700px) {
+  .eh-flujo { grid-template-columns: 1fr; gap: 10px; }
+  .eh-flujo-r { display: none; }
+  .eh-flujo-f { padding: 0; }
+  .eh-para-grid { grid-template-columns: 1fr; }
+  .eh-privado { border-radius: 14px; }
+}
 .eh-sugs { margin-top: 18px; font-size: 14.5px; line-height: 1.5; }
 .eh-sugs h4 { margin: 0 0 4px; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .eh-sugs p { margin: 0; }

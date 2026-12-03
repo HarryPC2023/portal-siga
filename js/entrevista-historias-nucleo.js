@@ -172,6 +172,66 @@ export const SITUACIONES = [
             porQue: ['El logro es concreto, no una frase general.', 'Cuenta lo que no pudo hacer.', 'Muestra una decisión suya ante un imprevisto.'],
         },
     },
+    {
+        id: 'iniciativa',
+        titulo: 'Hiciste algo sin que nadie te lo pidiera',
+        guia: {
+            situacion: '¿Qué viste que faltaba o se podía mejorar, y por qué decidiste actuar?',
+            participacion: '¿Qué hiciste tú, y cómo lo hiciste sin que te lo pidieran?',
+            resultado: '¿Qué cambió gracias a eso? Puede ser pequeño; lo importante es que sea real.',
+            aprendizaje: '¿Qué aprendiste sobre tomar la iniciativa?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Derecho',
+            titulo: 'Un resumen de sentencias para todo el salón',
+            situacion: 'Para un curso, cada quien buscaba por su cuenta las sentencias relevantes y se repetía mucho trabajo.',
+            participacion: 'Armé un documento compartido con las sentencias ya encontradas, un resumen breve de cada una y una columna para indicar quién estaba revisando cuál. Lo envié al grupo sin que nadie lo pidiera.',
+            resultado: 'Varios compañeros lo usaron y dejamos de repetir búsquedas. Algunos resúmenes quedaron incompletos y hubo que corregirlos.',
+            aprendizaje: 'Que una herramienta simple y ordenada se usa más que una explicación larga. Ahora propongo un formato así desde el inicio de un curso.',
+            competencias: ['iniciativa', 'organizacion', 'colaboracion'],
+            porQue: ['Muestra que vio un problema y actuó.', 'No exagera el alcance de lo que logró.', 'Admite lo que quedó imperfecto.'],
+        },
+    },
+    {
+        id: 'entregas',
+        titulo: 'Tuviste varias entregas a la vez con poco tiempo',
+        guia: {
+            situacion: '¿Qué entregas coincidieron, para cuándo y qué las hacía difíciles?',
+            participacion: '¿Cómo decidiste qué hacer primero? Cuenta cómo te organizaste y qué pediste o descartaste.',
+            resultado: '¿Qué lograste entregar y cómo salió? Puedes decir qué quedó flojo.',
+            aprendizaje: '¿Qué harías antes la próxima vez para llegar con menos presión?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Economía',
+            titulo: 'Tres entregas en la misma semana',
+            situacion: 'En la semana de parciales coincidieron un informe, una exposición y un problema de estadística, y me quedaban tres días libres.',
+            participacion: 'Anoté cada entrega con su peso en la nota y el tiempo que necesitaba, empecé por la que más puntaje valía y pedí a mi grupo adelantar nuestra parte de la exposición.',
+            resultado: 'Entregué las tres. El informe quedó más corto de lo que quería y perdí algunos puntos, pero la exposición y el problema salieron bien.',
+            aprendizaje: 'Que ordenar por peso y por tiempo me evita decidir con ansiedad. Ahora reviso el calendario al inicio de cada semana para no enterarme tarde.',
+            competencias: ['gestion-del-tiempo', 'responsabilidad', 'organizacion'],
+            porQue: ['Explica cómo decidió, no solo que «se organizó».', 'Dice qué perdió.', 'Deja un hábito concreto.'],
+        },
+    },
+    {
+        id: 'ayudaste',
+        titulo: 'Ayudaste a alguien a entender un tema',
+        guia: {
+            situacion: '¿A quién ayudaste, con qué tema y por qué lo necesitaba?',
+            participacion: '¿Cómo se lo explicaste? Cuenta qué hiciste para que lo entendiera: ejemplos, ejercicios, ir paso a paso.',
+            resultado: '¿Cómo supiste que lo entendió? Puede ser una nota, un ejercicio que ya resolvía solo o su propia explicación.',
+            aprendizaje: '¿Qué aprendiste tú al explicarlo?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Química',
+            titulo: 'Explicar el balanceo de ecuaciones a un compañero',
+            situacion: 'Un compañero iba a rendir un examen de química y no entendía cómo balancear ecuaciones; había faltado a dos clases.',
+            participacion: 'Empecé con un ejemplo sencillo y fui subiendo la dificultad. Le pedí que resolviera él cada paso y yo solo lo corregía, en lugar de darle las respuestas.',
+            resultado: 'Resolvió solo los tres últimos ejercicios y en el examen aprobó ese tema. Todavía le costaban las ecuaciones con muchos compuestos.',
+            aprendizaje: 'Que explicar me obligó a entender mejor mis propios pasos, y que preguntar «¿qué sigue?» enseña más que dar la respuesta.',
+            competencias: ['comunicacion', 'aprendizaje'],
+            porQue: ['Dice cómo lo explicó, no solo que «ayudó».', 'Muestra cómo comprobó que entendió.', 'Reconoce lo que seguía difícil.'],
+        },
+    },
 ];
 export const situacionPorId = (id) => SITUACIONES.find((s) => s.id === id) || null;
 const IDS_SITUACION = SITUACIONES.map((s) => s.id);

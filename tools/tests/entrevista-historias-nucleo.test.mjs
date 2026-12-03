@@ -53,8 +53,9 @@ test('el título que viene de una situación no cuenta como contenido, pero uno 
     assert.equal(historiaNueva('').titulo, '');
 });
 
-test('hay 6 situaciones y cada una trae guía en los 4 campos y un ejemplo ficticio completo', () => {
-    assert.equal(SITUACIONES.length, 6);
+test('hay 9 situaciones y cada una trae guía en los 4 campos y un ejemplo ficticio completo', () => {
+    assert.equal(SITUACIONES.length, 9);
+    assert.equal(new Set(SITUACIONES.map((s) => s.id)).size, 9, 'ids repetidos');
     for (const s of SITUACIONES) {
         for (const c of CAMPOS) {
             assert.ok(s.guia[c.id] && s.guia[c.id].length > 10, `${s.id}: falta la guía de ${c.id}`);
@@ -65,6 +66,10 @@ test('hay 6 situaciones y cada una trae guía en los 4 campos y un ejemplo ficti
         assert.ok(s.ejemplo.competencias.every((c) => COMPETENCIAS.some((x) => x.id === c)), `${s.id}: el ejemplo usa una competencia que no es un chip`);
     }
     assert.ok(situacionPorId('desacuerdo').titulo.startsWith('Tuviste que ponerte de acuerdo con alguien que tenía una opinión diferente'));
+});
+
+test('cada competencia que el alumno puede marcar tiene alguna situación que la despierte', () => {
+    for (const c of COMPETENCIAS) assert.ok(SITUACIONES.some((s) => s.ejemplo.competencias.includes(c.id)), `ninguna situación muestra «${c.nombre}»`);
 });
 
 test('cada chip lleva al menos a una pregunta general con historia (si no, prometería algo que no pasa)', () => {

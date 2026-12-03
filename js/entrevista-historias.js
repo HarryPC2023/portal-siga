@@ -14,7 +14,7 @@ import {
 const LS_EJEMPLO = 'siga_entrevista_ocultar_ejemplo';   // '1' oculto · '0' visible · sin valor: visible en computador, plegado en celular
 const ESPERA_GUARDAR = 700;
 // Colores vivos para las situaciones (solo borde, sin sombra); una distinta cada una.
-const COLORES_SITUACION = ['#7A1CFF', '#2F6BFF', '#00B386', '#F97316', '#E5239D', '#0EA5E9'];
+const COLORES_SITUACION = ['#7A1CFF', '#2F6BFF', '#00B386', '#F97316', '#E5239D', '#0EA5E9', '#D4A100', '#EF4444', '#65A30D'];
 const $ = (s) => document.querySelector(s);
 
 function el(tag, props = {}, ...hijos) {
