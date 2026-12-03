@@ -11,7 +11,7 @@ import { abrirDatosEntrevista, crearPiezaPractica } from './entrevista-practica.
 import { disponibles, catalogoEfectivo, carrerasDeFamilia, limpiarArea, armarSesion, armarGrupo, SESIONES, TAM_SESION, TAM_GRUPO } from './entrevista-simula-nucleo.js?v=1';
 
 const $ = (s) => document.querySelector(s);
-const ui = { banco: null, catalogo: null, datos: null, area: { familia: '', carrera: '' }, sinIdeas: false, sesion: null, grupo: null, vistas: new Set() };   // grupo = «esta ronda»; vistas = lo ya mostrado en esta visita
+const ui = { banco: null, catalogo: null, datos: null, area: { familia: '', carrera: '' }, sinIdeas: false, sesion: null, grupo: null, vistas: new Set(), cat: null };   // grupo = «esta ronda»; vistas = lo ya mostrado en esta visita
 const NARANJA = '#EA580C';
 const arriba = () => { const a = $('#siApp'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'start' }); };
 
@@ -62,7 +62,7 @@ function pintarMenu() {
     const guardar = (area) => {
         const r = ui.datos.guardarArea(area);
         ui.area = r.area;
-        ui.grupo = null; ui.vistas.clear();   // otra área: otra ronda
+        ui.grupo = null; ui.vistas.clear(); ui.cat = null;   // otra área: otra ronda y otra categoría por defecto
         pintarMenu();
         const m = $('#siMsg'); if (m) m.textContent = r.ok ? 'Guardado en tu cuenta.' : 'No se pudo guardar. Inténtalo de nuevo.';
     };
@@ -72,13 +72,7 @@ function pintarMenu() {
 
     const d = disponibles(ui.banco.preguntas, ui.area, cat);
     if (!ui.grupo) ui.grupo = armarGrupo(d, (id) => ui.datos.leerPractica(id), { vistas: ui.vistas });
-    const tecnicas = d.tecnicas.length
-        ? el('div', { class: 'si-notas' }, d.tecnicas.map((t, i) => notaPregunta(t.pregunta, i, t.etiqueta)))
-        : el('p', { class: 'ea-nota', text: ui.area.familia ? 'Por ahora no hay preguntas técnicas publicadas para esta área. Seguirán saliendo las generales y se irán sumando más.' : 'Sin área elegida, practicas solo con las preguntas generales. Elige tu área para añadir preguntas técnicas.' });
-    const porCategoria = ui.banco.categorias.map((c) => ({ c, ps: d.generales.filter((p) => p.categoria === c.id) })).filter((g) => g.ps.length);
-    const generales = el('details', { class: 'si-grupo' },
-        el('summary', { text: `Preguntas generales (${d.generales.length})` }),
-        porCategoria.map((g) => el('div', {}, el('p', { class: 'ea-sub', text: g.c.nombre }), el('div', { class: 'si-notas' }, g.ps.map((p, i) => notaPregunta(p, i, '', g.c.color))))));
+    const exploracion = cajaExplorar(d);
 
     $('#siApp').replaceChildren(
         caja('Tu área',
@@ -87,14 +81,30 @@ function pintarMenu() {
             el('div', { class: 'ea-idea' }, el('label', { for: 'siCarrera', text: 'Carrera (opcional)' }), selCar),
             msg),
         ui.grupo.length ? cajaRonda(d) : null,
-        caja('Banco de preguntas de tu área',
-            el('details', { class: 'si-grupo' },
-                el('summary', { text: `Ver todas las preguntas de tu área (${d.generales.length + d.tecnicas.length})` }),
-                el('p', { text: `Son todas las que te pueden salir: ${d.generales.length} generales${ui.area.familia ? ` y ${d.tecnicas.length} técnicas` : ''}. Cada ronda toma ${TAM_GRUPO} de ellas.` }),
-                el('p', { class: 'ea-nota', text: 'Toca cualquiera para ver cómo responderla, con ejemplos, y practicarla cuando quieras.' }),
-                d.tecnicas.length ? el('p', { class: 'ea-sub', text: 'De tu área' }) : null,
-                tecnicas, generales)),
+        exploracion,
         cajaSesiones(d));
+}
+
+// Única forma de recorrer todo el banco: un botón por categoría («De tu área» primero) y debajo solo las preguntas de la elegida.
+function cajaExplorar(d) {
+    const grupos = [];
+    if (d.tecnicas.length) grupos.push({ id: 'area', nombre: 'De tu área', color: NARANJA, notas: d.tecnicas.map((t) => ({ p: t.pregunta, etq: t.etiqueta })) });
+    ui.banco.categorias.forEach((c) => {
+        const ps = d.generales.filter((p) => p.categoria === c.id);
+        if (ps.length) grupos.push({ id: c.id, nombre: c.nombre, color: c.color || NARANJA, notas: ps.map((p) => ({ p, etq: '' })) });
+    });
+    if (!grupos.length) return null;
+    if (!grupos.some((g) => g.id === ui.cat)) ui.cat = grupos[0].id;
+    const actual = grupos.find((g) => g.id === ui.cat);
+    const botones = grupos.map((g) => {
+        const on = g.id === ui.cat;
+        const b = el('button', { type: 'button', class: `ea-btn si-cat${on ? ' ea-btn-lleno' : ''}`, style: `--c:${g.color}`, 'aria-pressed': on ? 'true' : 'false', text: g.nombre });
+        b.addEventListener('click', () => { ui.cat = g.id; pintarMenu(); });
+        return b;
+    });
+    return caja('Todas las preguntas',
+        el('div', { class: 'si-cats' }, botones),
+        el('div', { class: 'si-notas si-notas-cat' }, actual.notas.map((n, i) => notaPregunta(n.p, i, n.etq))));
 }
 
 // «Esta ronda»: las preguntas que están en juego para Sorpréndeme. Se ven todas, no se sabe cuáles 5 salen, y cada una se puede abrir y practicar ya.
