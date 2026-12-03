@@ -110,16 +110,11 @@ function pintarFicha() {
 const caja = (titulo, ...hijos) => el('section', { class: 'ea-caja' }, el('h3', { text: titulo }), ...hijos);
 
 function cuerpoEntender(p, c, f, est) {
-    const verHistoria = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver historia' });
-    const avisoHist = el('p', { class: 'ea-msg', role: 'status' });
-    verHistoria.addEventListener('click', () => { avisoHist.textContent = '«Mis historias» se está construyendo y estará lista pronto.'; });
     return el('div', {},
         caja('¿Qué busca quien entrevista?', el('p', { text: f.intencion })),
         caja('Tu información',
             el('p', { text: 'Antes de armar tu respuesta, piensa qué datos reales tuyos podrías usar:' }),
-            el('ul', {}, f.informacion.map((i) => el('li', { text: i }))),
-            el('p', { class: 'ea-nota', text: 'Si ya tienes una historia que encaja, puedes revisarla. Es solo una sugerencia: no se agrega sola a tus ideas.' }),
-            el('div', { class: 'ea-fila' }, verHistoria, avisoHist)),
+            el('ul', {}, f.informacion.map((i) => el('li', { text: i })))),
         caja('Orientación: ' + est.nombre,
             el('ol', {}, est.pasos.map((s) => el('li', { text: s }))),
             f.nota ? el('p', { class: 'ea-nota', text: f.nota }) : null,
@@ -234,8 +229,6 @@ function cuerpoPracticar(p, c, f) {
     const aviso = el('p', { class: 'ea-msg', role: 'status' });
     const practicar = el('button', { type: 'button', class: 'ea-btn ea-btn-lleno', style: `--c:${c.color}`, text: 'Practicar esta pregunta' });
     practicar.addEventListener('click', () => { ui.enPractica.add(p.id); pintarFicha(); });
-    const sesion = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Añadir a una sesión' });
-    sesion.addEventListener('click', () => { aviso.textContent = '«Añadir a una sesión» se está construyendo y estará lista pronto.'; });
     const reps = repreguntasDe(f);
     const rep = el('div', { hidden: true }, el('p', { class: 'ea-sub', text: reps.length > 1 ? 'Repreguntas posibles:' : 'Una repregunta posible:' }), el('ul', {}, reps.map((r) => el('li', { text: r.texto }))));
     const btnRep = el('button', { type: 'button', class: 'ea-btn', style: `--c:${c.color}`, text: 'Ver repregunta posible', hidden: !reps.length });
@@ -244,7 +237,7 @@ function cuerpoPracticar(p, c, f) {
         caja('Practicar',
             el('p', { text: 'Es un ensayo: respondes en voz alta o escribiendo, con tus ideas clave a la vista. No se graba ni se guarda lo que digas o escribas. Al terminar podrás practicar repreguntas, revisar cómo sientes tu respuesta y compararla con una guía orientativa.' }),
             veces ? el('p', { class: 'ea-nota', text: `Has practicado esta pregunta ${veces} ${veces === 1 ? 'vez' : 'veces'}.` }) : null,
-            el('div', { class: 'ea-fila' }, practicar, sesion, btnRep), aviso, rep));
+            el('div', { class: 'ea-fila' }, practicar, btnRep), aviso, rep));
 }
 
 // ───────── repaso: todas las ideas en una vista ─────────
