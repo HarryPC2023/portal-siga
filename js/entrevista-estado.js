@@ -8,6 +8,7 @@
 //       t = título breve de la idea (hasta 80 caracteres), d = detalle opcional (hasta 300); como máximo MAX_IDEAS ideas.
 //   entrevista:area → { familia, carrera, actualizado }: el área elegida para Simula (carrera opcional; se cambia cuando quieras).
 //   entrevista:historia:<id> → { titulo, situacion, participacion, resultado, aprendizaje, competencias[], origen, actualizado }: una historia del alumno (ver entrevista-historias-nucleo.js).
+//   entrevista:org:<id> → { nombre, dedica, interes, preguntaria, registros[], actualizado }: ficha de una organización y sus registros de entrevista (ver entrevista-organizaciones-nucleo.js).
 //   entrevista:practica:<id de la pregunta> → registro de práctica (solo contadores, fechas e identificadores; NUNCA la respuesta).
 //       Ver «Registro de práctica» más abajo: se escribe por INTENCIONES (+1 práctica, repregunta saltada…), no por valores calculados.
 //
@@ -15,6 +16,7 @@
 // (se sincroniza con la nube): viven en memoria durante la sesión y, si el alumno lo decide, en IndexedDB de su dispositivo.
 
 import { PREFIJO_HISTORIA, limpiarHistoria, estaVacia, idHistoriaValido, ordenarHistorias } from './entrevista-historias-nucleo.js?v=1';
+import { PREFIJO_ORG, MAX_ORGANIZACIONES, limpiarOrganizacion, organizacionVacia, idValido as idOrgValido, idNuevo as idOrgNuevo, ordenarOrganizaciones } from './entrevista-organizaciones-nucleo.js?v=1';
 
 export const MODULO = 'desarrollo';
 export const PREFIJO_RESPUESTA = 'entrevista:respuesta:';
@@ -199,6 +201,44 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
         });
     }
 
+    // ───────────── Fichas de organización ─────────────
+    // Una fila por organización (con sus registros de entrevista dentro). Sin nombre no se guarda. Tope de MAX_ORGANIZACIONES filas:
+    // al intentar crear una más NO se guarda y se devuelve { ok:false, motivo:'tope' } para que la pantalla lo explique.
+    function leerOrganizaciones() {
+        const lista = [];
+        for (const { clave: c, valor } of estado.listar(MODULO, PREFIJO_ORG)) {
+            const id = c.slice(PREFIJO_ORG.length);
+            if (!idOrgValido(id) || !valor || typeof valor !== 'object') continue;
+            const l = limpiarOrganizacion(valor);
+            if (organizacionVacia(l)) continue;
+            lista.push({ id, ...l, actualizado: Number.isFinite(valor.actualizado) ? valor.actualizado : 0 });
+        }
+        return ordenarOrganizaciones(lista);
+    }
+    function guardarOrganizacion(o) {
+        const limpia = limpiarOrganizacion(o);
+        const id = idOrgValido(o && o.id) ? o.id : idOrgNuevo(nuevoId, ahora);
+        if (organizacionVacia(limpia)) return { ok: true, id, vacia: true };
+        try {
+            const existe = estado.listar(MODULO, PREFIJO_ORG).some((f) => f.clave === PREFIJO_ORG + id);
+            if (!existe && estado.listar(MODULO, PREFIJO_ORG).length >= MAX_ORGANIZACIONES) return { ok: false, id, motivo: 'tope' };
+            const actualizado = ahora();
+            estado.guardar(MODULO, PREFIJO_ORG + id, { ...limpia, actualizado });
+            return { ok: true, id, organizacion: { id, ...limpia, actualizado } };
+        } catch (e) { console.error('entrevista: no se pudo guardar la organización', id, e); return { ok: false, id, motivo: 'error' }; }
+    }
+    // Borra SOLO esa ficha (con sus registros). «Deshacer» la vuelve a guardar desde la copia que la pantalla conserva en memoria.
+    function borrarOrganizacion(id) {
+        if (!idOrgValido(id)) return { ok: false };
+        try { estado.borrar(MODULO, PREFIJO_ORG + id); return { ok: true }; }
+        catch (e) { console.error('entrevista: no se pudo borrar la organización', id, e); return { ok: false }; }
+    }
+    function alCambiarOrganizaciones(fn) {
+        return estado.alCambiar(MODULO, null, (ev) => {
+            if (ev.origen !== 'local' && String(ev.clave || '').startsWith(PREFIJO_ORG)) fn(ev);
+        });
+    }
+
     // Avisos de cambios que llegan de OTRO dispositivo u otra pestaña (los propios se ignoran).
     function alCambiar(fn) {
         return estado.alCambiar(MODULO, null, (ev) => {
@@ -295,5 +335,5 @@ export function crearEntrevistaEstado(estado, { almacen = (typeof localStorage !
         return () => { quitar.forEach((f) => { try { f && f(); } catch { /* ignorar */ } }); if (reloj) clearInterval(reloj); if (pendienteCorrer !== null) clearTimeout(pendienteCorrer); };
     }
 
-    return { leerArea, guardarArea, leerIdeas, guardarIdeas, resumen, alCambiar, leerHistorias, guardarHistoria, borrarHistoria, alCambiarHistorias, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
+    return { leerArea, guardarArea, leerIdeas, guardarIdeas, resumen, alCambiar, leerHistorias, guardarHistoria, borrarHistoria, alCambiarHistorias, leerOrganizaciones, guardarOrganizacion, borrarOrganizacion, alCambiarOrganizaciones, leerPractica, registrar, conciliar, reintentar, iniciarConciliacion };
 }

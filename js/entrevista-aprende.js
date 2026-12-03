@@ -197,6 +197,27 @@ function cajaHistorias(p) {
         ir);
 }
 
+// Las dos preguntas sobre la organización muestran tus fichas de «Antes, durante y después» como MATERIAL DE APOYO (solo lectura).
+// Nada se copia solo a tus ideas clave: tú decides qué usar y cómo decirlo.
+const PREGUNTAS_ORGANIZACION = ['interes-oportunidad', 'conocimiento-organizacion'];
+function cajaOrganizaciones(p) {
+    if (!PREGUNTAS_ORGANIZACION.includes(p.id)) return null;
+    const fichas = ui.datos.leerOrganizaciones();
+    const ir = el('a', { class: 'ea-hist-ir', href: 'entrevista-antes.html#antes', text: 'Ir a mis organizaciones →' });
+    if (!fichas.length) {
+        return caja('Tus fichas de organizaciones',
+            el('p', { text: 'Aún no tienes fichas. Si investigas la organización antes de tu entrevista y la guardas, la verás aquí como apoyo para responder.' }), ir);
+    }
+    const CAMPOS = [['dedica', '¿A qué se dedica?'], ['interes', '¿Qué me interesa de ella?'], ['preguntaria', '¿Qué preguntaría?']];
+    return caja('Tus fichas de organizaciones',
+        el('p', { text: 'Es material de apoyo: tú decides qué usar y cómo decirlo con tus palabras. No se agrega a tus ideas clave.' }),
+        fichas.map((f, i) => el('details', { class: 'ea-hist ea-org', style: `--c:${COLORES_HISTORIA[i % COLORES_HISTORIA.length]}` },
+            el('summary', { class: 'ea-hist-t', text: f.nombre }),
+            CAMPOS.map(([id, etiqueta]) => (f[id] ? el('p', { class: 'ea-org-campo' }, el('b', { text: etiqueta + ' ' }), f[id]) : null)),
+            !CAMPOS.some(([id]) => f[id]) ? el('p', { text: 'Esta ficha aún no tiene lo que investigaste: complétala en «Antes, durante y después».' }) : null)),
+        ir);
+}
+
 function cuerpoIdeas(p, c, f) {
     const guardadas = ui.datos.leerIdeas(p.id);
     const ejemplos = f.ejemplos || (f.ejemplo ? [f.ejemplo] : []);   // las generales traen varios; las técnicas, uno (opcional)
@@ -256,6 +277,7 @@ function cuerpoIdeas(p, c, f) {
 
     pintarCampos(); pintarEjemplo();
     return el('div', {},
+        cajaOrganizaciones(p),
         cajaHistorias(p),
         caja('Mis ideas clave',
             el('p', { text: `Anota hasta ${MAX_IDEAS} ideas breves. No escribas la respuesta completa: son recordatorios para hablar con naturalidad.` }),

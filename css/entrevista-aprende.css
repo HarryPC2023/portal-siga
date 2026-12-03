@@ -168,3 +168,7 @@ a.ea-btn { text-decoration: none; display: inline-block; }
 .si-notas-cat .si-nota { flex: 0 1 var(--w, 260px); }
 @media (max-width: 700px) { .si-cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } .si-cat { flex: none; } .si-notas-cat .si-nota { flex: 1 1 100%; } }
 @media (prefers-reduced-motion: reduce) { .si-nota { transition: none; } .si-nota:hover, .si-nota:focus-visible { transform: none; } }
+
+/* Fichas de organizaciones como apoyo (solo lectura) en las preguntas sobre la organización */
+.ea-org > summary { cursor: pointer; }
+.ea-org-campo { margin: 8px 0 0; line-height: 1.5; white-space: pre-wrap; }
