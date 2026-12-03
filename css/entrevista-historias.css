@@ -8,6 +8,7 @@
 .eh-volver:hover { text-decoration: underline; }
 .eh-pildora { display: inline-block; margin-top: 4px; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .12em; color: var(--vio); border: 1.5px solid var(--vio); border-radius: 999px; padding: 4px 12px; background: #fff; }
 .eh-h1 { margin: 12px 0 8px; font: 400 clamp(26px, 3.6vw, 38px)/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
+.eh-h3 { margin: 0 0 10px; font: 400 clamp(18px, 2vw, 22px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .eh-h2 { margin: 0; font: 400 clamp(20px, 2.4vw, 25px)/1.2 'Racing Sans One', sans-serif; color: var(--tinta); }
 .eh-intro { margin: 0 0 12px; font-size: 16px; line-height: 1.55; max-width: 780px; }
 .eh-privado { margin: 0 0 16px; padding: 10px 14px; border: 1.5px solid var(--tinta); border-radius: 10px; background: #fff; font-size: 14.5px; line-height: 1.5; max-width: 780px; color: var(--tinta); }
@@ -53,15 +54,20 @@
 .eh-chip[aria-pressed="true"] { background: var(--vio); border-color: var(--vio); color: #fff; }
 
 /* sugerencias */
-.eh-sugs { margin-top: 16px; padding: 12px 14px; border: 1.5px solid var(--ver); border-radius: 12px; background: #F3FBF8; font-size: 14.5px; line-height: 1.5; }
-.eh-sugs h4 { margin: 0 0 6px; font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-para { max-width: 980px; margin: 0 0 14px; }
+.eh-para-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.eh-para-it { display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border: 1.5px solid var(--tinta); border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.45; }
+.eh-para-it b { font: 700 14.5px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-sugs { margin-top: 18px; font-size: 14.5px; line-height: 1.5; }
+.eh-sugs h4 { margin: 0 0 4px; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .eh-sugs p { margin: 0; }
-.eh-sug { padding: 7px 0; border-top: 1px solid #BFE3D6; }
-.eh-sug:first-of-type { border-top: 0; }
-.eh-sug a { font-weight: 600; color: var(--azul); }
-.eh-sug a:hover { text-decoration: underline; }
+.eh-sug-para { margin-bottom: 8px !important; }
+.eh-sug { display: block; margin-top: 8px; padding: 10px 14px; border: 2px solid var(--c); border-radius: 12px; background: #fff; color: var(--tinta); box-shadow: none; }
+.eh-sug:hover { background: color-mix(in srgb, var(--c) 7%, #fff); }
+.eh-sug-q { display: block; font-weight: 600; }
 .eh-co { display: block; font-size: 13px; }
-.eh-nota-sug { margin-top: 8px !important; font-size: 13px; }
+.eh-sug-ir { display: block; margin-top: 2px; font: 700 13px 'Montserrat Alternates', sans-serif; color: var(--c); }
+.eh-nota-sug { margin-top: 10px !important; font-size: 13px; }
 .eh-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .eh-estado { font-size: 13.5px; color: var(--tinta); }
 .eh-confirma { flex-basis: 100%; padding: 12px 14px; border: 1.5px solid var(--rojo); border-radius: 12px; background: #FDEDEE; font-size: 14.5px; color: var(--tinta); }

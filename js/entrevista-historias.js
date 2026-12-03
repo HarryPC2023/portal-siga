@@ -74,16 +74,20 @@ function actualizarCabecera(h) {
 }
 
 // ───────── sugerencias ─────────
+// Colores vivos, uno distinto por sugerencia (solo borde, sin sombra).
+const COLORES_SUGERENCIA = ['#7A1CFF', '#2F6BFF', '#00B386', '#F97316', '#E5239D'];
 function pintarSugerencias(caja, h) {
     caja.replaceChildren();
-    if (!h.competencias.length) { caja.append(el('p', { text: 'Marca las competencias que refleja esta historia para descubrir en qué preguntas podría ayudarte.' })); return; }
+    if (!h.competencias.length) { caja.append(el('p', { text: 'Marca las competencias que refleja esta historia y verás en qué preguntas de entrevista podrías reutilizarla.' })); return; }
     const sugs = sugerirPreguntas(h, ui.preguntas);
-    if (!sugs.length) { caja.append(el('p', { text: 'Con las competencias marcadas no hay preguntas relacionadas por ahora.' })); return; }
-    caja.append(el('h4', { text: 'Puede servir en estas preguntas' }));
-    sugs.forEach((r) => caja.append(el('div', { class: 'eh-sug' },
-        el('a', { href: 'entrevista-aprende.html#' + encodeURIComponent(r.pregunta.id), text: r.pregunta.pregunta }),
-        el('span', { class: 'eh-co', text: 'Coincide en: ' + r.coincide.map(nombreCompetencia).join(', ') }))));
-    caja.append(el('p', { class: 'eh-nota-sug', text: 'Es una sugerencia: la historia no se agrega sola a tus ideas clave.' }));
+    if (!sugs.length) { caja.append(el('p', { text: 'Con las competencias marcadas no hay preguntas relacionadas por ahora. Prueba marcando otra que también refleje tu historia.' })); return; }
+    caja.append(el('h4', { text: 'Úsala como ejemplo en estas preguntas de entrevista' }),
+        el('p', { class: 'eh-sug-para', text: 'Una misma historia sirve para varias preguntas. Ábrelas y arma tus ideas clave con esta experiencia.' }));
+    sugs.forEach((r, i) => caja.append(el('a', { class: 'eh-sug', style: `--c:${COLORES_SUGERENCIA[i % COLORES_SUGERENCIA.length]}`, href: 'entrevista-aprende.html#' + encodeURIComponent(r.pregunta.id) },
+        el('span', { class: 'eh-sug-q', text: r.pregunta.pregunta }),
+        el('span', { class: 'eh-co', text: 'Coincide en: ' + r.coincide.map(nombreCompetencia).join(', ') }),
+        el('span', { class: 'eh-sug-ir', text: 'Abrir pregunta →' }))));
+    caja.append(el('p', { class: 'eh-nota-sug', text: 'Son sugerencias: tu historia no se agrega sola a tus ideas clave.' }));
 }
 
 // ───────── ejemplo de referencia ─────────
@@ -181,7 +185,7 @@ function tarjeta(h) {
         el('span', {}, el('i', { class: 'eh-flecha', text: abierta ? '▾' : '▸' }), el('span', { 'data-titulo': h.id, text: h.titulo || 'Historia sin título' })),
         el('span', { class: 'eh-card-meta', 'data-meta': h.id, text: textoCompetencias(h) }));
     cab.addEventListener('click', () => { guardarPendiente(); ui.confirmando = null; ui.abierta = abierta ? null : h.id; pintarLista(); });
-    const card = el('article', { class: `eh-card${abierta ? ' eh-card-abierta' : ''}` }, cab);
+    const card = el('article', { class: `eh-card${abierta ? ' eh-card-abierta' : ''}`, id: 'historia-' + h.id }, cab);
     if (abierta) {
         const cuerpo = el('div', { class: 'eh-cuerpo', id: `eh-cuerpo-${h.id}` });
         cuerpo.append(formulario(h));
@@ -226,7 +230,11 @@ async function iniciar() {
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) guardarPendiente(); });
     window.addEventListener('pagehide', guardarPendiente);
+    // Llegar con un enlace de Aprende (#id) abre esa historia.
+    const deEnlace = decodeURIComponent(location.hash.slice(1));
+    if (ui.items.some((h) => h.id === deEnlace)) ui.abierta = deEnlace;
     pintarLista();
+    if (ui.abierta) { const t = document.getElementById('historia-' + ui.abierta); if (t) t.scrollIntoView({ block: 'start' }); }
 }
 
 iniciar();

@@ -215,6 +215,28 @@ export function ordenarHistorias(lista) {
     return [...lista].sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0) || String(a.id).localeCompare(String(b.id)));
 }
 
+// ¿Esta pregunta admite una historia propia como ejemplo? (generales de experiencia, conducta y autoconocimiento; nunca las técnicas)
+export function preguntaAdmiteHistoria(p) {
+    return !!p && p.tipo !== 'tecnica' && CATEGORIAS_CON_HISTORIA.includes(p.categoria);
+}
+
+// El camino de vuelta: las historias del alumno que podrían servirle en ESTA pregunta (se muestra en «Mis ideas» de Aprende).
+//  · Solo si la pregunta admite historia; si no, devuelve []. Más coincidencias primero; en empate, la editada más recientemente.
+//  · Devuelve las competencias en que coinciden, sin puntajes. Tope `max`.
+export function historiasParaPregunta(pregunta, historias, max = 3) {
+    if (!preguntaAdmiteHistoria(pregunta) || !Array.isArray(historias)) return [];
+    const deLaPregunta = new Set(Array.isArray(pregunta.competencias) ? pregunta.competencias : []);
+    const res = [];
+    for (const h of historias) {
+        if (!h || typeof h.id !== 'string') continue;
+        const limpia = limpiarHistoria(h);
+        const coincide = limpia.competencias.filter((c) => deLaPregunta.has(c));
+        if (coincide.length) res.push({ historia: { id: h.id, ...limpia, actualizado: Number.isFinite(h.actualizado) ? h.actualizado : 0 }, coincide });
+    }
+    res.sort((a, b) => b.coincide.length - a.coincide.length || b.historia.actualizado - a.historia.actualizado || String(a.historia.id).localeCompare(String(b.historia.id)));
+    return res.slice(0, max);
+}
+
 // Preguntas en las que la historia puede servir, según las competencias compartidas. Función pura sobre el banco publicado.
 //  · Solo preguntas generales de las categorías CATEGORIAS_CON_HISTORIA.
 //  · Más coincidencias primero; en empate, el orden del banco (estable). Tope MAX_SUGERENCIAS.
@@ -224,7 +246,7 @@ export function sugerirPreguntas(historia, preguntas, max = MAX_SUGERENCIAS) {
     if (!marcadas.size || !Array.isArray(preguntas)) return [];
     const res = [];
     preguntas.forEach((p, i) => {
-        if (!p || p.tipo === 'tecnica' || !CATEGORIAS_CON_HISTORIA.includes(p.categoria)) return;
+        if (!preguntaAdmiteHistoria(p)) return;
         const coincide = (Array.isArray(p.competencias) ? p.competencias : []).filter((c) => marcadas.has(c));
         if (coincide.length) res.push({ pregunta: p, coincide, orden: Number.isFinite(p.orden) ? p.orden : i, i });
     });

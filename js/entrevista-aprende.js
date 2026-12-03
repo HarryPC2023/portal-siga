@@ -9,6 +9,7 @@ import { obtenerBanco, obtenerCatalogo, validarBanco } from './entrevista-conten
 import { listaAprende, catalogoEfectivo } from './entrevista-simula-nucleo.js?v=1';
 import { MAX_IDEAS, MAX_TITULO, MAX_DETALLE } from './entrevista-estado.js?v=1';
 import { crearPiezaPractica, abrirDatosEntrevista, repreguntasDe } from './entrevista-practica.js?v=1';
+import { historiasParaPregunta, preguntaAdmiteHistoria, nombreCompetencia } from './entrevista-historias-nucleo.js?v=1';
 
 const LS_OCULTAR = 'siga_entrevista_ocultar_ideas';
 const PESTANAS = ['Entender', 'Mis ideas', 'Practicar'];
@@ -177,6 +178,25 @@ function cajaRecursos(lista) {
         el('p', { class: 'ea-nota', text: 'SIGA no mantiene ni interpreta esta información: consúltala directamente en cada fuente.' }));
 }
 
+// El camino de vuelta de «Mis historias»: en las preguntas donde una historia propia sirve de ejemplo, muestra cuáles tienes.
+const COLORES_HISTORIA = ['#7A1CFF', '#2F6BFF', '#00B386'];
+function cajaHistorias(p) {
+    if (!preguntaAdmiteHistoria(p)) return null;
+    const todas = ui.datos.leerHistorias();
+    const sugeridas = historiasParaPregunta(p, todas);
+    const ir = el('a', { class: 'ea-hist-ir', href: 'entrevista-historias.html', text: 'Ir a Mis historias →' });
+    if (!sugeridas.length) {
+        return caja('Historias tuyas que podrían servirte aquí',
+            el('p', { text: todas.length ? 'Ninguna de tus historias marca competencias que coincidan con esta pregunta.' : 'Aún no tienes una historia para esta pregunta. Un ejemplo real tuyo te ayuda a responder con detalles.' }), ir);
+    }
+    return caja('Historias tuyas que podrían servirte aquí',
+        el('p', { text: 'Úsalas como ejemplo al armar tus ideas clave.' }),
+        sugeridas.map((r, i) => el('a', { class: 'ea-hist', style: `--c:${COLORES_HISTORIA[i % COLORES_HISTORIA.length]}`, href: 'entrevista-historias.html#' + encodeURIComponent(r.historia.id) },
+            el('span', { class: 'ea-hist-t', text: r.historia.titulo || 'Historia sin título' }),
+            el('span', { class: 'ea-hist-co', text: 'Coincide en: ' + r.coincide.map(nombreCompetencia).join(', ') }))),
+        ir);
+}
+
 function cuerpoIdeas(p, c, f) {
     const guardadas = ui.datos.leerIdeas(p.id);
     const ejemplos = f.ejemplos || (f.ejemplo ? [f.ejemplo] : []);   // las generales traen varios; las técnicas, uno (opcional)
@@ -236,6 +256,7 @@ function cuerpoIdeas(p, c, f) {
 
     pintarCampos(); pintarEjemplo();
     return el('div', {},
+        cajaHistorias(p),
         caja('Mis ideas clave',
             el('p', { text: `Anota hasta ${MAX_IDEAS} ideas breves. No escribas la respuesta completa: son recordatorios para hablar con naturalidad.` }),
             campos, el('div', { class: 'ea-fila' }, btnMas, guardar, msg),

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     COMPETENCIAS, SITUACIONES, CAMPOS, CATEGORIAS_CON_HISTORIA, MAX_TITULO, MAX_CAMPO, MAX_SUGERENCIAS,
-    limpiarHistoria, estaVacia, historiaNueva, ordenarHistorias, sugerirPreguntas, nombreCompetencia, situacionPorId,
+    limpiarHistoria, estaVacia, historiaNueva, ordenarHistorias, sugerirPreguntas, nombreCompetencia, situacionPorId, historiasParaPregunta, preguntaAdmiteHistoria,
 } from '../../js/entrevista-historias-nucleo.js';
 import { crearEntrevistaEstado } from '../../js/entrevista-estado.js';
 
@@ -184,4 +184,51 @@ test('al leer se ignoran filas dañadas y se limpian los valores viejos', () => 
     const l = d.leerHistorias();
     assert.equal(l.length, 1);
     assert.deepEqual(l[0].competencias, ['logro']);
+});
+
+// ───────── el camino de vuelta: de la pregunta a las historias del alumno ─────────
+const porId = (id) => generales.find((p) => p.id === id);
+const hist = (id, competencias, actualizado = 0, titulo = id) => ({ id, titulo, competencias, actualizado });
+
+test('solo las 7 preguntas generales de experiencia, conducta y autoconocimiento admiten historia', () => {
+    const admiten = generales.filter(preguntaAdmiteHistoria).map((p) => p.id).sort();
+    assert.deepEqual(admiten, ['debilidad-que-trabajas', 'error-o-algo-que-fallo', 'fortalezas', 'organizar-pendientes', 'proyecto-orgulloso', 'tarea-que-no-sabes', 'trabajo-en-equipo']);
+    assert.equal(preguntaAdmiteHistoria(tecnica('t1', ['comunicacion'])), false);
+    assert.equal(preguntaAdmiteHistoria(null), false);
+});
+
+test('en una pregunta que no admite historia (técnica, salario, motivación) nunca aparece ninguna', () => {
+    const todas = [hist('a', COMPETENCIAS.map((c) => c.id))];
+    for (const id of ['expectativas-salariales', 'disponibilidad', 'interes-oportunidad', 'cinco-anos', 'cuentame-sobre-ti']) assert.deepEqual(historiasParaPregunta(porId(id), todas), [], id);
+    assert.deepEqual(historiasParaPregunta(tecnica('t1', ['comunicacion']), todas), []);
+});
+
+test('en «Trabajo en equipo» salen primero las historias que más competencias comparten, con en qué coinciden', () => {
+    const q = porId('trabajo-en-equipo');   // comunicacion, colaboracion, resolucion-de-conflictos
+    const r = historiasParaPregunta(q, [hist('solo1', ['comunicacion'], 90), hist('tres', ['colaboracion', 'resolucion-de-conflictos', 'comunicacion'], 10), hist('otra', ['logro'], 99), hist('dos', ['colaboracion', 'comunicacion'], 50)]);
+    assert.deepEqual(r.map((x) => x.historia.id), ['tres', 'dos', 'solo1']);
+    assert.deepEqual(r[0].coincide.sort(), ['colaboracion', 'comunicacion', 'resolucion-de-conflictos']);
+});
+
+test('en empate gana la editada más recientemente; el tope es 3; sin competencias marcadas no aparece', () => {
+    const q = porId('trabajo-en-equipo');
+    const lista = [hist('vieja', ['comunicacion'], 1), hist('nueva', ['comunicacion'], 9), hist('media', ['comunicacion'], 5), hist('cuarta', ['comunicacion'], 3), hist('sin', [], 100)];
+    assert.deepEqual(historiasParaPregunta(q, lista).map((x) => x.historia.id), ['nueva', 'media', 'cuarta']);
+    assert.deepEqual(historiasParaPregunta(q, lista, 1).map((x) => x.historia.id), ['nueva']);
+});
+
+test('sin historias, o con datos raros, devuelve lista vacía sin romperse', () => {
+    const q = porId('fortalezas');
+    assert.deepEqual(historiasParaPregunta(q, []), []);
+    assert.deepEqual(historiasParaPregunta(q, null), []);
+    assert.deepEqual(historiasParaPregunta(q, [null, {}, { id: 5 }, { id: 'x', competencias: 'comunicacion' }]), []);
+});
+
+test('ida y vuelta coinciden: la historia sugiere la pregunta si y solo si la pregunta sugiere la historia', () => {
+    for (const c of COMPETENCIAS) {
+        const h = hist('h', [c.id]);
+        const ida = new Set(sugerirPreguntas(h, generales, 99).map((r) => r.pregunta.id));
+        const vuelta = new Set(generales.filter((p) => historiasParaPregunta(p, [h]).length).map((p) => p.id));
+        assert.deepEqual([...vuelta].sort(), [...ida].sort(), `no coinciden para «${c.nombre}»`);
+    }
 });

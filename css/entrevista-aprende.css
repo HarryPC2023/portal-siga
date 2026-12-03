@@ -49,6 +49,12 @@
 .ea-caja h3 { margin: 0 0 8px; font: 400 19px/1.25 'Racing Sans One', sans-serif; color: var(--tinta); }
 .ea-caja p { margin: 0 0 8px; line-height: 1.55; max-width: 110ch; }
 .ea-caja ul, .ea-caja ol { margin: 0 0 8px; padding-left: 22px; line-height: 1.6; max-width: 110ch; }
+.ea-hist { display: block; margin: 8px 0; padding: 9px 13px; border: 2px solid var(--c); border-radius: 12px; background: #fff; color: var(--tinta); box-shadow: none; }
+.ea-hist:hover { background: color-mix(in srgb, var(--c) 7%, #fff); }
+.ea-hist-t { display: block; font-weight: 600; }
+.ea-hist-co { display: block; font-size: 13px; }
+.ea-hist-ir { display: inline-block; margin-top: 4px; font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--azul); }
+.ea-hist-ir:hover { text-decoration: underline; }
 .ea-sub { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); margin: 10px 0 4px; }
 .ea-nota { font-size: 14px; border-left: 4px solid var(--c); padding-left: 10px; }
 .ea-idea { margin-bottom: 12px; }
