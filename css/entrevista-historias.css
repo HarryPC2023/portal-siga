@@ -27,8 +27,8 @@
 
 /* situaciones */
 .eh-situaciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.eh-sit { text-align: left; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
-.eh-sit:hover { border-color: var(--vio); background: #F4EBFF; }
+.eh-sit { text-align: left; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c, var(--tinta)); border-radius: 12px; padding: 12px 14px; cursor: pointer; box-shadow: none; }
+.eh-sit:hover { background: color-mix(in srgb, var(--c, var(--vio)) 7%, #fff); }
 
 /* tarjetas */
 .eh-lista { display: flex; flex-direction: column; gap: 12px; }

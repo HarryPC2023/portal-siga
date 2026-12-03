@@ -13,6 +13,8 @@ import {
 
 const LS_EJEMPLO = 'siga_entrevista_ocultar_ejemplo';   // '1' oculto · '0' visible · sin valor: visible en computador, plegado en celular
 const ESPERA_GUARDAR = 700;
+// Colores vivos para las situaciones (solo borde, sin sombra); una distinta cada una.
+const COLORES_SITUACION = ['#7A1CFF', '#2F6BFF', '#00B386', '#F97316', '#E5239D', '#0EA5E9'];
 const $ = (s) => document.querySelector(s);
 
 function el(tag, props = {}, ...hijos) {
@@ -220,7 +222,7 @@ async function iniciar() {
     ui.items = ui.datos.leerHistorias();
 
     const sit = $('#ehSituaciones');
-    SITUACIONES.forEach((s) => { const b = el('button', { type: 'button', class: 'eh-sit', text: s.titulo }); b.addEventListener('click', () => empezar(s.id)); sit.append(b); });
+    SITUACIONES.forEach((s, i) => { const b = el('button', { type: 'button', class: 'eh-sit', style: `--c:${COLORES_SITUACION[i % COLORES_SITUACION.length]}`, text: s.titulo }); b.addEventListener('click', () => empezar(s.id)); sit.append(b); });
     $('#ehNueva').addEventListener('click', () => empezar(''));
 
     ui.datos.alCambiarHistorias(() => {
