@@ -10,7 +10,7 @@ import { iniciarFaqAsesorias } from './admin-faq.js?v=1';
 import { iniciarBandejaPreguntas } from './admin-bandeja.js?v=1';
 import { iniciarProyectosAdmin } from './admin-proyectos.js?v=2';
 import { iniciarEntrevistaAdmin } from './admin-entrevista.js?v=1';
-import { iniciarMenuAdmin } from './admin-menu.js?v=1';
+import { iniciarMenuAdmin } from './admin-menu.js?v=2';
 import { iniciarAvisoPersonal, decorarCorreos } from './admin-aviso-personal.js?v=4';
 import { nombreCursoLegible } from './nombres-curso.js?v=1';
 import { FACULTADES } from '../intranotas/facultades-datos.js';

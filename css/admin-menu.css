@@ -55,6 +55,17 @@ body.am-ancho .dash-detalle.admin-ancho {
     padding: 18px 16px 20px;
     color: #2A2420;
     font-family: inherit;
+    /* El menú es un <nav> y la página ya tiene una regla general para <nav> (la barra superior: fila flexible, centrada,
+       ancho máximo 1160, margen automático, sombra). Aquí se anula todo eso para que el menú mida lo que mide su columna. */
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    gap: 0;
+    z-index: auto;
+    box-shadow: none;
+    box-sizing: border-box;
+    min-width: 0;
 }
 
 .am-movil {

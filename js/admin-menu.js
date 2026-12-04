@@ -65,7 +65,7 @@ export function iniciarMenuAdmin() {
 
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'css/admin-menu.css?v=1';
+    css.href = 'css/admin-menu.css?v=2';
     document.head.appendChild(css);
 
     let entradas = [];            // [{ real, etiqueta, grupo, n }]
