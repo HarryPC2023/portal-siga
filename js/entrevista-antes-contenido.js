@@ -80,7 +80,7 @@ export const PREPARAR = {
     intro: 'Una lista para no olvidar lo importante. Las casillas son temporales: sirven para esta visita y no se guardan como avance ni como historial.',
     momentos: [
         { id: 'dias', color: 2, titulo: 'Unos días antes', items: [
-            { texto: 'Lo que investigaste de la organización', enlace: { href: 'entrevista-investiga.html', texto: 'Ir a «Investiga la oferta»' } },
+            { texto: 'Lo que investigaste de la organización', enlace: { href: 'entrevista-investiga.html', texto: 'Ir a «Investiga antes de postular»' } },
             { texto: 'Tu presentación breve', enlace: { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Ir a «Cuéntame sobre ti»' } },
             { texto: 'Dos o tres historias tuyas para dar ejemplos', enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' } },
             { texto: 'Tu CV a mano y revisado', enlace: { href: 'cv-profesional.html', texto: 'Ir a CV Profesional' } },
@@ -198,7 +198,7 @@ export const DIFICULTADES = [
         { href: '#e-sit-nervios', texto: 'Lee «Si estás nervioso» en Durante' },
         { href: 'entrevista-simula.html', texto: 'Simula una entrevista' } ] },
     { id: 'interes', texto: 'Me costó explicar por qué me interesa el puesto', acciones: [
-        { href: 'entrevista-investiga.html', texto: 'Repasa «Investiga la oferta»' },
+        { href: 'entrevista-investiga.html', texto: 'Repasa «Investiga antes de postular»' },
         { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practica «¿Por qué te interesa?» en Aprende' } ] },
 ];
 

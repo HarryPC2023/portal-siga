@@ -1,4 +1,4 @@
-// js/entrevista-formatos.js — Piezas comunes de las pantallas «Investiga la oferta» y «Evalúa una oportunidad».
+// js/entrevista-formatos.js — Piezas comunes de las pantallas «Investiga antes de postular» y «Evalúa una oportunidad».
 // El texto se pone siempre como texto (nunca como HTML). Aquí vive el carrusel y los ayudantes de copiar y de enlaces.
 import { esEnlaceGobPe } from './entrevista-antes-contenido.js?v=2';
 

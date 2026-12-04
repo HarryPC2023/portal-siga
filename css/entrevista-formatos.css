@@ -1,4 +1,4 @@
-/* css/entrevista-formatos.css — Formatos de las pantallas «Investiga la oferta» y «Evalúa una oportunidad» (prefijo ev-).
+/* css/entrevista-formatos.css — Formatos de las pantallas «Investiga antes de postular» y «Evalúa una oportunidad» (prefijo ev-).
    Se usa junto con entrevista-antes.css (base .ee, botones, cajas). Fondo claro, cajas rectangulares con borde de color; nada fijo al desplazarse. */
 .ev-c1 { --c: #8B5CF6; --f: #E4DCFD; } .ev-c2 { --c: #F97316; --f: #FFEDD5; } .ev-c3 { --c: #2563EB; --f: #CFE0FD; } .ev-c4 { --c: #10B981; --f: #DCFCE7; }
 .ev-c5 { --c: #EC4899; --f: #FCE7F3; } .ev-c6 { --c: #0891B2; --f: #CFFAFE; } .ev-c7 { --c: #CA8A04; --f: #FEF3C7; }
@@ -43,7 +43,7 @@
   .ev-card { padding: 18px 16px; }
 }
 
-/* menú lateral + un solo panel («Investiga la oferta») */
+/* menú lateral + un solo panel («Investiga antes de postular») */
 .ev-lateral { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; align-items: start; }
 .ev-menu { display: flex; flex-direction: column; gap: 10px; }
 .ev-item { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; font: 700 14px/1.3 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c); border-radius: 12px; padding: 10px 12px; }

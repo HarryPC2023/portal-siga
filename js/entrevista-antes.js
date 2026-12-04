@@ -1,7 +1,7 @@
 // js/entrevista-antes.js — «Antes, durante y después»: las tres etapas.
 //
 // Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: las casillas de las listas son temporales
-// y lo que se toca en «Después» vive solo en pantalla. «Investiga la oferta» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
+// y lo que se toca en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=2';

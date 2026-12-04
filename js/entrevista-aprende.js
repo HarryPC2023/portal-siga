@@ -203,7 +203,7 @@ function cajaInvestiga(p) {
     if (!PREGUNTAS_ORGANIZACION.includes(p.id)) return null;
     return caja('¿Ya investigaste la organización?',
         el('p', { text: 'Revisa la guía «Investiga antes de postular»: te ayuda a conocer a la organización y a pensar qué te gustaría preguntarle.' }),
-        el('a', { class: 'ea-hist-ir', href: 'entrevista-investiga.html', text: 'Ir a «Investiga la oferta» →' }));
+        el('a', { class: 'ea-hist-ir', href: 'entrevista-investiga.html', text: 'Ir a «Investiga antes de postular» →' }));
 }
 
 function cuerpoIdeas(p, c, f) {

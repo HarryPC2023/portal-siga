@@ -1,4 +1,4 @@
-// js/entrevista-investiga.js — «Investiga la oferta»: la guía «Investiga antes de postular» con menú lateral y un solo panel a la vez.
+// js/entrevista-investiga.js — La guía «Investiga antes de postular» con menú lateral y un solo panel a la vez.
 // Todo el texto sale de entrevista-antes-contenido.js (GUIA_INVESTIGA). Esta pantalla no guarda nada del alumno. El texto se pone siempre como texto.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { GUIA_INVESTIGA, textoGuiaInvestiga } from './entrevista-antes-contenido.js?v=2';
