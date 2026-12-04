@@ -4,7 +4,7 @@
 // es contenido permanente de SIGA, las casillas de las listas son temporales y lo que se toca en «Después» vive solo en pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, ANTES_PRONTO, GUIA_INVESTIGA, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas, textoGuiaInvestiga, etapaDeAncla } from './entrevista-antes-contenido.js?v=1';
+import { ETAPAS, GUIA_INVESTIGA, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas, textoGuiaInvestiga, etapaDeAncla } from './entrevista-antes-contenido.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 
@@ -266,10 +266,11 @@ function pintarDespues() {
     ];
 }
 
-function pintarProximo() {
-    return el('section', { class: 'ee-pronto ee-proximo' },
-        el('p', { text: 'Próximamente en «Antes»:' }),
-        el('ul', { class: 'ee-chips' }, ANTES_PRONTO.map((t) => el('li', { text: t }))));
+function pintarFiltros() {
+    return el('section', { class: 'ee-guia ee-filtros', 'aria-labelledby': 'eeFilT' },
+        el('h2', { id: 'eeFilT', text: '¿Cómo superar los filtros digitales de selección?' }),
+        el('p', { text: 'Aprende a presentar tu CV de forma clara y legible, con tus propias experiencias, sin inventar nada. Seis aprendizajes con ejemplos y una lista para revisar tu CV antes de postular.' }),
+        el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: 'entrevista-filtros.html', text: 'Abrir la guía' })));
 }
 
 let etapaActual = null;
@@ -283,7 +284,7 @@ function elegir(id, escribirHash = true) {
     });
     const panel = $('#eePanel');
     if (etapa.id === 'antes') {
-        panel.replaceChildren(pintarInvestiga(), pintarPreparar(), el('h2', { class: 'ee-h2 ee-h2-aparte', text: 'Cuando te ofrezcan la oportunidad' }), pintarGuia(), el('div', { class: 'ee-lista' }, PREGUNTAS.map(pintarPregunta)), pintarAlertas(), pintarProximo());
+        panel.replaceChildren(pintarInvestiga(), pintarPreparar(), pintarFiltros(), el('h2', { class: 'ee-h2 ee-h2-aparte', text: 'Cuando te ofrezcan la oportunidad' }), pintarGuia(), el('div', { class: 'ee-lista' }, PREGUNTAS.map(pintarPregunta)), pintarAlertas());
     } else if (etapa.id === 'durante') {
         panel.replaceChildren(...pintarDurante());
     } else {

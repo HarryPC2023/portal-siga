@@ -14,9 +14,6 @@ export const ETAPAS = [
     { id: 'despues', nombre: 'Después' },
 ];
 
-// Lo que se agregará a la etapa «Antes» más adelante (según el plan de la sección).
-export const ANTES_PRONTO = ['Revisa tu CV antes de postular (filtros digitales)'];
-
 // ───────── Antes: guía reutilizable «Investiga antes de postular» ─────────
 // Es una GUÍA, no una ficha: no se guarda nada por organización. El estudiante la lee, la consulta cuando quiera y puede copiarla.
 // Cada bloque tiene partes en orden: { tipo: 'preguntas', titulo?, items[] } | { tipo: 'nombres', items: [{ nombre, texto }] } | { tipo: 'ejemplo', texto } | { tipo: 'texto', texto }.
