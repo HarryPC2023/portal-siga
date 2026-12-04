@@ -44,7 +44,7 @@ export const GUIA_INVESTIGA = {
             ],
             donde: 'Su página oficial, la sección «Nosotros», su presentación institucional, sus publicaciones y el propio aviso de empleo. Si encuentras una marca conocida, averigua qué organización está detrás y no des por hecho que ambas se llaman igual.',
             nota: 'Para consultar los datos de la entidad que aparece en la convocatoria, puedes utilizar la consulta de RUC de SUNAT. Encontrarás esta herramienta en la sección «Cuando te ofrezcan la oportunidad».',
-            irA: { id: 'eeVerificar', texto: 'Ir a «¿Cómo verificar una empresa?»' },
+            irA: { href: 'entrevista-oportunidad.html#verificar', texto: 'Ir a «¿Cómo verificar una empresa?»' },
             sirve: '¿Qué sabes de nuestra organización?', enlace: { href: 'entrevista-aprende.html#conocimiento-organizacion', texto: 'Practicar esta pregunta' } },
         { id: 'interes', color: 2, titulo: 'Descubre qué te interesa',
             partes: [{ tipo: 'preguntas', items: [
@@ -80,7 +80,7 @@ export const PREPARAR = {
     intro: 'Una lista para no olvidar lo importante. Las casillas son temporales: sirven para esta visita y no se guardan como avance ni como historial.',
     momentos: [
         { id: 'dias', color: 2, titulo: 'Unos días antes', items: [
-            { texto: 'Lo que investigaste de la organización', enlace: { href: '#investiga', texto: 'Ir a «Investiga antes de postular»' } },
+            { texto: 'Lo que investigaste de la organización', enlace: { href: 'entrevista-investiga.html', texto: 'Ir a «Investiga la oferta»' } },
             { texto: 'Tu presentación breve', enlace: { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Ir a «Cuéntame sobre ti»' } },
             { texto: 'Dos o tres historias tuyas para dar ejemplos', enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' } },
             { texto: 'Tu CV a mano y revisado', enlace: { href: 'cv-profesional.html', texto: 'Ir a CV Profesional' } },
@@ -198,7 +198,7 @@ export const DIFICULTADES = [
         { href: '#e-sit-nervios', texto: 'Lee «Si estás nervioso» en Durante' },
         { href: 'entrevista-simula.html', texto: 'Simula una entrevista' } ] },
     { id: 'interes', texto: 'Me costó explicar por qué me interesa el puesto', acciones: [
-        { href: '#investiga', texto: 'Repasa la guía «Investiga antes de postular»' },
+        { href: 'entrevista-investiga.html', texto: 'Repasa «Investiga la oferta»' },
         { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practica «¿Por qué te interesa?» en Aprende' } ] },
 ];
 
@@ -214,7 +214,7 @@ export const DESPUES_PASOS = [
         nota: 'SIGA no fija plazos: cada organización tiene su proceso. Si no te dieron uno, puedes preguntarlo al cerrar la entrevista.' },
     { id: 'resultado', color: 3, titulo: 'Según el resultado',
         texto: 'Si te ofrecen la oportunidad, antes de aceptar conviene conocer sus condiciones.',
-        enlaces: [{ href: 'entrevista-antes.html#antes', texto: 'Antes de aceptar una oportunidad: qué preguntar', etapa: 'antes' }],
+        enlaces: [{ href: 'entrevista-oportunidad.html', texto: 'Evalúa una oportunidad: qué preguntar' }],
         texto2: 'Si no te seleccionan, puedes pedir retroalimentación con cortesía.',
         frase: 'Gracias por la oportunidad y por su tiempo. Si es posible, ¿podría compartirme alguna retroalimentación sobre mi entrevista? Me ayudaría a mejorar.',
         nota: 'La organización puede no dar retroalimentación. Si no responde, lo que aprendiste de esta experiencia sigue siendo útil para la próxima.' },
@@ -337,8 +337,7 @@ export function textoTodasLasPreguntas() {
 export function etapaDeAncla(h) {
     if (!h) return null;
     if (ETAPAS.some((e) => e.id === h)) return h;
-    if (h === GUIA_INVESTIGA.id || h === 'eeVerificar' || h.startsWith('g-') || h.startsWith('q-')) return 'antes';
-    if (h.startsWith('e-')) {
+        if (h.startsWith('e-')) {
         const id = h.slice(2);
         if (DURANTE.some((c) => c.id === id) || SITUACIONES.tarjetas.some((c) => c.id === id)) return 'durante';
         if (DESPUES_PASOS.some((c) => c.id === id)) return 'despues';

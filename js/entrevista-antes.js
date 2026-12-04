@@ -1,10 +1,10 @@
 // js/entrevista-antes.js — «Antes, durante y después»: las tres etapas.
 //
-// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: la guía «Investiga antes de postular»
-// es contenido permanente de SIGA, las casillas de las listas son temporales y lo que se toca en «Después» vive solo en pantalla.
+// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: las casillas de las listas son temporales
+// y lo que se toca en «Después» vive solo en pantalla. «Investiga la oferta» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, GUIA_INVESTIGA, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas, textoGuiaInvestiga, etapaDeAncla } from './entrevista-antes-contenido.js?v=1';
+import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 
@@ -20,19 +20,6 @@ function el(tag, props = {}, ...hijos) {
     return n;
 }
 
-const ICONO_ALERTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 22 20.5H2z" fill="#F97316" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#fff"/></svg>';
-function iconoAlerta() { const t = document.createElement('template'); t.innerHTML = ICONO_ALERTA; return t.content.firstElementChild; }
-
-async function copiar(texto) {
-    try { await navigator.clipboard.writeText(texto); return true; } catch { /* sigue con el método de respaldo */ }
-    try {
-        const t = document.createElement('textarea');
-        t.value = texto; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-        document.body.append(t); t.select();
-        const ok = document.execCommand('copy'); t.remove(); return ok;
-    } catch { return false; }
-}
-
 function avisar(texto) { $('#eeMsg').textContent = texto; }
 
 function botonCopiar(texto, etiqueta, clase) {
@@ -45,64 +32,6 @@ function botonCopiar(texto, etiqueta, clase) {
         b._t = setTimeout(() => { b.textContent = etiqueta; avisar(''); }, 1800);
     });
     return b;
-}
-
-function enlace(url, texto, clase) {
-    if (!esEnlaceGobPe(url)) return null;
-    return el('a', { class: clase, href: url, target: '_blank', rel: 'noopener noreferrer', text: texto });
-}
-
-function pintarPregunta(p, i) {
-    const izquierda = el('div', {},
-        el('div', { class: 'ee-bloque' }, el('h3', { text: 'Qué preguntar' }), el('p', { text: p.que })),
-        el('div', { class: 'ee-bloque', style: 'margin-top:16px' },
-            el('h3', { text: 'Cómo preguntarlo' }),
-            el('p', { class: 'ee-frase' }, '«' + p.como + '»'),
-            botonCopiar(p.como, 'Copiar frase', 'ee-btn ee-copiar')));
-    const derecha = el('div', {},
-        el('div', { class: 'ee-bloque' }, el('h3', { text: 'Cuándo y a quién' }), el('p', { text: p.cuando })),
-        p.aparte ? el('div', { class: 'ee-bloque', style: 'margin-top:16px' }, el('h3', { text: 'Consulta aparte' }), el('p', { text: p.aparte })) : null,
-        el('div', { class: 'ee-bloque', style: 'margin-top:16px' },
-            el('h3', { text: 'Si es una práctica: dónde leerlo en la guía del MTPE' }),
-            el('ul', { class: 'ee-chips' }, p.donde.map((d) => el('li', { text: '«' + d + '»' })))));
-    const d = el('details', { class: 'ee-q ee-c' + p.color, id: 'q-' + p.id },
-        el('summary', {}, el('span', { class: 'ee-num', text: String(i + 1) }), el('span', { text: p.titulo }), el('span', { class: 'ee-flecha', 'aria-hidden': 'true' })),
-        el('div', { class: 'ee-cuerpo' }, izquierda, derecha, p.nota ? el('p', { class: 'ee-nota', text: p.nota }) : null));
-    if (i === 0) d.open = true;
-    return d;
-}
-
-function pintarGuia() {
-    const toggle = el('button', { type: 'button', class: 'ee-btn', text: 'Abrir todas' });
-    toggle.addEventListener('click', () => {
-        const items = [...document.querySelectorAll('.ee-q')];
-        const abrir = items.some((d) => !d.open);
-        items.forEach((d) => { d.open = abrir; });
-        toggle.textContent = abrir ? 'Cerrar todas' : 'Abrir todas';
-    });
-    const acciones = el('div', { class: 'ee-acciones' },
-        botonCopiar(textoTodasLasPreguntas(), 'Copiar mis 7 preguntas', 'ee-btn ee-btn-lleno'),
-        enlace(GUIA_MTPE.pdf, 'Guía del MTPE para prácticas (PDF)', 'ee-btn'),
-        enlace(GUIA_MTPE.pagina, 'Página de la guía de prácticas', 'ee-btn'),
-        enlace(GUIAS_EMPLEO.url, GUIAS_EMPLEO.texto + ' (empleos)', 'ee-btn'),
-        toggle);
-    return el('section', { class: 'ee-guia', 'aria-labelledby': 'eeGuiaT' },
-        el('h2', { id: 'eeGuiaT', text: 'Antes de aceptar una oportunidad: qué preguntar' }),
-        el('p', { text: 'Una oportunidad también se elige, sea una práctica o un empleo. Estas 7 preguntas te ayudan a conocer las condiciones antes de decir que sí. SIGA no verifica ni interpreta normas ni contratos: te dice qué preguntar, cómo hacerlo y dónde leer más.' }),
-        el('p', { text: 'Si es una práctica, las secciones que citamos son de la guía del MTPE «' + GUIA_MTPE.nombre + '» (' + GUIA_MTPE.fecha + '). Si es un empleo, el MTPE publica otras guías en su lista de materiales.' }),
-        el('p', { class: 'ee-aclara', text: GUIA_MTPE.aclaracion }),
-        acciones);
-}
-
-function pintarAlertas() {
-    return el('section', { class: 'ee-alerta', 'aria-labelledby': 'eeAlertaT' },
-        el('h2', { id: 'eeAlertaT', text: 'Antes de continuar, presta atención a estas señales' }),
-        el('div', { class: 'ee-senales' }, ALERTAS.map((a) => el('article', { class: 'ee-senal' }, el('h3', {}, iconoAlerta(), el('span', { text: a.titulo })), el('p', { text: a.texto })))),
-        el('div', { class: 'ee-verificar', id: 'eeVerificar' },
-            el('h3', { text: VERIFICAR.titulo }),
-            el('p', { text: VERIFICAR.texto }),
-            enlace(CONSULTA_RUC.url, CONSULTA_RUC.texto, 'ee-btn'),
-            el('p', { class: 'ee-nota', style: 'margin-top:12px; --c:#2563EB' }, el('b', { text: 'Importante: ' }), VERIFICAR.importante)));
 }
 
 // Tarjeta plegable de color (mismo molde que las 7 preguntas) con una sola columna.
@@ -150,51 +79,6 @@ function seccion(id, titulo, intro, ...hijos) {
         el('h2', { id, class: 'ee-h2', text: titulo }),
         intro ? el('p', { class: 'ee-intro-sec', text: intro }) : null,
         ...hijos);
-}
-
-// Una parte de un bloque de la guía, en el orden que trae el contenido.
-function parteGuia(p) {
-    if (p.tipo === 'preguntas') {
-        return el('div', { class: 'ee-parte' },
-            p.titulo ? el('h4', { class: 'ee-sub', text: p.titulo }) : null,
-            el('ul', { class: 'ee-lista-puntos' }, p.items.map((t) => el('li', { text: t }))));
-    }
-    if (p.tipo === 'nombres') {
-        return el('div', { class: 'ee-caja ee-nombres' },
-            el('h4', { class: 'ee-sub', text: p.titulo }),
-            el('ul', { class: 'ee-lista-puntos' }, p.items.map((n) => el('li', {}, el('b', { text: n.nombre + ': ' }), n.texto))));
-    }
-    if (p.tipo === 'ejemplo') {
-        return el('p', { class: 'ee-ejemplo' }, el('span', { class: 'ee-rotulo', text: 'Ejemplo ficticio' }), ' ' + p.texto.replace(/^Ejemplo ficticio:\s*/, ''));
-    }
-    return el('p', { class: 'ee-texto', text: p.texto });
-}
-
-// Un bloque de la guía «Investiga antes de postular»: plegable, el primero abierto. No guarda nada.
-function tarjetaGuia(b, i) {
-    const irA = b.irA ? el('button', { type: 'button', class: 'ee-btn', text: b.irA.texto }) : null;
-    if (irA) irA.addEventListener('click', () => { const n = document.getElementById(b.irA.id); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    const cuerpo = el('div', { class: 'ee-cuerpo ee-cuerpo-uno' },
-        b.partes.map(parteGuia),
-        b.donde ? el('p', { class: 'ee-texto' }, el('b', { text: 'Dónde mirar: ' }), b.donde) : null,
-        b.nota ? el('p', { class: 'ee-nota', text: b.nota }) : null,
-        irA ? el('div', { class: 'ee-acciones' }, irA) : null,
-        b.sirve ? el('p', { class: 'ee-sirve' }, el('b', { text: 'Te sirve para responder: ' }), '«' + b.sirve + '»') : null,
-        b.enlace ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.enlace.href, text: b.enlace.texto })) : null);
-    const d = el('details', { class: 'ee-q ee-c' + b.color, id: 'g-' + b.id },
-        el('summary', {}, el('span', { class: 'ee-num', text: String(i + 1) }), el('span', { text: b.titulo }), el('span', { class: 'ee-flecha', 'aria-hidden': 'true' })),
-        cuerpo);
-    d.open = i === 0;
-    return d;
-}
-
-function pintarInvestiga() {
-    return el('section', { class: 'ee-seccion', id: GUIA_INVESTIGA.id, 'aria-labelledby': 'eeInvT' },
-        el('h2', { id: 'eeInvT', class: 'ee-h2', text: GUIA_INVESTIGA.titulo }),
-        el('p', { class: 'ee-intro-sec', text: GUIA_INVESTIGA.intro }),
-        el('div', { class: 'ee-acciones' }, botonCopiar(textoGuiaInvestiga(), 'Copiar la guía', 'ee-btn ee-btn-lleno')),
-        el('div', { class: 'ee-lista' }, GUIA_INVESTIGA.bloques.map(tarjetaGuia)),
-        el('p', { class: 'ee-nota ee-c1' }, el('b', { text: 'Recuerda: ' }), GUIA_INVESTIGA.recuerda));
 }
 
 function pintarPreparar() {
@@ -266,13 +150,6 @@ function pintarDespues() {
     ];
 }
 
-function pintarFiltros() {
-    return el('section', { class: 'ee-guia ee-filtros', 'aria-labelledby': 'eeFilT' },
-        el('h2', { id: 'eeFilT', text: '¿Cómo superar los filtros digitales de selección?' }),
-        el('p', { text: 'Aprende a presentar tu CV de forma clara y legible, con tus propias experiencias, sin inventar nada. Seis aprendizajes con ejemplos y una lista para revisar tu CV antes de postular.' }),
-        el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: 'entrevista-filtros.html', text: 'Abrir la guía' })));
-}
-
 let etapaActual = null;
 
 function elegir(id, escribirHash = true) {
@@ -284,7 +161,7 @@ function elegir(id, escribirHash = true) {
     });
     const panel = $('#eePanel');
     if (etapa.id === 'antes') {
-        panel.replaceChildren(pintarInvestiga(), pintarPreparar(), pintarFiltros(), el('h2', { class: 'ee-h2 ee-h2-aparte', text: 'Cuando te ofrezcan la oportunidad' }), pintarGuia(), el('div', { class: 'ee-lista' }, PREGUNTAS.map(pintarPregunta)), pintarAlertas());
+        panel.replaceChildren(pintarPreparar());
     } else if (etapa.id === 'durante') {
         panel.replaceChildren(...pintarDurante());
     } else {

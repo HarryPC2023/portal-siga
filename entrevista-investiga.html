@@ -1,0 +1,56 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Investiga la oferta - SIGA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Orbitron:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Montserrat+Alternates:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  {% include tema-anti-flash.html %}
+  {% include gate-anti-flash.html %}
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/tema-siga.css?v=1">
+  <link rel="stylesheet" href="css/entrevista-antes.css?v=1">
+  <link rel="stylesheet" href="css/entrevista-formatos.css?v=1">
+  <script type="module" src="js/landing.js"></script>
+  <script type="module" src="js/gate.js"></script>
+  <script type="module" src="js/entrevista-investiga.js?v=1"></script>
+  <script type="module" src="js/tema-siga.js?v=1"></script>
+  <script type="module" src="js/carnet-aviso.js"></script>
+  <link rel="icon" href="/portal-siga/icons/siga_web.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/portal-siga/icons/siga_escritorio.png">
+  <link rel="apple-touch-icon" href="/portal-siga/icons/siga_apple.png">
+  <link rel="manifest" href="/portal-siga/manifest.json">
+  <meta name="theme-color" content="#000000">
+</head>
+
+<body>
+
+  {% include nav.html activo="desarrollo" %}
+
+  <main class="ee" id="dpMain" hidden>
+    <a class="ee-volver" href="entrevista.html">← Prepárate para tu Entrevista</a>
+
+    <span class="ee-pildora">ANTES DE POSTULAR</span>
+    <h1 class="ee-h1" id="evTitulo"></h1>
+    <p class="ee-intro" id="evIntro"></p>
+    <div class="ee-acciones" id="evAcciones"></div>
+
+    <div id="evCarrusel"></div>
+    <p class="ee-nota ee-c1 ev-c1" id="evRecuerda"></p>
+    <p class="ee-msg" id="eeMsg" role="status" aria-live="polite"></p>
+  </main>
+
+  <a href="#" class="volver-arriba" id="volverArriba" aria-label="Volver arriba">↑</a>
+</body>
+
+</html>

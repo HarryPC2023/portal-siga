@@ -1,0 +1,44 @@
+/* css/entrevista-formatos.css — Formatos de las pantallas «Investiga la oferta» y «Evalúa una oportunidad» (prefijo ev-).
+   Se usa junto con entrevista-antes.css (base .ee, botones, cajas). Fondo claro, cajas rectangulares con borde de color; nada fijo al desplazarse. */
+.ev-c1 { --c: #8B5CF6; --f: #E4DCFD; } .ev-c2 { --c: #F97316; --f: #FFEDD5; } .ev-c3 { --c: #2563EB; --f: #CFE0FD; } .ev-c4 { --c: #10B981; --f: #DCFCE7; }
+.ev-c5 { --c: #EC4899; --f: #FCE7F3; } .ev-c6 { --c: #0891B2; --f: #CFFAFE; } .ev-c7 { --c: #CA8A04; --f: #FEF3C7; }
+.ee .ee-btn[disabled] { opacity: .35; cursor: default; }
+.ev-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--c); color: #fff; font: 700 16px 'Montserrat Alternates', sans-serif; }
+.ev-rotulo { margin: 0 0 8px; font: 700 12px 'Montserrat Alternates', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta); }
+
+/* carrusel */
+.ev-pista { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 6px 18px; scrollbar-width: thin; }
+.ev-card { flex: 0 0 min(720px, 90%); scroll-snap-align: center; background: var(--f); border: 2px solid var(--c); border-radius: 14px; padding: 22px 26px;
+           box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent), 0 0 16px color-mix(in srgb, var(--c) 30%, transparent); display: flex; flex-direction: column; gap: 12px; }
+.ev-cab { display: flex; align-items: center; gap: 12px; }
+.ev-cab h2 { margin: 0; font: 700 22px/1.25 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.ev-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.ev-puntos { display: flex; gap: 8px; }
+.ev-punto { width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 2px solid var(--vio); background: #fff; cursor: pointer; }
+.ev-punto.ev-on { background: var(--vio); }
+
+/* chips de las siete preguntas */
+.ev-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+.ev-chip { font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.ev-chip.ev-on { background: var(--c); color: #fff; box-shadow: 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); }
+.ev-detalle { background: var(--f); border: 2px solid var(--c); border-radius: 14px; padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px;
+              box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent), 0 0 16px color-mix(in srgb, var(--c) 30%, transparent); }
+.ev-detalle h2 { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 12px; font: 700 21px/1.25 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.ev-detalle .ee-nota { grid-column: 1 / -1; }
+
+/* detector de señales */
+.ev-detector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.ev-senal { text-align: left; cursor: pointer; font: inherit; color: var(--tinta); background: #fff; border: 2px solid #DC2626; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ev-senal b { display: flex; gap: 10px; align-items: flex-start; font: 700 15px/1.35 'Montserrat Alternates', sans-serif; }
+.ev-senal svg { width: 26px; height: 26px; flex: none; }
+.ev-senal span { font-size: 13.5px; font-weight: 600; color: #B91C1C; }
+.ev-senal.ev-on { background: #FEF0F0; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15), 0 0 14px rgba(220, 38, 38, .35); }
+.ev-resp { margin-top: 14px; background: #FEF0F0; border: 2px solid #DC2626; border-radius: 12px; padding: 14px 18px; line-height: 1.6; }
+.ev-resp h3 { margin: 0 0 6px; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.ev-bloque { margin-top: 28px; }
+
+@media (max-width: 820px) {
+  .ev-detalle { grid-template-columns: 1fr; }
+  .ev-detector { grid-template-columns: 1fr; }
+  .ev-card { padding: 18px 16px; }
+}

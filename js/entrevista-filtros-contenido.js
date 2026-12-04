@@ -11,7 +11,7 @@ export const GUIA = {
     id: 'filtros',
     pildora: 'ANTES, DURANTE Y DESPUÉS',
     titulo: ['¿Cómo superar los ', 'filtros digitales', ' de selección?'],
-    volver: { texto: '← Antes, durante y después', href: 'entrevista-antes.html' },
+    volver: { texto: '← Prepárate para tu Entrevista', href: 'entrevista.html' },
     intro: {
         titulo: '¿Por qué mi CV no avanza?',
         texto: 'Es una de las dudas más comunes al postular. No hay una sola causa ni una respuesta segura, pero estas son frecuentes y las puedes mejorar:',
