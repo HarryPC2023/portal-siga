@@ -65,7 +65,7 @@ export function iniciarMenuAdmin() {
 
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'css/admin-menu.css?v=2';
+    css.href = 'css/admin-menu.css?v=3';
     document.head.appendChild(css);
 
     let entradas = [];            // [{ real, etiqueta, grupo, n }]
@@ -77,7 +77,7 @@ export function iniciarMenuAdmin() {
     menu.className = 'am-menu';
     menu.setAttribute('aria-label', 'Secciones del Admin');
     menu.innerHTML = `
-        <button type="button" class="am-movil" aria-expanded="false"><span class="am-movil-txt">Secciones</span><span class="am-movil-flecha" aria-hidden="true">▾</span></button>
+        <button type="button" class="am-movil" aria-expanded="false"><span class="am-movil-ic" aria-hidden="true">☰</span><span class="am-movil-col"><small>Secciones del Admin</small><span class="am-movil-txt">Secciones</span></span><span class="am-movil-flecha" aria-hidden="true">▾</span></button>
         <div class="am-caja">
             <div class="am-buscar"><input type="search" class="am-input" placeholder="Buscar sección" aria-label="Buscar sección" autocomplete="off"><kbd class="am-kbd">Ctrl K</kbd></div>
             <div class="am-lista"></div>
@@ -241,4 +241,11 @@ export function iniciarMenuAdmin() {
     }).observe(barra, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], characterData: true });
 
     mostrarPendientes();
+
+    // En el celular el menú no cabe al lado: arriba, y abierto al entrar para que se vea de entrada qué secciones hay.
+    // Al elegir una sección se cierra solo (ver ir()) y queda el botón con el nombre de la sección donde estás.
+    if (window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
+        menu.classList.add('am-abierto');
+        boton.setAttribute('aria-expanded', 'true');
+    }
 }
