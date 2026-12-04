@@ -1,13 +1,10 @@
 // js/entrevista-antes.js — «Antes, durante y después»: las tres etapas.
 //
-// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Lo único que guarda el alumno son sus fichas de organización
-// (entrevista-antes-organizaciones.js); las casillas de las listas son temporales y no se guardan.
-// El texto se pone siempre como texto (nunca como HTML); los enlaces se muestran solo si son https de gob.pe.
+// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: la guía «Investiga antes de postular»
+// es contenido permanente de SIGA, las casillas de las listas son temporales y lo que se toca en «Después» vive solo en pantalla.
+// El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { SigaEstado } from './sync-estado.js?v=1';
-import { crearEntrevistaEstado } from './entrevista-estado.js?v=1';
-import { crearOrganizaciones } from './entrevista-antes-organizaciones.js?v=1';
-import { ETAPAS, ANTES_PRONTO, INVESTIGA, PREPARAR, DURANTE, CHECKLIST_VIRTUAL, DESPUES, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas } from './entrevista-antes-contenido.js?v=1';
+import { ETAPAS, ANTES_PRONTO, GUIA_INVESTIGA, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR, esEnlaceGobPe, textoTodasLasPreguntas, textoGuiaInvestiga, etapaDeAncla } from './entrevista-antes-contenido.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 
@@ -101,15 +98,12 @@ function pintarAlertas() {
     return el('section', { class: 'ee-alerta', 'aria-labelledby': 'eeAlertaT' },
         el('h2', { id: 'eeAlertaT', text: 'Antes de continuar, presta atención a estas señales' }),
         el('div', { class: 'ee-senales' }, ALERTAS.map((a) => el('article', { class: 'ee-senal' }, el('h3', {}, iconoAlerta(), el('span', { text: a.titulo })), el('p', { text: a.texto })))),
-        el('div', { class: 'ee-verificar' },
+        el('div', { class: 'ee-verificar', id: 'eeVerificar' },
             el('h3', { text: VERIFICAR.titulo }),
             el('p', { text: VERIFICAR.texto }),
             enlace(CONSULTA_RUC.url, CONSULTA_RUC.texto, 'ee-btn'),
             el('p', { class: 'ee-nota', style: 'margin-top:12px; --c:#2563EB' }, el('b', { text: 'Importante: ' }), VERIFICAR.importante)));
 }
-
-let datos = null;
-let organizaciones = null;
 
 // Tarjeta plegable de color (mismo molde que las 7 preguntas) con una sola columna.
 function tarjetaEtapa(c, i, abierta) {
@@ -151,11 +145,6 @@ function listaTemporal(titulo, items, nota, color = 4) {
         nota ? el('p', { class: 'ee-nota', text: nota }) : null);
 }
 
-function bloqueOrganizaciones(modo) {
-    organizaciones = crearOrganizaciones({ datos, modo });
-    return organizaciones.nodo;
-}
-
 function seccion(id, titulo, intro, ...hijos) {
     return el('section', { class: 'ee-seccion', 'aria-labelledby': id },
         el('h2', { id, class: 'ee-h2', text: titulo }),
@@ -163,13 +152,49 @@ function seccion(id, titulo, intro, ...hijos) {
         ...hijos);
 }
 
+// Una parte de un bloque de la guía, en el orden que trae el contenido.
+function parteGuia(p) {
+    if (p.tipo === 'preguntas') {
+        return el('div', { class: 'ee-parte' },
+            p.titulo ? el('h4', { class: 'ee-sub', text: p.titulo }) : null,
+            el('ul', { class: 'ee-lista-puntos' }, p.items.map((t) => el('li', { text: t }))));
+    }
+    if (p.tipo === 'nombres') {
+        return el('div', { class: 'ee-caja ee-nombres' },
+            el('h4', { class: 'ee-sub', text: p.titulo }),
+            el('ul', { class: 'ee-lista-puntos' }, p.items.map((n) => el('li', {}, el('b', { text: n.nombre + ': ' }), n.texto))));
+    }
+    if (p.tipo === 'ejemplo') {
+        return el('p', { class: 'ee-ejemplo' }, el('span', { class: 'ee-rotulo', text: 'Ejemplo ficticio' }), ' ' + p.texto.replace(/^Ejemplo ficticio:\s*/, ''));
+    }
+    return el('p', { class: 'ee-texto', text: p.texto });
+}
+
+// Un bloque de la guía «Investiga antes de postular»: plegable, el primero abierto. No guarda nada.
+function tarjetaGuia(b, i) {
+    const irA = b.irA ? el('button', { type: 'button', class: 'ee-btn', text: b.irA.texto }) : null;
+    if (irA) irA.addEventListener('click', () => { const n = document.getElementById(b.irA.id); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    const cuerpo = el('div', { class: 'ee-cuerpo ee-cuerpo-uno' },
+        b.partes.map(parteGuia),
+        b.donde ? el('p', { class: 'ee-texto' }, el('b', { text: 'Dónde mirar: ' }), b.donde) : null,
+        b.nota ? el('p', { class: 'ee-nota', text: b.nota }) : null,
+        irA ? el('div', { class: 'ee-acciones' }, irA) : null,
+        b.sirve ? el('p', { class: 'ee-sirve' }, el('b', { text: 'Te sirve para responder: ' }), '«' + b.sirve + '»') : null,
+        b.enlace ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.enlace.href, text: b.enlace.texto })) : null);
+    const d = el('details', { class: 'ee-q ee-c' + b.color, id: 'g-' + b.id },
+        el('summary', {}, el('span', { class: 'ee-num', text: String(i + 1) }), el('span', { text: b.titulo }), el('span', { class: 'ee-flecha', 'aria-hidden': 'true' })),
+        cuerpo);
+    d.open = i === 0;
+    return d;
+}
+
 function pintarInvestiga() {
-    return seccion('eeInvT', INVESTIGA.titulo, INVESTIGA.intro,
-        el('div', { class: 'ee-dos' },
-            el('div', { class: 'ee-bloque ee-caja ee-c1' }, el('h3', { text: 'Qué buscar' }), el('ul', { class: 'ee-lista-puntos' }, INVESTIGA.buscar.map((t) => el('li', { text: t })))),
-            el('div', { class: 'ee-bloque ee-caja ee-c3' }, el('h3', { text: 'Dónde mirar' }), el('ul', { class: 'ee-lista-puntos' }, INVESTIGA.donde.map((t) => el('li', { text: t }))))),
-        el('p', { class: 'ee-nota ee-c1', text: INVESTIGA.nota }),
-        bloqueOrganizaciones('antes'));
+    return el('section', { class: 'ee-seccion', id: GUIA_INVESTIGA.id, 'aria-labelledby': 'eeInvT' },
+        el('h2', { id: 'eeInvT', class: 'ee-h2', text: GUIA_INVESTIGA.titulo }),
+        el('p', { class: 'ee-intro-sec', text: GUIA_INVESTIGA.intro }),
+        el('div', { class: 'ee-acciones' }, botonCopiar(textoGuiaInvestiga(), 'Copiar la guía', 'ee-btn ee-btn-lleno')),
+        el('div', { class: 'ee-lista' }, GUIA_INVESTIGA.bloques.map(tarjetaGuia)),
+        el('p', { class: 'ee-nota ee-c1' }, el('b', { text: 'Recuerda: ' }), GUIA_INVESTIGA.recuerda));
 }
 
 function pintarPreparar() {
@@ -177,17 +202,67 @@ function pintarPreparar() {
         el('div', { class: 'ee-tres' }, PREPARAR.momentos.map((m) => listaTemporal(m.titulo, m.items, null, m.color))));
 }
 
+function pintarSituaciones() {
+    return seccion('eeSitT', SITUACIONES.titulo, SITUACIONES.intro,
+        el('div', { class: 'ee-lista' }, SITUACIONES.tarjetas.map((c, i) => tarjetaEtapa(c, i, false))));
+}
+
 function pintarDurante() {
     return [
         seccion('eeDurT', 'Durante la entrevista', 'Cómo actuar mientras la entrevista ocurre, en persona o virtual.', el('div', { class: 'ee-lista' }, DURANTE.map((c, i) => tarjetaEtapa(c, i, i === 0)))),
+        pintarSituaciones(),
         seccion('eeVirT', CHECKLIST_VIRTUAL.titulo, 'Si la entrevista es por videollamada, revisa esto antes de entrar.', listaTemporal(CHECKLIST_VIRTUAL.titulo, CHECKLIST_VIRTUAL.items, CHECKLIST_VIRTUAL.nota, 6)),
     ];
 }
 
+// «¿Qué me llevo de esta experiencia?»: NO guarda nada. Lo que se toca o se escribe vive solo en pantalla y desaparece al salir.
+function pintarReflexion() {
+    const R = REFLEXION;
+    const salida = el('div', { class: 'ee-acc-lista', 'aria-live': 'polite' });
+    const ops = DIFICULTADES.map((d) => {
+        const b = el('button', { type: 'button', class: 'ee-op', 'aria-pressed': 'false', text: d.texto });
+        b.addEventListener('click', () => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+            pintarAcciones();
+        });
+        return { d, b };
+    });
+    function pintarAcciones() {
+        const elegidas = ops.filter(({ b }) => b.getAttribute('aria-pressed') === 'true');
+        salida.replaceChildren(...elegidas.map(({ d }) => el('div', { class: 'ee-acc' },
+            el('p', { class: 'ee-acc-t', text: d.texto }),
+            el('div', { class: 'ee-acciones' }, d.acciones.map((a) => el('a', { class: 'ee-btn', href: a.href, text: a.texto }))))));
+    }
+    const con = el('section', { class: 'ee-caja ee-camino ee-c2', 'aria-labelledby': 'eeConT' },
+        el('h3', { id: 'eeConT', text: R.con.titulo }),
+        el('p', { class: 'ee-texto', text: R.con.pensar }),
+        el('ul', { class: 'ee-lista-puntos' }, R.con.preguntas.map((t) => el('li', { text: t }))),
+        el('p', { class: 'ee-texto', text: R.con.reconoce }),
+        el('div', { class: 'ee-ops' }, ops.map(({ b }) => b)),
+        salida,
+        el('p', { class: 'ee-nota', text: R.con.sinSeleccion }),
+        el('details', { class: 'ee-notalibre' },
+            el('summary', { text: R.con.notaLibre }),
+            el('p', { class: 'ee-texto', text: R.con.notaPista }),
+            el('textarea', { rows: '3', maxlength: '600', 'aria-label': R.con.notaLibre })));
+    const sin = el('section', { class: 'ee-caja ee-camino ee-c3', 'aria-labelledby': 'eeSinT' },
+        el('h3', { id: 'eeSinT', text: R.sin.titulo }),
+        el('p', { class: 'ee-texto', text: R.sin.intro }),
+        el('p', { class: 'ee-texto' }, el('b', { text: R.sin.situacion })),
+        el('p', { class: 'ee-frase' }, '«' + R.sin.pregunta + '»'),
+        el('p', { class: 'ee-texto', text: R.sin.reflexiona }),
+        el('p', { class: 'ee-nota', text: R.sin.apoyo }),
+        el('p', { class: 'ee-texto', text: R.sin.primera }),
+        el('p', { class: 'ee-texto', text: R.sin.duda }),
+        el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn ee-btn-lleno', href: R.sin.enlace.href, text: R.sin.enlace.texto })));
+    return seccion('eeRefT', R.titulo, R.intro, el('div', { class: 'ee-caminos' }, con, sin));
+}
+
 function pintarDespues() {
     return [
-        seccion('eeDesT', 'Después de la entrevista', 'Cerrar bien una entrevista también es parte de prepararte para la siguiente.', el('div', { class: 'ee-lista' }, DESPUES.map((c, i) => tarjetaEtapa(c, i, i === 0)))),
-        seccion('eeOrgDesT', 'Tus notas de la entrevista', null, bloqueOrganizaciones('despues')),
+        pintarReflexion(),
+        seccion('eePasosT', 'Si fue una entrevista real: pasos que pueden ayudarte', 'Cerrar bien una entrevista también es parte de prepararte para la siguiente.',
+            el('div', { class: 'ee-lista' }, DESPUES_PASOS.map((c, i) => tarjetaEtapa(c, i, false)))),
     ];
 }
 
@@ -197,6 +272,8 @@ function pintarProximo() {
         el('ul', { class: 'ee-chips' }, ANTES_PRONTO.map((t) => el('li', { text: t }))));
 }
 
+let etapaActual = null;
+
 function elegir(id, escribirHash = true) {
     const etapa = ETAPAS.find((e) => e.id === id) || ETAPAS[0];
     document.querySelectorAll('.ee-etapa').forEach((b) => {
@@ -205,8 +282,6 @@ function elegir(id, escribirHash = true) {
         b.setAttribute('aria-pressed', String(on));
     });
     const panel = $('#eePanel');
-    if (organizaciones) organizaciones.guardarPendiente();   // si se estaba escribiendo, se guarda antes de cambiar de etapa
-    organizaciones = null;
     if (etapa.id === 'antes') {
         panel.replaceChildren(pintarInvestiga(), pintarPreparar(), el('h2', { class: 'ee-h2 ee-h2-aparte', text: 'Cuando te ofrezcan la oportunidad' }), pintarGuia(), el('div', { class: 'ee-lista' }, PREGUNTAS.map(pintarPregunta)), pintarAlertas(), pintarProximo());
     } else if (etapa.id === 'durante') {
@@ -214,20 +289,33 @@ function elegir(id, escribirHash = true) {
     } else {
         panel.replaceChildren(...pintarDespues());
     }
+    etapaActual = etapa.id;
     if (escribirHash) { try { history.replaceState(null, '', '#' + etapa.id); } catch { /* sin historial: no pasa nada */ } }
+}
+
+// Un ancla puede ser una etapa («#durante») o una tarjeta dentro de una etapa («#investiga», «#e-sit-blanco»). Si ya estás en esa etapa,
+// solo se baja hasta la tarjeta: así no se vuelve a dibujar la página ni se pierden las casillas temporales.
+function irAAncla(h) {
+    const etapa = etapaDeAncla(h);
+    if (!etapa || etapa === h || etapa !== etapaActual) elegir(etapa || 'antes', false);
+    if (etapa && etapa !== h) {
+        const n = document.getElementById(h);
+        if (n) {
+            if (n.tagName === 'DETAILS') n.open = true;
+            if (n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
 }
 
 async function iniciar() {
     if (!(await accesoPermitido())) return;
-    await SigaEstado.listo;
-    datos = crearEntrevistaEstado(SigaEstado, { almacen: window.localStorage, uid: SigaEstado.uid() });
     $('#eeEtapas').replaceChildren(...ETAPAS.map((e) => {
         const b = el('button', { type: 'button', class: 'ee-etapa', 'data-etapa': e.id, 'aria-pressed': 'false' }, e.nombre);
         b.addEventListener('click', () => elegir(e.id));
         return b;
     }));
-    window.addEventListener('hashchange', () => elegir(location.hash.slice(1), false));
-    elegir(location.hash.slice(1), false);
+    window.addEventListener('hashchange', () => irAAncla(location.hash.slice(1)));
+    irAAncla(location.hash.slice(1));
 }
 
 iniciar();

@@ -17,13 +17,64 @@ export const ETAPAS = [
 // Lo que se agregará a la etapa «Antes» más adelante (según el plan de la sección).
 export const ANTES_PRONTO = ['Revisa tu CV antes de postular (filtros digitales)'];
 
-// ───────── Antes: investigar la organización y qué preparar ─────────
-export const INVESTIGA = {
-    titulo: 'Investiga la organización',
-    intro: 'Conocer a la organización te ayuda a responder con más seguridad y a decidir si la oportunidad es para ti. No necesitas saberlo todo: con unos minutos de lectura basta.',
-    buscar: ['A qué se dedica', 'A quién atiende o qué ofrece', 'Cómo se presenta', 'Qué área o puesto te corresponde', 'Una noticia reciente, si encuentras alguna (es opcional)'],
-    donde: ['Su página oficial', 'Sus redes profesionales', 'La propia oferta'],
-    nota: 'SIGA no mantiene información de organizaciones: te dice qué mirar y dónde. Lo que descubras, guárdalo con tus palabras en una ficha.',
+// ───────── Antes: guía reutilizable «Investiga antes de postular» ─────────
+// Es una GUÍA, no una ficha: no se guarda nada por organización. El estudiante la lee, la consulta cuando quiera y puede copiarla.
+// Cada bloque tiene partes en orden: { tipo: 'preguntas', titulo?, items[] } | { tipo: 'nombres', items: [{ nombre, texto }] } | { tipo: 'ejemplo', texto } | { tipo: 'texto', texto }.
+// El ejemplo es FICTICIO a propósito: SIGA no mantiene información de empresas reales, que puede quedar desactualizada.
+export const GUIA_INVESTIGA = {
+    id: 'investiga',
+    titulo: 'Investiga antes de postular',
+    intro: 'Conocer un poco a la organización te ayuda a decidir dónde quieres trabajar y qué te gustaría conocer. No necesitas investigar todo ni memorizar nada: usa estas preguntas como guía cada vez que explores una oportunidad.',
+    bloques: [
+        { id: 'comprende', color: 1, titulo: 'Comprende a la organización',
+            partes: [
+                { tipo: 'preguntas', titulo: 'Primero, ¿quién es?', items: [
+                    '¿Con qué nombre o marca la conocen sus clientes?',
+                    '¿Esa marca pertenece a una empresa o a un grupo que reúne varias marcas?',
+                    '¿Qué entidad aparece como responsable de la convocatoria o de la contratación?',
+                ] },
+                { tipo: 'nombres', titulo: 'Tres nombres que conviene distinguir', items: [
+                    { nombre: 'Marca comercial', texto: 'el nombre que reconoce el público.' },
+                    { nombre: 'Organización o grupo', texto: 'la empresa o el conjunto empresarial al que pertenece la marca.' },
+                    { nombre: 'Quien contrata', texto: 'la entidad responsable de la convocatoria o de la contratación, que puede tener otro nombre.' },
+                ] },
+                { tipo: 'ejemplo', texto: 'Ejemplo ficticio: «Aurora» es la marca que conoce el público. Pertenece al «Grupo Horizonte», y la oferta la publica «Horizonte Servicios S.A.C.». Si solo investigas Aurora, no conoces toda la organización.' },
+                { tipo: 'preguntas', titulo: 'Después, ¿qué hace?', items: [
+                    '¿A qué se dedica realmente?',
+                    '¿Qué productos o servicios ofrece?',
+                    '¿A quiénes atiende y qué necesidades busca resolver?',
+                ] },
+            ],
+            donde: 'Su página oficial, la sección «Nosotros», su presentación institucional, sus publicaciones y el propio aviso de empleo. Si encuentras una marca conocida, averigua qué organización está detrás y no des por hecho que ambas se llaman igual.',
+            nota: 'Para consultar los datos de la entidad que aparece en la convocatoria, puedes utilizar la consulta de RUC de SUNAT. Encontrarás esta herramienta en la sección «Cuando te ofrezcan la oportunidad».',
+            irA: { id: 'eeVerificar', texto: 'Ir a «¿Cómo verificar una empresa?»' },
+            sirve: '¿Qué sabes de nuestra organización?', enlace: { href: 'entrevista-aprende.html#conocimiento-organizacion', texto: 'Practicar esta pregunta' } },
+        { id: 'interes', color: 2, titulo: 'Descubre qué te interesa',
+            partes: [{ tipo: 'preguntas', items: [
+                '¿Qué aspecto de su actividad te llama la atención?',
+                '¿Hay algún proyecto, iniciativa o área que te gustaría conocer?',
+                '¿Qué relación encuentras entre sus actividades y tus intereses o conocimientos?',
+            ] }],
+            nota: 'No tienes que encontrar una conexión perfecta: se trata de descubrir qué despierta tu curiosidad.',
+            sirve: '¿Por qué te interesa esta oportunidad?', enlace: { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practicar esta pregunta' } },
+        { id: 'presenta', color: 3, titulo: 'Conoce cómo se presenta',
+            partes: [{ tipo: 'preguntas', items: [
+                '¿Qué valores, propósito o cultura comunica?',
+                '¿Qué aspectos de su forma de trabajar destaca?',
+                '¿Hay algo que te gustaría comprender mejor?',
+            ] }],
+            donde: 'Su sección institucional, sus publicaciones y sus comunicaciones profesionales.',
+            nota: 'Recuerda que lo que una organización comunica no necesariamente refleja toda la experiencia interna.' },
+        { id: 'conversar', color: 4, titulo: 'Prepárate para conversar',
+            partes: [{ tipo: 'preguntas', items: [
+                '¿Qué te gustaría saber sobre el puesto o el equipo?',
+                '¿Qué te gustaría conocer sobre las actividades del día a día?',
+                '¿Qué preguntas podrías hacer durante la entrevista?',
+            ] }],
+            nota: 'No tienes que conocer todas las respuestas: algunas puedes preguntarlas durante la entrevista.',
+            sirve: '¿Tienes preguntas para nosotros?', enlace: { href: 'entrevista-aprende.html#preguntas-para-nosotros', texto: 'Practicar esta pregunta' } },
+    ],
+    recuerda: 'No necesitas conocerlo todo para presentarte a una entrevista. Una comprensión básica, interés genuino y algunas preguntas propias son un buen punto de partida.',
 };
 
 // «Qué preparar»: tres momentos con casillas temporales (no se guardan). enlace = ficha de otra parte de la sección.
@@ -32,6 +83,7 @@ export const PREPARAR = {
     intro: 'Una lista para no olvidar lo importante. Las casillas son temporales: sirven para esta visita y no se guardan como avance ni como historial.',
     momentos: [
         { id: 'dias', color: 2, titulo: 'Unos días antes', items: [
+            { texto: 'Lo que investigaste de la organización', enlace: { href: '#investiga', texto: 'Ir a «Investiga antes de postular»' } },
             { texto: 'Tu presentación breve', enlace: { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Ir a «Cuéntame sobre ti»' } },
             { texto: 'Dos o tres historias tuyas para dar ejemplos', enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' } },
             { texto: 'Tu CV a mano y revisado', enlace: { href: 'cv-profesional.html', texto: 'Ir a CV Profesional' } },
@@ -45,7 +97,7 @@ export const PREPARAR = {
         ] },
         { id: 'dia', color: 4, titulo: 'El día de la entrevista', items: [
             { texto: 'Llega o conéctate unos minutos antes' },
-            { texto: 'Ten a mano tu CV, tu ficha de la organización y algo para anotar' },
+            { texto: 'Ten a mano tu CV, tus preguntas y algo para anotar' },
             { texto: 'Silencia las notificaciones' },
         ] },
     ],
@@ -68,6 +120,36 @@ export const DURANTE = [
         puntos: ['Pregunta cuáles son los siguientes pasos y cuándo podrías recibir noticias.', 'Agradece el tiempo y la conversación.'] },
 ];
 
+// Situaciones que pueden pasar en una entrevista. Son ejemplos de situaciones COMUNES, no una predicción: cada entrevista es distinta.
+// Se redactan con «es común que…», nunca con «vas a sentir…». Mismo molde que DURANTE.
+export const SITUACIONES = {
+    titulo: 'Situaciones que pueden pasar',
+    intro: 'Estas son situaciones comunes, sobre todo en una primera entrevista. No es lo que ocurrirá necesariamente: sirven para que, si te pasa algo parecido, ya sepas que es normal y qué puedes hacer.',
+    tarjetas: [
+        { id: 'sit-nervios', color: 1, titulo: 'Si estás nervioso',
+            texto: 'Es común sentir tensión, hablar más rápido de lo normal o querer terminar pronto la respuesta. No significa que lo estés haciendo mal.',
+            puntos: ['Respira y haz una pausa breve antes de responder.', 'Habla un poco más despacio de lo que te saldría de forma natural.', 'Si necesitas pensar, puedes decirlo con tranquilidad.'],
+            frase: 'Permítame pensarlo un momento para responder con claridad.' },
+        { id: 'sit-pregunta', color: 2, titulo: 'Si no entiendes una pregunta',
+            texto: 'Es común que una pregunta sea muy amplia o que no se escuche bien. No tienes que adivinar lo que quisieron decir.',
+            frase: '¿Podría repetirme la pregunta o explicármela de otra manera, por favor?' },
+        { id: 'sit-respuesta', color: 3, titulo: 'Si no sabes una respuesta',
+            texto: 'No necesitas fingir que conoces algo. Puedes explicar lo que sí sabes y cómo intentarías aprender el resto.',
+            frase: 'Eso todavía no lo he trabajado a fondo. Lo que sí conozco es [algo real que sepas], y para aprender el resto empezaría por [cómo lo harías].',
+            nota: 'Completa lo que está entre corchetes con algo real tuyo.' },
+        { id: 'sit-experiencia', color: 4, titulo: 'Si todavía no has trabajado',
+            texto: 'Es común que, en una primera práctica, pregunten por tu experiencia. Una entrevista no exige una trayectoria laboral previa: puedes hablar de lo que sí has hecho.',
+            puntos: ['Proyectos y trabajos de la universidad.', 'Trabajos en equipo.', 'Actividades personales o algo que organizaste.', 'Algo que aprendiste por tu cuenta.'],
+            nota: 'Cuenta solo lo que sea real.',
+            enlaces: [{ href: 'entrevista-historias.html', texto: 'Descubrir qué contar en Mis historias' }] },
+        { id: 'sit-blanco', color: 5, titulo: 'Si te quedas en blanco',
+            texto: 'Le puede pasar a cualquiera. Unos segundos de silencio pueden sentirse más largos para ti que para quien escucha.',
+            puntos: ['Respira y ordena tus ideas.', 'Retoma desde lo primero que recuerdes, aunque no sea lo perfecto.'],
+            frase: 'Permítame un momento para ordenar mis ideas.' },
+    ],
+};
+
+
 export const CHECKLIST_VIRTUAL = {
     titulo: 'Lista para una entrevista virtual',
     items: ['Cámara a la altura de los ojos', 'Luz de frente, no a tus espaldas', 'Conexión probada y un plan B por si falla', 'Audífonos y micrófono probados', 'Fondo ordenado y sin distracciones', 'Notificaciones silenciadas y pestañas innecesarias cerradas', 'Enlace de la reunión, CV y notas a mano', 'Entrar unos minutos antes'],
@@ -75,28 +157,70 @@ export const CHECKLIST_VIRTUAL = {
 };
 
 // ───────── Después ─────────
-export const DESPUES = [
-    { id: 'anotar', color: 1, titulo: 'El mismo día: anota lo vivido',
-        texto: 'Mientras lo recuerdas, escribe tres notas: qué te preguntaron, qué respondiste bien y qué te costó. Se guardan en la ficha de la organización, como un registro de esa entrevista (abajo, en «Mis organizaciones»).' },
-    { id: 'agradecer', color: 2, titulo: 'Mensaje de agradecimiento (opcional)',
+// «¿Qué me llevo de esta experiencia?»: NO guarda nada. Preguntas para pensar, dificultades que el alumno reconoce (se tocan, no se escriben)
+// y, al tocar una, una acción relacionada. Las opciones representan dificultades que el alumno puede reconocer, no resultados que SIGA le atribuye.
+export const REFLEXION = {
+    titulo: '¿Qué me llevo de esta experiencia?',
+    intro: 'Puedes usar este espacio después de una entrevista real o de una práctica. No necesitas recordar toda la conversación, y nada de lo que marques o escribas aquí se guarda.',
+    con: {
+        titulo: 'Si ya tuviste una entrevista',
+        pensar: 'Piensa, sin necesidad de escribir:',
+        preguntas: ['¿En qué momento te sentiste más seguro?', '¿Qué pregunta te tomó por sorpresa?', '¿Hubo algo que no supiste explicar?', '¿Qué te gustaría hacer mejor la próxima vez?'],
+        reconoce: '¿Qué reconoces de tu experiencia? Toca lo que te pasó y verás una acción para seguir practicando.',
+        sinSeleccion: 'No es un diagnóstico: son dificultades comunes que puedes reconocer o no.',
+        notaLibre: '¿Quieres anotar algo más?',
+        notaPista: 'Opcional. Esta nota no se guarda: si sales de la pantalla, desaparece.',
+    },
+    sin: {
+        titulo: 'Si todavía no has tenido una entrevista',
+        intro: 'No tienes que inventar una experiencia. Puedes empezar imaginando cómo te gustaría desenvolverte.',
+        situacion: 'Imagina esta situación:',
+        pregunta: 'Cuéntame sobre un proyecto o actividad en el que hayas participado.',
+        reflexiona: '¿Qué contarías? ¿Qué parte te resultaría más difícil explicar?',
+        apoyo: 'No necesitas experiencia laboral. Puedes hablar de un trabajo académico, una actividad personal, algo que organizaste o algo que aprendiste por tu cuenta.',
+        primera: 'Piensa en tu primera entrevista: ¿qué te genera más dudas? Hablar de ti, explicar tus conocimientos, contar tus experiencias o responder preguntas inesperadas.',
+        duda: '¿No sabes qué experiencia contar? Explora tus experiencias y descubre cuáles podrías utilizar en una entrevista.',
+        enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' },
+    },
+};
+
+// Cada dificultad lleva acciones (enlaces dentro de SIGA). Los enlaces con # llevan a una tarjeta de la misma página.
+export const DIFICULTADES = [
+    { id: 'presentarme', texto: 'Me costó presentarme', acciones: [
+        { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Practica «Cuéntame sobre ti» en Aprende' },
+        { href: 'entrevista-simula.html', texto: 'Simula una entrevista' } ] },
+    { id: 'conocimientos', texto: 'Me costó explicar mis conocimientos', acciones: [
+        { href: 'entrevista-aprende.html#proyecto-orgulloso', texto: 'Practica cómo explicar un proyecto en Aprende' },
+        { href: 'entrevista-simula.html', texto: 'Simula una entrevista' } ] },
+    { id: 'experiencias', texto: 'No supe cómo contar mis experiencias', acciones: [
+        { href: 'entrevista-historias.html', texto: 'Descubre qué contar en Mis historias' } ] },
+    { id: 'bloqueo', texto: 'Una pregunta me bloqueó', acciones: [
+        { href: '#e-sit-blanco', texto: 'Lee «Si te quedas en blanco» en Durante' },
+        { href: 'entrevista-aprende.html#tarea-que-no-sabes', texto: 'Practica una pregunta difícil en Aprende' } ] },
+    { id: 'nervios', texto: 'Me puse nervioso', acciones: [
+        { href: '#e-sit-nervios', texto: 'Lee «Si estás nervioso» en Durante' },
+        { href: 'entrevista-simula.html', texto: 'Simula una entrevista' } ] },
+    { id: 'interes', texto: 'Me costó explicar por qué me interesa el puesto', acciones: [
+        { href: '#investiga', texto: 'Repasa la guía «Investiga antes de postular»' },
+        { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practica «¿Por qué te interesa?» en Aprende' } ] },
+];
+
+// Pasos prácticos de una entrevista real (se muestran debajo de la reflexión).
+export const DESPUES_PASOS = [
+    { id: 'agradecer', color: 1, titulo: 'Mensaje de agradecimiento (opcional)',
         texto: 'No en todos los procesos hace falta, pero un mensaje breve puede ser una buena forma de cerrar la conversación.',
         frase: 'Buenas tardes, [nombre]: gracias por la entrevista de hoy para [puesto o proceso]. Me interesó conocer más sobre [algo concreto de la conversación]. Quedo atento(a) a los siguientes pasos. Saludos, [tu nombre].',
         nota: 'Completa lo que está entre corchetes y ajústalo a cómo te comunicaste con la organización.' },
-    { id: 'seguimiento', color: 3, titulo: 'Seguimiento',
+    { id: 'seguimiento', color: 2, titulo: 'Seguimiento',
         texto: 'Respeta primero el plazo que te comunicó la organización. Si ya pasó y no tuviste noticias, puedes consultar con cortesía.',
         frase: 'Buenas tardes, [nombre]: le escribo para saludarle y consultar cómo va el proceso para [puesto o proceso]. Quedo atento(a) a cualquier información. Gracias.',
         nota: 'SIGA no fija plazos: cada organización tiene su proceso. Si no te dieron uno, puedes preguntarlo al cerrar la entrevista.' },
-    { id: 'reflexion', color: 4, titulo: 'Reflexiona, también si salió bien',
-        texto: 'De cada entrevista hay algo que aprender. Piensa:',
-        puntos: ['¿Qué haría igual?', '¿Qué haría distinto?', '¿Qué voy a practicar?'],
-        nota: 'No hace falta registrarlo otra vez: tus notas de arriba ya guardan lo esencial. Usa esto para decidir qué practicar.',
-        enlaces: [{ href: 'entrevista-simula.html', texto: 'Simula una entrevista' }, { href: 'entrevista-aprende.html', texto: 'Aprende a responder' }] },
-    { id: 'resultado', color: 5, titulo: 'Según el resultado',
+    { id: 'resultado', color: 3, titulo: 'Según el resultado',
         texto: 'Si te ofrecen la oportunidad, antes de aceptar conviene conocer sus condiciones.',
         enlaces: [{ href: 'entrevista-antes.html#antes', texto: 'Antes de aceptar una oportunidad: qué preguntar', etapa: 'antes' }],
         texto2: 'Si no te seleccionan, puedes pedir retroalimentación con cortesía.',
         frase: 'Gracias por la oportunidad y por su tiempo. Si es posible, ¿podría compartirme alguna retroalimentación sobre mi entrevista? Me ayudaría a mejorar.',
-        nota: 'La organización puede no dar retroalimentación. Si no responde, tus notas y tu reflexión siguen siendo útiles para la próxima.' },
+        nota: 'La organización puede no dar retroalimentación. Si no responde, lo que aprendiste de esta experiencia sigue siendo útil para la próxima.' },
 ];
 
 export const GUIA_MTPE = {
@@ -210,4 +334,42 @@ export function esEnlaceGobPe(url) {
 export function textoTodasLasPreguntas() {
     return 'Preguntas para hacer antes de aceptar una oportunidad\n\n'
         + PREGUNTAS.map((p, i) => (i + 1) + '. ' + p.titulo + '\n' + p.como).join('\n\n');
+}
+
+// A qué etapa pertenece un ancla (#...) de esta página. Devuelve null si no es de ninguna (así un ancla desconocida no cambia nada).
+export function etapaDeAncla(h) {
+    if (!h) return null;
+    if (ETAPAS.some((e) => e.id === h)) return h;
+    if (h === GUIA_INVESTIGA.id || h === 'eeVerificar' || h.startsWith('g-') || h.startsWith('q-')) return 'antes';
+    if (h.startsWith('e-')) {
+        const id = h.slice(2);
+        if (DURANTE.some((c) => c.id === id) || SITUACIONES.tarjetas.some((c) => c.id === id)) return 'durante';
+        if (DESPUES_PASOS.some((c) => c.id === id)) return 'despues';
+    }
+    return null;
+}
+
+// Texto para copiar la guía «Investiga antes de postular»: preguntas, dónde mirar, advertencias y el ejemplo ficticio.
+export function textoGuiaInvestiga() {
+    const g = GUIA_INVESTIGA;
+    const out = [g.titulo, '', g.intro];
+    g.bloques.forEach((b, i) => {
+        out.push('', (i + 1) + '. ' + b.titulo);
+        b.partes.forEach((p) => {
+            if (p.tipo === 'preguntas') {
+                if (p.titulo) out.push('', p.titulo);
+                p.items.forEach((t) => out.push('- ' + t));
+            } else if (p.tipo === 'nombres') {
+                out.push('', p.titulo + ':');
+                p.items.forEach((n) => out.push('- ' + n.nombre + ': ' + n.texto));
+            } else if (p.texto) {
+                out.push('', p.texto);
+            }
+        });
+        if (b.donde) out.push('', 'Dónde mirar: ' + b.donde);
+        if (b.nota) out.push('', b.nota);
+        if (b.sirve) out.push('', 'Te sirve para responder: «' + b.sirve + '»');
+    });
+    out.push('', 'Recuerda: ' + g.recuerda);
+    return out.join('\n');
 }
