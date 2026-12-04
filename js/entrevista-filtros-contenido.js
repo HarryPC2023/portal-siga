@@ -107,7 +107,7 @@ export const APRENDIZAJES = [
               despues: { titulo: 'Después: con respaldo', enc: 'Proyecto académico · Investigación de Mercados', lineas: ['• Realicé el análisis de datos de una encuesta a clientes mediante tablas y gráficos en Excel.', '• Coordiné las tareas y fechas de entrega de un trabajo grupal de cuatro integrantes.'] } },
             { t: 'err', etiqueta: 'Lo que no se hace:', texto: 'copiar la oferta completa, escribir términos que no podrías explicar en una entrevista y poner palabras invisibles o escondidas, que es engañoso y puede hacer que descarten tu postulación.' },
             { t: 'cierre', texto: 'usa las palabras de la oferta solo para contar lo que de verdad hiciste.' },
-            { t: 'pronto', texto: 'Probar con mi propia oferta →', nota: 'Se activa cuando esté lista «Compara tu CV con una oferta».' },
+            { t: 'adapta', texto: 'Probar con mi propia oferta →', nota: 'Un ejercicio para cuando ya tengas una oferta: no se guarda nada.' },
         ],
     },
     {

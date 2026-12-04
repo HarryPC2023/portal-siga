@@ -3,6 +3,7 @@
 // Todo el texto sale de entrevista-filtros-contenido.js; aquí solo se dibuja. Se ve UN aprendizaje a la vez, con índice, «Anterior / Siguiente»
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
+import { crearEjercicio } from './entrevista-filtros-oferta.js?v=1';
 import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './entrevista-filtros-contenido.js?v=1';
 
 const $ = (s) => document.querySelector(s);
@@ -85,6 +86,17 @@ function pintarBloque(b, a) {
         case 'oferta': return pintarOferta();
         case 'err': return el('div', { class: 'ef-err' }, el('b', { text: b.etiqueta + ' ' }), b.texto);
         case 'cierre': return el('div', { class: 'ef-cierre' }, el('b', { text: 'Si solo recuerdas una cosa… ' }), b.texto);
+        case 'adapta': {
+            // Botón que abre el ejercicio «Adapta tu CV a una oferta» justo debajo; se cierra con el mismo botón. Nada se guarda.
+            const zona = el('div', { class: 'ef-adapta-zona' });
+            const btn = el('button', { type: 'button', class: 'ef-btn', style: '--c:#7C3AED', 'aria-expanded': 'false', text: b.texto });
+            btn.addEventListener('click', () => {
+                const abierto = btn.getAttribute('aria-expanded') === 'true';
+                if (abierto) { zona.replaceChildren(); btn.setAttribute('aria-expanded', 'false'); btn.textContent = b.texto; return; }
+                zona.replaceChildren(crearEjercicio()); btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Cerrar el ejercicio ✕';
+            });
+            return el('div', { class: 'ef-adapta' }, el('p', { class: 'ef-pronto' }, btn, ' ', el('span', { class: 'ef-nota', text: b.nota })), zona);
+        }
         case 'pronto': return el('p', { class: 'ef-pronto' }, el('span', { class: 'ef-btn ef-inactivo', 'aria-disabled': 'true', text: b.texto }), ' ', el('span', { class: 'ef-nota', text: b.nota }));
         default: return null;
     }
