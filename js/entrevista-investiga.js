@@ -1,8 +1,8 @@
-// js/entrevista-investiga.js — «Investiga la oferta»: la guía «Investiga antes de postular» como carrusel (una tarjeta grande a la vez).
+// js/entrevista-investiga.js — «Investiga la oferta»: la guía «Investiga antes de postular» con menú lateral y un solo panel a la vez.
 // Todo el texto sale de entrevista-antes-contenido.js (GUIA_INVESTIGA). Esta pantalla no guarda nada del alumno. El texto se pone siempre como texto.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { GUIA_INVESTIGA, textoGuiaInvestiga } from './entrevista-antes-contenido.js?v=2';
-import { $, el, botonCopiar, carrusel } from './entrevista-formatos.js?v=1';
+import { $, el, botonCopiar } from './entrevista-formatos.js?v=1';
 
 // Una parte de un bloque de la guía, en el orden que trae el contenido.
 function parte(p) {
@@ -23,7 +23,7 @@ function parte(p) {
 }
 
 function tarjeta(b, i) {
-    return el('article', { class: 'ev-card ev-c' + b.color, id: 'g-' + b.id },
+    return el('article', { class: 'ev-card ev-panel ev-c' + b.color, id: 'g-' + b.id },
         el('div', { class: 'ev-cab' }, el('span', { class: 'ev-num', text: String(i + 1) }), el('h2', { text: b.titulo })),
         b.partes.map(parte),
         b.donde ? el('p', { class: 'ee-texto' }, el('b', { text: 'Dónde mirar: ' }), b.donde) : null,
@@ -33,12 +33,38 @@ function tarjeta(b, i) {
         b.enlace ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.enlace.href, text: b.enlace.texto })) : null);
 }
 
+function menuLateral() {
+    const bloques = GUIA_INVESTIGA.bloques;
+    let actual = 0;
+    const panel = el('div', { class: 'ev-panelcont', 'aria-live': 'polite' });
+    const botones = bloques.map((b, i) => {
+        const x = el('button', { type: 'button', class: 'ev-item ev-c' + b.color, 'aria-pressed': 'false' }, el('span', { class: 'ev-num', text: String(i + 1) }), el('span', { text: b.titulo }));
+        x.addEventListener('click', () => { elegir(i); });
+        return x;
+    });
+    const ant = el('button', { type: 'button', class: 'ee-btn', text: '← Anterior' });
+    const sig = el('button', { type: 'button', class: 'ee-btn', text: 'Siguiente →' });
+    ant.addEventListener('click', () => elegir(actual - 1));
+    sig.addEventListener('click', () => elegir(actual + 1));
+    function elegir(i, escribirHash = true) {
+        actual = Math.max(0, Math.min(bloques.length - 1, i));
+        botones.forEach((x, n) => { x.classList.toggle('ev-on', n === actual); x.setAttribute('aria-pressed', String(n === actual)); });
+        panel.replaceChildren(tarjeta(bloques[actual], actual), el('div', { class: 'ev-pie' }, ant, sig));
+        ant.disabled = actual === 0; sig.disabled = actual === bloques.length - 1;
+        if (escribirHash) { try { history.replaceState(null, '', '#g-' + bloques[actual].id); } catch { /* sin historial: no pasa nada */ } }
+    }
+    const h = location.hash.slice(1);
+    const ini = bloques.findIndex((b) => 'g-' + b.id === h);
+    elegir(ini >= 0 ? ini : 0, false);
+    return el('div', { class: 'ev-lateral' }, el('nav', { class: 'ev-menu', 'aria-label': 'Pasos de la guía' }, botones), panel);
+}
+
 async function iniciar() {
     if (!(await accesoPermitido())) return;
     $('#evTitulo').textContent = GUIA_INVESTIGA.titulo;
     $('#evIntro').textContent = GUIA_INVESTIGA.intro;
     $('#evAcciones').replaceChildren(botonCopiar(textoGuiaInvestiga(), 'Copiar la guía', 'ee-btn ee-btn-lleno'));
-    $('#evCarrusel').replaceChildren(carrusel(GUIA_INVESTIGA.bloques.map(tarjeta), 'Pasos de la guía'));
+    $('#evCarrusel').replaceChildren(menuLateral());
     $('#evRecuerda').replaceChildren(el('b', { text: 'Recuerda: ' }), GUIA_INVESTIGA.recuerda);
 }
 
