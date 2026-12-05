@@ -55,7 +55,7 @@ function pintarMenu() {
     selFam.value = ui.area.familia;
     const carreras = ui.area.familia ? carrerasDeFamilia(cat, ui.area.familia) : [];
     const selCar = el('select', { id: 'siCarrera', class: 'ea-select', disabled: !ui.area.familia || !carreras.length },
-        el('option', { value: '', text: carreras.length || !ui.area.familia ? 'Sin elegir una carrera' : 'Esta familia aún no tiene carreras' }),
+        el('option', { value: '', text: carreras.length || !ui.area.familia ? 'Sin elegir una carrera' : 'Aún no hay carreras en este campo' }),
         carreras.map((c) => el('option', { value: c.id, text: c.nombre })));
     selCar.value = ui.area.carrera;
 
@@ -74,8 +74,8 @@ function pintarMenu() {
     if (!ui.grupo) ui.grupo = armarGrupo(d, (id) => ui.datos.leerPractica(id), { vistas: ui.vistas });
     $('#siApp').replaceChildren(
         caja('Tu área',
-            el('p', { text: 'Elige tu familia profesional y, si quieres, tu carrera. Puedes cambiarla cuando quieras: solo decide qué preguntas técnicas te pueden salir.' }),
-            el('div', { class: 'ea-idea' }, el('label', { for: 'siFamilia', text: 'Familia profesional' }), selFam),
+            el('p', { text: 'Elige tu campo profesional y, si quieres, tu carrera. Puedes cambiarla cuando quieras: solo decide qué preguntas técnicas te pueden salir.' }),
+            el('div', { class: 'ea-idea' }, el('label', { for: 'siFamilia', text: 'Campo profesional' }), selFam),
             el('div', { class: 'ea-idea' }, el('label', { for: 'siCarrera', text: 'Carrera (opcional)' }), selCar),
             msg),
         cajaPreguntas(d),
