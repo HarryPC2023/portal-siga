@@ -1,8 +1,8 @@
-// js/entrevista-investiga.js — La guía «Investiga antes de postular» con menú lateral y un solo panel a la vez.
+// js/entrevista-investiga.js — La guía «Investiga antes de postular» como tablero: los 4 pasos a la vista, sin menú ni clics.
 // Todo el texto sale de entrevista-antes-contenido.js (GUIA_INVESTIGA). Esta pantalla no guarda nada del alumno. El texto se pone siempre como texto.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { GUIA_INVESTIGA, textoGuiaInvestiga } from './entrevista-antes-contenido.js?v=2';
-import { $, el, botonCopiar } from './entrevista-formatos.js?v=1';
+import { GUIA_INVESTIGA } from './entrevista-antes-contenido.js?v=2';
+import { $, el } from './entrevista-formatos.js?v=1';
 
 // Una parte de un bloque de la guía, en el orden que trae el contenido.
 function parte(p) {
@@ -22,10 +22,16 @@ function parte(p) {
     return el('p', { class: 'ee-texto', text: p.texto });
 }
 
-function tarjeta(b, i) {
-    return el('article', { class: 'ev-card ev-panel ev-c' + b.color, id: 'g-' + b.id },
+// Una tarjeta del tablero. La primera es ancha: las preguntas a la izquierda y lo que ayuda a distinguir (nombres y ejemplo) a la derecha.
+function tarjeta(b, i, ancha) {
+    const cuerpo = ancha
+        ? el('div', { class: 'ev-tdos' },
+            el('div', {}, b.partes.filter((p) => p.tipo === 'preguntas').map(parte)),
+            el('div', {}, b.partes.filter((p) => p.tipo !== 'preguntas').map(parte)))
+        : b.partes.map(parte);
+    return el('article', { class: 'ev-tcard ev-c' + b.color + (ancha ? ' ev-tancha' : ''), id: 'g-' + b.id },
         el('div', { class: 'ev-cab' }, el('span', { class: 'ev-num', text: String(i + 1) }), el('h2', { text: b.titulo })),
-        b.partes.map(parte),
+        cuerpo,
         b.donde ? el('p', { class: 'ee-texto' }, el('b', { text: 'Dónde mirar: ' }), b.donde) : null,
         b.nota ? el('p', { class: 'ee-nota', text: b.nota }) : null,
         b.irA ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.irA.href, text: b.irA.texto })) : null,
@@ -33,38 +39,19 @@ function tarjeta(b, i) {
         b.enlace ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.enlace.href, text: b.enlace.texto })) : null);
 }
 
-function menuLateral() {
+// Tablero: todo a la vista, sin menú ni clics. El paso 1 (el más largo) arriba, a todo el ancho; los otros tres lado a lado.
+function tablero() {
     const bloques = GUIA_INVESTIGA.bloques;
-    let actual = 0;
-    const panel = el('div', { class: 'ev-panelcont', 'aria-live': 'polite' });
-    const botones = bloques.map((b, i) => {
-        const x = el('button', { type: 'button', class: 'ev-item ev-c' + b.color, 'aria-pressed': 'false' }, el('span', { class: 'ev-num', text: String(i + 1) }), el('span', { text: b.titulo }));
-        x.addEventListener('click', () => { elegir(i); });
-        return x;
-    });
-    const ant = el('button', { type: 'button', class: 'ee-btn', text: '← Anterior' });
-    const sig = el('button', { type: 'button', class: 'ee-btn', text: 'Siguiente →' });
-    ant.addEventListener('click', () => elegir(actual - 1));
-    sig.addEventListener('click', () => elegir(actual + 1));
-    function elegir(i, escribirHash = true) {
-        actual = Math.max(0, Math.min(bloques.length - 1, i));
-        botones.forEach((x, n) => { x.classList.toggle('ev-on', n === actual); x.setAttribute('aria-pressed', String(n === actual)); });
-        panel.replaceChildren(tarjeta(bloques[actual], actual), el('div', { class: 'ev-pie' }, ant, sig));
-        ant.disabled = actual === 0; sig.disabled = actual === bloques.length - 1;
-        if (escribirHash) { try { history.replaceState(null, '', '#g-' + bloques[actual].id); } catch { /* sin historial: no pasa nada */ } }
-    }
-    const h = location.hash.slice(1);
-    const ini = bloques.findIndex((b) => 'g-' + b.id === h);
-    elegir(ini >= 0 ? ini : 0, false);
-    return el('div', { class: 'ev-lateral' }, el('nav', { class: 'ev-menu', 'aria-label': 'Pasos de la guía' }, botones), panel);
+    return el('div', { class: 'ev-tablero' },
+        tarjeta(bloques[0], 0, true),
+        el('div', { class: 'ev-ttres' }, bloques.slice(1).map((b, i) => tarjeta(b, i + 1, false))));
 }
 
 async function iniciar() {
     if (!(await accesoPermitido())) return;
     $('#evTitulo').textContent = GUIA_INVESTIGA.titulo;
     $('#evIntro').textContent = GUIA_INVESTIGA.intro;
-    $('#evAcciones').replaceChildren(botonCopiar(textoGuiaInvestiga(), 'Copiar la guía', 'ee-btn ee-btn-lleno'));
-    $('#evCarrusel').replaceChildren(menuLateral());
+    $('#evCarrusel').replaceChildren(tablero());
     $('#evRecuerda').replaceChildren(el('b', { text: 'Recuerda: ' }), GUIA_INVESTIGA.recuerda);
 }
 
