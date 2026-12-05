@@ -239,12 +239,13 @@ test('ida y vuelta coinciden: la historia sugiere la pregunta si y solo si la pr
 });
 
 test('cada situación tiene nombre corto y un ícono dibujado', async () => {
-    const { ICONOS } = await import('../../js/entrevista-historias-iconos.js');
+    const { ICONOS, EMOJIS } = await import('../../js/entrevista-historias-iconos.js');
     for (const s of SITUACIONES) {
         assert.ok(s.corto && s.corto.length > 3 && s.corto.length <= 22, `${s.id}: falta el nombre corto`);
-        assert.ok(ICONOS[s.id] && ICONOS[s.id].includes('<'), `${s.id}: falta el ícono`);
+        assert.ok((ICONOS[s.id] && ICONOS[s.id].includes('<')) || EMOJIS[s.id], `${s.id}: falta el ícono`);
     }
-    assert.equal(Object.keys(ICONOS).length, SITUACIONES.length, 'hay íconos sin situación');
+    assert.equal(Object.keys(ICONOS).length + Object.keys(EMOJIS).length, SITUACIONES.length, 'hay íconos sin situación');
+    assert.deepEqual(Object.keys(ICONOS).sort(), ['ayudaste', 'grupo', 'liderar', 'logro']);
 });
 
 test('el editor tiene frases para empezar en cada campo y un consejo general', () => {
