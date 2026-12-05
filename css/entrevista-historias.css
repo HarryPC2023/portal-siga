@@ -24,19 +24,12 @@
 .eh-btn-rojo:hover { background: #9E1D23; }
 .eh button:focus-visible, .eh a:focus-visible, .eh input:focus-visible, .eh textarea:focus-visible { outline: 3px solid #FFB000; outline-offset: 2px; }
 
-/* situaciones */
-.eh-situaciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 860px) { .eh-situaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .eh-situaciones { grid-template-columns: minmax(0, 1fr); } }
-.eh-sit { text-align: left; font: 500 14.5px/1.4 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 2px solid var(--c, var(--tinta)); border-radius: 12px; padding: 12px 14px; cursor: pointer; box-shadow: none; }
-.eh-sit:hover { background: color-mix(in srgb, var(--c, var(--vio)) 7%, #fff); }
-
 /* tarjetas */
 .eh-lista { display: flex; flex-direction: column; gap: 12px; }
 .eh-vacio { margin: 0; padding: 14px 16px; border: 1.5px dashed var(--tinta); border-radius: 12px; background: #fff; font-size: 15px; }
 .eh-card { background: #fff; border: 1.5px solid var(--tinta); border-radius: 14px; overflow: hidden; }
 .eh-card-abierta { border-color: var(--vio); box-shadow: 0 0 0 3px rgba(122, 28, 255, .12), 0 0 16px rgba(122, 28, 255, .3); }
-.eh-card-cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: none; border: 0; padding: 14px 18px; cursor: pointer; }
+.eh-card-cab { flex: 1 1 220px; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: 700 16px 'Montserrat Alternates', sans-serif; color: var(--tinta); background: none; border: 0; padding: 14px 18px; cursor: pointer; }
 .eh-card-cab:hover { background: #FAF6EA; }
 .eh-card-meta { flex: none; font: 500 13px 'Poppins', sans-serif; color: var(--cuerpo); }
 .eh-flecha { display: inline-block; width: 18px; font-style: normal; }
@@ -98,7 +91,7 @@
 .eh-confirma .eh-fila { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ejemplo de referencia */
-.eh-ejemplo { align-self: start; position: sticky; top: 24px; margin-top: 14px; padding: 14px 16px; border: 1.5px dashed var(--nar); border-radius: 14px; background: #FFFAF0; font-size: 14px; line-height: 1.5; }
+.eh-ejemplo { align-self: start; margin-top: 14px; padding: 14px 16px; border: 1.5px dashed var(--nar); border-radius: 14px; background: #FFFAF0; font-size: 14px; line-height: 1.5; }
 .eh-ej-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .eh-ej-sello { font: 600 11px 'Orbitron', sans-serif; letter-spacing: .08em; color: var(--nar); border: 1.5px solid var(--nar); border-radius: 999px; padding: 3px 10px; background: #fff; }
 .eh-ej-perfil { margin: 0 0 6px; font-weight: 600; color: var(--tinta); }
@@ -126,3 +119,50 @@
 
 /* el botón «volver arriba» baja a la esquina para no tapar «Paso siguiente» (aquí no hay firma «by Harry») */
 .eh ~ .volver-arriba { bottom: 24px; }
+
+/* selector de situación (rodillo) */
+.eh-sel { display: grid; grid-template-columns: minmax(0, 529px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.eh-sel-izq { align-self: start; background: #F4F5F7; border: 1.5px solid var(--tinta); border-radius: 22px; padding: 14px; }
+.eh-rl { position: relative; height: 168px; overflow: hidden; border: 3px solid var(--tinta); border-radius: 16px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
+.eh-rl-agarra { cursor: grabbing; }
+.eh-rl-in { position: absolute; left: 0; right: 0; top: 0; }
+.eh-rl-it { height: 56px; display: flex; align-items: center; gap: 12px; padding-left: 22px; font: 700 16px 'Montserrat Alternates', 'Poppins', sans-serif; color: var(--tinta); }
+.eh-rl::before, .eh-rl::after { content: ''; position: absolute; left: 0; right: 0; height: 56px; z-index: 2; pointer-events: none; }
+.eh-rl::before { top: 0; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); }
+.eh-rl::after { bottom: 0; background: linear-gradient(rgba(255, 255, 255, 0), #fff); }
+.eh-rl-marca { position: absolute; left: 0; right: 0; top: 56px; height: 56px; border-top: 3px solid var(--rojo); border-bottom: 3px solid var(--rojo); z-index: 1; pointer-events: none; }
+.eh-ico { display: inline-flex; flex: none; line-height: 0; }
+.eh-sel-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1.5px solid #D5D9E2; margin-top: 12px; padding-top: 12px; }
+.eh-sel-tip { font-size: 13.5px; color: var(--cuerpo); }
+.eh-sel-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.eh-btn-mini { padding: 6px 12px; font-size: 13px; }
+.eh-btn-azul { background: var(--azul); border-color: var(--azul); color: #fff; }
+.eh-btn-azul:hover { background: #244FB0; }
+.eh-btn:disabled { opacity: .45; cursor: default; }
+.eh-sel-der { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.eh-elegida { width: 100%; max-width: 250px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 14px 16px; border: 2.5px solid var(--vio); border-radius: 18px; background: #fff; }
+.eh-el-k { font: 600 11px 'Orbitron', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--vio); }
+.eh-el-t { margin: 0 0 6px; font: 700 14.5px/1.3 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.eh-el-vacio { margin: 0; font-size: 14px; }
+@media (max-width: 760px) { .eh-sel { grid-template-columns: minmax(0, 1fr); } }
+
+/* tarjeta de la lista: título + eliminar en la misma fila */
+.eh-card-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-right: 14px; }
+.eh-card-fila .eh-confirma { flex-basis: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13.5px; }
+.eh-card-fila .eh-confirma span { flex: 1 1 auto; }
+
+/* editor: una pregunta a la vez */
+.eh-consejo { margin: 12px 0 0; padding: 9px 13px; border-left: 4px solid var(--nar); border-radius: 0 10px 10px 0; background: #FFFAF0; font-size: 14px; line-height: 1.5; color: var(--tinta); }
+.eh-pasos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.eh-paso { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--tinta); border-radius: 999px; padding: 4px 11px 4px 5px; cursor: pointer; }
+.eh-paso i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #E9ECF3; font-size: 11.5px; font-weight: 700; }
+.eh-paso-ok i { background: var(--ver); color: #fff; }
+.eh-paso-act { border-color: var(--vio); background: #F4EBFF; }
+.eh-paso-act i { background: var(--vio); color: #fff; }
+.eh-paso-n { display: block; margin-bottom: 4px; font: 600 11px 'Orbitron', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--vio); }
+.eh-paso-n + label { font: 700 17px 'Montserrat Alternates', sans-serif; }
+.eh-campo textarea { min-height: 112px; }
+.eh-inicios { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--tinta); }
+.eh-inicio { font: 500 13px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px dashed var(--vio); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.eh-inicio:hover { background: #F4EBFF; }
+.eh-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }

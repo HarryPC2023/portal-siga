@@ -49,11 +49,12 @@ export const GUIA_GENERAL = {
     aprendizaje: 'Di qué harías igual y qué cambiarías si volviera a pasar.',
 };
 
-// Las seis situaciones que ayudan a recordar una experiencia. Cada una trae su propia guía por campo y un ejemplo ficticio.
+// Las trece situaciones que ayudan a recordar una experiencia. Cada una trae su propia guía por campo y un ejemplo ficticio.
 // Los ejemplos son para orientarse, nunca para copiarse: son de carreras distintas y están marcados como ficticios.
 export const SITUACIONES = [
     {
         id: 'grupo',
+        corto: 'Trabajo en grupo',
         titulo: 'Trabajaste en un proyecto o curso en grupo',
         guia: {
             situacion: '¿Qué proyecto era, quiénes participaban y qué había que entregar?',
@@ -74,6 +75,7 @@ export const SITUACIONES = [
     },
     {
         id: 'fallo',
+        corto: 'Algo salió mal',
         titulo: 'Algo no salió como esperabas',
         guia: {
             situacion: '¿Qué esperabas que pasara y qué pasó en realidad?',
@@ -94,6 +96,7 @@ export const SITUACIONES = [
     },
     {
         id: 'aprender',
+        corto: 'Aprender rápido',
         titulo: 'Tuviste que aprender algo nuevo con poco tiempo',
         guia: {
             situacion: '¿Qué tenías que aprender, para qué y de cuánto tiempo disponías?',
@@ -114,6 +117,7 @@ export const SITUACIONES = [
     },
     {
         id: 'desacuerdo',
+        corto: 'Opiniones distintas',
         titulo: 'Tuviste que ponerte de acuerdo con alguien que tenía una opinión diferente',
         guia: {
             situacion: '¿Sobre qué no estaban de acuerdo y por qué importaba decidirlo?',
@@ -134,6 +138,7 @@ export const SITUACIONES = [
     },
     {
         id: 'organizar',
+        corto: 'Organizar algo',
         titulo: 'Organizaste una actividad, un evento o una tarea',
         guia: {
             situacion: '¿Qué había que organizar, para quién y para cuándo?',
@@ -154,6 +159,7 @@ export const SITUACIONES = [
     },
     {
         id: 'logro',
+        corto: 'Un logro',
         titulo: 'Lograste algo de lo que te sientes orgulloso',
         guia: {
             situacion: '¿Qué querías lograr y qué lo hacía difícil?',
@@ -174,6 +180,7 @@ export const SITUACIONES = [
     },
     {
         id: 'iniciativa',
+        corto: 'Iniciativa propia',
         titulo: 'Hiciste algo sin que nadie te lo pidiera',
         guia: {
             situacion: '¿Qué viste que faltaba o se podía mejorar, y por qué decidiste actuar?',
@@ -194,6 +201,7 @@ export const SITUACIONES = [
     },
     {
         id: 'entregas',
+        corto: 'Muchas entregas',
         titulo: 'Tuviste varias entregas a la vez con poco tiempo',
         guia: {
             situacion: '¿Qué entregas coincidieron, para cuándo y qué las hacía difíciles?',
@@ -214,6 +222,7 @@ export const SITUACIONES = [
     },
     {
         id: 'ayudaste',
+        corto: 'Ayudar a alguien',
         titulo: 'Ayudaste a alguien a entender un tema',
         guia: {
             situacion: '¿A quién ayudaste, con qué tema y por qué lo necesitaba?',
@@ -232,8 +241,117 @@ export const SITUACIONES = [
             porQue: ['Dice cómo lo explicó, no solo que «ayudó».', 'Muestra cómo comprobó que entendió.', 'Reconoce lo que seguía difícil.'],
         },
     },
+    {
+        id: 'problema',
+        corto: 'Problema difícil',
+        titulo: 'Resolviste un problema difícil',
+        guia: {
+            situacion: '¿Cuál era el problema, por qué era difícil y qué estaba en juego?',
+            participacion: '¿Qué probaste y cómo decidiste por dónde empezar? Cuenta tus pasos.',
+            resultado: '¿Lo resolviste del todo, en parte o con ayuda? Cuéntalo tal como fue.',
+            aprendizaje: '¿Qué harías primero la próxima vez que algo así se complique?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Ingeniería Civil',
+            titulo: 'El cálculo que no cuadraba',
+            situacion: 'En un trabajo de estructuras, mi resultado no coincidía con el del solucionario y faltaban dos días para entregar.',
+            participacion: 'Revisé el cálculo paso a paso, comparé cada dato con el enunciado y encontré que había usado una unidad distinta en una carga. Se lo mostré a un compañero para confirmarlo.',
+            resultado: 'Corregí el cálculo y entregué a tiempo con el resultado correcto. No alcancé a revisar con calma el último anexo.',
+            aprendizaje: 'Cuando algo no cuadra, reviso primero las unidades y los datos de entrada antes de rehacer todo.',
+            competencias: ['responsabilidad', 'iniciativa', 'aprendizaje'],
+            porQue: ['Explica cómo buscó el error, no solo que lo resolvió.', 'Reconoce lo que quedó sin revisar.', 'Deja un criterio que sigue usando.'],
+        },
+    },
+    {
+        id: 'liderar',
+        corto: 'Liderar a otros',
+        titulo: 'Lideraste o coordinaste a otras personas',
+        guia: {
+            situacion: '¿Qué había que lograr, cuántas personas eran y por qué te tocó coordinar?',
+            participacion: '¿Cómo organizaste al grupo? Cuenta reuniones, reparto de tareas o seguimiento.',
+            resultado: '¿Cómo salió? Puedes contar qué no funcionó y cómo lo ajustaste.',
+            aprendizaje: '¿Qué harías distinto la próxima vez que coordines a otras personas?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Marketing',
+            titulo: 'Coordinar a seis personas para el stand de una feria',
+            situacion: 'En el curso teníamos que armar un stand en una feria universitaria con seis personas y solo dos semanas.',
+            participacion: 'Me ofrecí a coordinar: hice una reunión corta cada dos días, repartí tareas según lo que cada uno prefería y anoté los acuerdos en un chat común.',
+            resultado: 'El stand se montó a tiempo y fue de los más visitados. Un compañero terminó con demasiada carga y tuvimos que redistribuir tareas.',
+            aprendizaje: 'Preguntar la carga de cada uno desde el inicio evita sobrecargas. Ahora lo pregunto en la primera reunión.',
+            competencias: ['colaboracion', 'organizacion', 'comunicacion'],
+            porQue: ['Dice qué hizo como coordinador, no solo que lideró.', 'Reconoce un problema real y cómo lo ajustó.', 'Cierra con un cambio concreto.'],
+        },
+    },
+    {
+        id: 'cambio',
+        corto: 'Cambio inesperado',
+        titulo: 'Te adaptaste a un cambio inesperado',
+        guia: {
+            situacion: '¿Qué cambió, cuándo y qué tenías planeado antes?',
+            participacion: '¿Qué hiciste tú al enterarte? ¿Qué decidiste, pediste o reorganizaste?',
+            resultado: '¿Cómo salió? No hace falta que haya salido perfecto.',
+            aprendizaje: '¿Qué haces ahora cuando algo cambia a último momento?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Ingeniería Industrial',
+            titulo: 'El cambio de tema a una semana de exponer',
+            situacion: 'Una semana antes de exponer, el profesor cambió el tema de nuestro proyecto porque otro grupo ya había elegido el original.',
+            participacion: 'Reuní al equipo ese mismo día, separamos lo que se podía reutilizar y repartimos la nueva investigación. Yo me encargué de rehacer el análisis de datos.',
+            resultado: 'Expusimos el nuevo tema a tiempo. Una parte quedó menos profunda de lo que queríamos, pero la nota fue buena.',
+            aprendizaje: 'Ante un cambio, primero identifico qué se puede aprovechar en lugar de empezar de cero.',
+            competencias: ['aprendizaje', 'responsabilidad', 'gestion-del-tiempo'],
+            porQue: ['Muestra cómo reaccionó desde el primer momento.', 'Admite lo que quedó menos profundo.', 'Deja un criterio claro para cambios futuros.'],
+        },
+    },
+    {
+        id: 'presentar',
+        corto: 'Presentar o exponer',
+        titulo: 'Presentaste o expusiste ante un grupo',
+        guia: {
+            situacion: '¿Ante quién y sobre qué presentaste? ¿Qué lo hacía difícil?',
+            participacion: '¿Cómo te preparaste y qué hiciste durante la presentación?',
+            resultado: '¿Cómo salió? Puedes contar qué no salió perfecto.',
+            aprendizaje: '¿Qué harías igual y qué cambiarías en tu siguiente exposición?',
+        },
+        ejemplo: {
+            perfil: 'Estudiante ficticio de Derecho',
+            titulo: 'Mi primera exposición ante todo el salón',
+            situacion: 'En un curso teníamos que sustentar un caso frente a toda la clase y yo nunca había hablado ante tanta gente.',
+            participacion: 'Preparé un esquema de tres ideas, ensayé en voz alta con un amigo dos veces y practiqué las preguntas que podían hacerme.',
+            resultado: 'Hablé con claridad la mayor parte. Me trabé en una pregunta, pedí un momento y respondí con calma.',
+            aprendizaje: 'Ensayar en voz alta y preparar preguntas me da seguridad. Ahora lo hago antes de cualquier exposición.',
+            competencias: ['comunicacion', 'responsabilidad', 'aprendizaje'],
+            porQue: ['Cuenta cómo se preparó, no solo que expuso.', 'Reconoce el momento en que se trabó.', 'Termina con un hábito.'],
+        },
+    },
 ];
 export const situacionPorId = (id) => SITUACIONES.find((s) => s.id === id) || null;
+
+// Frases para empezar a escribir cada campo (el alumno las toca y las completa con sus palabras).
+export const INICIOS = {
+    situacion: ['Fue en…', 'Todo empezó cuando…', 'Teníamos que…'],
+    participacion: ['Yo me encargué de…', 'Propuse…', 'Decidí…'],
+    resultado: ['Al final…', 'Logramos…', 'Quedó pendiente…'],
+    aprendizaje: ['Aprendí que…', 'La próxima vez…', 'Ahora hago…'],
+};
+
+export const CONSEJO = 'Cuenta una sola experiencia real, en primera persona y con hechos concretos (qué hiciste, cuánto, con quién). Con pocas frases claras alcanza.';
+
+// Elección al azar entre situaciones: nunca repite la anterior, da prioridad a las que aún no salieron y, cuando ya salieron todas, empieza otro ciclo.
+// Función pura: `vistas` (Set) no se modifica; devuelve una copia nueva. `azar` es inyectable para poder probarla.
+export function elegirAlAzar(ids, ultimo, vistas, azar = Math.random) {
+    const lista = Array.isArray(ids) ? ids : [];
+    const previas = vistas instanceof Set ? vistas : new Set();
+    const candidatas = lista.filter((i) => i !== ultimo);
+    if (!candidatas.length) return { id: lista[0] || '', vistas: new Set(previas) };
+    const nuevas = new Set(previas);
+    let sinVer = candidatas.filter((i) => !nuevas.has(i));
+    if (!sinVer.length) { candidatas.forEach((i) => nuevas.delete(i)); sinVer = candidatas; }
+    const id = sinVer[Math.min(sinVer.length - 1, Math.floor(azar() * sinVer.length))];
+    nuevas.add(id);
+    return { id, vistas: nuevas };
+}
 const IDS_SITUACION = SITUACIONES.map((s) => s.id);
 
 const texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');

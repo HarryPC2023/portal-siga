@@ -21,10 +21,10 @@
   <link rel="stylesheet" href="css/tema-siga.css?v=1">
   <link rel="stylesheet" href="css/entrevista-recorrido.css?v=1">
   <script type="module" src="js/entrevista-recorrido.js?v=1"></script>
-  <link rel="stylesheet" href="css/entrevista-historias.css?v=2">
+  <link rel="stylesheet" href="css/entrevista-historias.css?v=3">
   <script type="module" src="js/landing.js"></script>
   <script type="module" src="js/gate.js"></script>
-  <script type="module" src="js/entrevista-historias.js?v=2"></script>
+  <script type="module" src="js/entrevista-historias.js?v=3"></script>
   <script type="module" src="js/tema-siga.js?v=1"></script>
   <script type="module" src="js/carnet-aviso.js"></script>
   <link rel="icon" href="/portal-siga/icons/siga_web.ico" sizes="any">
@@ -73,14 +73,13 @@
 
     <section class="eh-bloque" aria-labelledby="ehSitTit">
       <h2 class="eh-h2" id="ehSitTit">¿No sabes qué historia contar?</h2>
-      <p class="eh-ayuda">Toca una situación que hayas vivido y empieza con ese título. Puedes cambiarlo.</p>
-      <div class="eh-situaciones" id="ehSituaciones"></div>
+      <p class="eh-ayuda">Mueve el rodillo, toca una situación o deja que el azar elija. Puedes cambiar el título después.</p>
+      <div id="ehSelector"></div>
     </section>
 
     <section class="eh-bloque" aria-labelledby="ehListaTit">
       <div class="eh-cab">
         <h2 class="eh-h2" id="ehListaTit">Tus historias</h2>
-        <button type="button" class="eh-btn" id="ehNueva">+ Empezar una en blanco</button>
       </div>
       <div class="eh-lista" id="ehLista"></div>
     </section>

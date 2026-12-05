@@ -14,7 +14,7 @@
 // IMPORTANTE: aquí solo va TEXTO. Las grabaciones de la entrevista grabada NUNCA se guardan en SigaEstado
 // (se sincroniza con la nube): viven en memoria durante la sesión y, si el alumno lo decide, en IndexedDB de su dispositivo.
 
-import { PREFIJO_HISTORIA, limpiarHistoria, estaVacia, idHistoriaValido, ordenarHistorias } from './entrevista-historias-nucleo.js?v=1';
+import { PREFIJO_HISTORIA, limpiarHistoria, estaVacia, idHistoriaValido, ordenarHistorias } from './entrevista-historias-nucleo.js?v=2';
 
 export const MODULO = 'desarrollo';
 export const PREFIJO_RESPUESTA = 'entrevista:respuesta:';

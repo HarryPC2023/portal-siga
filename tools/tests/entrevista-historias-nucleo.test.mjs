@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     COMPETENCIAS, SITUACIONES, CAMPOS, CATEGORIAS_CON_HISTORIA, MAX_TITULO, MAX_CAMPO, MAX_SUGERENCIAS,
-    limpiarHistoria, estaVacia, historiaNueva, ordenarHistorias, sugerirPreguntas, nombreCompetencia, situacionPorId, historiasParaPregunta, preguntaAdmiteHistoria,
+    limpiarHistoria, estaVacia, elegirAlAzar, INICIOS, CONSEJO, historiaNueva, ordenarHistorias, sugerirPreguntas, nombreCompetencia, situacionPorId, historiasParaPregunta, preguntaAdmiteHistoria,
 } from '../../js/entrevista-historias-nucleo.js';
 import { crearEntrevistaEstado } from '../../js/entrevista-estado.js';
 
@@ -53,9 +53,9 @@ test('el título que viene de una situación no cuenta como contenido, pero uno 
     assert.equal(historiaNueva('').titulo, '');
 });
 
-test('hay 9 situaciones y cada una trae guía en los 4 campos y un ejemplo ficticio completo', () => {
-    assert.equal(SITUACIONES.length, 9);
-    assert.equal(new Set(SITUACIONES.map((s) => s.id)).size, 9, 'ids repetidos');
+test('hay 13 situaciones y cada una trae guía en los 4 campos y un ejemplo ficticio completo', () => {
+    assert.equal(SITUACIONES.length, 13);
+    assert.equal(new Set(SITUACIONES.map((s) => s.id)).size, 13, 'ids repetidos');
     for (const s of SITUACIONES) {
         for (const c of CAMPOS) {
             assert.ok(s.guia[c.id] && s.guia[c.id].length > 10, `${s.id}: falta la guía de ${c.id}`);
@@ -236,4 +236,38 @@ test('ida y vuelta coinciden: la historia sugiere la pregunta si y solo si la pr
         const vuelta = new Set(generales.filter((p) => historiasParaPregunta(p, [h]).length).map((p) => p.id));
         assert.deepEqual([...vuelta].sort(), [...ida].sort(), `no coinciden para «${c.nombre}»`);
     }
+});
+
+test('cada situación tiene nombre corto y un ícono dibujado', async () => {
+    const { ICONOS } = await import('../../js/entrevista-historias-iconos.js');
+    for (const s of SITUACIONES) {
+        assert.ok(s.corto && s.corto.length > 3 && s.corto.length <= 22, `${s.id}: falta el nombre corto`);
+        assert.ok(ICONOS[s.id] && ICONOS[s.id].includes('<'), `${s.id}: falta el ícono`);
+    }
+    assert.equal(Object.keys(ICONOS).length, SITUACIONES.length, 'hay íconos sin situación');
+});
+
+test('el editor tiene frases para empezar en cada campo y un consejo general', () => {
+    for (const c of CAMPOS) assert.ok(Array.isArray(INICIOS[c.id]) && INICIOS[c.id].length >= 3, `${c.id}: faltan frases para empezar`);
+    assert.ok(CONSEJO.length > 40 && !/examen|opcional/i.test(CONSEJO));
+});
+
+test('elegirAlAzar: nunca repite la anterior, prioriza las que no salieron y reinicia el ciclo', () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    // nunca la misma dos veces seguidas, con cualquier valor del azar
+    for (let k = 0; k < 20; k++) for (const u of ids) assert.notEqual(elegirAlAzar(ids, u, new Set(), () => k / 20).id, u);
+    // prioridad a las que no han salido
+    assert.equal(elegirAlAzar(ids, 'a', new Set(['b', 'c']), () => 0).id, 'd');
+    // si ya salieron todas (menos la última), empieza un ciclo nuevo sin dejar de evitar la última
+    const r = elegirAlAzar(ids, 'a', new Set(['a', 'b', 'c', 'd']), () => 0);
+    assert.notEqual(r.id, 'a'); assert.ok(r.vistas.has(r.id));
+    // no modifica el conjunto que recibe
+    const v = new Set(['b']); elegirAlAzar(ids, '', v, () => 0.5); assert.equal(v.size, 1);
+    // con una sola opción devuelve esa
+    assert.equal(elegirAlAzar(['x'], 'x', new Set()).id, 'x');
+    assert.equal(elegirAlAzar([], '', new Set()).id, '');
+    // recorre todas antes de repetir
+    let ult = '', vis = new Set(); const salieron = [];
+    for (let k = 0; k < 4; k++) { const q = elegirAlAzar(ids, ult, vis, () => 0.99); salieron.push(q.id); ult = q.id; vis = q.vistas; }
+    assert.equal(new Set(salieron).size, 4);
 });

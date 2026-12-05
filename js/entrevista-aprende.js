@@ -8,7 +8,7 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
 import { obtenerBanco, obtenerCatalogo, validarBanco } from './entrevista-contenido.js?v=1';
 import { listaAprende, catalogoEfectivo, carrerasDeFamilia } from './entrevista-simula-nucleo.js?v=1';
-import { MAX_IDEAS, MAX_TITULO } from './entrevista-estado.js?v=1';
+import { MAX_IDEAS, MAX_TITULO } from './entrevista-estado.js?v=2';
 import { abrirDatosEntrevista } from './entrevista-practica.js?v=1';
 
 const NIVELES = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' };

@@ -9,7 +9,7 @@
 //   · No se guarda ningún texto de la respuesta: solo contadores. La rúbrica por criterio vive en pantalla; solo se guarda cuántos marcaste.
 //   · Se puede practicar HABLANDO o ESCRIBIENDO. Lo escrito vive solo en la memoria de esta pantalla: no se guarda, no se envía y desaparece al salir
 //     (se puede copiar). Solo se recuerda, en este navegador, qué modo prefieres.
-import { crearEntrevistaEstado } from './entrevista-estado.js?v=1';
+import { crearEntrevistaEstado } from './entrevista-estado.js?v=2';
 
 export const OPCIONES_REVISION = ['Lo hice', 'Necesito mejorarlo', 'Quiero practicarlo'];
 export const OPCION_NO_APLICA = 'No aplica en mi respuesta';
