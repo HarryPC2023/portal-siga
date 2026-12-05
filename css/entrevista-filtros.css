@@ -43,7 +43,7 @@ p.ef-nota { margin: 0 0 10px; }
 
 /* contenido de cada aprendizaje */
 .ef-sec { font: 700 12px 'Montserrat Alternates', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--c); margin: 18px 0 6px; }
-.ef-cierre { border-radius: 10px; background: #fff; border: 2px solid var(--c); padding: 11px 15px; font-size: 14.5px; line-height: 1.55; margin-top: 14px; }
+.ef-cierre { border-radius: 4px 10px 10px 4px; background: color-mix(in srgb, var(--c) 14%, #fff); border: 0; border-left: 7px solid var(--c); padding: 11px 15px; font-size: 14.5px; line-height: 1.55; margin-top: 14px; }
 .ef-cierre b { font-family: 'Montserrat Alternates', sans-serif; color: var(--c); }
 .ef-err { border: 2px solid var(--roj); border-radius: 10px; background: #FEF0F0; padding: 10px 14px; font-size: 14.5px; line-height: 1.55; margin-top: 14px; }
 .ef-err b { font-family: 'Montserrat Alternates', sans-serif; color: var(--roj); }
@@ -96,3 +96,8 @@ p.ef-nota { margin: 0 0 10px; }
   .ef { padding: 28px 16px 80px; }
   .ef-caja { padding: 16px 14px; }
 }
+
+.ef-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+.ef-colck { background: #fff; border: 1.5px solid #DDD0F7; border-radius: 10px; padding: 2px 14px; }
+.ef-colck label:last-child { border-bottom: 0; }
+@media (max-width: 800px) { .ef-cols { grid-template-columns: 1fr; } }

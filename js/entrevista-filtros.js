@@ -112,7 +112,9 @@ function pintarChecklist() {
     return el('section', { class: 'ef-caja ef-lista', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF', 'aria-labelledby': 'efCkT' },
         el('h2', { class: 'ef-h3', id: 'efCkT', text: CHECKLIST.titulo }),
         el('p', { class: 'ef-p', text: CHECKLIST.intro }),
-        ids,
+        el('div', { class: 'ef-cols' },
+            el('div', { class: 'ef-colck' }, ids.slice(0, Math.ceil(ids.length / 2))),
+            el('div', { class: 'ef-colck' }, ids.slice(Math.ceil(ids.length / 2)))),
         el('div', { class: 'ef-fila' }, el('span', { class: 'ef-nota', text: CHECKLIST.nota }), desm));
 }
 
