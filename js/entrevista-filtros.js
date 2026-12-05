@@ -122,18 +122,12 @@ const indice = [];
 function mostrar(i, bajar = true) {
     actual = Math.max(0, Math.min(APRENDIZAJES.length - 1, i));
     const a = APRENDIZAJES[actual];
-    indice.forEach((b, n) => { b.classList.toggle('ef-on', n === actual); b.setAttribute('aria-current', n === actual ? 'step' : 'false'); });
-    const ant = APRENDIZAJES[actual - 1], sig = APRENDIZAJES[actual + 1];
-    const btnAnt = ant ? el('button', { type: 'button', class: 'ef-btn', style: '--c:' + ant.color, text: '← ' + ant.corto }) : el('span');
-    const btnSig = sig ? el('button', { type: 'button', class: 'ef-btn', style: '--c:' + sig.color, text: sig.corto + ' →' }) : el('span');
-    if (ant) btnAnt.addEventListener('click', () => mostrar(actual - 1));
-    if (sig) btnSig.addEventListener('click', () => mostrar(actual + 1));
+    indice.forEach((b, n) => { b.classList.toggle('ef-on', n === actual); b.setAttribute('aria-pressed', String(n === actual)); });
     $('#efContenido').replaceChildren(
-        el('article', { class: 'ef-caja ef-apr', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
+        el('article', { class: 'ef-caja ef-apr ef-panel', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
             el('div', { class: 'ef-cab' }, el('span', { class: 'ef-num', text: String(actual + 1) }), el('h2', { class: 'ef-h3', id: 'efTit', text: a.titulo })),
             el('p', { class: 'ef-resumen', text: a.resumen }),
-            a.bloques.map((b) => pintarBloque(b, a))),
-        el('div', { class: 'ef-pasos' }, btnAnt, btnSig));
+            a.bloques.map((b) => pintarBloque(b, a))));
     try { history.replaceState(null, '', '#a-' + a.id); } catch { /* sin historial: no pasa nada */ }
     if (bajar) { const n = $('#efArriba'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
@@ -155,8 +149,8 @@ async function iniciar() {
         el('h2', { class: 'ef-h3', text: I.titulo }), el('p', { class: 'ef-p', text: I.texto }),
         el('ul', { class: 'ef-x' }, I.puntos.map((t) => el('li', { text: t }))), el('p', { class: 'ef-nota', text: I.nota }));
     APRENDIZAJES.forEach((a, n) => {
-        const b = el('button', { type: 'button', class: 'ef-ind', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t', text: a.corto }));
-        b.addEventListener('click', () => mostrar(n));
+        const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t', text: a.corto }));
+        b.addEventListener('click', () => mostrar(n, false));
         indice.push(b);
     });
     $('#efIndice').replaceChildren(...indice);

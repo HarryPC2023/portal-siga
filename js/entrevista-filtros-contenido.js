@@ -9,7 +9,7 @@
 //   tabla (cols, filas; cada celda es texto o una lista de partes; una parte puede ser {c:'si'|'med'|'no', t:'texto'}) · caso · err · cierre · pronto
 export const GUIA = {
     id: 'filtros',
-    pildora: 'ANTES, DURANTE Y DESPUÉS',
+    pildora: 'ANTES DE POSTULAR',
     titulo: ['¿Cómo superar los ', 'filtros digitales', ' de selección?'],
     volver: { texto: '← Prepárate para tu Entrevista', href: 'entrevista.html' },
     intro: {
