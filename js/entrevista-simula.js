@@ -95,6 +95,9 @@ function panelArea() {
 }
 const hayIdeas = () => ui.banco.preguntas.some((p) => ui.datos.leerIdeas(p.id).length > 0);
 
+// replaceChildren escribe «null» si recibe null: se filtran los huecos antes de montar la pantalla.
+function montar(...nodos) { $('#siApp').replaceChildren(...nodos.filter((n) => n != null && n !== false)); }
+
 function pintarInicio() {
     parar(); ui.ses = null;
     document.body.classList.remove('ens-en-sesion');
@@ -115,7 +118,7 @@ function pintarInicio() {
         modo('#2F63D6', '📌', 'Elijo yo', 'Mira todas las preguntas en el tablero y ensaya la que quieras.', ui.tablero ? 'Ocultar el tablero ↑' : 'Ver el tablero ↓', () => { ui.tablero = !ui.tablero; pintarInicio(); if (ui.tablero) { const t = $('#ensTablero'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, false));
     const sin = el('input', { type: 'checkbox', id: 'siSinIdeas' }); sin.checked = ui.sinIdeas;
     sin.addEventListener('change', () => { ui.sinIdeas = sin.checked; });
-    $('#siApp').replaceChildren(area, ui.editaArea ? panelArea() : null, modos,
+    montar(area, ui.editaArea ? panelArea() : null, modos,
         hayIdeas() ? el('div', { class: 'ens-sinideas' }, el('div', { class: 'ens-fila' }, sin, el('label', { for: 'siSinIdeas', text: 'Ensayar sin mirar mis ideas clave' })), el('p', { class: 'ens-peq', text: 'Tus ideas clave son las que guardas en «Aprende a responder». Si marcas esto, no se te muestran, como en una entrevista real.' })) : null,
         ui.tablero ? tablero(d) : null);
 }
@@ -257,7 +260,7 @@ function pintarRespuesta() {
         mesa = el('div', { class: 'ens-mesa' }, toggle, cron);
         zona = el('div', {}, entrada, el('div', { class: 'ens-fila' }, fin), aviso);
     }
-    $('#siApp').replaceChildren(barra(), el('div', { class: 'ens-escena' },
+    montar(barra(), el('div', { class: 'ens-escena' },
         el('div', {}, el('div', { class: 'ens-bloque' }, el('div', { class: 'ens-arriba' }, notaGrande(p), mesa), zona, el('div', { class: 'ens-pie' }, pista, el('p', { class: 'ens-peq', text: 'Es un ensayo: lo que digas o escribas no se guarda ni se envía a ningún lado.' })))),
         el('div', {}, panelIdeas(p), caja('Si te repreguntan…', '#7A1CFF', el('p', { text: repreguntasDe(p.ficha).length ? 'Después de responder te mostraré una repregunta para que practiques cómo adaptarte.' : 'Esta pregunta no trae repregunta; después podrás revisar tu respuesta.' })))));
 }
@@ -339,7 +342,7 @@ function pintarDespues() {
         ir(nx);
     });
     const escrito = r.modo === 'escrita' && r.texto.trim() ? el('details', { class: 'ens-escrito' }, el('summary', { text: 'Tu respuesta escrita (solo está en esta pantalla)' }), el('div', { class: 'ens-texto-ver', text: r.texto })) : null;
-    $('#siApp').replaceChildren(barra(),
+    montar(barra(),
         el('div', { class: 'ens-hecho' }, el('div', { class: 'ens-ck', 'aria-hidden': 'true', text: '✓' }), el('div', {}, el('b', { text: '¡Respuesta lista!' }),
             el('div', { class: 'ens-peq', text: `Respondiste en ${fmt(r.seg)} ${r.modo === 'voz' ? 'hablando' : 'escribiendo'}. Quedó registrado que ensayaste; nada más.` }))),
         el('div', { class: 'ens-post' }, el('div', {}, ejemplo, cajaRep, escrito), el('div', {}, revision,
@@ -356,7 +359,7 @@ function pintarCierre() {
     otra.addEventListener('click', () => { pintarInicio(); arriba(); });
     const fin = el('button', { type: 'button', class: 'ens-btn', text: 'Terminar' });
     fin.addEventListener('click', () => { pintarInicio(); arriba(); });
-    $('#siApp').replaceChildren(caja(null, '#0F9D73', el('h2', { class: 'ens-fin', text: n ? '¡Listo!' : 'Ensayo terminado' }),
+    montar(caja(null, '#0F9D73', el('h2', { class: 'ens-fin', text: n ? '¡Listo!' : 'Ensayo terminado' }),
         el('p', { class: 'ens-pq', text: n ? `Ensayaste ${n} ${n > 1 ? 'preguntas' : 'pregunta'}. Cada ensayo te acerca más a la entrevista real.` : 'No ensayaste ninguna pregunta esta vez. Cuando quieras, vuelve a intentarlo.' }),
         el('div', { class: 'ens-fila' }, seguir, otra, fin)));
     arriba();

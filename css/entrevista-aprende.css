@@ -8,7 +8,7 @@
 .ea-volver:hover { text-decoration: underline; }
 .ea-pildora { display: inline-block; margin-top: 4px; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .12em; color: var(--vio); border: 1.5px solid var(--vio); border-radius: 999px; padding: 4px 12px; background: #fff; }
 .ea-h1 { margin: 12px 0 8px; font: 400 clamp(26px, 3.6vw, 38px)/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
-.ea-intro { margin: 0 0 16px; font-size: 16px; line-height: 1.55; max-width: 760px; }
+.ea-intro { margin: 0 0 16px; font-size: 16px; line-height: 1.55; max-width: none; }
 .ea-aviso { margin: 0 0 14px; padding: 11px 15px; border-radius: 10px; border: 1.5px solid #F97316; background: #fff; font-size: 15px; color: var(--tinta); }
 .ea-btn:focus-visible, .ea-tab:focus-visible, .ea-chip:focus-visible, .ea-enlace:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
 .ea-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -86,7 +86,7 @@
 .evo-res[hidden] { display: none; }
 
 .evo-pregunta { margin: 0 0 28px; scroll-margin-top: 20px; --c: #8B5CF6; --f: #E4DCFD; }
-.evo-intro { max-width: 820px; }
+.evo-intro { max-width: none; }
 .evo-tablero { display: grid; grid-template-columns: minmax(300px, .9fr) 1.1fr; gap: 20px; align-items: start; margin-top: 12px; }
 .evo-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .evo-lista .evo-qc:last-child { grid-column: 1 / -1; }
