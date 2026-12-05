@@ -11,7 +11,7 @@ import { crearEntrevistaEstado } from './entrevista-estado.js?v=2';
 import {
     SITUACIONES, COMPETENCIAS, CAMPOS, GUIA_GENERAL, INICIOS, CONSEJO, MAX_TITULO, MAX_CAMPO,
     situacionPorId, historiaNueva, nombreCompetencia, sugerirPreguntas,
-} from './entrevista-historias-nucleo.js?v=2';
+} from './entrevista-historias-nucleo.js?v=3';
 import { crearSelector } from './entrevista-historias-rodillo.js?v=1';
 
 const LS_EJEMPLO = 'siga_entrevista_ocultar_ejemplo';   // '1' oculto · '0' visible · sin valor: visible en computador, plegado en celular

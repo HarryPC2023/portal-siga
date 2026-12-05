@@ -1,7 +1,7 @@
 // js/entrevista-historias-rodillo.js — Selector de situación de «Mis historias»: un rodillo que el alumno mueve a mano (arrastrar, flechas,
 // ▲▼ o tocar una fila) o deja al azar con «Girar» y «Parar». A la derecha queda la situación elegida; nada se crea hasta pulsar «Empezar».
 // «Parar» frena al instante en la fila marcada. Con el azar nunca sale dos veces seguida la misma y tienen prioridad las que aún no salieron.
-import { elegirAlAzar } from './entrevista-historias-nucleo.js?v=2';
+import { elegirAlAzar } from './entrevista-historias-nucleo.js?v=3';
 import { iconoSituacion } from './entrevista-historias-iconos.js?v=1';
 
 const ALTO = 56;          // alto de cada fila del rodillo (px)

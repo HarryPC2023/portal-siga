@@ -336,7 +336,7 @@ export const INICIOS = {
     aprendizaje: ['Aprendí que…', 'La próxima vez…', 'Ahora hago…'],
 };
 
-export const CONSEJO = 'Cuenta una sola experiencia real, en primera persona y con hechos concretos (qué hiciste, cuánto, con quién). Con pocas frases claras alcanza.';
+export const CONSEJO = 'Cuenta una sola experiencia real, en primera persona y con hechos concretos (qué hiciste, cuánto, con quién). Con pocas frases claras alcanza. Evita nombres reales y datos confidenciales de organizaciones.';
 
 // Elección al azar entre situaciones: nunca repite la anterior, da prioridad a las que aún no salieron y, cuando ya salieron todas, empieza otro ciclo.
 // Función pura: `vistas` (Set) no se modifica; devuelve una copia nueva. `azar` es inyectable para poder probarla.
