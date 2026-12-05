@@ -10,7 +10,7 @@ const PASOS = [
     { n: 3, pagina: 'filtros', titulo: 'Tu CV y los filtros digitales', color: '#CA8A04' },
     { n: 4, pagina: 'historias', titulo: 'Mis historias', color: '#0891B2' },
     { n: 5, pagina: 'aprende', titulo: 'Aprende a responder', color: '#8B5CF6' },
-    { n: 6, pagina: 'simula', titulo: 'Practica con preguntas', color: '#EA580C' },
+    { n: 6, pagina: 'simula', titulo: 'Ensaya tus respuestas', color: '#EA580C' },
     { n: 7, pagina: null, titulo: 'Simulación con entrevistador', color: '#DB2777' },   // aún no construida
     { n: 8, pagina: null, titulo: 'Simulación con IA', color: '#0D9488' },               // aún no construida
 ];

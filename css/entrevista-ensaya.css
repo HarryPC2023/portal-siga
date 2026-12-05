@@ -1,0 +1,94 @@
+/* css/entrevista-ensaya.css — «Ensaya tus respuestas». Prefijo ens-. Sin elementos sticky/fixed. Acento naranja #EA580C. */
+#siApp { --nar: #EA580C; }
+.ens-area { font: 600 14px 'Poppins', sans-serif; background: #fff; border: 2px solid var(--nar); color: #1a1a1a; border-radius: 999px; padding: 8px 16px; cursor: pointer; margin: 4px 0 14px; }
+.ens-area:hover { background: #FFF3EA; }
+.ens-areaedit { border: 2px dashed var(--nar); border-radius: 14px; padding: 14px; margin: 0 0 16px; background: #FFF9F4; }
+.ens-modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 6px 0 18px; }
+.ens-modo { text-align: left; font-family: 'Poppins', sans-serif; background: #fff; border: 3px solid var(--c); border-radius: 18px; padding: 18px; cursor: pointer; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), 4px 6px 0 color-mix(in srgb, var(--c) 35%, transparent); transition: transform .15s; }
+.ens-modo:hover:not(:disabled) { transform: translateY(-3px) rotate(-.6deg); }
+.ens-modo:disabled { opacity: .5; cursor: not-allowed; }
+.ens-modo h3 { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 22px; color: var(--c); margin: 6px 0; }
+.ens-modo p { font-size: 14px; color: #333; margin: 0 0 10px; line-height: 1.45; }
+.ens-ic { font-size: 30px; }
+.ens-tag { display: inline-block; font: 600 12.5px 'Poppins', sans-serif; color: #fff; background: var(--c); border-radius: 999px; padding: 4px 12px; }
+.ens-sinideas { margin: 0 0 16px; }
+.ens-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.ens-peq { font-size: 13px; color: #555; margin: 6px 0; line-height: 1.45; }
+.ens-error { color: #B3261E; font-size: 14px; font-weight: 600; }
+.ens-btn { font: 600 14px 'Poppins', sans-serif; background: #fff; color: #222; border: 2px solid #222; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.ens-btn:hover:not(:disabled) { background: #f4f4f4; }
+.ens-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ens-btn.ens-ll { background: var(--nar); border-color: var(--nar); color: #fff; }
+.ens-btn.ens-ll:hover:not(:disabled) { background: #C2470A; }
+.ens-btn.ens-sm { padding: 6px 14px; font-size: 13px; }
+
+/* Tablero */
+.ens-tablero h2 { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 24px; margin: 10px 0; }
+.ens-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ens-chip { font: 600 13px 'Poppins', sans-serif; background: #fff; color: #222; border: 2px solid var(--c); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.ens-chip.ens-on { background: var(--c); color: #fff; }
+.ens-corcho { display: flex; flex-wrap: wrap; gap: 26px 22px; padding: 26px 18px; border: 3px solid #D9A066; border-radius: 16px; background: #FFF6E8; align-items: flex-start; }
+.ens-nota { position: relative; width: var(--w); max-width: 100%; margin-top: var(--d); transform: rotate(var(--g)); border: 0; border-radius: var(--r); padding: 22px 14px 12px; text-align: left; font-family: 'Poppins', sans-serif; font-weight: 600; color: #1d1d1d; line-height: 1.35; cursor: pointer; background: linear-gradient(160deg, var(--p1), var(--p2)); box-shadow: 3px 5px 0 rgba(0, 0, 0, .15); transition: transform .15s; }
+.ens-nota:hover { transform: rotate(0) scale(1.04); }
+.ens-nota small { display: block; font-weight: 500; font-size: 11.5px; margin-top: 6px; opacity: .8; }
+.ens-go { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; opacity: .75; }
+.ens-f-pin::before { content: ''; position: absolute; top: 6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--pin); box-shadow: 1px 2px 0 rgba(0, 0, 0, .3), inset -2px -2px 0 rgba(0, 0, 0, .2); }
+.ens-f-cinta::before, .ens-f-cintaclara::before { content: ''; position: absolute; top: -8px; left: 50%; width: 62px; height: 18px; margin-left: -31px; transform: rotate(-4deg); background: rgba(255, 255, 255, .6); border: 1px solid rgba(0, 0, 0, .08); }
+.ens-f-cintaclara::before { background: rgba(255, 236, 120, .7); transform: rotate(3deg); }
+.ens-f-pliegue { border-bottom-right-radius: 4px; background: linear-gradient(160deg, var(--p1), var(--p2)); }
+.ens-f-pliegue::after { content: ''; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; background: linear-gradient(135deg, rgba(255, 255, 255, .7) 50%, rgba(0, 0, 0, .12) 50%); border-top-left-radius: 6px; }
+.ens-f-pliegue::before { content: ''; position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--pin); }
+
+/* Sesión */
+.ens-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.ens-prog { display: flex; gap: 8px; }
+.ens-mini { width: 38px; height: 38px; border: 0; border-radius: 3px 3px 3px 10px; background: var(--p1); transform: rotate(var(--g)); font: 700 14px 'Poppins', sans-serif; cursor: pointer; box-shadow: 2px 3px 0 rgba(0, 0, 0, .15); }
+.ens-mini.ens-act { outline: 3px solid var(--nar); outline-offset: 2px; }
+.ens-mini.ens-ok { background: #7BE495; }
+.ens-cuenta { font: 600 13px 'Poppins', sans-serif; color: #444; }
+.ens-escena { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.ens-gran { position: relative; background: linear-gradient(160deg, var(--p1), var(--p2)); border-radius: 4px 4px 4px 22px; padding: 30px 24px 18px; margin-bottom: 14px; box-shadow: 4px 6px 0 rgba(0, 0, 0, .15); transform: rotate(-.7deg); }
+.ens-gran::before { content: ''; position: absolute; top: 8px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--pin); box-shadow: 1px 2px 0 rgba(0, 0, 0, .3); }
+.ens-gran h2 { font: 600 21px/1.35 'Poppins', sans-serif; margin: 0; color: #1d1d1d; }
+.ens-et { margin-top: 8px; font: 600 12px 'Poppins', sans-serif; opacity: .75; }
+.ens-toggle { display: inline-flex; border: 2px solid #222; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+.ens-toggle button { font: 600 13px 'Poppins', sans-serif; border: 0; background: #fff; padding: 7px 14px; cursor: pointer; }
+.ens-toggle button.ens-on { background: #222; color: #fff; }
+.ens-cron { font: 400 34px 'Racing Sans One', sans-serif; color: var(--nar); margin: 6px 0; }
+.ens-texto { width: 100%; box-sizing: border-box; font: 15px/1.5 'Poppins', sans-serif; border: 2px solid #222; border-radius: 12px; padding: 10px; resize: vertical; }
+.ens-voz { display: flex; align-items: center; gap: 14px; border: 2px dashed var(--nar); border-radius: 14px; padding: 18px; background: #FFF9F4; font-size: 14px; }
+.ens-onda { display: flex; gap: 4px; align-items: center; height: 36px; }
+.ens-onda i { width: 5px; height: 100%; background: var(--nar); border-radius: 3px; animation: ensOnda 1s ease-in-out infinite; }
+.ens-onda i:nth-child(2) { animation-delay: .15s; } .ens-onda i:nth-child(3) { animation-delay: .3s; } .ens-onda i:nth-child(4) { animation-delay: .45s; } .ens-onda i:nth-child(5) { animation-delay: .6s; }
+@keyframes ensOnda { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .ens-onda i { animation: none; } .ens-modo, .ens-nota { transition: none; } }
+.ens-caja { border: 3px solid var(--c); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 15%, transparent); }
+.ens-caja h3 { margin: 0 0 8px; font: 400 18px 'Racing Sans One', sans-serif; color: var(--c); }
+.ens-caja ul { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.ens-caja p { font-size: 14px; line-height: 1.5; }
+
+/* Después de responder */
+.ens-hecho { display: flex; gap: 12px; align-items: center; background: #E8FAEE; border: 3px solid #0F9D73; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.ens-ck { width: 36px; height: 36px; border-radius: 50%; background: #0F9D73; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.ens-post { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ens-cita { border-left: 5px solid #7A1CFF; background: #F6EEFF; border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 14px; line-height: 1.55; margin: 8px 0; }
+.ens-pf { display: block; font-size: 12px; color: #7A1CFF; margin-bottom: 4px; }
+.ens-sub { font-weight: 700; margin: 10px 0 2px; }
+.ens-pq { font-size: 15px; font-weight: 600; margin: 6px 0; }
+.ens-linea { font-size: 13px; color: #555; margin-bottom: 14px; }
+.ens-crit { border-top: 1px solid #e3e3e3; padding: 8px 0; }
+.ens-crit p { margin: 0 0 6px; }
+.ens-ops { display: flex; gap: 8px; flex-wrap: wrap; }
+.ens-op { font: 600 13px 'Poppins', sans-serif; background: #fff; border: 2px solid #2F63D6; color: #2F63D6; border-radius: 999px; padding: 5px 13px; cursor: pointer; }
+.ens-op.ens-ref { border-color: #EA580C; color: #EA580C; }
+.ens-op.ens-on { background: #2F63D6; color: #fff; }
+.ens-op.ens-ref.ens-on { background: #EA580C; }
+.ens-tip { margin-top: 10px; background: #FFF3E0; border: 2px solid #EA580C; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.ens-escrito { margin: 10px 0; font-size: 14px; }
+.ens-texto-ver { white-space: pre-wrap; background: #f7f7f7; border-radius: 10px; padding: 10px; margin-top: 6px; }
+.ens-sigfila { justify-content: flex-end; margin-top: 16px; }
+.ens-fin { font: 400 30px 'Racing Sans One', sans-serif; margin: 4px 0; color: #0F9D73; }
+
+/* Mientras ensayas, sin el pie de «Paso anterior / siguiente» */
+body.ens-en-sesion .er-pie { display: none; }
+@media (max-width: 760px) { .ens-escena, .ens-post { grid-template-columns: 1fr; } .ens-nota { --w: 100% !important; } }

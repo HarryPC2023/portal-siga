@@ -108,7 +108,7 @@ export const DURANTE = [
     { id: 'responder', color: 2, titulo: 'Al responder',
         puntos: ['Haz una pausa breve antes de contestar: pensar un momento se percibe como seguridad.', 'Si no entendiste una pregunta, pide que la repitan o la aclaren.', 'Responde a lo que te preguntan y apóyate en un ejemplo concreto tuyo.', 'Si no sabes algo, dilo con honestidad y explica cómo lo averiguarías.'],
         nota: 'No memorices respuestas palabra por palabra: cuéntalas con tus experiencias.',
-        enlaces: [{ href: 'entrevista-aprende.html', texto: 'Aprende a responder' }, { href: 'entrevista-simula.html', texto: 'Practica con preguntas' }] },
+        enlaces: [{ href: 'entrevista-aprende.html', texto: 'Aprende a responder' }, { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' }] },
     { id: 'falla', color: 3, titulo: 'Si algo falla',
         texto: 'Una conexión que se corta o un audio que falla le pasa a cualquiera. Avisa con calma y retoma donde quedaron.',
         frase: 'Disculpe, parece que se interrumpió mi conexión. ¿Podemos retomar desde la última pregunta?',
@@ -185,10 +185,10 @@ export const REFLEXION = {
 export const DIFICULTADES = [
     { id: 'presentarme', texto: 'Me costó presentarme', acciones: [
         { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Practica «Cuéntame sobre ti» en Aprende' },
-        { href: 'entrevista-simula.html', texto: 'Practica con preguntas' } ] },
+        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
     { id: 'conocimientos', texto: 'Me costó explicar mis conocimientos', acciones: [
         { href: 'entrevista-aprende.html#proyecto-orgulloso', texto: 'Practica cómo explicar un proyecto en Aprende' },
-        { href: 'entrevista-simula.html', texto: 'Practica con preguntas' } ] },
+        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
     { id: 'experiencias', texto: 'No supe cómo contar mis experiencias', acciones: [
         { href: 'entrevista-historias.html', texto: 'Descubre qué contar en Mis historias' } ] },
     { id: 'bloqueo', texto: 'Una pregunta me bloqueó', acciones: [
@@ -196,7 +196,7 @@ export const DIFICULTADES = [
         { href: 'entrevista-aprende.html#tarea-que-no-sabes', texto: 'Practica una pregunta difícil en Aprende' } ] },
     { id: 'nervios', texto: 'Me puse nervioso', acciones: [
         { href: '#e-sit-nervios', texto: 'Lee «Si estás nervioso» en Durante' },
-        { href: 'entrevista-simula.html', texto: 'Practica con preguntas' } ] },
+        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
     { id: 'interes', texto: 'Me costó explicar por qué me interesa el puesto', acciones: [
         { href: 'entrevista-investiga.html', texto: 'Repasa «Investiga antes de postular»' },
         { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practica «¿Por qué te interesa?» en Aprende' } ] },
