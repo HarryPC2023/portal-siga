@@ -44,7 +44,7 @@ export const GUIA_INVESTIGA = {
             ],
             donde: 'Su página oficial, la sección «Nosotros», su presentación institucional, sus publicaciones y el propio aviso de empleo. Si encuentras una marca conocida, averigua qué organización está detrás y no des por hecho que ambas se llaman igual.',
             nota: 'Para consultar los datos de la entidad que aparece en la convocatoria, puedes utilizar la consulta de RUC de SUNAT. Encontrarás esta herramienta en la sección «Cuando te ofrezcan la oportunidad».',
-            irA: { href: 'entrevista-oportunidad.html#verificar', texto: 'Ir a «¿Cómo verificar una empresa?»' },
+            irA: { href: 'entrevista-oportunidad.html#verificar', texto: 'Ir a «Verifica»' },
             sirve: '¿Qué sabes de nuestra organización?', enlace: { href: 'entrevista-aprende.html#conocimiento-organizacion', texto: 'Practicar esta pregunta' } },
         { id: 'interes', color: 2, titulo: 'Descubre qué te interesa',
             partes: [{ tipo: 'preguntas', items: [
