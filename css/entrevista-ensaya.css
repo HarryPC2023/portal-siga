@@ -40,7 +40,7 @@
 .ens-f-pliegue::before { content: ''; position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--pin); }
 
 /* Sesión */
-.ens-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.ens-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 38px; }
 .ens-prog { display: flex; gap: 8px; }
 .ens-mini { width: 38px; height: 38px; border: 0; border-radius: 3px 3px 3px 10px; background: var(--p1); transform: rotate(var(--g)); font: 700 14px 'Poppins', sans-serif; cursor: pointer; box-shadow: 2px 3px 0 rgba(0, 0, 0, .15); }
 .ens-mini.ens-act { outline: 3px solid var(--nar); outline-offset: 2px; }
@@ -94,8 +94,9 @@ body.ens-en-sesion .er-pie { display: none; }
 @media (max-width: 760px) { .ens-escena, .ens-post { grid-template-columns: 1fr; } .ens-nota { --w: 100% !important; } }
 
 /* Nota + mesa de control al costado */
-.ens-arriba { display: flex; gap: 28px; align-items: flex-start; justify-content: center; flex-wrap: wrap; padding-top: 6px; }
-.ens-pie { margin-top: 34px; text-align: center; }
+.ens-bloque { width: fit-content; max-width: 100%; margin: 0 auto; }
+.ens-arriba { display: flex; gap: 28px; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; padding-top: 6px; }
+.ens-pie { margin-top: 72px; text-align: left; width: 0; min-width: 100%; }
 .ens-pie .ens-peq { margin: 0 0 8px; }
 .ens-mesa { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 220px; max-width: 280px; padding-top: 6px; }
 .ens-mesa .ens-toggle { margin: 0; align-self: flex-start; }

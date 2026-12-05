@@ -258,7 +258,7 @@ function pintarRespuesta() {
         zona = el('div', {}, entrada, el('div', { class: 'ens-fila' }, fin), aviso);
     }
     $('#siApp').replaceChildren(barra(), el('div', { class: 'ens-escena' },
-        el('div', {}, el('div', { class: 'ens-arriba' }, notaGrande(p), mesa), zona, el('div', { class: 'ens-pie' }, pista, el('p', { class: 'ens-peq', text: 'Es un ensayo: lo que digas o escribas no se guarda ni se envía a ningún lado.' }))),
+        el('div', {}, el('div', { class: 'ens-bloque' }, el('div', { class: 'ens-arriba' }, notaGrande(p), mesa), zona, el('div', { class: 'ens-pie' }, pista, el('p', { class: 'ens-peq', text: 'Es un ensayo: lo que digas o escribas no se guarda ni se envía a ningún lado.' })))),
         el('div', {}, panelIdeas(p), caja('Si te repreguntan…', '#7A1CFF', el('p', { text: repreguntasDe(p.ficha).length ? 'Después de responder te mostraré una repregunta para que practiques cómo adaptarte.' : 'Esta pregunta no trae repregunta; después podrás revisar tu respuesta.' })))));
 }
 
