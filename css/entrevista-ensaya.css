@@ -94,7 +94,9 @@ body.ens-en-sesion .er-pie { display: none; }
 @media (max-width: 760px) { .ens-escena, .ens-post { grid-template-columns: 1fr; } .ens-nota { --w: 100% !important; } }
 
 /* Nota + mesa de control al costado */
-.ens-arriba { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.ens-arriba { display: flex; gap: 28px; align-items: flex-start; justify-content: center; flex-wrap: wrap; padding-top: 6px; }
+.ens-pie { margin-top: 34px; text-align: center; }
+.ens-pie .ens-peq { margin: 0 0 8px; }
 .ens-mesa { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 220px; max-width: 280px; padding-top: 6px; }
 .ens-mesa .ens-toggle { margin: 0; align-self: flex-start; }
 .ens-mesa .ens-btn { text-align: center; }
