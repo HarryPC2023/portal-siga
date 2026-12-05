@@ -27,13 +27,16 @@
 .ea-reloj svg { width: 100%; height: auto; display: block; }
 .ea-reloj path.seg { fill: none; cursor: pointer; transition: stroke-width .2s, opacity .2s; opacity: .88; }
 .ea-reloj path.seg:hover, .ea-reloj path.sel { opacity: 1; }
-.ea-reloj path.seg:focus-visible { outline: none; stroke-opacity: .7; }
+.ea-reloj path.seg, .ea-reloj path.seg:focus { outline: none; -webkit-tap-highlight-color: transparent; }
+.ea-reloj svg:focus, .ea-reloj svg *:focus { outline: none; }
+.ea-reloj path.seg:focus-visible { stroke-opacity: .7; }
 .ea-reloj-nota { font-size: 12.5px; text-align: center; margin: 2px 0 0; color: var(--cuerpo); }
 .ea-mom { min-width: 0; background: #fff; border: 2px solid var(--c); border-radius: 16px; padding: 18px 20px; box-shadow: 0 0 14px color-mix(in srgb, var(--c) 25%, transparent); }
 .ea-mom-pild { display: inline-block; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .12em; color: var(--c); border: 1.5px solid var(--c); border-radius: 999px; padding: 4px 12px; background: #fff; }
 .ea-titulo { margin: 8px 0 6px; font: 400 clamp(22px, 2.6vw, 29px)/1.2 'Racing Sans One', sans-serif; font-style: italic; color: var(--tinta); }
 .ea-vars { margin: 0 0 8px; font-size: 14px; }
 .ea-chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 2px; font-size: 13px; }
+.ea-chips > span { flex: 0 0 100%; font-weight: 600; }
 .ea-chip { background: #fff; border: 2px solid var(--c); color: var(--tinta); border-radius: 8px; min-width: 42px; padding: 5px 10px; font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
 .ea-chip[aria-pressed="true"] { background: var(--c); color: #fff; }
 .ea-tabs { display: flex; gap: 6px; margin: 14px 0 -2px; position: relative; z-index: 1; flex-wrap: wrap; }
