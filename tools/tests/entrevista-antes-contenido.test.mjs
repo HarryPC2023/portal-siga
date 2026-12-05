@@ -71,8 +71,8 @@ test('el texto copiado trae todas las preguntas, dónde mirar, advertencias y el
     assert.ok(t.length < 5000, 'cabe cómodo en el portapapeles y en unas notas');
 });
 
-test('«Durante» suma las cinco situaciones, redactadas como algo común y no como una predicción', () => {
-    assert.deepEqual(SITUACIONES.tarjetas.map((c) => c.id), ['sit-nervios', 'sit-pregunta', 'sit-respuesta', 'sit-experiencia', 'sit-blanco']);
+test('«Durante» suma las seis situaciones, redactadas como algo común y no como una predicción', () => {
+    assert.deepEqual(SITUACIONES.tarjetas.map((c) => c.id), ['sit-nervios', 'sit-pregunta', 'sit-respuesta', 'sit-experiencia', 'sit-blanco', 'sit-conexion']);
     assert.doesNotMatch(JSON.stringify(SITUACIONES), /vas a sentir|sentirás|seguro que te/i);
     assert.match(SITUACIONES.intro, /No es lo que ocurrirá necesariamente/);
     const ids = [...DURANTE, ...SITUACIONES.tarjetas].map((c) => c.id);
@@ -116,9 +116,6 @@ test('todos los enlaces internos llevan a algo que existe', () => {
 
 test('etapaDeAncla reconoce etapas y tarjetas, y devuelve null con lo desconocido', () => {
     for (const e of ETAPAS) assert.equal(etapaDeAncla(e.id), e.id);
-    assert.equal(etapaDeAncla('investiga'), 'antes');
-    assert.equal(etapaDeAncla('eeVerificar'), 'antes');
-    assert.equal(etapaDeAncla('q-documento'), 'antes');
     assert.equal(etapaDeAncla('e-sit-blanco'), 'durante');
     assert.equal(etapaDeAncla('e-empezar'), 'durante');
     assert.equal(etapaDeAncla('e-agradecer'), 'despues');

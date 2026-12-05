@@ -107,12 +107,7 @@ export const DURANTE = [
         texto: 'Saluda y, si no lo sabes, identifica quién te entrevista y cuál es su función. Escucha cómo se desarrollará la reunión antes de empezar a hablar de ti.' },
     { id: 'responder', color: 2, titulo: 'Al responder',
         puntos: ['Haz una pausa breve antes de contestar: pensar un momento se percibe como seguridad.', 'Si no entendiste una pregunta, pide que la repitan o la aclaren.', 'Responde a lo que te preguntan y apóyate en un ejemplo concreto tuyo.', 'Si no sabes algo, dilo con honestidad y explica cómo lo averiguarías.'],
-        nota: 'No memorices respuestas palabra por palabra: cuéntalas con tus experiencias.',
-        enlaces: [{ href: 'entrevista-aprende.html', texto: 'Aprende a responder' }, { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' }] },
-    { id: 'falla', color: 3, titulo: 'Si algo falla',
-        texto: 'Una conexión que se corta o un audio que falla le pasa a cualquiera. Avisa con calma y retoma donde quedaron.',
-        frase: 'Disculpe, parece que se interrumpió mi conexión. ¿Podemos retomar desde la última pregunta?',
-        nota: 'Adáptala al problema concreto: si falló el audio, la cámara o la conexión, dilo tal cual. Si no se puede continuar, propón otra forma de seguir.' },
+        nota: 'No memorices respuestas palabra por palabra: cuéntalas con tus experiencias.' },
     { id: 'cerrar', color: 4, titulo: 'Al cerrar',
         puntos: ['Pregunta cuáles son los siguientes pasos y cuándo podrías recibir noticias.', 'Agradece el tiempo y la conversación.'] },
 ];
@@ -123,34 +118,65 @@ export const SITUACIONES = {
     titulo: 'Situaciones que pueden pasar',
     intro: 'Estas son situaciones comunes, sobre todo en una primera entrevista. No es lo que ocurrirá necesariamente: sirven para que, si te pasa algo parecido, ya sepas que es normal y qué puedes hacer.',
     tarjetas: [
-        { id: 'sit-nervios', color: 1, titulo: 'Si estás nervioso',
+        { id: 'sit-nervios', icono: '😰', color: 1, titulo: 'Si estás nervioso',
             texto: 'Es común sentir tensión, hablar más rápido de lo normal o querer terminar pronto la respuesta. No significa que lo estés haciendo mal.',
             puntos: ['Respira y haz una pausa breve antes de responder.', 'Habla un poco más despacio de lo que te saldría de forma natural.', 'Si necesitas pensar, puedes decirlo con tranquilidad.'],
             frase: 'Permítame pensarlo un momento para responder con claridad.' },
-        { id: 'sit-pregunta', color: 2, titulo: 'Si no entiendes una pregunta',
+        { id: 'sit-pregunta', icono: '🤔', color: 2, titulo: 'Si no entiendes una pregunta',
             texto: 'Es común que una pregunta sea muy amplia o que no se escuche bien. No tienes que adivinar lo que quisieron decir.',
             frase: '¿Podría repetirme la pregunta o explicármela de otra manera, por favor?' },
-        { id: 'sit-respuesta', color: 3, titulo: 'Si no sabes una respuesta',
+        { id: 'sit-respuesta', icono: '🙈', color: 3, titulo: 'Si no sabes una respuesta',
             texto: 'No necesitas fingir que conoces algo. Puedes explicar lo que sí sabes y cómo intentarías aprender el resto.',
             frase: 'Eso todavía no lo he trabajado a fondo. Lo que sí conozco es [algo real que sepas], y para aprender el resto empezaría por [cómo lo harías].',
             nota: 'Completa lo que está entre corchetes con algo real tuyo.' },
-        { id: 'sit-experiencia', color: 4, titulo: 'Si todavía no has trabajado',
+        { id: 'sit-experiencia', icono: '🌱', color: 4, titulo: 'Si todavía no has trabajado',
             texto: 'Es común que, en una primera práctica, pregunten por tu experiencia. Una entrevista no exige una trayectoria laboral previa: puedes hablar de lo que sí has hecho.',
             puntos: ['Proyectos y trabajos de la universidad.', 'Trabajos en equipo.', 'Actividades personales o algo que organizaste.', 'Algo que aprendiste por tu cuenta.'],
             nota: 'Cuenta solo lo que sea real.',
             enlaces: [{ href: 'entrevista-historias.html', texto: 'Descubrir qué contar en Mis historias' }] },
-        { id: 'sit-blanco', color: 5, titulo: 'Si te quedas en blanco',
+        { id: 'sit-blanco', icono: '😶', color: 5, titulo: 'Si te quedas en blanco',
             texto: 'Le puede pasar a cualquiera. Unos segundos de silencio pueden sentirse más largos para ti que para quien escucha.',
             puntos: ['Respira y ordena tus ideas.', 'Retoma desde lo primero que recuerdes, aunque no sea lo perfecto.'],
             frase: 'Permítame un momento para ordenar mis ideas.' },
+        { id: 'sit-conexion', icono: '📶', color: 1, titulo: 'Si se corta la conexión',
+            texto: 'Una conexión que se corta o un audio que falla le pasa a cualquiera en una entrevista virtual. Avisa con calma y retoma donde quedaron.',
+            frase: 'Disculpe, parece que se interrumpió mi conexión. ¿Podemos retomar desde la última pregunta?',
+            nota: 'Adáptala al problema concreto: si falló el audio, la cámara o la conexión, dilo tal cual. Si no se puede continuar, propón otra forma de seguir.' },
     ],
 };
 
 
-export const CHECKLIST_VIRTUAL = {
-    titulo: 'Lista para una entrevista virtual',
-    items: ['Cámara a la altura de los ojos', 'Luz de frente, no a tus espaldas', 'Conexión probada y un plan B por si falla', 'Audífonos y micrófono probados', 'Fondo ordenado y sin distracciones', 'Notificaciones silenciadas y pestañas innecesarias cerradas', 'Enlace de la reunión, CV y notas a mano', 'Entrar unos minutos antes'],
-    nota: 'Las casillas son temporales: no se guardan como avance ni como historial.',
+// «Antes de entrar»: recomendaciones SOLO PARA LEER (sin casillas). Una lista para entrevista presencial y otra para virtual.
+export const ANTES_DE_ENTRAR = {
+    titulo: 'Antes de entrar',
+    intro: 'Recomendaciones para tener en cuenta. Elige cómo será tu entrevista.',
+    modalidades: [
+        { id: 'presencial', nombre: '🏢 Presencial', items: [
+            { icono: '⏰', titulo: 'Llega con tiempo', texto: 'Unos minutos antes y sabiendo cómo llegar. Así entras con calma.' },
+            { icono: '📄', titulo: 'Lleva tu CV impreso', texto: 'Y algo para anotar: tomar apuntes es normal.' },
+            { icono: '👔', titulo: 'Ropa lista y cómoda', texto: 'Cuidar tu presentación te ayuda a sentirte más seguro.' },
+            { icono: '🔕', titulo: 'Celular en silencio', texto: 'Guárdalo; mejor que no esté sobre la mesa.' },
+            { icono: '🤝', titulo: 'Nombre y cargo de quien te recibe', texto: 'Saluda con firmeza y mira a los ojos.' },
+            { icono: '📎', titulo: 'Documentos que te pidieron', texto: 'Revísalos antes de salir de casa.' },
+        ] },
+        { id: 'virtual', nombre: '💻 Virtual', items: [
+            { icono: '🎥', titulo: 'Cámara a la altura de los ojos', texto: 'Evita verte desde muy arriba o muy abajo.' },
+            { icono: '💡', titulo: 'Luz de frente', texto: 'No a tus espaldas: la luz detrás te deja en sombra.' },
+            { icono: '📶', titulo: 'Conexión probada y un plan B', texto: 'Ten otra forma de conectarte por si falla.' },
+            { icono: '🎧', titulo: 'Audífonos y micrófono', texto: 'Pruébalos antes de entrar.' },
+            { icono: '🪴', titulo: 'Fondo ordenado', texto: 'Sin distracciones detrás de ti.' },
+            { icono: '🔕', titulo: 'Notificaciones silenciadas', texto: 'Cierra las pestañas que no necesites.' },
+            { icono: '🔗', titulo: 'Enlace, CV y notas a mano', texto: 'Todo abierto antes de que empiece.' },
+            { icono: '⏰', titulo: 'Entra unos minutos antes', texto: 'Así resuelves cualquier detalle sin prisa.' },
+        ] },
+    ],
+};
+
+// Encabezado propio de cada etapa (la pantalla muestra una sola, según el # de la dirección).
+export const ENCABEZADOS = {
+    antes: { pildora: 'ANTES DE LA ENTREVISTA', titulo: 'Antes de la entrevista', intro: 'Prepárate con calma: qué tener listo antes de que llegue el día.' },
+    durante: { pildora: 'DURANTE LA ENTREVISTA', titulo: 'Durante la entrevista', intro: 'Cómo actuar mientras la entrevista ocurre, en persona o virtual.' },
+    despues: { pildora: 'DESPUÉS DE LA ENTREVISTA', titulo: 'Después de la entrevista', intro: 'Aprende de lo vivido, sea una entrevista real o una práctica.' },
 };
 
 // ───────── Después ─────────

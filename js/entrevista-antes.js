@@ -4,7 +4,7 @@
 // y lo que se toca en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, CHECKLIST_VIRTUAL, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=2';
+import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 
@@ -86,16 +86,43 @@ function pintarPreparar() {
         el('div', { class: 'ee-tres' }, PREPARAR.momentos.map((m) => listaTemporal(m.titulo, m.items, null, m.color))));
 }
 
+// Situaciones: todo a la vista. A la izquierda lo que te pasa; a la derecha qué hacer y qué decir.
 function pintarSituaciones() {
-    return seccion('eeSitT', SITUACIONES.titulo, SITUACIONES.intro,
-        el('div', { class: 'ee-lista' }, SITUACIONES.tarjetas.map((c, i) => tarjetaEtapa(c, i, false))));
+    const filas = SITUACIONES.tarjetas.map((c) => el('div', { class: 'ee-fila ee-c' + c.color, id: 'e-' + c.id },
+        el('h3', { class: 'ee-fila-q' }, el('span', { class: 'ee-fila-ic', 'aria-hidden': 'true', text: c.icono || '' }), el('span', { text: c.titulo })),
+        el('div', { class: 'ee-fila-a' },
+            c.texto ? el('p', { class: 'ee-texto', text: c.texto }) : null,
+            c.puntos ? el('ul', { class: 'ee-lista-puntos' }, c.puntos.map((t) => el('li', { text: t }))) : null,
+            c.frase ? el('div', { class: 'ee-globo' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»'), botonCopiar(c.frase, 'Copiar frase', 'ee-btn ee-copiar')) : null,
+            c.nota ? el('p', { class: 'ee-nota ee-nota-fila', text: c.nota }) : null)));
+    return seccion('eeSitT', SITUACIONES.titulo, SITUACIONES.intro, el('div', { class: 'ee-filas' }, filas));
+}
+
+// «Antes de entrar»: solo para leer (sin casillas), con selector presencial / virtual.
+function pintarAntesDeEntrar() {
+    const A = ANTES_DE_ENTRAR;
+    const zona = el('div', { class: 'ee-rec', 'aria-live': 'polite' });
+    const botones = A.modalidades.map((m) => {
+        const b = el('button', { type: 'button', class: 'ee-tog-b', 'aria-pressed': 'false', text: m.nombre });
+        b.addEventListener('click', () => mostrar(m.id));
+        return b;
+    });
+    function mostrar(id) {
+        const m = A.modalidades.find((x) => x.id === id) || A.modalidades[0];
+        botones.forEach((b, i) => { const on = A.modalidades[i].id === m.id; b.classList.toggle('ee-on', on); b.setAttribute('aria-pressed', String(on)); });
+        zona.replaceChildren(...m.items.map((r, i) => el('div', { class: 'ee-rc ee-c' + ((i % 5) + 1) },
+            el('span', { class: 'ee-rc-ic', 'aria-hidden': 'true', text: r.icono }),
+            el('div', {}, el('b', { text: r.titulo }), el('span', { text: r.texto })))));
+    }
+    mostrar(A.modalidades[0].id);
+    return seccion('eeEntrarT', A.titulo, A.intro, el('div', { class: 'ee-tog', role: 'group', 'aria-label': 'Modalidad de la entrevista' }, botones), zona);
 }
 
 function pintarDurante() {
     return [
-        seccion('eeDurT', 'Durante la entrevista', 'Cómo actuar mientras la entrevista ocurre, en persona o virtual.', el('div', { class: 'ee-lista' }, DURANTE.map((c, i) => tarjetaEtapa(c, i, i === 0)))),
+        seccion('eeDurT', 'Paso a paso', 'El orden natural de una entrevista.', el('div', { class: 'ee-lista' }, DURANTE.map((c, i) => tarjetaEtapa(c, i, i === 0)))),
         pintarSituaciones(),
-        seccion('eeVirT', CHECKLIST_VIRTUAL.titulo, 'Si la entrevista es por videollamada, revisa esto antes de entrar.', listaTemporal(CHECKLIST_VIRTUAL.titulo, CHECKLIST_VIRTUAL.items, CHECKLIST_VIRTUAL.nota, 6)),
+        pintarAntesDeEntrar(),
     ];
 }
 
@@ -154,11 +181,9 @@ let etapaActual = null;
 
 function elegir(id, escribirHash = true) {
     const etapa = ETAPAS.find((e) => e.id === id) || ETAPAS[0];
-    document.querySelectorAll('.ee-etapa').forEach((b) => {
-        const on = b.dataset.etapa === etapa.id;
-        b.classList.toggle('ee-etapa-on', on);
-        b.setAttribute('aria-pressed', String(on));
-    });
+    const enc = ENCABEZADOS[etapa.id];
+    $('#eePildora').textContent = enc.pildora; $('#eeTitulo').textContent = enc.titulo; $('#eeIntro').textContent = enc.intro;
+    document.title = enc.titulo + ' - SIGA';
     const panel = $('#eePanel');
     if (etapa.id === 'antes') {
         panel.replaceChildren(pintarPreparar());
@@ -187,11 +212,6 @@ function irAAncla(h) {
 
 async function iniciar() {
     if (!(await accesoPermitido())) return;
-    $('#eeEtapas').replaceChildren(...ETAPAS.map((e) => {
-        const b = el('button', { type: 'button', class: 'ee-etapa', 'data-etapa': e.id, 'aria-pressed': 'false' }, e.nombre);
-        b.addEventListener('click', () => elegir(e.id));
-        return b;
-    }));
     window.addEventListener('hashchange', () => irAAncla(location.hash.slice(1)));
     irAAncla(location.hash.slice(1));
 }
