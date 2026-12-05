@@ -55,7 +55,7 @@
 .eh-chip[aria-pressed="true"] { background: var(--vio); border-color: var(--vio); color: #fff; }
 
 /* sugerencias */
-.eh-para { max-width: 980px; margin: 18px 0 16px; }
+.eh-para { max-width: 980px; margin: 18px auto 16px; }
 .eh-flujo { display: grid; grid-template-columns: minmax(180px, 250px) minmax(50px, 110px) minmax(0, 1fr); align-items: stretch; }
 .eh-flujo-h { align-self: center; display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 16px 18px; border: 2px solid var(--vio); border-radius: 14px; background: color-mix(in srgb, var(--vio) 7%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vio) 14%, transparent), 0 0 16px color-mix(in srgb, var(--vio) 28%, transparent); }
 .eh-flujo-h b { font: 400 22px/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
@@ -123,3 +123,6 @@
 /* ejemplo plegado: queda solo su encabezado, encima del formulario */
 .eh-sin-ejemplo .eh-ejemplo { order: -1; position: static; padding: 8px 14px; }
 .eh-sin-ejemplo .eh-ej-cab { margin-bottom: 0; }
+
+/* el botón «volver arriba» baja a la esquina para no tapar «Paso siguiente» (aquí no hay firma «by Harry») */
+.eh ~ .volver-arriba { bottom: 24px; }
