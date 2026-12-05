@@ -1,6 +1,6 @@
-// js/entrevista-recorrido.js — Barra «Antes · paso X de 8» de las secciones del recorrido «Antes» de Prepárate para tu Entrevista.
+// js/entrevista-recorrido.js — Pie «paso anterior / siguiente» de las secciones del recorrido «Antes» de Prepárate para tu Entrevista.
 //
-// Una sola pieza para todas las pantallas: arriba muestra dónde estás y cómo volver a «Antes»; abajo, los botones «paso anterior / siguiente».
+// Una sola pieza para todas las pantallas. La barra de arriba («Antes · paso X de 8») se quitó el 4 dic 2026: cada pantalla conserva su enlace «← Prepárate para tu Entrevista».
 // Se pone sola según el nombre de la página (no hay que tocar el contenido de cada sección). Nada se guarda.
 // Para sumar un paso nuevo (las dos simulaciones): ponle su página en PASOS (campo pagina) y listo.
 // OJO: no usa <nav> a propósito: landing.css da estilo a cualquier <nav> y deformaría la barra.
@@ -44,16 +44,6 @@ function iniciar() {
     const i = PASOS.indexOf(actual);
     const ant = PASOS[i - 1] && PASOS[i - 1].pagina ? PASOS[i - 1] : null;
     const sig = PASOS[i + 1] && PASOS[i + 1].pagina ? PASOS[i + 1] : null;
-
-    // El enlace «← Prepárate para tu Entrevista» de cada página queda sobrando: la barra ya trae «Volver a Antes».
-    const viejo = main.querySelector('a[href="entrevista.html"]');
-    if (viejo && main.contains(viejo) && viejo.parentElement === main) viejo.hidden = true;
-
-    const segmentos = el('div', { class: 'er-pts', 'aria-hidden': 'true' }, PASOS.map((p) => el('span', { class: 'er-pt' + (p.n < actual.n ? ' er-ok' : '') + (p.n === actual.n ? ' er-hoy' : '') })));
-    const barra = el('div', { class: 'er', role: 'navigation', 'aria-label': 'Recorrido de Antes' },
-        el('div', { class: 'er-donde' }, el('span', {}, 'Antes · ', el('b', { text: 'paso ' + actual.n + ' de ' + PASOS.length }), ' — ' + actual.titulo), segmentos),
-        el('a', { class: 'er-volver', href: VOLVER, text: '↑ Volver a Antes' }));
-    main.prepend(barra);
 
     if (ant || sig) main.append(el('div', { class: 'er-pie' }, ant ? boton(ant, '←', true) : el('span'), sig ? boton(sig, '→', false) : el('span')));
 }
