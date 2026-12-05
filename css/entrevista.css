@@ -124,3 +124,12 @@
 @media (max-width: 820px) { .en-cards-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .en-cards-5, .en-cards-2 { grid-template-columns: 1fr; } .en-go-f { margin-left: 0; } }
 .en-banda { scroll-margin-top: 16px; }
+
+/* Jerarquía y aire entre niveles (Antes / Durante / Después) */
+.en-banda { margin-top: 56px; }
+.en-bt { margin: 0 0 22px; font-size: 22px; gap: 16px; }
+.en-bd { margin: 0 0 28px; font-size: 16.5px; line-height: 1.6; }
+.en-sb { margin: 34px 0 20px; font-size: 18px; }
+.en-banda .en-bd + .en-sb { margin-top: 0; }
+.en-franja { margin-top: 26px; }
+@media (max-width: 560px) { .en-banda { margin-top: 44px; } .en-bt { font-size: 19px; margin-bottom: 18px; } .en-bd { margin-bottom: 22px; font-size: 15.5px; } .en-sb { margin: 28px 0 16px; font-size: 17px; } }
