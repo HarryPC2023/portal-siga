@@ -21,6 +21,9 @@ export const GUIA = {
             'Usas el mismo CV para todas las ofertas.',
             'El formato dificulta la lectura.',
         ],
+        // A qué aprendizajes (posición 0 a 5) ayuda cada causa, en el mismo orden que «puntos». «siempre»: el que vale para todas.
+        mapa: [[1, 2], [0, 3], [0], [4]],
+        siempre: 5,
         nota: 'Los seis aprendizajes de esta guía te ayudarán a mejorar los aspectos de tu CV que sí están bajo tu control. Los requisitos del puesto y las decisiones de selección no dependen de ti, y ninguna guía garantiza avanzar: aquí aprendes a presentar información real de forma clara y legible.',
     },
 };
@@ -207,8 +210,8 @@ export const APRENDIZAJES = [
 ];
 
 export const CHECKLIST = {
-    titulo: 'Revisa tu CV antes de postular',
-    intro: 'Una ayuda para revisar, no una evaluación. Marca lo que ya revisaste; no se guarda nada y no hay puntaje. Puedes usarla sin haber leído los seis aprendizajes.',
+    titulo: 'Antes de postular, repasa esto',
+    intro: 'Un repaso rápido, no una evaluación: no hay nada que marcar ni se guarda nada. Puedes usarlo sin haber leído los seis aprendizajes; el número te dice dónde profundizar.',
     items: [
         'Leí la oferta y sé qué pide.',
         'Puse primero lo más relacionado con ese puesto.',
@@ -219,5 +222,6 @@ export const CHECKLIST = {
         'Puedo explicar cada línea en una entrevista.',
         'Las fechas, cursos y cargos son correctos. Si tengo otros perfiles públicos, la información es coherente.',
     ],
-    nota: 'Se desmarca al recargar.',
+    // A qué aprendizaje (posición 0 a 5) pertenece cada punto, en el mismo orden que «items».
+    aprendizaje: [1, 0, 1, 2, 3, 4, 5, 5],
 };

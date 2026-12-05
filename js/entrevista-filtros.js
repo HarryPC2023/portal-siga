@@ -4,7 +4,7 @@
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { crearEjercicio } from './entrevista-filtros-oferta.js?v=1';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './entrevista-filtros-contenido.js?v=1';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './entrevista-filtros-contenido.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 
@@ -53,7 +53,7 @@ function pintarCaso(b) {
 }
 
 function pintarOferta() {
-    const panel = el('div', { class: 'ef-panel', role: 'status', 'aria-live': 'polite', text: OFERTA.vacio });
+    const panel = el('div', { class: 'ef-resp', role: 'status', 'aria-live': 'polite', text: OFERTA.vacio });
     const marcas = [];
     const partes = OFERTA.partes.map((p) => {
         if (typeof p === 'string') return p;
@@ -103,19 +103,43 @@ function pintarBloque(b, a) {
 }
 
 function pintarChecklist() {
-    const ids = CHECKLIST.items.map((t, i) => {
-        const inp = el('input', { type: 'checkbox', id: 'efCk' + i });
-        return el('label', { for: 'efCk' + i }, inp, t);
+    // Informativo: sin casillas ni nada que guardar. Cada punto lleva el número y el color del aprendizaje al que pertenece.
+    const items = CHECKLIST.items.map((t, i) => {
+        const n = CHECKLIST.aprendizaje[i];
+        const a = APRENDIZAJES[n];
+        return el('div', { class: 'ef-item', style: cajaColor(a) }, el('i', {}, el('b', { text: String(n + 1) }), a.corto), el('span', { text: t }));
     });
-    const desm = el('button', { type: 'button', class: 'ef-btn', style: '--c:#DC2626', text: 'Desmarcar todo' });
-    desm.addEventListener('click', () => document.querySelectorAll('.ef-lista input').forEach((i) => { i.checked = false; }));
-    return el('section', { class: 'ef-caja ef-lista', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF', 'aria-labelledby': 'efCkT' },
+    return el('section', { class: 'ef-caja ef-repaso', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF', 'aria-labelledby': 'efCkT' },
         el('h2', { class: 'ef-h3', id: 'efCkT', text: CHECKLIST.titulo }),
         el('p', { class: 'ef-p', text: CHECKLIST.intro }),
-        el('div', { class: 'ef-cols' },
-            el('div', { class: 'ef-colck' }, ids.slice(0, Math.ceil(ids.length / 2))),
-            el('div', { class: 'ef-colck' }, ids.slice(Math.ceil(ids.length / 2)))),
-        el('div', { class: 'ef-fila' }, el('span', { class: 'ef-nota', text: CHECKLIST.nota }), desm));
+        el('div', { class: 'ef-items' }, items));
+}
+
+const ANCHOS = new Set(['caso', 'tabla', 'oferta', 'adapta', 'pronto']);
+
+// Reparte los bloques de un aprendizaje en bandas: dos columnas arriba («Por qué importa» y «Cómo se hace»), lo ancho a todo el ancho,
+// y «Error frecuente» junto a «Si solo recuerdas una cosa». Todo el texto sigue saliendo de entrevista-filtros-contenido.js.
+function bandas(bl, a) {
+    const out = [];
+    let i = 0;
+    if (bl[0] && bl[0].t === 'sec') {
+        const col = () => {
+            const c = [pintarBloque(bl[i], a)];
+            i++;
+            while (i < bl.length && bl[i].t !== 'sec' && !ANCHOS.has(bl[i].t) && bl[i].t !== 'err' && bl[i].t !== 'cierre') { c.push(pintarBloque(bl[i], a)); i++; }
+            return el('div', {}, c);
+        };
+        const izq = col();
+        const der = (i < bl.length && bl[i].t === 'sec') ? col() : null;
+        out.push(el('div', { class: 'ef-fila2' }, izq, der));
+    }
+    while (i < bl.length) {
+        const b = bl[i];
+        if (b.t === 'err' && bl[i + 1] && bl[i + 1].t === 'cierre') { out.push(el('div', { class: 'ef-par' }, pintarBloque(b, a), pintarBloque(bl[i + 1], a))); i += 2; continue; }
+        out.push(el('div', { class: (ANCHOS.has(b.t) || b.t === 'err' || b.t === 'cierre') ? '' : 'ef-ancho' }, pintarBloque(b, a)));
+        i++;
+    }
+    return out;
 }
 
 let actual = 0;
@@ -126,10 +150,10 @@ function mostrar(i, bajar = true) {
     const a = APRENDIZAJES[actual];
     indice.forEach((b, n) => { b.classList.toggle('ef-on', n === actual); b.setAttribute('aria-pressed', String(n === actual)); });
     $('#efContenido').replaceChildren(
-        el('article', { class: 'ef-caja ef-apr ef-panel', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
+        el('article', { class: 'ef-caja ef-apr', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
             el('div', { class: 'ef-cab' }, el('span', { class: 'ef-num', text: String(actual + 1) }), el('h2', { class: 'ef-h3', id: 'efTit', text: a.titulo })),
             el('p', { class: 'ef-resumen', text: a.resumen }),
-            a.bloques.map((b) => pintarBloque(b, a))));
+            bandas(a.bloques, a)));
     try { history.replaceState(null, '', '#a-' + a.id); } catch { /* sin historial: no pasa nada */ }
     if (bajar) { const n = $('#efArriba'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
@@ -147,9 +171,16 @@ async function iniciar() {
     $('#efPildora').textContent = GUIA.pildora;
     const v = $('#efVolver'); v.textContent = GUIA.volver.texto; v.href = GUIA.volver.href;
     const I = GUIA.intro;
+    const chip = (n) => {
+        const a = APRENDIZAJES[n];
+        const b = el('button', { type: 'button', class: 'ef-chip', style: cajaColor(a), text: (n + 1) + ' · ' + a.corto });
+        b.addEventListener('click', () => mostrar(n, true));
+        return b;
+    };
     $('#efIntro').replaceChildren(
         el('h2', { class: 'ef-h3', text: I.titulo }), el('p', { class: 'ef-p', text: I.texto }),
-        el('ul', { class: 'ef-x' }, I.puntos.map((t) => el('li', { text: t }))), el('p', { class: 'ef-nota', text: I.nota }));
+        el('div', { class: 'ef-causas' }, I.puntos.map((t, k) => el('div', { class: 'ef-causa' }, el('span', { text: t }), el('div', { class: 'ef-mira' }, I.mapa[k].map(chip))))),
+        el('div', { class: 'ef-pie-intro' }, el('p', { class: 'ef-nota', text: I.nota }), el('div', { class: 'ef-mira' }, el('small', { text: 'En todos:' }), chip(I.siempre))));
     APRENDIZAJES.forEach((a, n) => {
         const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t', text: a.corto }));
         b.addEventListener('click', () => mostrar(n, false));
