@@ -129,7 +129,7 @@
 .en-banda { margin-top: 56px; }
 .en-bt { margin: 0 0 22px; font-size: 22px; gap: 16px; }
 .en-bd { margin: 0 0 28px; font-size: 16.5px; line-height: 1.6; }
-.en-sb { margin: 34px 0 20px; font-size: 18px; }
+.en-sb { margin: 38px 0 36px; font-size: 18px; }
 .en-banda .en-bd + .en-sb { margin-top: 0; }
 .en-franja { margin-top: 26px; }
-@media (max-width: 560px) { .en-banda { margin-top: 44px; } .en-bt { font-size: 19px; margin-bottom: 18px; } .en-bd { margin-bottom: 22px; font-size: 15.5px; } .en-sb { margin: 28px 0 16px; font-size: 17px; } }
+@media (max-width: 560px) { .en-banda { margin-top: 44px; } .en-bt { font-size: 19px; margin-bottom: 18px; } .en-bd { margin-bottom: 22px; font-size: 15.5px; } .en-sb { margin: 30px 0 30px; font-size: 17px; } }
