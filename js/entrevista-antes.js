@@ -22,18 +22,6 @@ function el(tag, props = {}, ...hijos) {
 
 function avisar(texto) { $('#eeMsg').textContent = texto; }
 
-function botonCopiar(texto, etiqueta, clase) {
-    const b = el('button', { type: 'button', class: clase, text: etiqueta });
-    b.addEventListener('click', async () => {
-        const ok = await copiar(texto);
-        b.textContent = ok ? '¡Copiado!' : 'No se pudo copiar';
-        avisar(ok ? 'Texto copiado.' : 'No se pudo copiar; selecciónalo y cópialo a mano.');
-        clearTimeout(b._t);
-        b._t = setTimeout(() => { b.textContent = etiqueta; avisar(''); }, 1800);
-    });
-    return b;
-}
-
 // Tarjeta plegable de color (mismo molde que las 7 preguntas) con una sola columna.
 function tarjetaEtapa(c, i, abierta) {
     const cuerpo = el('div', { class: 'ee-cuerpo ee-cuerpo-uno' },
@@ -45,7 +33,7 @@ function tarjetaEtapa(c, i, abierta) {
             if (l.etapa) a.addEventListener('click', (ev) => { ev.preventDefault(); elegir(l.etapa); window.scrollTo({ top: 0, behavior: 'smooth' }); });
             return a;
         })), el('p', { class: 'ee-texto', text: c.texto2 })] : null,
-        c.frase ? el('div', { class: 'ee-bloque' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»'), botonCopiar(c.frase, 'Copiar frase', 'ee-btn ee-copiar')) : null,
+        c.frase ? el('div', { class: 'ee-bloque' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»')) : null,
         c.nota ? el('p', { class: 'ee-nota', text: c.nota }) : null);
     const d = el('details', { class: 'ee-q ee-c' + c.color, id: 'e-' + c.id },
         el('summary', {}, el('span', { class: 'ee-num', text: String(i + 1) }), el('span', { text: c.titulo }), el('span', { class: 'ee-flecha', 'aria-hidden': 'true' })),
@@ -93,7 +81,7 @@ function pintarSituaciones() {
         el('div', { class: 'ee-fila-a' },
             c.texto ? el('p', { class: 'ee-texto', text: c.texto }) : null,
             c.puntos ? el('ul', { class: 'ee-lista-puntos' }, c.puntos.map((t) => el('li', { text: t }))) : null,
-            c.frase ? el('div', { class: 'ee-globo' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»'), botonCopiar(c.frase, 'Copiar frase', 'ee-btn ee-copiar')) : null,
+            c.frase ? el('div', { class: 'ee-globo' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»')) : null,
             c.nota ? el('p', { class: 'ee-nota ee-nota-fila', text: c.nota }) : null)));
     return seccion('eeSitT', SITUACIONES.titulo, SITUACIONES.intro, el('div', { class: 'ee-filas' }, filas));
 }
