@@ -230,13 +230,13 @@ function pintarRespuesta() {
         b.addEventListener('click', () => { r.modo = m; guardarModo(m); pintarSesion(); });
         toggle.append(b);
     });
-    let zona;
+    let zona = null, mesa;
     if (!empezo) {
         const emp = el('button', { type: 'button', class: 'ens-btn ens-ll', text: 'Empezar a responder' });
         emp.addEventListener('click', () => { r.paso = 'resp'; r.t0 = Date.now(); pintarSesion(); });
         const leer = 'speechSynthesis' in window ? el('button', { type: 'button', class: 'ens-btn', text: '🔊 Que me la lean' }) : null;
         if (leer) leer.addEventListener('click', () => leerEnVoz(p.pregunta));
-        zona = el('div', {}, toggle, el('p', { class: 'ens-peq', text: 'Léela con calma. Cuando estés listo, el cronómetro arranca al pulsar el botón.' }), el('div', { class: 'ens-fila' }, emp, leer));
+        mesa = el('div', { class: 'ens-mesa' }, toggle, emp, leer, el('p', { class: 'ens-peq', text: 'Léela con calma. Cuando estés listo, el cronómetro arranca al pulsar el botón.' }));
     } else {
         const cron = el('p', { class: 'ens-cron', role: 'timer', 'aria-label': 'Tiempo de tu respuesta', text: fmt(Math.floor((Date.now() - r.t0) / 1000)) });
         reloj = setInterval(() => { if (!cron.isConnected) { parar(); return; } cron.textContent = fmt(Math.floor((Date.now() - r.t0) / 1000)); }, 1000);
@@ -253,10 +253,11 @@ function pintarRespuesta() {
             if (!r.practicada && !registrar(p.id, r.ids.practica, 'practica', { contexto: 'sesion' })) { fin.disabled = false; aviso.replaceChildren(el('p', { class: 'ens-error', role: 'alert', text: 'No se pudo registrar. Inténtalo de nuevo: no se duplicará.' })); return; }
             r.practicada = true; r.seg = Math.floor((Date.now() - r.t0) / 1000); r.paso = 'post'; pintarSesion(); arriba();
         });
-        zona = el('div', {}, toggle, cron, entrada, el('div', { class: 'ens-fila' }, fin), aviso);
+        mesa = el('div', { class: 'ens-mesa' }, toggle, cron);
+        zona = el('div', {}, entrada, el('div', { class: 'ens-fila' }, fin), aviso);
     }
     $('#siApp').replaceChildren(barra(), el('div', { class: 'ens-escena' },
-        el('div', {}, notaGrande(p), zona, el('p', { class: 'ens-peq', text: 'Es un ensayo: lo que digas o escribas no se guarda ni se envía a ningún lado.' })),
+        el('div', {}, el('div', { class: 'ens-arriba' }, notaGrande(p), mesa), zona, el('p', { class: 'ens-peq', text: 'Es un ensayo: lo que digas o escribas no se guarda ni se envía a ningún lado.' })),
         el('div', {}, panelIdeas(p), caja('Si te repreguntan…', '#7A1CFF', el('p', { text: repreguntasDe(p.ficha).length ? 'Después de responder te mostraré una repregunta para que practiques cómo adaptarte.' : 'Esta pregunta no trae repregunta; después podrás revisar tu respuesta.' })))));
 }
 
