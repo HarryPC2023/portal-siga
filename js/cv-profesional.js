@@ -6,6 +6,7 @@
 //  • NUNCA se reconstruye el formulario cuando llega un cambio de otro dispositivo: solo se actualizan los campos
 //    que el alumno no está escribiendo (ni tiene cambios sin guardar). Las listas se concilian elemento por elemento.
 //  • El CV es una copia propia: el paso «Formación» copia datos de SIGA pero jamás escribe en el perfil académico.
+import { armarSemilla, abrirEnHistorias } from './entrevista-semilla.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { supabase } from './auth-siga.js?v=9';
@@ -842,7 +843,18 @@ function crearTarjeta(tipo, item) {
         el('small', { class: 'dp-ayuda', text: C.GUARDADO.nota }),
         el('small', { class: 'dp-error', role: 'alert', hidden: true, 'data-falta': '' })) : null;
     const previa = (tipo === 'proyecto' || tipo === 'experiencia') ? bloquePrevia(tipo, clave) : null;
-    const cuerpo = el('div', { class: 'dp-tarjeta-cuerpo', id: `dp-cuerpo-${item.id}` }, ...CAMPOS_TARJETA[tipo](clave), previa, cierre);
+    // «Usar como punto de partida para una historia»: solo lleva el nombre y la descripción como texto a Mis historias. No guarda nada.
+    const aHistoria = (tipo === 'proyecto' || tipo === 'experiencia') ? el('div', { class: 'dpc-historia' },
+        el('button', { type: 'button', class: 'dp-btn', text: 'Usar como punto de partida para una historia', onclick: () => {
+            const v = recolectar(clave) || leerItem(clave);
+            const sem = armarSemilla(v[PRIMER_CAMPO[tipo]], v[DESC_VERBO[tipo]]);
+            if (!sem) { aviso.hidden = false; return; }
+            abrirEnHistorias(sem);
+        } }),
+        el('small', { class: 'dp-ayuda', text: 'Se abre Mis historias con tu texto para que lo desarrolles. No se cambia nada de tu CV y no toda experiencia necesita ser una historia.' })) : null;
+    const aviso = aHistoria ? el('small', { class: 'dp-error', role: 'alert', hidden: true, text: 'Escribe primero el nombre o la descripción para usarlos como punto de partida.' }) : null;
+    if (aHistoria) aHistoria.append(aviso);
+    const cuerpo = el('div', { class: 'dp-tarjeta-cuerpo', id: `dp-cuerpo-${item.id}` }, ...CAMPOS_TARJETA[tipo](clave), previa, cierre, aHistoria);
     if (previa) { cuerpo.addEventListener('input', previa._pintar); cuerpo.addEventListener('change', previa._pintar); }
     if (DESC_VERBO[tipo]) {      // el aviso se evalúa al salir del campo, no mientras escribe
         cuerpo.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches(`textarea[data-campo="${DESC_VERBO[tipo]}"]`)) pintarPistaVerbo(tipo, e.target); });

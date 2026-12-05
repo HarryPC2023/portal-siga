@@ -2,6 +2,7 @@
 //
 // Se guarda como texto en SigaEstado (una fila por historia) y se guarda sola mientras escribe. Las preguntas relacionadas se calculan
 // con las competencias que el alumno marca; nunca se agregan solas a sus ideas clave. Eliminar una historia no toca nada más.
+import { tomarSemilla } from './entrevista-semilla.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { SigaEstado } from './sync-estado.js?v=1';
 import { obtenerBanco } from './entrevista-contenido.js?v=1';
@@ -235,8 +236,16 @@ async function iniciar() {
     // Llegar con un enlace de Aprende (#id) abre esa historia.
     const deEnlace = decodeURIComponent(location.hash.slice(1));
     if (ui.items.some((h) => h.id === deEnlace)) ui.abierta = deEnlace;
+    // Llegar desde el CV con «Usar como punto de partida»: formulario temporal con la situación precargada. Asignar el valor no dispara
+    // «input», así que NADA se guarda hasta que el alumno escriba o cambie algo; si solo mira y se va, no queda ninguna historia.
+    const semilla = tomarSemilla();
+    if (semilla) {
+        ui.nueva = { id: nuevoId(), ...historiaNueva(''), titulo: semilla.titulo, situacion: semilla.texto, actualizado: 0 };
+        ui.abierta = ui.nueva.id;
+    }
     pintarLista();
-    if (ui.abierta) { const t = document.getElementById('historia-' + ui.abierta); if (t) t.scrollIntoView({ block: 'start' }); }
+    if (semilla) { const campo = document.getElementById(`eh-situacion-${ui.nueva.id}`); if (campo) { campo.scrollIntoView({ block: 'center' }); campo.focus({ preventScroll: true }); } }
+    else if (ui.abierta) { const t = document.getElementById('historia-' + ui.abierta); if (t) t.scrollIntoView({ block: 'start' }); }
 }
 
 iniciar();
