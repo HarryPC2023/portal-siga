@@ -1,4 +1,4 @@
-// js/entrevista-simula-nucleo.js — Lógica de «Simula una entrevista» SIN pantalla: qué preguntas le tocan a cada alumno y cómo se arma una sesión.
+// js/entrevista-simula-nucleo.js — Lógica de «Practica con preguntas» (antes «Simula una entrevista») SIN pantalla: qué preguntas le tocan a cada alumno y cómo se arma una sesión.
 //
 // Son funciones puras (no leen Supabase ni el navegador): reciben el banco y el catálogo ya cargados, y así se pueden probar solas.
 //

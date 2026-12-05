@@ -102,3 +102,25 @@
 .en-bt::after { content: ""; flex: 1; height: 3px; border-radius: 2px; background: var(--bc); opacity: .35; }
 .en-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
 .en-chips li { font: 600 12.5px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px solid var(--c); border-radius: 999px; padding: 3px 10px; }
+
+/* ── Antes · Durante · Después (portada ordenada según el proceso real) ── */
+.en-c9 { --c: #DB2777; --f: #FCE7F3; --bg: #F9A8D4; --d: #BE185D; --m: #EC4899; }
+.en-c10 { --c: #0D9488; --f: #CCFBF1; --bg: #5EEAD4; --d: #0F766E; --m: #14B8A6; }
+.en-bd { margin: -6px 0 14px; font-size: 15px; color: var(--cuerpo, #374151); }
+.en-sb { margin: 18px 0 12px; font: 700 15px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
+.en-num { position: absolute; top: -14px; left: -10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff;
+          font: 700 17px 'Montserrat Alternates', sans-serif; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.en-cinta { position: absolute; top: -13px; right: 12px; padding: 1px 11px; border-radius: 999px; border: 1.5px solid var(--c); background: #fff; color: var(--c); font: 700 11.5px 'Montserrat Alternates', sans-serif; }
+.en-extra { border-style: dashed; }
+.en-cards-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.en-cards-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 300px)); }
+.en-franja { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; padding: 10px 16px; border: 2px solid var(--fc); border-radius: 14px;
+             background: color-mix(in srgb, var(--fc) 8%, #fff); }
+.en-franja p { margin: 0; font-size: 15px; flex: 1 1 260px; }
+.en-go-f { margin-left: auto; padding: 8px 16px; border: 2px solid var(--fc); border-radius: 12px; background: #fff; color: var(--fc); font: 700 14px 'Montserrat Alternates', sans-serif; text-decoration: none; }
+.en-go-f:hover { background: color-mix(in srgb, var(--fc) 10%, #fff); }
+.en-go-f:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
+@media (max-width: 1180px) { .en-cards-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .en-cards-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .en-cards-5, .en-cards-2 { grid-template-columns: 1fr; } .en-go-f { margin-left: 0; } }
+.en-banda { scroll-margin-top: 16px; }

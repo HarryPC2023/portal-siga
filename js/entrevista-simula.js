@@ -1,4 +1,4 @@
-// js/entrevista-simula.js — «Simula una entrevista»: pantalla del alumno.
+// js/entrevista-simula.js — «Practica con preguntas» (antes «Simula una entrevista»): pantalla del alumno.
 //
 // Elegir tu área (familia y carrera opcional), ver qué preguntas te pueden salir y practicar una sesión de 5 preguntas
 // (Sorpréndeme o Primera práctica) con la MISMA pieza de práctica que usa «Aprende a responder» (contexto «sesión»).
