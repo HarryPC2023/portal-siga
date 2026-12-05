@@ -48,7 +48,7 @@
 .eh-chip[aria-pressed="true"] { background: var(--vio); border-color: var(--vio); color: #fff; }
 
 /* sugerencias */
-.eh-para { max-width: 980px; margin: 18px auto 16px; }
+.eh-para { max-width: 1240px; margin: 18px auto 16px; }
 .eh-flujo { display: grid; grid-template-columns: minmax(180px, 250px) minmax(50px, 110px) minmax(0, 1fr); align-items: stretch; }
 .eh-flujo-h { align-self: center; display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 16px 18px; border: 2px solid var(--vio); border-radius: 14px; background: color-mix(in srgb, var(--vio) 7%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vio) 14%, transparent), 0 0 16px color-mix(in srgb, var(--vio) 28%, transparent); }
 .eh-flujo-h b { font: 400 22px/1.15 'Racing Sans One', sans-serif; color: var(--tinta); }
@@ -58,13 +58,13 @@
 .eh-flujo-p { display: grid; grid-template-rows: repeat(3, 1fr); }
 .eh-flujo-f { display: flex; align-items: center; padding: 7px 0; }
 .eh-pregunta { width: 100%; padding: 10px 14px; border: 2px solid var(--c); border-radius: 12px; background: #fff; font-size: 14.5px; line-height: 1.4; color: var(--tinta); font-weight: 600; }
-.eh-caja { margin-top: 18px; padding: 18px 20px; border: 1.5px solid var(--tinta); border-radius: 14px; background: #fff; }
+.eh-caja { margin-top: 0; padding: 18px 20px; border: 1.5px solid var(--tinta); border-radius: 14px; background: #fff; }
 .eh-para-t { margin: 0 0 14px; text-align: center; font: 400 clamp(20px, 2.6vw, 26px)/1.25 'Racing Sans One', sans-serif; color: var(--tinta); }
 .eh-para-t em { font-style: normal; color: var(--vio); }
-.eh-para-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.eh-para-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .eh-para-it { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
 .eh-para-it b { display: block; font: 700 14.5px 'Montserrat Alternates', sans-serif; color: var(--tinta); }
-.eh-ck { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.eh-ck { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #fff; border: 2px solid var(--c); color: var(--c); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
 .eh-privado { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 7px 18px; border: 1.5px solid var(--tinta); border-radius: 999px; background: #fff; font-size: 14px; line-height: 1.4; color: var(--tinta); }
 .eh-privado svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 700px) {
@@ -121,7 +121,7 @@
 .eh ~ .volver-arriba { bottom: 24px; }
 
 /* selector de situación (rodillo) */
-.eh-sel { display: grid; grid-template-columns: minmax(0, 529px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.eh-sel { display: grid; grid-template-columns: minmax(0, 529px) minmax(0, 250px); justify-content: center; gap: 48px; align-items: center; }
 .eh-sel-izq { align-self: start; background: #F4F5F7; border: 1.5px solid var(--tinta); border-radius: 22px; padding: 14px; }
 .eh-rl { position: relative; height: 168px; overflow: hidden; border: 3px solid var(--tinta); border-radius: 16px; background: #fff; cursor: grab; touch-action: none; user-select: none; }
 .eh-rl-agarra { cursor: grabbing; }
@@ -130,7 +130,7 @@
 .eh-rl::before, .eh-rl::after { content: ''; position: absolute; left: 0; right: 0; height: 56px; z-index: 2; pointer-events: none; }
 .eh-rl::before { top: 0; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); }
 .eh-rl::after { bottom: 0; background: linear-gradient(rgba(255, 255, 255, 0), #fff); }
-.eh-rl-marca { position: absolute; left: 0; right: 0; top: 56px; height: 56px; border-top: 3px solid var(--rojo); border-bottom: 3px solid var(--rojo); z-index: 1; pointer-events: none; }
+.eh-rl-marca { position: absolute; left: 8px; right: 8px; top: 56px; height: 56px; border: 3px solid var(--vio); border-radius: 14px; background: rgba(122, 28, 255, .08); box-shadow: 0 0 0 3px rgba(122, 28, 255, .12), 0 0 14px rgba(122, 28, 255, .28); z-index: 1; pointer-events: none; }
 .eh-ico { display: inline-flex; flex: none; line-height: 0; }
 .eh-sel-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1.5px solid #D5D9E2; margin-top: 12px; padding-top: 12px; }
 .eh-sel-tip { font-size: 13.5px; color: var(--cuerpo); }
@@ -144,7 +144,7 @@
 .eh-el-k { font: 600 11px 'Orbitron', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--vio); }
 .eh-el-t { margin: 0 0 6px; font: 700 14.5px/1.3 'Montserrat Alternates', sans-serif; color: var(--tinta); }
 .eh-el-vacio { margin: 0; font-size: 14px; }
-@media (max-width: 760px) { .eh-sel { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .eh-sel { grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; } .eh-sel-izq { width: 100%; } }
 
 /* tarjeta de la lista: título + eliminar en la misma fila */
 .eh-card-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-right: 14px; }
@@ -166,3 +166,7 @@
 .eh-inicio { font: 500 13px 'Poppins', sans-serif; color: var(--tinta); background: #fff; border: 1.5px dashed var(--vio); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
 .eh-inicio:hover { background: #F4EBFF; }
 .eh-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+
+/* diagrama a la izquierda y «Convierte tus experiencias…» a la derecha */
+.eh-dos { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+@media (max-width: 980px) { .eh-dos { grid-template-columns: minmax(0, 1fr); } .eh-caja { margin-top: 6px; } }
