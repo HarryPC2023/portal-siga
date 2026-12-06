@@ -4,7 +4,7 @@
 // y lo que se toca en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=3';
+import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 

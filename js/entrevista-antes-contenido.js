@@ -142,6 +142,11 @@ export const SITUACIONES = {
             texto: 'Una conexión que se corta o un audio que falla le pasa a cualquiera en una entrevista virtual. Avisa con calma y retoma donde quedaron.',
             frase: 'Disculpe, parece que se interrumpió mi conexión. ¿Podemos retomar desde la última pregunta?',
             nota: 'Adáptala al problema concreto: si falló el audio, la cámara o la conexión, dilo tal cual. Si no se puede continuar, propón otra forma de seguir.' },
+        { id: 'sit-cierre', icono: '🤝', color: 6, titulo: 'Si la entrevista está por terminar',
+            texto: 'Los últimos minutos también cuentan: cierra con calma y buena actitud.',
+            puntos: ['Agradece el tiempo y la conversación.', 'Pregunta cuáles son los siguientes pasos: cuándo y por qué medio recibirás respuesta.', 'Despídete con calidez. En presencial, saluda con amabilidad y mira a los ojos; en virtual, espera a que ellos se despidan antes de salir de la llamada.'],
+            frase: 'Muchas gracias por su tiempo y por la conversación. Me interesó conocer más sobre [algo concreto de lo conversado]. ¿Cuáles serían los siguientes pasos?',
+            nota: 'Completa lo que está entre corchetes. Si no recuerdas un detalle concreto, mejor omite esa frase que inventarla.' },
     ],
 };
 
