@@ -9,6 +9,7 @@
 .ag .base{left:50%}
 .ag .hoja{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
 .ag .hoja.pas{transform:rotateY(-180deg)}
+.ag .hoja.mob{display:none}
 .ag .cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .ag .cara.atras{transform:rotateY(180deg)}
 .ag .papel{background:#fff;background-image:repeating-linear-gradient(transparent 0 35px,#D5E3FB 35px 36px);background-position:0 54px}
@@ -73,16 +74,26 @@
  .ag{--alto:640px}
  .ag .ag-escena{padding:6px 22px 0 30px}
  .ag .libro.cerrado{transform:none}
- .ag .mitad, .ag .izq, .ag .cara.atras{display:none}
+ .ag .cara.atras{display:none}
+ .ag .mitad.base{display:block;z-index:0}
+ .ag .hoja.mob{display:block}
+ .ag .hoja.mob .izq{border-radius:4px 18px 18px 4px;border:2px solid #CBD5EE;border-left:0;box-shadow:inset 22px 0 26px -22px rgba(47,58,77,.25),0 6px 18px rgba(47,58,77,.12);background-position:0 18px}
+ .ag .izq .tit{padding:0 18px 0 46px;gap:12px}
+ .ag .izq .fila{gap:12px}
+ .ag .izq .num{width:48px;height:48px;font-size:27px}
+ .ag .izq .tit h3{font-size:clamp(26px,8vw,32px)}
+ .ag .izq .tit span{font-size:22px}
+ .ag .izq .ico{width:72px;height:72px;font-size:36px}
+ .ag .izq .icos{gap:12px}
+ .ag .cinta{width:96px}
  .ag .hoja, .ag .base{left:0;width:100%}
  .ag .hoja.pas{transform:rotateY(-150deg);opacity:0;transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity .2s .65s}
  .ag .hoja:not(.pas){transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity 0s}
  .ag .anillas{left:0;transform:translateX(-50%)}
  .ag .der .tx{padding:20px 16px 20px 42px}
  .ag .der .tx p, .ag .der .tx li{font-size:15.5px}
- .ag .t-m{display:block;margin:0 0 10px;font:400 30px/1.15 var(--display);color:var(--c);padding-top:30px;line-height:36px}
  .ag .der{background-position:0 18px}
- .ag .der .tx, .ag .der .tx.chico{padding-top:34px}
+ .ag .der .tx, .ag .der .tx.chico{padding-top:18px}
  .ag .der .tx.chico p, .ag .der .tx.chico li{font-size:15px}
  .ag .der .tx p.aparte{margin-top:10px}
  .ag .portada{padding:30px 20px 30px 50px}

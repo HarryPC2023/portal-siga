@@ -3,6 +3,7 @@
 // Solo dibuja: todo el texto sale de AGENDA (entrevista-antes-contenido.js). SOLO LECTURA: no guarda nada, no tiene casillas ni enlaces.
 // El texto se pone siempre como texto (nunca como HTML). Los fragmentos entre [[dobles corchetes]] se resaltan con marcador.
 // Estructura: la portada y 4 hojas. Cada hoja tiene dos caras: al pasarla se ve a la izquierda el título del tema y a la derecha lo que se recomienda.
+// En celular solo cabe una página a la vez: cada tema se pasa en DOS caras (primero el título, el número y el ícono; luego lo que se recomienda).
 import { AGENDA } from './entrevista-antes-contenido.js?v=10';
 
 function el(tag, props = {}, ...hijos) {
@@ -47,13 +48,13 @@ function caraDerecha(t, extra = '') {
     return el('div', { class: 'cara papel der frente' + extra, style: '--c:var(--' + t.color + ')' }, textoDerecha(t));
 }
 
-function caraIzquierda(t) {
+function caraIzquierda(t, clases = 'cara atras papel izq') {
     const iconos = t.iconos.length > 1
         ? el('div', { class: 'icos', 'aria-hidden': 'true' }, t.iconos.map((i) => el('div', { class: 'ico', text: i })))
         : el('div', { class: 'ico', 'aria-hidden': 'true', text: t.iconos[0] });
     const h3 = el('h3', {});
     t.titulo.forEach((l, i) => { if (i) h3.append(document.createElement('br')); h3.append(l); });
-    return el('div', { class: 'cara atras papel izq', style: '--c:var(--' + t.color + ')' },
+    return el('div', { class: clases, style: '--c:var(--' + t.color + ')' },
         el('div', { class: 'cinta' }),
         el('div', { class: 'tit' }, el('div', { class: 'fila' }, el('div', { class: 'num', text: String(t.num) }), h3), el('span', { text: t.frase }), iconos));
 }
@@ -76,6 +77,9 @@ export function pintarAgenda() {
         libro.append(el('div', { class: 'hoja', 'data-k': String(k) }, frente, caraIzquierda(t)));
     });
 
+    // Solo para celular: una hoja extra por tema con su cara de título (en pantalla grande va oculta).
+    T.forEach((t, j) => libro.append(el('div', { class: 'hoja mob', 'data-m': String(j) }, caraIzquierda(t, 'cara frente papel izq'))));
+
     const anillas = el('div', { class: 'anillas', 'aria-hidden': 'true' });
     for (let i = 0; i < 18; i++) anillas.append(document.createElement('i'));
     libro.append(anillas);
@@ -85,17 +89,22 @@ export function pintarAgenda() {
     const btnSig = el('button', { type: 'button', class: 'ag-btn', text: 'Abrir →' });
     const raiz = el('div', { class: 'ag' }, el('div', { class: 'ag-escena' }, libro), el('div', { class: 'ag-ctl' }, btnAnt, cnt, btnSig));
 
-    const hojas = [...libro.querySelectorAll('.hoja')];
+    const hojas = [...libro.querySelectorAll('.hoja:not(.mob)')];
+    const hm = [];                       // orden en celular: portada, título 1, texto 1, título 2, texto 2…
+    hojas.forEach((h, k) => { hm.push(h); const m = libro.querySelector('.hoja.mob[data-m="' + k + '"]'); if (m) hm.push(m); });
+    const todas = [...hojas, ...libro.querySelectorAll('.hoja.mob')];
     let s = 0;
     const pest = T.map((t, k) => {
         const b = el('button', { type: 'button', class: 'pest d', style: '--c:var(--' + t.color + ');top:' + (60 + k * 64) + 'px', 'aria-label': 'Ir a: ' + t.titulo.join(' '), title: t.titulo.join(' ') });
-        b.addEventListener('click', () => ir(k + 1));
+        b.addEventListener('click', () => ir(movil() ? 2 * k + 1 : k + 1));
         libro.append(b);
         return b;
     });
 
-    function z() { hojas.forEach((h, k) => { h.style.zIndex = h.classList.contains('pas') ? (k + 1) : (N - k); }); }
     const movil = () => window.matchMedia('(max-width:760px)').matches;
+    const act = () => (movil() ? hm : hojas);          // hojas que se pasan según la pantalla
+    const total = () => act().length;                  // pasos: 4 en pantalla grande, 8 en celular (2 caras por tema)
+    function z() { const L = act(); L.forEach((h, k) => { h.style.zIndex = h.classList.contains('pas') ? (k + 1) : (L.length - k); }); }
 
     // Curva del giro (la misma que usaba el CSS: cubic-bezier(.45,.05,.25,1)).
     function curva(t) {
@@ -144,11 +153,11 @@ export function pintarAgenda() {
     }
 
     function ir(n) {
-        n = Math.max(0, Math.min(N, n));
+        n = Math.max(0, Math.min(total(), n));
         if (n === s) return;
         s = n;
         const giran = [];
-        hojas.forEach((h, k) => {
+        act().forEach((h, k) => {
             const debe = k < s;
             const destino = debe ? 180 : 0;
             const actual = h._ang != null ? h._ang : (h.classList.contains('pas') ? 180 : 0);
@@ -167,13 +176,15 @@ export function pintarAgenda() {
     }
     function pintar(giran = []) {
         libro.classList.toggle('cerrado', s === 0);
-        pest.forEach((b, k) => b.setAttribute('aria-current', String(k + 1 === s)));
+        const m = movil();
+        pest.forEach((b, k) => b.setAttribute('aria-current', String(m ? (s === 2 * k + 1 || s === 2 * k + 2) : (k + 1 === s))));
         // Las pestañas de las hojas que giran en pantalla grande las mueve girar(); las demás se colocan al instante.
-        pest.forEach((b, k) => { if (!(giran.includes(k) && !movil())) colocar(b, (k + 1) <= s); });
+        pest.forEach((b, k) => { if (!(giran.includes(k) && !m)) colocar(b, m ? s >= 2 * k + 1 : (k + 1) <= s); });
         btnAnt.disabled = s === 0;
-        btnSig.disabled = s === N;
-        btnSig.textContent = s === 0 ? 'Abrir →' : 'Pasar hoja →';
-        cnt.textContent = s === 0 ? 'Cerrada' : 'Hoja ' + s + ' de ' + N;
+        btnSig.disabled = s === total();
+        btnSig.textContent = s === 0 ? 'Abrir →' : (m ? 'Pasar página →' : 'Pasar hoja →');
+        btnAnt.textContent = m ? '← Página anterior' : '← Hoja anterior';
+        cnt.textContent = s === 0 ? 'Cerrada' : (m ? 'Tema ' + Math.ceil(s / 2) + ' de ' + N + (s % 2 ? ' · título' : ' · qué hacer') : 'Hoja ' + s + ' de ' + N);
     }
     btnAnt.addEventListener('click', () => ir(s - 1));
     btnSig.addEventListener('click', () => ir(s + 1));
@@ -181,7 +192,7 @@ export function pintarAgenda() {
     libro.addEventListener('click', (e) => {
         if (e.target.closest('.pest')) return;
         const r = libro.getBoundingClientRect();
-        if (window.matchMedia('(max-width:760px)').matches) { if (s < N) ir(s + 1); return; }
+        if (movil()) { if (s < total()) ir(s + 1); return; }
         if (s === 0) { ir(1); return; }
         if (e.clientX > r.left + r.width / 2) ir(s + 1); else ir(s - 1);
     });
@@ -190,6 +201,13 @@ export function pintarAgenda() {
         if (!raiz.isConnected || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
         if (e.key === 'ArrowRight') ir(s + 1);
         if (e.key === 'ArrowLeft') ir(s - 1);
+    });
+    // Si la pantalla cambia de tamaño (girar el celular, por ejemplo) la agenda vuelve a la portada para no quedar a medias.
+    window.matchMedia('(max-width:760px)').addEventListener('change', () => {
+        if (!raiz.isConnected) return;
+        s = 0;
+        todas.forEach((h) => { cancelAnimationFrame(h._raf); h._ang = null; h.classList.remove('pas', 'mov'); h.style.transform = ''; h.style.transition = ''; });
+        z(); pintar();
     });
     z(); pintar();
     return raiz;
