@@ -99,21 +99,45 @@ export function pintarAgenda() {
         n = Math.max(0, Math.min(N, n));
         if (n === s) return;
         s = n;
+        const giran = [];
         hojas.forEach((h, k) => {
             const debe = k < s;
             if (debe !== h.classList.contains('pas')) {
+                giran.push(k);
                 h.style.zIndex = 100; h.classList.add('mov');
                 h.classList.toggle('pas', debe);
                 setTimeout(() => { h.classList.remove('mov'); z(); }, 1000);
             }
         });
-        pintar();
+        pintar(giran);
     }
-    function pintar() {
+    // Una pestaña ocupa su borde (derecho o izquierdo) con la clase d/i. Mientras su hoja gira, sigue el borde libre de esa hoja fotograma a fotograma,
+    // así van siempre juntas; al terminar, se queda en su borde con la clase que corresponde.
+    function colocar(b, leida) {
+        cancelAnimationFrame(b._raf);
+        b.classList.toggle('i', leida); b.classList.toggle('d', !leida);
+        b.style.left = ''; b.style.transition = '';
+    }
+    function seguir(b, h, leida) {
+        cancelAnimationFrame(b._raf);
+        b.style.transition = 'none';
+        const t0 = performance.now();
+        const paso = (ahora) => {
+            const lr = libro.getBoundingClientRect(), hr = h.getBoundingClientRect();
+            const borde = hr.left < lr.left + lr.width / 2 - 1 ? hr.left : hr.right;
+            const x = borde - lr.left;
+            const p = Math.max(0, Math.min(1, (lr.width - x) / lr.width));
+            b.style.left = (x - 2 - 12 * p) + 'px';
+            if (ahora - t0 < 1100) b._raf = requestAnimationFrame(paso); else colocar(b, leida);
+        };
+        b._raf = requestAnimationFrame(paso);
+    }
+    function pintar(giran = []) {
         libro.classList.toggle('cerrado', s === 0);
         pest.forEach((b, k) => b.setAttribute('aria-current', String(k + 1 === s)));
         // Las pestañas cruzan al otro borde a la vez que gira la hoja: mismo tiempo y misma curva que el giro (ver .hoja y .pest en el CSS).
-        pest.forEach((b, k) => { const leida = (k + 1) <= s; b.classList.toggle('i', leida); b.classList.toggle('d', !leida); });
+        const movil = window.matchMedia('(max-width:760px)').matches;
+        pest.forEach((b, k) => { const leida = (k + 1) <= s; if (giran.includes(k) && !movil) seguir(b, hojas[k], leida); else colocar(b, leida); });
         btnAnt.disabled = s === 0;
         btnSig.disabled = s === N;
         btnSig.textContent = s === 0 ? 'Abrir →' : 'Pasar hoja →';
