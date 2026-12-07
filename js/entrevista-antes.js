@@ -4,7 +4,7 @@
 // y lo que se abre en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, DESPUES, etapaDeAncla } from './entrevista-antes-contenido.js?v=6';
+import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, DESPUES, etapaDeAncla } from './entrevista-antes-contenido.js?v=8';
 
 const $ = (s) => document.querySelector(s);
 
@@ -186,7 +186,8 @@ function panelSobre(s) {
         const pausa = el('div', { class: 'ee-sp-pausa' },
             el('h3', { text: s.pausa.titulo }),
             el('p', { text: s.pausa.intro }),
-            el('ul', {}, s.pausa.preguntas.map((t) => el('li', { text: t }))));
+            el('div', { class: 'ee-sp-pqs' }, s.pausa.preguntas.map((x, k) => el('button', { type: 'button', class: 'ee-sp-pq', 'data-pq': String(k), 'aria-pressed': 'false', text: x.q }))),
+            el('div', { class: 'ee-sp-pq-resp', 'aria-live': 'polite' }));
         medio = el('div', { class: 'ee-sp-dos' },
             el('div', {}, cab, pausa),
             el('div', { class: 'ee-sp-tarjetas ee-sp-pila' }, s.tarjetas.map((t) => tarjetaSobre(s.color, t.t, t.x))));
@@ -216,6 +217,7 @@ function pintarDespues() {
     cont.append(sobres, zona);
     let abierto = null;
     let duda = null;
+    let pq = null;
     // Abrir o cerrar un sobre: solo cambian los sobres (así la tapa se anima) y el panel de abajo.
     function mostrarPanel() {
         sobres.querySelectorAll('.ee-sobre').forEach((b, k) => {
@@ -231,19 +233,33 @@ function pintarDespues() {
         const s = D.sobres[abierto];
         zona.querySelectorAll('.ee-sp-chip').forEach((c, j) => c.setAttribute('aria-pressed', String(duda === j)));
         const r = zona.querySelector('.ee-sp-resp-zona');
-        r.replaceChildren(...(duda != null ? [el('div', { class: 'ee-sp-resp' }, el('b', { text: s.dudas[duda].v }), ' ' + s.dudas[duda].d)] : []));
+        const dd = duda != null ? s.dudas[duda] : null;
+        r.replaceChildren(...(dd ? [el('div', { class: 'ee-sp-resp' }, el('b', { text: dd.v }), ' ' + dd.d),
+            dd.e ? el('div', { class: 'ee-sp-ej' }, el('span', { class: 'ee-sp-ej-r', text: dd.e.r }), el('p', {}, conCampos(dd.e.x))) : null] : []));
+    }
+    // Tocar una pregunta de la pausa: se marca y aparece una orientación corta (no se guarda nada).
+    function mostrarPausa() {
+        const s = D.sobres[abierto];
+        zona.querySelectorAll('.ee-sp-pq').forEach((b, k) => b.setAttribute('aria-pressed', String(pq === k)));
+        const r = zona.querySelector('.ee-sp-pq-resp');
+        if (r) r.replaceChildren(...(pq != null ? [el('p', { text: s.pausa.preguntas[pq].r })] : []));
     }
     cont.addEventListener('click', (ev) => {
         const sob = ev.target.closest('[data-sobre]');
         const du = ev.target.closest('[data-duda]');
+        const pa = ev.target.closest('[data-pq]');
         if (sob) {
             const k = Number(sob.dataset.sobre);
-            abierto = abierto === k ? null : k; duda = null;
+            abierto = abierto === k ? null : k; duda = null; pq = null;
             mostrarPanel();
         } else if (du) {
             const j = Number(du.dataset.duda);
             duda = duda === j ? null : j;
             mostrarDuda();
+        } else if (pa) {
+            const k = Number(pa.dataset.pq);
+            pq = pq === k ? null : k;
+            mostrarPausa();
         }
     });
     mostrarPanel();

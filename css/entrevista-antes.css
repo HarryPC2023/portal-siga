@@ -211,7 +211,12 @@
 .ee-sp-dos .ee-sp-cab { margin-bottom: 12px; }
 .ee-sp-pausa { padding: 12px 16px; background: #fff; border: 2px dashed var(--c); border-radius: 12px; }
 .ee-sp-pausa p { margin: 0; font-size: 14.5px; line-height: 1.55; }
-.ee-sp-pausa ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.ee-sp-pqs { display: flex; flex-wrap: wrap; gap: 7px 6px; margin-top: 10px; }
+.ee-sp-pq { padding: 6px 13px; background: #fff; border: 1.5px solid var(--c); border-radius: 999px; font: 400 13px/1.35 'Poppins', sans-serif; color: var(--tinta); text-align: left; cursor: pointer; }
+.ee-sp-pq:hover { background: color-mix(in srgb, var(--c) 10%, #fff); }
+.ee-sp-pq[aria-pressed="true"] { background: var(--f); font-weight: 600; }
+.ee-sp-pq-resp:not(:empty) { margin-top: 10px; padding: 10px 14px; background: var(--f); border-radius: 10px; }
+.ee-sp-pq-resp p { margin: 0; font-size: 15px; line-height: 1.6; }
 .ee-sp-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .ee-sp-tarjetas.ee-sp-pila { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; }
 .ee-sp-cd { background: var(--f); border: 2px solid var(--c); border-radius: 14px; overflow: hidden; }
@@ -230,5 +235,8 @@
 .ee-sp-resp-zona:not(:empty) { margin-top: 8px; }
 .ee-sp-resp { padding: 10px 14px; background: var(--f); border: 1.5px solid var(--c); border-radius: 12px; font-size: 15px; line-height: 1.6; color: var(--cuerpo); }
 .ee-sp-resp b { color: var(--tinta); }
+.ee-sp-ej { margin-top: 8px; padding: 10px 14px; background: #fff; border: 1.5px dashed var(--c); border-radius: 12px; }
+.ee-sp-ej-r { display: inline-block; margin-bottom: 4px; font: 600 12px 'Orbitron', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.ee-sp-ej p { margin: 0; font-size: 15px; line-height: 1.6; font-style: italic; color: var(--cuerpo); }
 @media (max-width: 760px) { .ee-sp-dos { grid-template-columns: minmax(0, 1fr); } .ee-sp-carta { padding: 16px 16px; } }
 @media (prefers-reduced-motion: reduce) { .ee-sobre-carta, .ee-sobre-tapa, .ee-sobre-sello { transition: none; } .ee-sp-carta { animation: none; } }
