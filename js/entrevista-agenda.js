@@ -95,6 +95,54 @@ export function pintarAgenda() {
     });
 
     function z() { hojas.forEach((h, k) => { h.style.zIndex = h.classList.contains('pas') ? (k + 1) : (N - k); }); }
+    const movil = () => window.matchMedia('(max-width:760px)').matches;
+
+    // Curva del giro (la misma que usaba el CSS: cubic-bezier(.45,.05,.25,1)).
+    function curva(t) {
+        const x1 = .45, y1 = .05, x2 = .25, y2 = 1;
+        const ejeX = (u) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u;
+        const ejeY = (u) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+        let lo = 0, hi = 1, u = t;
+        for (let i = 0; i < 24; i++) { u = (lo + hi) / 2; if (ejeX(u) < t) lo = u; else hi = u; }
+        return ejeY(u);
+    }
+
+    // Una pestaña ocupa su borde (derecho = d, izquierdo = i). Al terminar el giro queda en su borde con la clase que le toca.
+    function colocar(b, leida) {
+        b.classList.toggle('i', leida); b.classList.toggle('d', !leida);
+        b.style.left = ''; b.style.transition = ''; b.style.borderRadius = '';
+    }
+
+    // En pantallas grandes la hoja y su pestaña se mueven con la MISMA cuenta en cada fotograma: el código calcula el ángulo de la hoja y, con ese mismo ángulo,
+    // dónde queda su borde libre (con la perspectiva del libro). Así la pestaña va siempre pegada a la hoja, sin leer nada de la pantalla.
+    function girar(k, destino) {
+        const h = hojas[k], b = pest[k];
+        cancelAnimationFrame(h._raf);
+        const a0 = h._ang != null ? h._ang : (h.classList.contains('pas') ? 180 : 0);
+        h.style.transition = 'none'; b.style.transition = 'none';
+        const t0 = performance.now(), DUR = 1000, P = 2600;
+        const paso = (ahora) => {
+            const u = Math.min(1, (ahora - t0) / DUR);
+            const ang = a0 + (destino - a0) * curva(u);
+            h._ang = ang;
+            h.style.transform = 'rotateY(' + (-ang) + 'deg)';
+            const W = libro.offsetWidth, w = W / 2, th = ang * Math.PI / 180;
+            const xr = w + (w * Math.cos(th)) * P / (P - w * Math.sin(th));
+            const p = Math.max(0, Math.min(1, (W - xr) / W));
+            b.style.left = (xr - 2 - 12 * p) + 'px';
+            const izq = (8 * p).toFixed(1) + 'px', der = (8 * (1 - p)).toFixed(1) + 'px';
+            b.style.borderRadius = izq + ' ' + der + ' ' + der + ' ' + izq;
+            if (u < 1) { h._raf = requestAnimationFrame(paso); return; }
+            h._ang = null;
+            h.classList.toggle('pas', destino === 180);
+            h.style.transform = '';
+            colocar(b, (k + 1) <= s);
+            h.classList.remove('mov'); z();
+            requestAnimationFrame(() => { h.style.transition = ''; });
+        };
+        h._raf = requestAnimationFrame(paso);
+    }
+
     function ir(n) {
         n = Math.max(0, Math.min(N, n));
         if (n === s) return;
@@ -102,42 +150,26 @@ export function pintarAgenda() {
         const giran = [];
         hojas.forEach((h, k) => {
             const debe = k < s;
-            if (debe !== h.classList.contains('pas')) {
+            const destino = debe ? 180 : 0;
+            const actual = h._ang != null ? h._ang : (h.classList.contains('pas') ? 180 : 0);
+            if (actual !== destino) {
                 giran.push(k);
                 h.style.zIndex = 100; h.classList.add('mov');
-                h.classList.toggle('pas', debe);
-                setTimeout(() => { h.classList.remove('mov'); z(); }, 1000);
+                if (movil()) {
+                    h.classList.toggle('pas', debe);
+                    setTimeout(() => { h.classList.remove('mov'); z(); }, 1000);
+                } else {
+                    girar(k, destino);
+                }
             }
         });
         pintar(giran);
     }
-    // Una pestaña ocupa su borde (derecho o izquierdo) con la clase d/i. Mientras su hoja gira, sigue el borde libre de esa hoja fotograma a fotograma,
-    // así van siempre juntas; al terminar, se queda en su borde con la clase que corresponde.
-    function colocar(b, leida) {
-        cancelAnimationFrame(b._raf);
-        b.classList.toggle('i', leida); b.classList.toggle('d', !leida);
-        b.style.left = ''; b.style.transition = '';
-    }
-    function seguir(b, h, leida) {
-        cancelAnimationFrame(b._raf);
-        b.style.transition = 'none';
-        const t0 = performance.now();
-        const paso = (ahora) => {
-            const lr = libro.getBoundingClientRect(), hr = h.getBoundingClientRect();
-            const borde = hr.left < lr.left + lr.width / 2 - 1 ? hr.left : hr.right;
-            const x = borde - lr.left;
-            const p = Math.max(0, Math.min(1, (lr.width - x) / lr.width));
-            b.style.left = (x - 2 - 12 * p) + 'px';
-            if (ahora - t0 < 1100) b._raf = requestAnimationFrame(paso); else colocar(b, leida);
-        };
-        b._raf = requestAnimationFrame(paso);
-    }
     function pintar(giran = []) {
         libro.classList.toggle('cerrado', s === 0);
         pest.forEach((b, k) => b.setAttribute('aria-current', String(k + 1 === s)));
-        // Las pestañas cruzan al otro borde a la vez que gira la hoja: mismo tiempo y misma curva que el giro (ver .hoja y .pest en el CSS).
-        const movil = window.matchMedia('(max-width:760px)').matches;
-        pest.forEach((b, k) => { const leida = (k + 1) <= s; if (giran.includes(k) && !movil) seguir(b, hojas[k], leida); else colocar(b, leida); });
+        // Las pestañas de las hojas que giran en pantalla grande las mueve girar(); las demás se colocan al instante.
+        pest.forEach((b, k) => { if (!(giran.includes(k) && !movil())) colocar(b, (k + 1) <= s); });
         btnAnt.disabled = s === 0;
         btnSig.disabled = s === N;
         btnSig.textContent = s === 0 ? 'Abrir →' : 'Pasar hoja →';
