@@ -185,71 +185,58 @@ export const ENCABEZADOS = {
 };
 
 // ───────── Después ─────────
-// «¿Qué me llevo de esta experiencia?»: NO guarda nada. Preguntas para pensar, dificultades que el alumno reconoce (se tocan, no se escriben)
-// y, al tocar una, una acción relacionada. Las opciones representan dificultades que el alumno puede reconocer, no resultados que SIGA le atribuye.
-export const REFLEXION = {
-    titulo: '¿Qué me llevo de esta experiencia?',
-    intro: 'Puedes usar este espacio después de una entrevista real o de una práctica. No necesitas recordar toda la conversación, y nada de lo que marques o escribas aquí se guarda.',
-    con: {
-        titulo: 'Si ya tuviste una entrevista',
-        pensar: 'Piensa, sin necesidad de escribir:',
-        preguntas: ['¿En qué momento te sentiste más seguro?', '¿Qué pregunta te tomó por sorpresa?', '¿Hubo algo que no supiste explicar?', '¿Qué te gustaría hacer mejor la próxima vez?'],
-        reconoce: '¿Qué reconoces de tu experiencia? Toca lo que te pasó y verás una acción para seguir practicando.',
-        sinSeleccion: 'No es un diagnóstico: son dificultades comunes que puedes reconocer o no.',
-        notaLibre: '¿Quieres anotar algo más?',
-        notaPista: 'Opcional. Esta nota no se guarda: si sales de la pantalla, desaparece.',
-    },
-    sin: {
-        titulo: 'Si todavía no has tenido una entrevista',
-        intro: 'No tienes que inventar una experiencia. Puedes empezar imaginando cómo te gustaría desenvolverte.',
-        situacion: 'Imagina esta situación:',
-        pregunta: 'Cuéntame sobre un proyecto o actividad en el que hayas participado.',
-        reflexiona: '¿Qué contarías? ¿Qué parte te resultaría más difícil explicar?',
-        apoyo: 'No necesitas experiencia laboral. Puedes hablar de un trabajo académico, una actividad personal, algo que organizaste o algo que aprendiste por tu cuenta.',
-        primera: 'Piensa en tu primera entrevista: ¿qué te genera más dudas? Hablar de ti, explicar tus conocimientos, contar tus experiencias o responder preguntas inesperadas.',
-        duda: '¿No sabes qué experiencia contar? Explora tus experiencias y descubre cuáles podrías utilizar en una entrevista.',
-        enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' },
-    },
+// Tres sobres (Al salir · Si pasó la fecha · La respuesta). SOLO LECTURA: no se escribe ni se guarda nada y no hay enlaces a otras secciones.
+// SIGA no fija plazos ni interpreta leyes: cada organización tiene su proceso. En «dudas», la respuesta empieza por el veredicto (v) y luego el detalle (d).
+// color: 1 violeta, 3 azul, 4 verde (mismas familias ee-c de la página). «carta» es la frase corta que asoma al abrir el sobre.
+export const DESPUES = {
+    vacio: { titulo: 'Elige un sobre para abrirlo.', texto: 'Puedes abrirlos en cualquier orden, según el momento en que estés.' },
+    sobres: [
+        { id: 'salir', color: 1, titulo: 'Al salir', sub: 'El mismo día', carta: 'Repasa lo esencial mientras todo está fresco.',
+            texto: 'Antes de que se te olvide, repasa lo esencial.',
+            pausa: { titulo: 'Antes, una pausa: ¿cómo sentiste que te fue?', intro: 'Piénsalo un momento, sin prisa.',
+                preguntas: ['¿En qué momento te sentiste más seguro?', '¿Qué pregunta te tomó por sorpresa?', '¿Hubo algo que no supiste explicar?', '¿Qué te gustaría hacer mejor la próxima vez?'] },
+            tarjetas: [
+                { t: 'Lo que pasó', x: 'Qué te preguntaron y cómo respondiste.' },
+                { t: 'Lo que mejorarías', x: 'Qué te faltó o qué harías distinto la próxima vez.' },
+                { t: 'Lo que sigue', x: 'El plazo o medio de respuesta que te dieron.' },
+            ],
+            dudas: [
+                { q: '¿Debo escribir después de la entrevista?', v: 'No es obligatorio.', d: 'Ya agradeciste al despedirte. Si te dieron un correo y quieres, un mensaje breve ese mismo día es opcional.' },
+                { q: '¿Y si siento que me fue mal?', v: 'Una sola entrevista no define el resultado.', d: 'Es común recordar solo lo que falló. Anota qué mejorarías: lo que cuenta es lo que aprendes para la próxima.' },
+                { q: '¿Y si no me dieron fecha?', v: 'Es común.', d: 'Anótalo. Si pasan unos días sin noticias, puedes consultar con un mensaje breve.' },
+            ] },
+        { id: 'fecha', color: 3, titulo: 'Si pasó la fecha', sub: 'Sin respuesta', carta: 'Consultar con calma es normal y cortés.',
+            texto: 'Si ya pasó el plazo, consultar es normal y cortés.',
+            tarjetas: [
+                { t: 'Primero, espera', x: 'Hasta la fecha que te dieron.' },
+                { t: 'Si no hubo fecha', x: 'Deja pasar unos días antes de escribir.' },
+                { t: 'Luego, escribe', x: 'Un mensaje breve y amable, como este:' },
+            ],
+            frase: 'Buenas tardes, [nombre]: le escribo para saludarle y consultar cómo va el proceso para [puesto o proceso]. Quedo atento(a) a cualquier información. Gracias.',
+            dudas: [
+                { q: '¿Cuánto espero antes de escribir?', v: 'Hasta la fecha que te dieron.', d: 'Si no te dieron ninguna, deja pasar unos días. SIGA no fija un plazo porque cada proceso es distinto.' },
+                { q: '¿Y si no responden a mi mensaje?', v: 'Un recordatorio cortés es razonable.', d: 'Después de eso, mejor seguir con otras postulaciones y no insistir.' },
+                { q: '¿Es mala señal que tarden?', v: 'No necesariamente.', d: 'Los procesos se demoran por muchas razones: más candidatos, cambios internos o aprobaciones pendientes.' },
+            ] },
+        { id: 'respuesta', color: 4, titulo: 'La respuesta', sub: 'Sí, no o silencio', carta: 'Sea cual sea, responde con cortesía.',
+            texto: 'Sea cual sea, tienes una forma tranquila de responder. Lee la que corresponda a tu caso.',
+            casos: [
+                { color: 4, t: 'Me ofrecieron', p: 'Alégrate, y tómate un momento antes de responder.',
+                    u: ['Agradece de inmediato; la respuesta final puede venir después.', 'Pide por escrito lo conversado: documento, horario y condiciones.', 'Revisa con calma que coincida con lo que esperabas.'],
+                    frase: 'Muchas gracias por la oportunidad. ¿Podría enviarme por escrito los detalles para revisarlos y responderle?' },
+                { color: 3, t: 'No me seleccionaron', p: 'Duele un poco, y es parte del camino. Puedes cerrar bien y aprender.',
+                    u: ['Agradece su tiempo.', 'Pide retroalimentación una sola vez; pueden no darla.', 'Anota una cosa que reforzarás para la próxima.'],
+                    frase: 'Gracias por la oportunidad y por su tiempo. Si es posible, ¿podría compartirme alguna retroalimentación sobre mi entrevista? Me ayudaría a mejorar.' },
+                { color: 1, t: 'Sigo sin respuesta', p: 'Es más común de lo que parece: a veces los procesos se alargan o se cierran sin aviso.',
+                    u: ['Si ya hiciste tu seguimiento, no insistas más.', 'Sigue postulando; no frenes tu búsqueda por una sola respuesta.', 'Si responden más adelante, retoma con cortesía.'],
+                    frase: 'Gracias por la información. Quedo atento(a) por si el proceso continúa.' },
+            ],
+            dudas: [
+                { q: '¿Puedo pedir tiempo para decidir?', v: 'Sí, es normal.', d: 'Agradece la oferta y pide un plazo razonable mientras revisas los detalles.' },
+                { q: '¿Puedo pedir retroalimentación si no me eligen?', v: 'Sí, con respeto y una sola vez.', d: 'Algunos responden y otros no; de cualquier forma, agradece su tiempo.' },
+            ] },
+    ],
 };
-
-// Cada dificultad lleva acciones (enlaces dentro de SIGA). Los enlaces con # llevan a una tarjeta de la misma página.
-export const DIFICULTADES = [
-    { id: 'presentarme', texto: 'Me costó presentarme', acciones: [
-        { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Practica «Cuéntame sobre ti» en Aprende' },
-        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
-    { id: 'conocimientos', texto: 'Me costó explicar mis conocimientos', acciones: [
-        { href: 'entrevista-aprende.html#proyecto-orgulloso', texto: 'Practica cómo explicar un proyecto en Aprende' },
-        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
-    { id: 'experiencias', texto: 'No supe cómo contar mis experiencias', acciones: [
-        { href: 'entrevista-historias.html', texto: 'Descubre qué contar en Mis historias' } ] },
-    { id: 'bloqueo', texto: 'Una pregunta me bloqueó', acciones: [
-        { href: '#e-sit-blanco', texto: 'Lee «Si te quedas en blanco» en Durante' },
-        { href: 'entrevista-aprende.html#tarea-que-no-sabes', texto: 'Practica una pregunta difícil en Aprende' } ] },
-    { id: 'nervios', texto: 'Me puse nervioso', acciones: [
-        { href: '#e-sit-nervios', texto: 'Lee «Si estás nervioso» en Durante' },
-        { href: 'entrevista-simula.html', texto: 'Ensaya tus respuestas' } ] },
-    { id: 'interes', texto: 'Me costó explicar por qué me interesa el puesto', acciones: [
-        { href: 'entrevista-investiga.html', texto: 'Repasa «Investiga antes de postular»' },
-        { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practica «¿Por qué te interesa?» en Aprende' } ] },
-];
-
-// Pasos prácticos de una entrevista real (se muestran debajo de la reflexión).
-export const DESPUES_PASOS = [
-    { id: 'agradecer', color: 1, titulo: 'Mensaje de agradecimiento (opcional)',
-        texto: 'No en todos los procesos hace falta, pero un mensaje breve puede ser una buena forma de cerrar la conversación.',
-        frase: 'Buenas tardes, [nombre]: gracias por la entrevista de hoy para [puesto o proceso]. Me interesó conocer más sobre [algo concreto de la conversación]. Quedo atento(a) a los siguientes pasos. Saludos, [tu nombre].',
-        nota: 'Completa lo que está entre corchetes y ajústalo a cómo te comunicaste con la organización.' },
-    { id: 'seguimiento', color: 2, titulo: 'Seguimiento',
-        texto: 'Respeta primero el plazo que te comunicó la organización. Si ya pasó y no tuviste noticias, puedes consultar con cortesía.',
-        frase: 'Buenas tardes, [nombre]: le escribo para saludarle y consultar cómo va el proceso para [puesto o proceso]. Quedo atento(a) a cualquier información. Gracias.',
-        nota: 'SIGA no fija plazos: cada organización tiene su proceso. Si no te dieron uno, puedes preguntarlo al cerrar la entrevista.' },
-    { id: 'resultado', color: 3, titulo: 'Según el resultado',
-        texto: 'Si te ofrecen la oportunidad, antes de aceptar conviene conocer sus condiciones.',
-        enlaces: [{ href: 'entrevista-oportunidad.html', texto: 'Evalúa una oportunidad: qué preguntar' }],
-        texto2: 'Si no te seleccionan, puedes pedir retroalimentación con cortesía.',
-        frase: 'Gracias por la oportunidad y por su tiempo. Si es posible, ¿podría compartirme alguna retroalimentación sobre mi entrevista? Me ayudaría a mejorar.',
-        nota: 'La organización puede no dar retroalimentación. Si no responde, lo que aprendiste de esta experiencia sigue siendo útil para la próxima.' },
-];
 
 export const GUIA_MTPE = {
     nombre: 'Derechos de los practicantes pre y profesionales en el régimen laboral de la actividad privada',
@@ -371,7 +358,6 @@ export function etapaDeAncla(h) {
         if (h.startsWith('e-')) {
         const id = h.slice(2);
         if (DURANTE.some((c) => c.id === id) || SITUACIONES.tarjetas.some((c) => c.id === id)) return 'durante';
-        if (DESPUES_PASOS.some((c) => c.id === id)) return 'despues';
     }
     return null;
 }

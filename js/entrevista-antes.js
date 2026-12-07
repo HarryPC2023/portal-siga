@@ -1,10 +1,10 @@
 // js/entrevista-antes.js — «Antes, durante y después»: las tres etapas.
 //
 // Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: las casillas de las listas son temporales
-// y lo que se toca en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
+// y lo que se abre en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, REFLEXION, DIFICULTADES, DESPUES_PASOS, etapaDeAncla } from './entrevista-antes-contenido.js?v=4';
+import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, DESPUES, etapaDeAncla } from './entrevista-antes-contenido.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 
@@ -114,55 +114,86 @@ function pintarDurante() {
     ];
 }
 
-// «¿Qué me llevo de esta experiencia?»: NO guarda nada. Lo que se toca o se escribe vive solo en pantalla y desaparece al salir.
-function pintarReflexion() {
-    const R = REFLEXION;
-    const salida = el('div', { class: 'ee-acc-lista', 'aria-live': 'polite' });
-    const ops = DIFICULTADES.map((d) => {
-        const b = el('button', { type: 'button', class: 'ee-op', 'aria-pressed': 'false', text: d.texto });
-        b.addEventListener('click', () => {
-            b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-            pintarAcciones();
-        });
-        return { d, b };
-    });
-    function pintarAcciones() {
-        const elegidas = ops.filter(({ b }) => b.getAttribute('aria-pressed') === 'true');
-        salida.replaceChildren(...elegidas.map(({ d }) => el('div', { class: 'ee-acc' },
-            el('p', { class: 'ee-acc-t', text: d.texto }),
-            el('div', { class: 'ee-acciones' }, d.acciones.map((a) => el('a', { class: 'ee-btn', href: a.href, text: a.texto }))))));
+// «Después»: tres sobres que se abren en cualquier orden. SOLO LECTURA: no guarda nada y no enlaza a otras secciones.
+// Lo que se abre vive solo en pantalla. Los textos entre [corchetes] se resaltan como campos por completar.
+function conCampos(texto) {
+    return String(texto).split(/(\[[^\]]+\])/).filter((t) => t !== '').map((t) => (/^\[[^\]]+\]$/.test(t) ? el('span', { class: 'ee-hu', text: t }) : t));
+}
+
+function sobreBoton(s, k, abierto) {
+    return el('button', { type: 'button', class: 'ee-sobre ee-c' + s.color + (abierto ? ' ee-sobre-abierto' : ''), 'data-sobre': String(k), 'aria-expanded': String(abierto), 'aria-label': s.titulo + ' · ' + s.sub },
+        el('span', { class: 'ee-sobre-fondo' }),
+        el('span', { class: 'ee-sobre-carta', 'aria-hidden': 'true', text: s.carta }),
+        el('span', { class: 'ee-sobre-tapa' }),
+        el('span', { class: 'ee-sobre-frente' }, el('b', { text: s.titulo })),
+        el('span', { class: 'ee-sobre-sello', 'aria-hidden': 'true' }));
+}
+
+function tarjetaSobre(color, titulo, ...contenido) {
+    return el('article', { class: 'ee-sp-cd ee-c' + color }, el('h4', { text: titulo }), el('div', { class: 'ee-sp-cb' }, contenido));
+}
+
+function cajaFrase(texto) {
+    return el('div', { class: 'ee-sp-frase' }, '«', conCampos(texto), '»');
+}
+
+function panelSobre(s, duda) {
+    const cab = el('div', { class: 'ee-sp-cab' }, el('h3', { text: s.titulo + ' · ' + s.sub }), el('p', { text: s.texto }));
+    let medio;
+    if (s.pausa) {
+        const pausa = el('div', { class: 'ee-sp-pausa' },
+            el('h3', { text: s.pausa.titulo }),
+            el('p', { text: s.pausa.intro }),
+            el('ul', {}, s.pausa.preguntas.map((t) => el('li', { text: t }))));
+        medio = el('div', { class: 'ee-sp-dos' },
+            el('div', {}, cab, pausa),
+            el('div', { class: 'ee-sp-tarjetas ee-sp-pila' }, s.tarjetas.map((t) => tarjetaSobre(s.color, t.t, t.x))));
+    } else if (s.casos) {
+        medio = el('div', {}, cab,
+            el('div', { class: 'ee-sp-tarjetas' }, s.casos.map((c) => tarjetaSobre(c.color, c.t,
+                el('b', { text: c.p }),
+                el('ul', {}, c.u.map((t) => el('li', { text: t }))),
+                cajaFrase(c.frase)))));
+    } else {
+        medio = el('div', {}, cab,
+            el('div', { class: 'ee-sp-tarjetas' }, s.tarjetas.map((t) => tarjetaSobre(s.color, t.t, t.x))),
+            s.frase ? cajaFrase(s.frase) : null);
     }
-    const con = el('section', { class: 'ee-caja ee-camino ee-c2', 'aria-labelledby': 'eeConT' },
-        el('h3', { id: 'eeConT', text: R.con.titulo }),
-        el('p', { class: 'ee-texto', text: R.con.pensar }),
-        el('ul', { class: 'ee-lista-puntos' }, R.con.preguntas.map((t) => el('li', { text: t }))),
-        el('p', { class: 'ee-texto', text: R.con.reconoce }),
-        el('div', { class: 'ee-ops' }, ops.map(({ b }) => b)),
-        salida,
-        el('p', { class: 'ee-nota', text: R.con.sinSeleccion }),
-        el('details', { class: 'ee-notalibre' },
-            el('summary', { text: R.con.notaLibre }),
-            el('p', { class: 'ee-texto', text: R.con.notaPista }),
-            el('textarea', { rows: '3', maxlength: '600', 'aria-label': R.con.notaLibre })));
-    const sin = el('section', { class: 'ee-caja ee-camino ee-c3', 'aria-labelledby': 'eeSinT' },
-        el('h3', { id: 'eeSinT', text: R.sin.titulo }),
-        el('p', { class: 'ee-texto', text: R.sin.intro }),
-        el('p', { class: 'ee-texto' }, el('b', { text: R.sin.situacion })),
-        el('p', { class: 'ee-frase' }, '«' + R.sin.pregunta + '»'),
-        el('p', { class: 'ee-texto', text: R.sin.reflexiona }),
-        el('p', { class: 'ee-nota', text: R.sin.apoyo }),
-        el('p', { class: 'ee-texto', text: R.sin.primera }),
-        el('p', { class: 'ee-texto', text: R.sin.duda }),
-        el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn ee-btn-lleno', href: R.sin.enlace.href, text: R.sin.enlace.texto })));
-    return seccion('eeRefT', R.titulo, R.intro, el('div', { class: 'ee-caminos' }, con, sin));
+    const chips = s.dudas.map((d, j) => el('button', { type: 'button', class: 'ee-sp-chip', 'data-duda': String(j), 'aria-pressed': String(duda === j), text: d.q }));
+    const respuesta = el('div', { class: 'ee-sp-resp-zona', 'aria-live': 'polite' },
+        duda != null ? el('div', { class: 'ee-sp-resp' }, el('b', { text: s.dudas[duda].v }), ' ' + s.dudas[duda].d) : null);
+    return el('div', { class: 'ee-sp-carta ee-c' + s.color }, medio,
+        el('div', { class: 'ee-sp-dudas' }, el('h3', { text: 'Dudas frecuentes' }), el('div', { class: 'ee-sp-chips' }, chips), respuesta));
 }
 
 function pintarDespues() {
-    return [
-        pintarReflexion(),
-        seccion('eePasosT', 'Si fue una entrevista real: pasos que pueden ayudarte', 'Cerrar bien una entrevista también es parte de prepararte para la siguiente.',
-            el('div', { class: 'ee-lista' }, DESPUES_PASOS.map((c, i) => tarjetaEtapa(c, i, false)))),
-    ];
+    const D = DESPUES;
+    const cont = el('div', { class: 'ee-sp' });
+    let abierto = null;
+    let duda = null;
+    function dibujar(enfocar) {
+        const sobres = el('div', { class: 'ee-sobres' }, D.sobres.map((s, k) => sobreBoton(s, k, abierto === k)));
+        const panel = abierto === null
+            ? el('div', { class: 'ee-sp-vacio' }, el('b', { text: D.vacio.titulo }), el('br'), D.vacio.texto)
+            : panelSobre(D.sobres[abierto], duda);
+        cont.replaceChildren(sobres, panel);
+        if (enfocar) { const n = cont.querySelector(enfocar); if (n) n.focus({ preventScroll: true }); }
+    }
+    cont.addEventListener('click', (ev) => {
+        const sob = ev.target.closest('[data-sobre]');
+        const du = ev.target.closest('[data-duda]');
+        if (sob) {
+            const k = Number(sob.dataset.sobre);
+            abierto = abierto === k ? null : k; duda = null;
+            dibujar('[data-sobre="' + k + '"]');
+        } else if (du) {
+            const j = Number(du.dataset.duda);
+            duda = duda === j ? null : j;
+            dibujar('[data-duda="' + j + '"]');
+        }
+    });
+    dibujar();
+    return [el('section', { class: 'ee-seccion', 'aria-label': 'Después de la entrevista' }, cont)];
 }
 
 let etapaActual = null;
