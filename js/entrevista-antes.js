@@ -137,7 +137,7 @@ function cajaFrase(texto) {
     return el('div', { class: 'ee-sp-frase' }, '«', conCampos(texto), '»');
 }
 
-function panelSobre(s, duda) {
+function panelSobre(s) {
     const cab = el('div', { class: 'ee-sp-cab' }, el('h3', { text: s.titulo + ' · ' + s.sub }), el('p', { text: s.texto }));
     let medio;
     if (s.pausa) {
@@ -159,9 +159,9 @@ function panelSobre(s, duda) {
             el('div', { class: 'ee-sp-tarjetas' }, s.tarjetas.map((t) => tarjetaSobre(s.color, t.t, t.x))),
             s.frase ? cajaFrase(s.frase) : null);
     }
-    const chips = s.dudas.map((d, j) => el('button', { type: 'button', class: 'ee-sp-chip', 'data-duda': String(j), 'aria-pressed': String(duda === j), text: d.q }));
+    const chips = s.dudas.map((d, j) => el('button', { type: 'button', class: 'ee-sp-chip', 'data-duda': String(j), 'aria-pressed': 'false', text: d.q }));
     const respuesta = el('div', { class: 'ee-sp-resp-zona', 'aria-live': 'polite' },
-        duda != null ? el('div', { class: 'ee-sp-resp' }, el('b', { text: s.dudas[duda].v }), ' ' + s.dudas[duda].d) : null);
+        null);
     return el('div', { class: 'ee-sp-carta ee-c' + s.color }, medio,
         el('div', { class: 'ee-sp-dudas' }, el('h3', { text: 'Dudas frecuentes' }), el('div', { class: 'ee-sp-chips' }, chips), respuesta));
 }
@@ -169,15 +169,27 @@ function panelSobre(s, duda) {
 function pintarDespues() {
     const D = DESPUES;
     const cont = el('div', { class: 'ee-sp' });
+    const sobres = el('div', { class: 'ee-sobres' }, D.sobres.map((s, k) => sobreBoton(s, k, false)));
+    const zona = el('div', { class: 'ee-sp-zona' });
+    cont.append(sobres, zona);
     let abierto = null;
     let duda = null;
-    function dibujar(enfocar) {
-        const sobres = el('div', { class: 'ee-sobres' }, D.sobres.map((s, k) => sobreBoton(s, k, abierto === k)));
-        const panel = abierto === null
+    // Abrir o cerrar un sobre: solo cambian los sobres (así la tapa se anima) y el panel de abajo.
+    function mostrarPanel() {
+        sobres.querySelectorAll('.ee-sobre').forEach((b, k) => {
+            b.classList.toggle('ee-sobre-abierto', abierto === k);
+            b.setAttribute('aria-expanded', String(abierto === k));
+        });
+        zona.replaceChildren(abierto === null
             ? el('div', { class: 'ee-sp-vacio' }, el('b', { text: D.vacio.titulo }), el('br'), D.vacio.texto)
-            : panelSobre(D.sobres[abierto], duda);
-        cont.replaceChildren(sobres, panel);
-        if (enfocar) { const n = cont.querySelector(enfocar); if (n) n.focus({ preventScroll: true }); }
+            : panelSobre(D.sobres[abierto]));
+    }
+    // Tocar una duda: NO se vuelve a dibujar el panel; solo se marca la pregunta y se cambia la respuesta.
+    function mostrarDuda() {
+        const s = D.sobres[abierto];
+        zona.querySelectorAll('.ee-sp-chip').forEach((c, j) => c.setAttribute('aria-pressed', String(duda === j)));
+        const r = zona.querySelector('.ee-sp-resp-zona');
+        r.replaceChildren(...(duda != null ? [el('div', { class: 'ee-sp-resp' }, el('b', { text: s.dudas[duda].v }), ' ' + s.dudas[duda].d)] : []));
     }
     cont.addEventListener('click', (ev) => {
         const sob = ev.target.closest('[data-sobre]');
@@ -185,14 +197,14 @@ function pintarDespues() {
         if (sob) {
             const k = Number(sob.dataset.sobre);
             abierto = abierto === k ? null : k; duda = null;
-            dibujar('[data-sobre="' + k + '"]');
+            mostrarPanel();
         } else if (du) {
             const j = Number(du.dataset.duda);
             duda = duda === j ? null : j;
-            dibujar('[data-duda="' + j + '"]');
+            mostrarDuda();
         }
     });
-    dibujar();
+    mostrarPanel();
     return [el('section', { class: 'ee-seccion', 'aria-label': 'Después de la entrevista' }, cont)];
 }
 
