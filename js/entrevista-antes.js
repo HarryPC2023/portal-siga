@@ -1,10 +1,10 @@
 // js/entrevista-antes.js — «Antes, durante y después»: las tres etapas.
 //
-// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: las casillas de las listas son temporales
-// y lo que se abre en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
+// Todo el texto sale de entrevista-antes-contenido.js. Aquí solo se dibuja. Esta pantalla NO guarda nada del alumno: lo que se abre en «Después» vive solo en pantalla. «Investiga antes de postular» y «Evalúa una oportunidad» ahora tienen su propia pantalla.
 // El texto se pone siempre como texto (nunca como HTML); los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { ETAPAS, PREPARAR, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, DESPUES, etapaDeAncla } from './entrevista-antes-contenido.js?v=8';
+import { pintarAgenda } from './entrevista-agenda.js?v=1';
+import { ETAPAS, DURANTE, SITUACIONES, ANTES_DE_ENTRAR, ENCABEZADOS, DESPUES, etapaDeAncla } from './entrevista-antes-contenido.js?v=9';
 
 const $ = (s) => document.querySelector(s);
 
@@ -42,110 +42,11 @@ function tarjetaEtapa(c, i, abierta) {
     return d;
 }
 
-// Casillas TEMPORALES: viven solo en pantalla, con «Desmarcar todo». No se guardan como avance ni como historial.
-function listaTemporal(titulo, items, nota, color = 4) {
-    const marcas = [];
-    const filas = items.map((it, i) => {
-        const texto = typeof it === 'string' ? it : it.texto;
-        const id = `chk-${color}-${titulo.length}-${i}`;
-        const cb = el('input', { type: 'checkbox', id });
-        marcas.push(cb);
-        return el('li', { class: 'ee-chk' }, cb, el('label', { for: id, text: texto }),
-            it.enlace ? el('a', { class: 'ee-chk-ir', href: it.enlace.href, text: it.enlace.texto + ' →' }) : null);
-    });
-    const limpiar = el('button', { type: 'button', class: 'ee-btn', text: 'Desmarcar todo' });
-    limpiar.addEventListener('click', () => marcas.forEach((m) => { m.checked = false; }));
-    return el('section', { class: 'ee-lista-temp ee-c' + color },
-        el('h3', { text: titulo }),
-        el('ul', { class: 'ee-checks' }, filas),
-        el('div', { class: 'ee-acciones' }, limpiar),
-        nota ? el('p', { class: 'ee-nota', text: nota }) : null);
-}
-
 function seccion(id, titulo, intro, ...hijos) {
     return el('section', { class: 'ee-seccion', 'aria-labelledby': id },
         el('h2', { id, class: 'ee-h2', text: titulo }),
         intro ? el('p', { class: 'ee-intro-sec', text: intro }) : null,
         ...hijos);
-}
-
-function pintarPreparar() {
-    return seccion('eePrepT', PREPARAR.titulo, PREPARAR.intro,
-        el('div', { class: 'ee-tres' }, PREPARAR.momentos.map((m) => listaTemporal(m.titulo, m.items, null, m.color))));
-}
-
-// Iconos de línea para las situaciones (más sobrios que un emoji). Si «icono» no está aquí, se muestra tal cual (emoji).
-const ICONOS_SVG = {
-    pulso: [['path', { d: 'M22 12h-4l-3 9L9 3l-3 9H2' }]],
-    libro: [['path', { d: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z' }], ['path', { d: 'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' }]],
-    maletin: [['rect', { x: 2, y: 7, width: 20, height: 14, rx: 2 }], ['path', { d: 'M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16' }]],
-    reloj: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 6v6l4 2' }]],
-    wifi: [['path', { d: 'M5 12.55a11 11 0 0 1 14.08 0' }], ['path', { d: 'M1.42 9a16 16 0 0 1 21.16 0' }], ['path', { d: 'M8.53 16.11a6 6 0 0 1 6.95 0' }], ['path', { d: 'M12 20h.01' }]],
-};
-function iconoSit(nombre) {
-    const partes = ICONOS_SVG[nombre];
-    if (!partes) return document.createTextNode(nombre || '');
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
-    partes.forEach(([tag, attrs]) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v))); svg.append(n); });
-    return svg;
-}
-
-// Situaciones: lista corta a la izquierda; a la derecha se ve solo la situación elegida (qué hacer y qué decir).
-function pintarSituaciones() {
-    const T = SITUACIONES.tarjetas;
-    const detalle = el('div', { class: 'ee-sit-det', 'aria-live': 'polite' });
-    const botones = T.map((c, i) => {
-        const b = el('button', { type: 'button', class: 'ee-sit-b ee-c' + c.color, id: 'e-' + c.id, 'data-sit': String(i), 'aria-pressed': 'false' },
-            el('span', { class: 'ee-sit-ic', 'aria-hidden': 'true' }, iconoSit(c.icono)), el('span', { text: c.titulo }));
-        b.addEventListener('click', () => mostrar(i));
-        return b;
-    });
-    function mostrar(i) {
-        const c = T[i];
-        botones.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-        detalle.className = 'ee-sit-det ee-c' + c.color;
-        let copiar = null;
-        if (c.frase) {
-            copiar = el('button', { type: 'button', class: 'ee-btn', text: 'Copiar frase' });
-            copiar.addEventListener('click', async () => {
-                try { await navigator.clipboard.writeText(c.frase); copiar.textContent = '¡Copiada!'; } catch { copiar.textContent = 'No se pudo copiar'; }
-                setTimeout(() => { copiar.textContent = 'Copiar frase'; }, 1400);
-            });
-        }
-        detalle.replaceChildren(
-            el('h3', { class: 'ee-sit-tit' }, el('span', { class: 'ee-sit-tic', 'aria-hidden': 'true' }, iconoSit(c.icono)), el('span', { text: c.titulo })),
-            el('div', { class: 'ee-sit-cuerpo' },
-                c.texto ? el('p', { class: 'ee-texto', text: c.texto }) : null,
-                c.puntos ? el('ul', { class: 'ee-lista-puntos' }, c.puntos.map((t) => el('li', { text: t }))) : null,
-                c.frase ? el('div', { class: 'ee-globo' }, el('p', { class: 'ee-frase' }, '«' + c.frase + '»')) : null,
-                copiar ? el('div', { class: 'ee-acciones' }, copiar) : null,
-                c.nota ? el('p', { class: 'ee-nota ee-nota-fila', text: c.nota }) : null));
-    }
-    mostrar(0);
-    return seccion('eeSitT', SITUACIONES.titulo, SITUACIONES.intro,
-        el('div', { class: 'ee-sit' }, el('div', { class: 'ee-sit-lista' }, botones), detalle));
-}
-
-// «Antes de entrar»: solo para leer (sin casillas), con selector presencial / virtual.
-function pintarAntesDeEntrar() {
-    const A = ANTES_DE_ENTRAR;
-    const zona = el('div', { class: 'ee-rec', 'aria-live': 'polite' });
-    const botones = A.modalidades.map((m) => {
-        const b = el('button', { type: 'button', class: 'ee-tog-b', 'aria-pressed': 'false', text: m.nombre });
-        b.addEventListener('click', () => mostrar(m.id));
-        return b;
-    });
-    function mostrar(id) {
-        const m = A.modalidades.find((x) => x.id === id) || A.modalidades[0];
-        botones.forEach((b, i) => { const on = A.modalidades[i].id === m.id; b.classList.toggle('ee-on', on); b.setAttribute('aria-pressed', String(on)); });
-        zona.replaceChildren(...m.items.map((r, i) => el('div', { class: 'ee-rc ee-c' + ((i % 5) + 1) },
-            el('span', { class: 'ee-rc-ic', 'aria-hidden': 'true', text: r.icono }),
-            el('div', {}, el('b', { text: r.titulo }), el('span', { text: r.texto })))));
-    }
-    mostrar(A.modalidades[0].id);
-    return seccion('eeEntrarT', A.titulo, A.intro, el('div', { class: 'ee-tog', role: 'group', 'aria-label': 'Modalidad de la entrevista' }, botones), zona);
 }
 
 function pintarDurante() {
@@ -275,7 +176,7 @@ function elegir(id, escribirHash = true) {
     document.title = enc.titulo + ' - SIGA';
     const panel = $('#eePanel');
     if (etapa.id === 'antes') {
-        panel.replaceChildren(pintarPreparar());
+        panel.replaceChildren(pintarAgenda());
     } else if (etapa.id === 'durante') {
         panel.replaceChildren(...pintarDurante());
     } else {

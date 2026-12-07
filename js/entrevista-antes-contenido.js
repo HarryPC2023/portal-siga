@@ -74,29 +74,23 @@ export const GUIA_INVESTIGA = {
     recuerda: 'No necesitas conocerlo todo para presentarte a una entrevista. Una comprensión básica, interés genuino y algunas preguntas propias son un buen punto de partida.',
 };
 
-// «Qué preparar»: tres momentos con casillas temporales (no se guardan). enlace = ficha de otra parte de la sección.
-export const PREPARAR = {
-    titulo: 'Qué preparar',
-    intro: 'Una lista para no olvidar lo importante. Las casillas son temporales: sirven para esta visita y no se guardan como avance ni como historial.',
-    momentos: [
-        { id: 'dias', color: 2, titulo: 'Unos días antes', items: [
-            { texto: 'Lo que investigaste de la organización', enlace: { href: 'entrevista-investiga.html', texto: 'Ir a «Investiga antes de postular»' } },
-            { texto: 'Tu presentación breve', enlace: { href: 'entrevista-aprende.html#cuentame-sobre-ti', texto: 'Ir a «Cuéntame sobre ti»' } },
-            { texto: 'Dos o tres historias tuyas para dar ejemplos', enlace: { href: 'entrevista-historias.html', texto: 'Ir a Mis historias' } },
-            { texto: 'Tu CV a mano y revisado', enlace: { href: 'cv-profesional.html', texto: 'Ir a CV Profesional' } },
-            { texto: 'Tus preguntas para el entrevistador', enlace: { href: 'entrevista-aprende.html#preguntas-para-nosotros', texto: 'Ir a «Preguntas para nosotros»' } },
-        ] },
-        { id: 'vispera', color: 3, titulo: 'El día anterior', items: [
-            { texto: 'Fecha, hora y lugar o enlace de la reunión confirmados' },
-            { texto: 'Quién te entrevistará, si te lo han indicado' },
-            { texto: 'Cómo llegarás o dónde te conectarás, y cuánto tiempo necesitas' },
-            { texto: 'Ropa y documentos listos' },
-        ] },
-        { id: 'dia', color: 4, titulo: 'El día de la entrevista', items: [
-            { texto: 'Llega o conéctate unos minutos antes' },
-            { texto: 'Ten a mano tu CV, tus preguntas y algo para anotar' },
-            { texto: 'Silencia las notificaciones' },
-        ] },
+// ───────── Antes: «Lista para los días previos» (agenda de espiral) ─────────
+// Solo lectura. Cada tema = una hoja: título a la izquierda y lo que se recomienda a la derecha. Los fragmentos entre [[corchetes dobles]] se resaltan.
+// color: ver | azul | nar | vio (los de la agenda). iconos: uno o dos emojis, cada uno en su propio círculo. chico: letra más pequeña en la hoja.
+// El cuarto tema solo apunta a «Durante», sin enlace. Para editar un texto, cámbialo aquí: no hace falta tocar nada más.
+export const AGENDA = {
+    titulo: 'Lista para los días previos',
+    portada: { pre: 'Cuando ya te citaron', titulo: ['Los días', 'previos'] },
+    temas: [
+        { num: 1, color: 'ver', titulo: ['Cuando', 'te citen'], frase: 'Apenas te avisen', iconos: ['📞'], marca: '#BBF7D0',
+            parrafos: ['Confirma que asistirás y pregunta [[la modalidad]], [[la duración]], [[quién te entrevista]] y [[qué llevar]].', 'Con eso en mano, sabes cómo preparar todo lo demás.'] },
+        { num: 2, color: 'azul', titulo: ['Unos días', 'antes'], frase: 'Con tiempo', iconos: ['🗂️'],
+            puntos: ['Lo que investigaste de la organización.', 'Tu presentación breve.', 'Dos o tres historias tuyas para dar ejemplos.', 'Tu CV a mano y revisado.', 'Tus preguntas para el entrevistador.'] },
+        { num: 3, color: 'nar', titulo: ['El día', 'anterior'], frase: 'La víspera', iconos: ['💼', '💻'], marca: '#A5F3FC', chico: true,
+            puntos: ['Fecha, hora y lugar o enlace de la reunión confirmados.', 'Quién te entrevistará, si te lo han indicado.', 'Cómo llegarás o dónde te conectarás, y cuánto tiempo necesitas.', 'Ropa y documentos listos.'],
+            aparte: { negrita: 'Si es virtual:', marcado: 'prueba tu cámara, tu micrófono y tu conexión.' } },
+        { num: 4, color: 'vio', titulo: ['El día de la', 'entrevista'], frase: 'Durante', iconos: ['🤝'], marca: '#DDD6FE',
+            parrafos: ['Lo que toca ese día está en [[Durante]].', 'Aquí termina lo que se prepara antes.'] },
     ],
 };
 
@@ -184,7 +178,7 @@ export const ANTES_DE_ENTRAR = {
 
 // Encabezado propio de cada etapa (la pantalla muestra una sola, según el # de la dirección).
 export const ENCABEZADOS = {
-    antes: { pildora: 'ANTES DE LA ENTREVISTA', titulo: 'Antes de la entrevista', intro: 'Prepárate con calma: qué tener listo antes de que llegue el día.' },
+    antes: { pildora: 'ANTES DE LA ENTREVISTA', titulo: 'Lista para los días previos', intro: 'Tu agenda para cuando te citen: qué hacer apenas te avisen, unos días antes y el día anterior.' },
     durante: { pildora: 'DURANTE LA ENTREVISTA', titulo: 'Durante la entrevista', intro: 'Cómo actuar mientras la entrevista ocurre, en persona o virtual.' },
     despues: { pildora: 'DESPUÉS DE LA ENTREVISTA', titulo: 'Después de la entrevista', intro: 'Aprende de lo vivido, sea una entrevista real o una práctica.' },
 };
