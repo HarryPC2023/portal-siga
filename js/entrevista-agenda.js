@@ -83,7 +83,7 @@ export function pintarAgenda() {
     const btnAnt = el('button', { type: 'button', class: 'ag-btn', text: '← Hoja anterior' });
     const cnt = el('span', { class: 'ag-cnt', 'aria-live': 'polite', text: 'Cerrada' });
     const btnSig = el('button', { type: 'button', class: 'ag-btn', text: 'Abrir →' });
-    const raiz = el('div', { class: 'ag' }, el('div', { class: 'escena' }, libro), el('div', { class: 'ag-ctl' }, btnAnt, cnt, btnSig));
+    const raiz = el('div', { class: 'ag' }, el('div', { class: 'ag-escena' }, libro), el('div', { class: 'ag-ctl' }, btnAnt, cnt, btnSig));
 
     const hojas = [...libro.querySelectorAll('.hoja')];
     let s = 0;

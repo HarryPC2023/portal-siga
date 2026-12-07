@@ -1,7 +1,7 @@
 /* css/entrevista-agenda.css — Agenda de espiral de «Lista para los días previos» (entrevista-antes.html#antes). Todo va dentro de .ag. */
 .ag{--tinta:#1E2530;--cuerpo:#2F3A4D;--azul:#2563EB;--vio:#8B5CF6;--nar:#F97316;--ver:#10B981;--ui:'Montserrat Alternates',system-ui,sans-serif;--display:'Racing Sans One',system-ui,sans-serif;--texto:'Poppins',system-ui,sans-serif;--alto:560px;display:block;width:100%;min-width:0;--frase:'Fredoka','Poppins',system-ui,sans-serif;position:relative}
 /* ---------- agenda ---------- */
-.ag .escena{padding:10px 30px 0}
+.ag .ag-escena{padding:10px 30px 0}
 .ag .libro{position:relative;width:min(980px,100%);height:var(--alto);margin:0 auto;perspective:2600px;transition:transform .8s cubic-bezier(.5,.1,.2,1)}
 .ag .libro.cerrado{transform:translateX(-25%)}
 .ag .sombra{position:absolute;left:50%;bottom:-26px;width:94%;height:30px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(47,58,77,.22),transparent 70%);filter:blur(3px)}
@@ -73,7 +73,7 @@
 
 @media(max-width:760px){
  .ag{--alto:640px}
- .ag .escena{padding:6px 22px 0 30px}
+ .ag .ag-escena{padding:6px 22px 0 30px}
  .ag .libro.cerrado{transform:none}
  .ag .mitad, .ag .izq, .ag .cara.atras{display:none}
  .ag .hoja, .ag .base{left:0;width:100%}
