@@ -116,7 +116,7 @@ export function pintarAgenda() {
         // Las pestañas cruzan al otro borde SOLO cuando la hoja ya terminó de girar (así no se adelantan).
         clearTimeout(tPest);
         const cruzar = () => pest.forEach((b, k) => { const leida = (k + 1) <= s; b.classList.toggle('i', leida); b.classList.toggle('d', !leida); });
-        if (primera) cruzar(); else tPest = setTimeout(cruzar, 900);
+        if (primera) cruzar(); else tPest = setTimeout(cruzar, 600);
         btnAnt.disabled = s === 0;
         btnSig.disabled = s === N;
         btnSig.textContent = s === 0 ? 'Abrir →' : 'Pasar hoja →';
