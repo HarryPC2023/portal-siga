@@ -109,13 +109,14 @@ export function pintarAgenda() {
         });
         pintar();
     }
-    function pintar() {
+    let tPest = null;
+    function pintar(primera) {
         libro.classList.toggle('cerrado', s === 0);
-        pest.forEach((b, k) => {
-            const leida = (k + 1) <= s;
-            b.classList.toggle('i', leida); b.classList.toggle('d', !leida);
-            b.setAttribute('aria-current', String(k + 1 === s));
-        });
+        pest.forEach((b, k) => b.setAttribute('aria-current', String(k + 1 === s)));
+        // Las pestañas cruzan al otro borde SOLO cuando la hoja ya terminó de girar (así no se adelantan).
+        clearTimeout(tPest);
+        const cruzar = () => pest.forEach((b, k) => { const leida = (k + 1) <= s; b.classList.toggle('i', leida); b.classList.toggle('d', !leida); });
+        if (primera) cruzar(); else tPest = setTimeout(cruzar, 900);
         btnAnt.disabled = s === 0;
         btnSig.disabled = s === N;
         btnSig.textContent = s === 0 ? 'Abrir →' : 'Pasar hoja →';
@@ -137,6 +138,6 @@ export function pintarAgenda() {
         if (e.key === 'ArrowRight') ir(s + 1);
         if (e.key === 'ArrowLeft') ir(s - 1);
     });
-    z(); pintar();
+    z(); pintar(true);
     return raiz;
 }
