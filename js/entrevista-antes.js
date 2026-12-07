@@ -235,7 +235,7 @@ function pintarDespues() {
         const r = zona.querySelector('.ee-sp-resp-zona');
         const dd = duda != null ? s.dudas[duda] : null;
         r.replaceChildren(...(dd ? [el('div', { class: 'ee-sp-resp' }, el('b', { text: dd.v }), ' ' + dd.d),
-            dd.e ? el('div', { class: 'ee-sp-ej' }, el('span', { class: 'ee-sp-ej-r', text: dd.e.r }), el('p', {}, conCampos(dd.e.x))) : null] : []));
+            ...(dd.e ? [el('div', { class: 'ee-sp-ej' }, el('span', { class: 'ee-sp-ej-r', text: dd.e.r }), el('p', {}, conCampos(dd.e.x)))] : [])] : []));
     }
     // Tocar una pregunta de la pausa: se marca y aparece una orientación corta (no se guarda nada).
     function mostrarPausa() {
