@@ -112,33 +112,33 @@ export const DURANTE = [
         puntos: ['Pregunta cuáles son los siguientes pasos y cuándo podrías recibir noticias.', 'Agradece el tiempo y la conversación.'] },
 ];
 
-// Situaciones que pueden pasar en una entrevista. Son ejemplos de situaciones COMUNES, no una predicción: cada entrevista es distinta.
+// Situaciones que pueden pasar en una entrevista. «icono» puede ser un emoji o el nombre de un icono de línea (pulso, libro, maletin, reloj, wifi) definido en entrevista-antes.js. Son ejemplos de situaciones COMUNES, no una predicción: cada entrevista es distinta.
 // Se redactan con «es común que…», nunca con «vas a sentir…». Mismo molde que DURANTE.
 export const SITUACIONES = {
     titulo: 'Situaciones que pueden pasar',
     intro: 'Estas son situaciones comunes, sobre todo en una primera entrevista. No es lo que ocurrirá necesariamente: sirven para que, si te pasa algo parecido, ya sepas que es normal y qué puedes hacer.',
     tarjetas: [
-        { id: 'sit-nervios', icono: '😰', color: 1, titulo: 'Si estás nervioso',
+        { id: 'sit-nervios', icono: 'pulso', color: 1, titulo: 'Si estás nervioso',
             texto: 'Es común sentir tensión, hablar más rápido de lo normal o querer terminar pronto la respuesta. No significa que lo estés haciendo mal.',
             puntos: ['Respira y haz una pausa breve antes de responder.', 'Habla un poco más despacio de lo que te saldría de forma natural.', 'Si necesitas pensar, puedes decirlo con tranquilidad.'],
             frase: 'Permítame pensarlo un momento para responder con claridad.' },
         { id: 'sit-pregunta', icono: '🤔', color: 2, titulo: 'Si no entiendes una pregunta',
             texto: 'Es común que una pregunta sea muy amplia o que no se escuche bien. No tienes que adivinar lo que quisieron decir.',
             frase: '¿Podría repetirme la pregunta o explicármela de otra manera, por favor?' },
-        { id: 'sit-respuesta', icono: '🙈', color: 3, titulo: 'Si no sabes una respuesta',
+        { id: 'sit-respuesta', icono: 'libro', color: 3, titulo: 'Si no sabes una respuesta',
             texto: 'No necesitas fingir que conoces algo. Puedes explicar lo que sí sabes y cómo intentarías aprender el resto.',
             frase: 'Eso todavía no lo he trabajado a fondo. Lo que sí conozco es [algo real que sepas], y para aprender el resto empezaría por [cómo lo harías].',
             nota: 'Completa lo que está entre corchetes con algo real tuyo.' },
-        { id: 'sit-experiencia', icono: '🌱', color: 4, titulo: 'Si todavía no has trabajado',
+        { id: 'sit-experiencia', icono: 'maletin', color: 4, titulo: 'Si todavía no has trabajado',
             texto: 'Es común que, en una primera práctica, pregunten por tu experiencia. Una entrevista no exige una trayectoria laboral previa: puedes hablar de lo que sí has hecho.',
             puntos: ['Proyectos y trabajos de la universidad.', 'Trabajos en equipo.', 'Actividades personales o algo que organizaste.', 'Algo que aprendiste por tu cuenta.'],
             nota: 'Cuenta solo lo que sea real.',
             enlaces: [{ href: 'entrevista-historias.html', texto: 'Descubrir qué contar en Mis historias' }] },
-        { id: 'sit-blanco', icono: '😶', color: 5, titulo: 'Si te quedas en blanco',
+        { id: 'sit-blanco', icono: 'reloj', color: 5, titulo: 'Si te quedas en blanco',
             texto: 'Le puede pasar a cualquiera. Unos segundos de silencio pueden sentirse más largos para ti que para quien escucha.',
             puntos: ['Respira y ordena tus ideas.', 'Retoma desde lo primero que recuerdes, aunque no sea lo perfecto.'],
             frase: 'Permítame un momento para ordenar mis ideas.' },
-        { id: 'sit-conexion', icono: '📶', color: 1, titulo: 'Si se corta la conexión',
+        { id: 'sit-conexion', icono: 'wifi', color: 1, titulo: 'Si se corta la conexión',
             texto: 'Una conexión que se corta o un audio que falla le pasa a cualquiera en una entrevista virtual. Avisa con calma y retoma donde quedaron.',
             frase: 'Disculpe, parece que se interrumpió mi conexión. ¿Podemos retomar desde la última pregunta?',
             nota: 'Adáptala al problema concreto: si falló el audio, la cámara o la conexión, dilo tal cual. Si no se puede continuar, propón otra forma de seguir.' },
@@ -147,6 +147,11 @@ export const SITUACIONES = {
             puntos: ['Agradece el tiempo y la conversación.', 'Pregunta cuáles son los siguientes pasos: cuándo y por qué medio recibirás respuesta.', 'Despídete con calidez. En presencial, saluda con amabilidad y mira a los ojos; en virtual, espera a que ellos se despidan antes de salir de la llamada.'],
             frase: 'Muchas gracias por su tiempo y por la conversación. Me interesó conocer más sobre [algo concreto de lo conversado]. ¿Cuáles serían los siguientes pasos?',
             nota: 'Completa lo que está entre corchetes. Si no recuerdas un detalle concreto, mejor omite esa frase que inventarla.' },
+        { id: 'sit-opinion', icono: '💬', color: 2, titulo: 'Si quieres pedir una opinión',
+            texto: 'Preguntar cómo mejorar al final es válido, y también es normal que no puedan responderte. Hazlo una sola vez y con una pregunta concreta.',
+            puntos: ['Pregúntalo al despedirte, cuando agradeces.', 'Pide algo pequeño y concreto, no una evaluación completa.', 'Si no pueden responder, agradece igual y no insistas.'],
+            frase: 'Antes de irme, ¿hay algo en lo que pueda mejorar para una próxima oportunidad?',
+            nota: 'Que no te den una respuesta larga, o ninguna, no dice nada malo de ti.' },
     ],
 };
 
