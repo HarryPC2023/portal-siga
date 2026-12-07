@@ -1,5 +1,5 @@
 /* css/entrevista-agenda.css — Agenda de espiral de «Lista para los días previos» (entrevista-antes.html#antes). Todo va dentro de .ag. */
-.ag{--tinta:#1E2530;--cuerpo:#2F3A4D;--azul:#2563EB;--vio:#8B5CF6;--nar:#F97316;--ver:#10B981;--ui:'Montserrat Alternates',system-ui,sans-serif;--display:'Racing Sans One',system-ui,sans-serif;--texto:'Poppins',system-ui,sans-serif;--alto:560px;--frase:'Fredoka','Poppins',system-ui,sans-serif;position:relative}
+.ag{--tinta:#1E2530;--cuerpo:#2F3A4D;--azul:#2563EB;--vio:#8B5CF6;--nar:#F97316;--ver:#10B981;--ui:'Montserrat Alternates',system-ui,sans-serif;--display:'Racing Sans One',system-ui,sans-serif;--texto:'Poppins',system-ui,sans-serif;--alto:560px;display:block;width:100%;min-width:0;--frase:'Fredoka','Poppins',system-ui,sans-serif;position:relative}
 /* ---------- agenda ---------- */
 .ag .escena{padding:10px 30px 0}
 .ag .libro{position:relative;width:min(980px,100%);height:var(--alto);margin:0 auto;perspective:2600px;transition:transform .8s cubic-bezier(.5,.1,.2,1)}
@@ -31,7 +31,7 @@
 .ag .izq .tit{position:absolute;inset:0;padding:0 36px 0 56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
 .ag .izq .fila{display:flex;align-items:center;justify-content:center;gap:18px}
 .ag .izq .num{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--c);color:var(--c);display:grid;place-items:center;font:400 32px var(--display);background:#fff}
-.ag .izq .tit h3{margin:0;font:400 clamp(32px,4.2vw,48px)/1.05 var(--display);color:var(--c);text-align:left}
+.ag .izq .tit h3{margin:0;font:400 clamp(28px,3.4vw,44px)/1.08 var(--display);color:var(--c);text-align:left}
 .ag .izq .tit span{font:500 clamp(22px,2.6vw,28px)/1.2 var(--frase);color:var(--tinta);display:inline-block}
 .ag .izq .icos{display:flex;gap:14px;margin-top:10px}.ag .izq .icos .ico{margin-top:0}
 .ag .izq .ico.dos{width:auto;height:88px;border-radius:44px;padding:0 26px;gap:12px;display:flex;align-items:center}
@@ -57,7 +57,7 @@
 .ag .anillas i{display:block;height:13px;border-radius:7px;background:linear-gradient(180deg,#F4F7FF,#8FA3D6 55%,#6B7FB0);border:2px solid #5B6B97;box-shadow:0 2px 3px rgba(47,58,77,.3);margin-left:-4px;margin-right:-4px}
 
 /* pestañas delgadas, sin texto */
-.ag .pest{position:absolute;z-index:150;width:16px;height:46px;border:0;padding:0;cursor:pointer;background:var(--c);transition:left .5s,right .5s,width .2s;box-shadow:0 2px 4px rgba(47,58,77,.25)}
+.ag .pest{position:absolute;z-index:150;width:16px;height:46px;border:0;padding:0;cursor:pointer;background:var(--c);transition:left .45s .55s,right .45s .55s,width .2s;box-shadow:0 2px 4px rgba(47,58,77,.25)}
 .ag .pest.d{border-radius:0 8px 8px 0;right:-14px}
 .ag .pest.i{border-radius:8px 0 0 8px;left:-14px}
 .ag .pest:hover{width:22px}

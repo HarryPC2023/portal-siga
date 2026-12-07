@@ -3,7 +3,7 @@
 // Solo dibuja: todo el texto sale de AGENDA (entrevista-antes-contenido.js). SOLO LECTURA: no guarda nada, no tiene casillas ni enlaces.
 // El texto se pone siempre como texto (nunca como HTML). Los fragmentos entre [[dobles corchetes]] se resaltan con marcador.
 // Estructura: la portada y 4 hojas. Cada hoja tiene dos caras: al pasarla se ve a la izquierda el título del tema y a la derecha lo que se recomienda.
-import { AGENDA } from './entrevista-antes-contenido.js?v=9';
+import { AGENDA } from './entrevista-antes-contenido.js?v=10';
 
 function el(tag, props = {}, ...hijos) {
     const n = document.createElement(tag);

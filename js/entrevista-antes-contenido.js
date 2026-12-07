@@ -74,12 +74,12 @@ export const GUIA_INVESTIGA = {
     recuerda: 'No necesitas conocerlo todo para presentarte a una entrevista. Una comprensión básica, interés genuino y algunas preguntas propias son un buen punto de partida.',
 };
 
-// ───────── Antes: «Lista para los días previos» (agenda de espiral) ─────────
+// ───────── Antes: «Planifica tu preparación» (agenda de espiral) ─────────
 // Solo lectura. Cada tema = una hoja: título a la izquierda y lo que se recomienda a la derecha. Los fragmentos entre [[corchetes dobles]] se resaltan.
 // color: ver | azul | nar | vio (los de la agenda). iconos: uno o dos emojis, cada uno en su propio círculo. chico: letra más pequeña en la hoja.
 // El cuarto tema solo apunta a «Durante», sin enlace. Para editar un texto, cámbialo aquí: no hace falta tocar nada más.
 export const AGENDA = {
-    titulo: 'Lista para los días previos',
+    titulo: 'Planifica tu preparación',
     portada: { pre: 'Cuando ya te citaron', titulo: ['Los días', 'previos'] },
     temas: [
         { num: 1, color: 'ver', titulo: ['Cuando', 'te citen'], frase: 'Apenas te avisen', iconos: ['📞'], marca: '#BBF7D0',
@@ -178,7 +178,7 @@ export const ANTES_DE_ENTRAR = {
 
 // Encabezado propio de cada etapa (la pantalla muestra una sola, según el # de la dirección).
 export const ENCABEZADOS = {
-    antes: { pildora: 'ANTES DE LA ENTREVISTA', titulo: 'Lista para los días previos', intro: 'Tu agenda para cuando te citen: qué hacer apenas te avisen, unos días antes y el día anterior.' },
+    antes: { pildora: 'ANTES DE LA ENTREVISTA', titulo: 'Planifica tu preparación', intro: 'Tu agenda para cuando te citen: qué hacer apenas te avisen, unos días antes y el día anterior.' },
     durante: { pildora: 'DURANTE LA ENTREVISTA', titulo: 'Durante la entrevista', intro: 'Cómo actuar mientras la entrevista ocurre, en persona o virtual.' },
     despues: { pildora: 'DESPUÉS DE LA ENTREVISTA', titulo: 'Después de la entrevista', intro: 'Aprende de lo vivido, sea una entrevista real o una práctica.' },
 };
