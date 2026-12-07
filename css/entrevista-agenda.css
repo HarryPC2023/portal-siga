@@ -57,7 +57,7 @@
 .ag .anillas i{display:block;height:13px;border-radius:7px;background:linear-gradient(180deg,#F4F7FF,#8FA3D6 55%,#6B7FB0);border:2px solid #5B6B97;box-shadow:0 2px 3px rgba(47,58,77,.3);margin-left:-4px;margin-right:-4px}
 
 /* pestañas delgadas, sin texto */
-.ag .pest{position:absolute;z-index:150;width:16px;height:46px;border:0;padding:0;cursor:pointer;background:var(--c);transition:left .45s ease,width .2s,transform .2s;box-shadow:0 2px 4px rgba(47,58,77,.25)}
+.ag .pest{position:absolute;z-index:150;width:16px;height:46px;border:0;padding:0;cursor:pointer;background:var(--c);transition:left 1s cubic-bezier(.45,.05,.25,1),width .2s,transform .2s;box-shadow:0 2px 4px rgba(47,58,77,.25)}
 .ag .pest.d{border-radius:0 8px 8px 0;left:calc(100% - 2px)}
 .ag .pest.i{border-radius:8px 0 0 8px;left:-14px}
 .ag .pest:hover{width:22px}
