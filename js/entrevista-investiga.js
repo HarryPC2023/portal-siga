@@ -1,8 +1,8 @@
 // js/entrevista-investiga.js — La guía «Investiga antes de postular» como tablero: los 4 pasos a la vista, sin menú ni clics.
 // Todo el texto sale de entrevista-antes-contenido.js (GUIA_INVESTIGA). Esta pantalla no guarda nada del alumno. El texto se pone siempre como texto.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { GUIA_INVESTIGA } from './entrevista-antes-contenido.js?v=2';
-import { $, el } from './entrevista-formatos.js?v=1';
+import { GUIA_INVESTIGA, CONSULTA_RUC } from './entrevista-antes-contenido.js?v=2';
+import { $, el, enlaceGobPe } from './entrevista-formatos.js?v=1';
 
 // Una parte de un bloque de la guía, en el orden que trae el contenido.
 function parte(p) {
@@ -34,9 +34,8 @@ function tarjeta(b, i, ancha) {
         cuerpo,
         b.donde ? el('p', { class: 'ee-texto' }, el('b', { text: 'Dónde mirar: ' }), b.donde) : null,
         b.nota ? el('p', { class: 'ee-nota', text: b.nota }) : null,
-        b.irA ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.irA.href, text: b.irA.texto })) : null,
-        b.sirve ? el('p', { class: 'ee-sirve' }, el('b', { text: 'Te sirve para responder: ' }), '«' + b.sirve + '»') : null,
-        b.enlace ? el('div', { class: 'ee-acciones' }, el('a', { class: 'ee-btn', href: b.enlace.href, text: b.enlace.texto })) : null);
+        b.consultaRuc ? el('div', { class: 'ee-acciones' }, enlaceGobPe(CONSULTA_RUC.url, CONSULTA_RUC.texto, 'ee-btn')) : null,
+        b.sirve ? el('p', { class: 'ee-sirve' }, el('b', { text: 'Te sirve para responder: ' }), '«' + b.sirve + '»') : null);
 }
 
 // Tablero: todo a la vista, sin menú ni clics. El paso 1 (el más largo) arriba, a todo el ancho; los otros tres lado a lado.

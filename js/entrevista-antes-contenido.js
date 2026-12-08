@@ -43,9 +43,9 @@ export const GUIA_INVESTIGA = {
                 ] },
             ],
             donde: 'Su página oficial, la sección «Nosotros», su presentación institucional, sus publicaciones y el propio aviso de empleo. Si encuentras una marca conocida, averigua qué organización está detrás y no des por hecho que ambas se llaman igual.',
-            nota: 'Para consultar los datos de la entidad que aparece en la convocatoria, puedes utilizar la consulta de RUC de SUNAT. Encontrarás esta herramienta en la sección «Cuando te ofrezcan la oportunidad».',
-            irA: { href: 'entrevista-oportunidad.html#verificar', texto: 'Ir a «Verifica»' },
-            sirve: '¿Qué sabes de nuestra organización?', enlace: { href: 'entrevista-aprende.html#conocimiento-organizacion', texto: 'Practicar esta pregunta' } },
+            nota: 'Para consultar los datos de la entidad que aparece en la convocatoria, puedes utilizar la consulta de RUC de SUNAT.',
+            consultaRuc: true,
+            sirve: '¿Qué sabes de nuestra organización?' },
         { id: 'interes', color: 2, titulo: 'Descubre qué te interesa',
             partes: [{ tipo: 'preguntas', items: [
                 '¿Qué aspecto de su actividad te llama la atención?',
@@ -53,7 +53,7 @@ export const GUIA_INVESTIGA = {
                 '¿Qué relación encuentras entre sus actividades y tus intereses o conocimientos?',
             ] }],
             nota: 'No tienes que encontrar una conexión perfecta: se trata de descubrir qué despierta tu curiosidad.',
-            sirve: '¿Por qué te interesa esta oportunidad?', enlace: { href: 'entrevista-aprende.html#interes-oportunidad', texto: 'Practicar esta pregunta' } },
+            sirve: '¿Por qué te interesa esta oportunidad?' },
         { id: 'presenta', color: 3, titulo: 'Conoce cómo se presenta',
             partes: [{ tipo: 'preguntas', items: [
                 '¿Qué valores, propósito o cultura comunica?',
@@ -69,7 +69,7 @@ export const GUIA_INVESTIGA = {
                 '¿Qué preguntas podrías hacer durante la entrevista?',
             ] }],
             nota: 'No tienes que conocer todas las respuestas: algunas puedes preguntarlas durante la entrevista.',
-            sirve: '¿Tienes preguntas para nosotros?', enlace: { href: 'entrevista-aprende.html#preguntas-para-nosotros', texto: 'Practicar esta pregunta' } },
+            sirve: '¿Tienes preguntas para nosotros?' },
     ],
     recuerda: 'No necesitas conocerlo todo para presentarte a una entrevista. Una comprensión básica, interés genuino y algunas preguntas propias son un buen punto de partida.',
 };
