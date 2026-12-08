@@ -264,6 +264,8 @@ export const GUIAS_EMPLEO = {
 };
 
 export const CONSULTA_RUC = { texto: 'Consultar RUC (SUNAT en gob.pe)', url: 'https://www.gob.pe/565-consultar-ruc' };
+export const SUNAFIL = { texto: 'Sunafil: consultas y denuncias laborales (gob.pe)', url: 'https://www.gob.pe/sunafil' };
+export const LEY_31396 = { texto: 'Texto de la Ley 31396 (Congreso)', url: 'https://leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31396-TXM.pdf' };
 
 // Siete preguntas. «como» es la frase que la persona puede decir tal cual (sin «»; se muestran y se copian solas).
 // color: 1..7, mismas familias de color de la portada. nota: consejo opcional. aparte: algo que se consulta por separado (no a Recursos Humanos).
@@ -276,7 +278,17 @@ export const PREGUNTAS = [
         cuando: 'Recursos Humanos, al conversar la propuesta.',
         aparte: 'Si estudias, consulta en tu universidad o instituto si necesitas algún trámite para formalizarla.',
         donde: ['Prácticas preprofesionales', 'Prácticas profesionales', 'Contenido de los convenios'],
-        nota: 'Si es una práctica, el documento puede ser un convenio; si es un empleo, un contrato. Consulta cuál corresponde a tu caso.',
+        nota: 'En una práctica normalmente se firma un convenio; en un empleo, un contrato. Pregunta cuál corresponde a lo que te ofrecen.',
+        // Recuadro «Si es una práctica en una empresa privada» (Ley 28518 y Ley 31396). Solo informa; no evalúa ningún caso.
+        siEsPractica: {
+            titulo: 'Si es una práctica en una empresa privada',
+            puntos: [
+                { rotulo: 'Prácticas preprofesionales', texto: 'el convenio lo firman tres partes: la empresa, tú como estudiante y tu universidad o instituto.' },
+                { rotulo: 'Prácticas profesionales (egresados)', texto: 'el convenio lo firman la empresa y tú. Tu universidad o instituto te presenta ante la empresa y lleva el registro correspondiente.' },
+                { rotulo: 'Ley 31396', texto: 'reconoce las prácticas preprofesionales y profesionales como experiencia laboral. En las preprofesionales, contempla un periodo no menor de tres meses o hasta que adquieras la condición de egresado. Conserva tu convenio y los documentos que acrediten tus prácticas.' },
+            ],
+            enlace: { href: LEY_31396.url, texto: LEY_31396.texto },
+        },
     },
     {
         id: 'actividades', color: 2, titulo: 'Actividades y aprendizaje',
@@ -299,7 +311,7 @@ export const PREGUNTAS = [
         como: '¿Cuál sería el horario, la duración y la modalidad (presencial, remota o híbrida)?',
         cuando: 'Reclutador o Recursos Humanos.',
         donde: ['Duración de la jornada formativa'],
-        nota: 'Si tienes clases, evaluaciones u otros compromisos, explícalos con claridad y pregunta si es posible coordinar. Antes de aceptar, compara el horario ofrecido con tus compromisos y asegúrate de que puedas cumplirlo.',
+        nota: 'Si tienes clases, evaluaciones u otros compromisos, comunícalos desde el inicio y pregunta si se pueden coordinar los horarios. Compara la jornada propuesta con tus compromisos antes de aceptar.',
     },
     {
         id: 'economico', color: 5, titulo: 'Condiciones económicas',
@@ -307,7 +319,7 @@ export const PREGUNTAS = [
         como: '¿Qué compensación económica ofrece el puesto, cuál sería el monto y cómo y cuándo se realizaría el pago?',
         cuando: 'Reclutador o Recursos Humanos.',
         donde: ['Monto de la subvención económica mensual'],
-        nota: 'Según el tipo de oportunidad, se puede hablar de remuneración o de subvención económica. Preguntar por las condiciones económicas es razonable: no es una pregunta incómoda ni inapropiada.',
+        nota: 'Según la modalidad, se habla de remuneración o de subvención económica. Preguntar por el pago es normal durante el proceso.',
     },
     {
         id: 'seguro', color: 6, titulo: 'Seguro y ausencias',
@@ -315,7 +327,7 @@ export const PREGUNTAS = [
         como: '¿Qué cobertura de seguro contempla esta oportunidad y cómo se solicitan los permisos o ausencias?',
         cuando: 'Recursos Humanos.',
         donde: ['Obligaciones de la empresa'],
-        nota: 'SIGA no explica qué cobertura o permisos te corresponden: solo te dice qué consultar. Pide la respuesta por escrito.',
+        nota: 'Solicita que te confirmen por escrito las condiciones de cobertura y cómo debes comunicar o justificar una ausencia.',
     },
     {
         id: 'continuidad', color: 7, titulo: 'Continuidad',
@@ -323,7 +335,7 @@ export const PREGUNTAS = [
         como: '¿Qué ocurre al finalizar esta oportunidad? ¿Existe posibilidad de continuar y se entrega algún certificado o constancia?',
         cuando: 'Recursos Humanos.',
         donde: ['Obligaciones de la empresa', 'Desnaturalización de las prácticas pre y profesionales'],
-        nota: 'Si el puesto no tiene fecha de término, pregunta cómo sería la continuidad y qué documento se entrega si la relación termina. Si necesitas el certificado o la constancia para un trámite, por ejemplo de tu universidad o instituto, consulta allí si te sirve.',
+        nota: 'Si no te han indicado cuánto durará la oportunidad, pregunta cómo sería la continuidad y qué documento recibirías al finalizarla. Si necesitas un certificado o constancia para un trámite en tu universidad o instituto, consulta allí qué documento te solicitan.',
     },
 ];
 

@@ -2,7 +2,7 @@
 // Todo el texto sale de entrevista-antes-contenido.js. Esta pantalla no guarda nada del alumno. El texto se pone siempre como texto;
 // los enlaces externos se muestran solo si son https de gob.pe.
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, PREGUNTAS, ALERTAS, VERIFICAR } from './entrevista-antes-contenido.js?v=2';
+import { GUIA_MTPE, GUIAS_EMPLEO, CONSULTA_RUC, SUNAFIL, PREGUNTAS, ALERTAS, VERIFICAR } from './entrevista-antes-contenido.js?v=2';
 import { $, el, enlaceGobPe } from './entrevista-formatos.js?v=1';
 
 const ICONO_ALERTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 22 20.5H2z" fill="#F97316" stroke="#C2410C" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#fff"/></svg>';
@@ -65,12 +65,21 @@ function pintarDetecta() {
     return el('article', { class: 'evo-caja evo-d', id: 'detecta' },
         cabecera(2, 'Detecta'),
         el('p', { text: 'Toca la señal que te esté pasando y te decimos qué hacer.' }),
-        lista);
+        lista,
+        el('div', { class: 'evo-ext' }, enlaceGobPe(SUNAFIL.url, SUNAFIL.texto, 'ee-btn')));
 }
 
 // 3 · Pregunta: a la izquierda las 7 preguntas como tarjetas de color; a la derecha la ficha de la elegida, en una sola columna.
 function bloque(rotulo, ...contenido) {
     return el('div', { class: 'evo-blq' }, el('em', { text: rotulo }), ...contenido);
+}
+
+// Recuadro informativo de la pregunta (hoy solo «Documento y formalización»): rótulo en negrita + texto, y un botón a la fuente oficial.
+function practica(d) {
+    return el('div', { class: 'evo-prac' },
+        el('b', { text: d.titulo }),
+        el('ul', {}, d.puntos.map((pt) => el('li', {}, el('b', { text: pt.rotulo + ': ' }), pt.texto))),
+        enlaceGobPe(d.enlace.href, d.enlace.texto, 'ee-btn'));
 }
 
 function detalle(p, i) {
@@ -80,6 +89,7 @@ function detalle(p, i) {
         bloque('Cómo preguntarlo', el('div', { class: 'evo-frase', text: '«' + p.como + '»' })),
         bloque('Cuándo y a quién', el('p', { text: p.cuando }),
             p.aparte ? el('small', {}, el('b', { text: 'Consulta aparte: ' }), p.aparte) : null),
+        p.siEsPractica ? practica(p.siEsPractica) : null,
         el('div', { class: 'evo-pie' },
             el('b', { text: 'Si es una práctica, léelo en la guía del MTPE:' }),
             p.donde.map((d) => el('span', { class: 'evo-chip', text: '«' + d + '»' }))),
