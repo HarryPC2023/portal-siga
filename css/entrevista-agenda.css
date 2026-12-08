@@ -93,7 +93,9 @@
  .ag .der .tx{padding:20px 16px 20px 42px}
  .ag .der .tx p, .ag .der .tx li{font-size:15.5px}
  .ag .der{background-position:0 18px}
- .ag .der .tx, .ag .der .tx.chico{padding-top:18px}
+ .ag .der .tx, .ag .der .tx.chico{padding-top:90px}
+ .ag .ag-ctl{flex-direction:column;gap:10px;margin-top:34px}
+ .ag .ag-btn{min-width:190px}
  .ag .der .tx.chico p, .ag .der .tx.chico li{font-size:15px}
  .ag .der .tx p.aparte{margin-top:10px}
  .ag .portada{padding:30px 20px 30px 50px}
