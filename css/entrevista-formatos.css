@@ -106,7 +106,7 @@
 .evo-blq small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; }
 .evo-frase { background: var(--f); border-left: 5px solid var(--c); border-radius: 0 12px 12px 0; padding: 12px 16px; font-size: 17px; line-height: 1.5; color: var(--tinta); font-weight: 500; }
 .evo-pie { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--c); font-size: 13px; }
-.evo-pie b { font: 600 10.5px 'Orbitron', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta); }
+.evo-pie b { flex: 0 0 100%; font: 600 10.5px 'Orbitron', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta); }
 .evo-prac { margin: 14px 0 0; padding: 12px 14px; background: var(--f); border: 1.5px solid var(--c); border-radius: 12px; }
 .evo-prac > b { display: block; margin-bottom: 8px; font: 600 10.5px 'Orbitron', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta); }
 .evo-prac ul { margin: 0 0 10px; padding-left: 18px; }
