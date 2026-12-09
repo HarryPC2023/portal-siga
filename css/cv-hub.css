@@ -1,0 +1,94 @@
+/* css/cv-hub.css — Pantalla principal de CV Profesional («Mis secciones»), js/cv-hub.js. Prefijo hub-.
+   Fondo claro, cajas de esquinas suaves con borde de color intenso. Nada queda fijo al desplazarse (sin sticky).
+   Para quitarlo todo: borrar este archivo y js/cv-hub.js, y su <link> en cv-profesional.html. */
+
+.hub { --ink: #14213D; --hub-naranja: #E8590C; --hub-naranja-os: #A83F06; --hub-suave: #4a4f5b; font-family: 'Figtree', 'Poppins', sans-serif; color: var(--ink); }
+.hub[hidden] { display: none; }
+.hub, .hub *, .hub *::before, .hub *::after { box-sizing: border-box; }   /* el ancho incluye relleno y borde, sin depender del resto de la página */
+.hub :where(button) { font: inherit; color: inherit; cursor: pointer; }   /* :where no suma prioridad: cada botón conserva su propio color y grosor */
+.hub button:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
+
+/* ───── conteo y botones ───── */
+.hub-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 6px; }
+.hub-cuenta { margin: 0 auto 0 0; font-weight: 600; font-size: 17px; }
+.hub-cuenta b { font: 400 30px 'Russo One', sans-serif; color: #00A86B; margin-right: 4px; }
+.hub-btn { background: #fff; border: 2px solid #2F6BFF; border-radius: 8px; padding: 11px 18px; font-weight: 700; font-size: 16px; color: #1B3FA0; }
+.hub-btn:hover { background: #EEF3FF; }
+.hub-btn-1 { background: var(--hub-naranja); border-color: var(--hub-naranja); color: #fff; box-shadow: 0 4px 0 var(--hub-naranja-os); }
+.hub-btn-1:hover { background: #D14E08; }
+.hub-btn-2 { border-color: #00A86B; color: #046C47; }
+.hub-btn-2:hover { background: #E9F8F1; }
+.hub-faltan { margin: 0 0 20px; font-size: 15px; color: var(--hub-suave); }
+.hub-faltan b { color: var(--ink); font-weight: 700; }
+
+/* ───── tarjetas ───── */
+.hub-dividido { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+.hub-izq { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hub-grupo h3 { margin: 0 0 8px; font: 700 12.5px 'Figtree', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--hub-suave); }
+.hub-gc { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+.hub-mini { display: flex; align-items: center; gap: 11px; text-align: left; background: #fff; border: 2px solid var(--c); border-radius: 8px; padding: 10px; box-shadow: 0 4px 12px rgba(30, 37, 48, .08); }
+.hub-mini:hover { background: color-mix(in srgb, var(--c) 10%, #fff); }
+.hub-guia { border-style: dashed; }
+.hub-ic { flex: none; width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); border: 2px solid var(--c); }
+.hub-ic svg { width: 21px; height: 21px; }
+.hub-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hub-cn { font: 700 16px/1.2 'Chakra Petch', sans-serif; }
+.hub-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; }
+.hub-tag { font-size: 12.5px; color: var(--hub-suave); font-weight: 600; line-height: 1.2; }
+.hub-chip { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.hub-ok { background: #DDF5EA; color: #046C47; }
+.hub-curso { background: #FDEBD0; color: #8A4B00; }
+.hub-nuevo { background: #EEF0F5; color: #4A5367; }
+.hub-tinta { background: #E4E8F2; color: var(--ink); }
+
+/* ───── hoja A4 esquemática ───── */
+.hub-der { position: sticky; top: 16px; }
+.hub-hw { --w: 300px; position: relative; padding-bottom: 26px; width: max-content; max-width: 100%; }
+.hub-a4 { width: var(--w); max-width: 100%; min-height: calc(var(--w) * 1.3); background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: calc(var(--w) * .045); display: flex; flex-direction: column; gap: calc(var(--w) * .02); box-shadow: 0 8px 22px rgba(30, 37, 48, .14); }
+.hub-zona { position: relative; text-align: left; background: #fff; border: 1.5px solid color-mix(in srgb, var(--c) 45%, #fff); border-left: 5px solid var(--c); border-radius: 4px; padding: calc(var(--w) * .014) calc(var(--w) * .025); display: flex; flex-direction: column; gap: calc(var(--w) * .01); transition: background .15s; }
+.hub-vacia { border-style: dashed; border-left-style: solid; }
+.hub-zona:hover, .hub-zona.hub-on { background: color-mix(in srgb, var(--c) 10%, #fff); outline: 3px solid var(--c); outline-offset: 1px; }
+.hub-zl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; font-size: calc(var(--w) * .036); color: var(--c); line-height: 1.2; }
+.hub-zl i { font-style: normal; font-weight: 700; font-size: calc(var(--w) * .029); padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--c) 14%, #fff); white-space: nowrap; }
+.hub-ln { display: block; height: calc(var(--w) * .016); border-radius: 3px; background: #C9CFDC; }
+.hub-vacia .hub-ln { background: #E6E9F1; }
+.hub-zona > .hub-ln:nth-child(3) { width: 80%; } .hub-zona > .hub-ln:nth-child(4) { width: 60%; } .hub-zona > .hub-ln:nth-child(5) { width: 70%; }
+.hub-zona.hub-cabh { flex-direction: row; align-items: center; gap: calc(var(--w) * .035); padding: calc(var(--w) * .025); }
+.hub-foto { flex: none; width: calc(var(--w) * .15); height: calc(var(--w) * .15); border-radius: 50%; background: #E3ECFB; border: 2px solid var(--ink); }
+.hub-cabtx { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--w) * .012); }
+.hub-cabtx .hub-ln.hub-g { height: calc(var(--w) * .026); background: var(--ink); width: 70%; }
+.hub-sello { position: absolute; right: -6px; bottom: 0; transform: rotate(-6deg); display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 5px 14px; border-radius: 6px; background: #fff; transition: .2s; }
+.hub-sello b { font: 400 16px 'Russo One', sans-serif; letter-spacing: .04em; }
+.hub-sello span { font-size: 12px; font-weight: 700; }
+.hub-off { border: 3px dashed #8A93A6; color: #5B6478; }
+.hub-si { border: 3px solid #00A86B; color: #046C47; background: #E9F8F1; }
+.hub-sello:hover { transform: rotate(-6deg) scale(1.04); }
+
+/* ───── «← Mis secciones» dentro de cada sección ───── */
+.hub-volver { display: inline-block; margin: 0 0 14px; padding: 8px 14px; background: #fff; border: 2px solid var(--hub-naranja); border-radius: 8px; color: var(--hub-naranja-os); font: 700 15px 'Figtree', sans-serif; cursor: pointer; }
+.hub-volver:hover { background: #FFF1E6; }
+.hub-volver:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
+
+/* ───── celular y pantallas angostas: tarjetas de 2 por fila y la hoja abajo, con zonas de mínimo 48 px y letra de 13 px ───── */
+@media (max-width: 900px) {
+    .hub-dividido { grid-template-columns: 1fr; }
+    .hub-der { position: static; display: flex; justify-content: center; }
+    .hub-hw { --w: min(340px, 100%); width: 100%; max-width: 340px; }
+    .hub-a4 { padding: 12px; gap: 8px; min-height: 0; }
+    .hub-zona { min-height: 50px; padding: 6px 10px; gap: 5px; }
+    .hub-zl { font-size: 13px; } .hub-zl i { font-size: 11px; }
+    .hub-ln { height: 5px; }
+    .hub-zona.hub-cabh { min-height: 64px; padding: 8px 10px; gap: 12px; }
+    .hub-foto { width: 44px; height: 44px; }
+    .hub-cabtx .hub-ln.hub-g { height: 8px; }
+}
+@media (max-width: 560px) {
+    .hub-barra .hub-btn { flex: 1 1 100%; text-align: center; }
+    .hub-cuenta { flex: 1 1 100%; }
+    .hub-gc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hub-mini { padding: 8px; gap: 8px; align-items: flex-start; }
+    .hub-ic { width: 30px; height: 30px; } .hub-ic svg { width: 17px; height: 17px; }
+    .hub-cn { font-size: 13.5px; }
+    .hub-tag { font-size: 11px; } .hub-chip { font-size: 11.5px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .hub *, .hub *::before, .hub *::after { transition: none !important; animation: none !important; } }

@@ -12,6 +12,7 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { supabase } from './auth-siga.js?v=9';
 import { crearDesarrollo, CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { evaluarCV, analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
+import { crearHub } from './cv-hub.js?v=1';
 import * as C from './desarrollo-contenido.js?v=7';
 import { htmlItemPrevia } from './cv-documento.js?v=4';
 import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=4';
@@ -48,7 +49,10 @@ function el(tag, props = {}, ...hijos) {
 // ───────────── estado de la pantalla ─────────────
 let cv = null;                       // copia en memoria de lo guardado (se relee tras cada cambio)
 let paso = 0;                        // índice en C.PASOS
-let modo = 'constructor';            // 'constructor' | 'previa'
+let modo = 'hub';                    // 'hub' (Mis secciones) | 'constructor' | 'previa'
+let hub = null;                      // pantalla principal (js/cv-hub.js)
+let empujado = false;                // true si entramos a una sección o a la vista previa con pushState (el botón «atrás» vuelve al hub)
+let previaDesdeHub = false;          // la vista previa se abrió desde «Mis secciones»
 const sucios = new Set();            // «clave|campo» con texto escrito que aún no se manda a guardar
 const temporizadores = new Map();    // clave → temporizador del autoguardado
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
@@ -1753,6 +1757,7 @@ function dibujarPasos() {
     pintarAvance(estado);
     pintarHoja();
     mostrarPasoActivo();
+    actualizarHub();
 }
 
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
@@ -1836,6 +1841,7 @@ function dibujarPaso() {
         el('button', { type: 'button', class: 'dp-btn dp-solo-cel', text: 'Ver vista previa', onclick: () => abrirPrevia() }));
     if (BORRABLE[p.id]) nav.append(botonBorrarPaso(p, nav));
     $('#dpPanel').replaceChildren(
+        el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
         el('div', { class: 'dpc-avance' },
             el('div', { class: 'dpc-seg', 'aria-hidden': 'true' }, ...C.PASOS.map(() => el('i'))),
             el('span', { text: `Paso ${paso + 1} de ${C.PASOS.length} · ${C.ETAPAS[p.id] || ''}` })),
@@ -1853,9 +1859,11 @@ function dibujarPaso() {
 
 function irAPaso(i) {
     flushTodo();
+    const venia = modo;
     paso = Math.max(0, Math.min(C.PASOS.length - 1, i));
     modo = 'constructor';
-    history.replaceState(null, '', '#' + C.PASOS[paso].id);
+    if (venia === 'hub') { history.pushState(null, '', '#' + C.PASOS[paso].id); empujado = true; }   // «atrás» vuelve a las tarjetas
+    else history.replaceState(null, '', '#' + C.PASOS[paso].id);
     mostrarModo();
     dibujarPaso();
     const h = $('#dpPanel .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -1864,15 +1872,47 @@ function irAPaso(i) {
 
 function abrirPrevia() {
     flushTodo(); cv = D.leerCV();
-    modo = 'previa'; history.replaceState(null, '', '#previa');
+    previaDesdeHub = modo === 'hub';
+    if (previaDesdeHub) { history.pushState(null, '', '#previa'); empujado = true; }
+    else history.replaceState(null, '', '#previa');
+    modo = 'previa';
+    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
     mostrarModo(); pintarHojas();
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 function mostrarModo() {
+    $('#dpHub').hidden = modo !== 'hub';
     $('#dpConstructor').hidden = modo !== 'constructor';
     $('#dpPrevia').hidden = modo !== 'previa';
+    const barra = $('.dpc-pasos-wrap'); if (barra) barra.style.display = modo === 'hub' ? 'none' : '';   // la barra de pasos solo se ve dentro de una sección
     escalar();
+}
+
+// ───────────── pantalla principal «Mis secciones» (js/cv-hub.js) ─────────────
+function actualizarHub() { if (hub) hub.actualizar(cv); }
+
+function abrirDesdeHub(id) {
+    if (id === 'filtros') { flushTodo(); location.href = 'cv-filtros.html'; return; }
+    const i = C.PASOS.findIndex((p) => p.id === id);
+    if (i >= 0) irAPaso(i);
+}
+
+function irAHub() {
+    flushTodo(); cv = D.leerCV();
+    if (empujado) { empujado = false; history.back(); return; }                 // deshace el pushState: el manejador de «atrás» muestra el hub
+    modo = 'hub'; history.replaceState(null, '', location.pathname + location.search);
+    mostrarModo(); actualizarHub();
+    window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
+}
+
+// Botón «atrás» (o «adelante») del navegador: se muestra lo que diga la dirección actual.
+function alNavegar() {
+    flushTodo(); cv = D.leerCV(); empujado = false;
+    leerHash(); mostrarModo();
+    if (modo === 'hub') actualizarHub();
+    else if (modo === 'previa') { previaDesdeHub = false; pintarHojas(); }
+    else dibujarPaso();
 }
 
 // ───────────── cambios de datos: propios y de otros dispositivos ─────────────
@@ -1894,6 +1934,7 @@ function conciliar() {
 // ───────────── arranque ─────────────
 function armar() {
     $('#dpApp').replaceChildren(
+        el('div', { id: 'dpHub', class: 'hub', hidden: true }),
         el('div', { class: 'dpc-pasos-wrap' },
             el('button', { type: 'button', class: 'dpc-flecha dpc-flecha-izq', 'aria-label': 'Ver pasos anteriores', hidden: true, text: '‹' }),
             el('nav', { id: 'dpPasos', class: 'dp-pasos', 'aria-label': 'Pasos del CV' }),
@@ -1908,7 +1949,7 @@ function armar() {
                 el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Ver más grande', onclick: () => abrirPrevia() }))),
         el('div', { id: 'dpPrevia', class: 'dp-previa', hidden: true },
             el('div', { class: 'dp-previa-barra' },
-                el('button', { type: 'button', class: 'dp-btn', text: '← Volver al constructor', onclick: () => irAPaso(paso) }),
+                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (previaDesdeHub ? irAHub() : irAPaso(paso)) }),
                 el('span', { 'data-ajuste': '' }),
                 el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir })),
             el('div', { class: 'dp-a4-wrap dp-a4-grande' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' }))),
@@ -1916,6 +1957,8 @@ function armar() {
             el('p', { class: 'dp-suave', 'data-nota-diseno': '' })),
         // Medición de la página (fuera de pantalla): cuánto ocupa el CV frente al alto útil de un A4.
         el('div', { id: 'dpMedida', class: 'dp-medida', 'aria-hidden': 'true' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' })), el('div', { id: 'dpSonda', class: 'dp-sonda' })));
+    hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia() });
+    $('#dpHub').append(hub.el);
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => escalar()); $$('.dp-a4-wrap').forEach((w) => ro.observe(w)); }
     window.addEventListener('resize', escalar);
     enlazarFlechas();
@@ -1925,7 +1968,7 @@ function leerHash() {
     const h = location.hash.replace('#', '');
     if (h === 'previa') { modo = 'previa'; return; }
     const i = C.PASOS.findIndex((p) => p.id === h);
-    if (i >= 0) paso = i;
+    if (i >= 0) { paso = i; modo = 'constructor'; } else modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
 }
 
 async function iniciar() {
@@ -1942,6 +1985,7 @@ async function iniciar() {
     armar(); leerHash(); mostrarModo(); dibujarPaso();
     if (modo === 'previa') abrirPrevia();
 
+    window.addEventListener('popstate', alNavegar);
     D.alCambiar(() => { cv = D.leerCV(); conciliar(); dibujarPasos(); pintarHojas(); });
     D.alConflicto((ev) => {
         toast({
