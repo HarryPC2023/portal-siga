@@ -12,7 +12,7 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { supabase } from './auth-siga.js?v=9';
 import { crearDesarrollo, CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { evaluarCV, analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
-import { crearHub } from './cv-hub.js?v=1';
+import { crearHub, calcularHub } from './cv-hub.js?v=1';
 import * as C from './desarrollo-contenido.js?v=7';
 import { htmlItemPrevia } from './cv-documento.js?v=4';
 import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=4';
@@ -1791,9 +1791,10 @@ function dibujarPaso() {
     const p = C.PASOS[paso];
     const cuerpo = { datos: pasoDatos, formacion: pasoFormacion, proyectos: pasoProyectos, habilidades: pasoHabilidades, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
-        paso > 0 ? el('button', { type: 'button', class: 'dp-btn', text: 'Anterior', onclick: () => irAPaso(paso - 1) }) : null,
-        paso < C.PASOS.length - 1 ? el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: paso === C.PASOS.length - 2 ? 'Revisar con el semáforo' : 'Siguiente', onclick: () => irAPaso(paso + 1) }) : null,
-        el('button', { type: 'button', class: 'dp-btn dp-solo-cel', text: 'Ver vista previa', onclick: () => abrirPrevia() }));
+        el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
+        // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.
+        p.id === 'revision' ? null : el('button', { type: 'button', class: 'dp-btn dp-btn-primario', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) abrirDesdeHub(d); } }),
+        el('button', { type: 'button', class: p.id === 'revision' ? 'dp-btn' : 'dp-btn dp-solo-cel', text: p.id === 'revision' ? 'Ver mi CV / Descargar PDF' : 'Ver vista previa', onclick: () => abrirPrevia() }));
     if (BORRABLE[p.id]) nav.append(botonBorrarPaso(p, nav));
     $('#dpPanel').replaceChildren(
         el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
@@ -1849,7 +1850,16 @@ function actualizarHub() { if (hub) hub.actualizar(cv); }
 function refrescarEstado() {
     const r = evaluarCV(cv);
     pintarAvance(Object.fromEntries(r.secciones.map((s) => [s.id, s.estado])));
+    pintarContinuar();
     actualizarHub();
+}
+
+// Botón «Continuar con [sección]» del pie de cada sección: sugiere la siguiente según el estado del CV (la regla del hub, sin la sección actual).
+function pintarContinuar() {
+    const b = $('[data-continuar]'); if (!b) return;
+    const d = calcularHub(cv, C.PASOS[paso].id).destino;
+    b.dataset.destino = d.id;
+    b.textContent = d.id === 'revision' ? 'Revisar mi CV' : `Continuar con ${d.nombre}`;
 }
 
 function abrirDesdeHub(id) {
