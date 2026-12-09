@@ -13,32 +13,6 @@
 .dpc .dp-hero h1 em { font-style: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--dpc-naranja); }
 .dpc .dp-hero .dp-suave { font-size: 17px; line-height: 1.6; color: var(--dpc-suave); max-width: none; margin: 0 0 30px; }
 
-/* ───── pasos: etiquetas como las de la portada; los pendientes en gris ───── */
-/* el <nav> de los pasos hereda la barra champagne del menú de SIGA (regla global «nav»): se la quitamos */
-.dpc nav.dp-pasos { position: relative; max-width: none; margin: 0 0 8px; padding: 4px 8px 20px; background: none; border: 0; box-shadow: none; border-radius: 0;
-                    justify-content: flex-start; flex-wrap: nowrap; gap: 14px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.dpc nav.dp-pasos::-webkit-scrollbar { display: none; }
-.dpc .dp-paso { flex: none; white-space: nowrap; }
-/* flechas < > de la barra de pasos: ocupan su propio hueco a cada lado (no tapan ningún paso) y solo se ven si hay pasos fuera de pantalla */
-.dpc .dpc-pasos-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; margin: 0 0 14px; }
-.dpc .dpc-pasos-wrap nav.dp-pasos { flex: 1 1 auto; min-width: 0; margin: 0; }
-.dpc .dpc-flecha { flex: none; width: 40px; height: 40px; padding: 0 0 4px; border-radius: 50%; margin-bottom: 16px;
-                   border: 1.5px solid var(--dpc-naranja); background: #fff; color: var(--dpc-naranja-os); font: 700 26px/1 'Chakra Petch', sans-serif;
-                   cursor: pointer; box-shadow: 0 3px 8px rgba(30, 37, 48, .15); }
-.dpc .dpc-flecha[hidden] { display: none; }
-.dpc .dpc-flecha:hover { background: #FFF1E6; }
-.dpc .dpc-flecha:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
-.dpc .dp-paso { gap: 9px; border: 1.5px solid rgba(0, 0, 0, .08); border-radius: 999px; padding: 11px 20px 11px 15px; background: #fff;
-                font: 700 17px 'Chakra Petch', sans-serif; color: #14213D; box-shadow: 0 6px 14px rgba(30, 37, 48, .08); }
-.dpc .dp-paso-n { font-weight: 700; }
-/* En el celular también se lee el nombre de cada paso (se desliza con el dedo, como las pestañas de Asesorías): nadie memoriza qué número es cuál. */
-.dpc .dp-paso .dp-paso-t { display: inline; }
-.dpc .dp-paso .dp-punto { width: 14px; height: 14px; }
-.dpc .dp-paso .dp-rojo, .dpc .dp-paso .dp-rev { background: #b4bac8; }          /* sin empezar = gris, no rojo */
-.dpc .dp-paso-activo { background: var(--dpc-naranja); border-color: var(--dpc-naranja); color: #fff; box-shadow: 0 5px 0 var(--dpc-naranja-os); }
-.dpc .dp-paso-activo .dp-punto { box-shadow: 0 0 0 3px #fff; }
-.dpc .dp-paso:focus-visible { outline: 3px solid #FFD27A; outline-offset: 3px; }
-
 /* ───── cuerpo: recuadro naranja neón + vista previa ───── */
 .dpc .dp-constructor { grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; }
 .dpc .dp-panel { border: 2.5px solid var(--dpc-naranja); border-radius: 18px; padding: 30px 34px 34px;
@@ -245,7 +219,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
 @media (max-width: 560px) {
     .dpc .dp-hero h1, .dpc .dp-hero-chico h1 { font-size: 30px; }
     .dpc .dp-hero .dp-suave { font-size: 15.5px; }
-    .dpc .dp-paso { padding: 10px 14px 10px 12px; font-size: 15px; }
     .dpc .dp-paso-titulo { font-size: 26px; }
     .dpc-tip { font-size: 15px; padding: 16px 18px; }
 }
