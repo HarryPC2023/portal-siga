@@ -1985,7 +1985,7 @@ async function iniciar() {
         return;
     }
     cv = D.leerCV();
-    armar(); leerHash(); mostrarModo(); dibujarPaso();
+    armar(); pintarHoja(); leerHash(); mostrarModo(); dibujarPaso();
     if (modo === 'previa') abrirPrevia();
 
     window.addEventListener('popstate', alNavegar);
