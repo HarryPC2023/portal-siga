@@ -1849,6 +1849,7 @@ function dibujarPaso() {
         ...(p.consejo ? [el('div', { class: 'dp-consejo' }, el('strong', { text: 'Consejo: ' }), p.consejo)] : []),
         nav);
     dibujarPasos();
+    refrescarEstado();
     pintarHojas();
 }
 
@@ -1887,6 +1888,13 @@ function mostrarModo() {
 // ───────────── pantalla principal «Mis secciones» (js/cv-hub.js) ─────────────
 function actualizarHub() { if (hub) hub.actualizar(cv); }
 
+// Refresca lo que depende del estado del CV: el aviso de «sección lista» del panel y la pantalla principal (tarjetas, estados y conteo).
+function refrescarEstado() {
+    const r = evaluarCV(cv);
+    pintarAvance(Object.fromEntries(r.secciones.map((s) => [s.id, s.estado])));
+    actualizarHub();
+}
+
 function abrirDesdeHub(id) {
     if (id === 'filtros') { flushTodo(); location.href = 'cv-filtros.html'; return; }
     const i = C.PASOS.findIndex((p) => p.id === id);
@@ -1914,7 +1922,7 @@ function alNavegar() {
 function refrescarMemoria() {
     cv = D.leerCV();
     clearTimeout(refrescarMemoria.t);
-    refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); dibujarPasos(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
+    refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); dibujarPasos(); refrescarEstado(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
 }
 
 // Llega algo de otro dispositivo: se actualiza lo que se ve SIN reconstruir el formulario.
@@ -1981,7 +1989,7 @@ async function iniciar() {
     if (modo === 'previa') abrirPrevia();
 
     window.addEventListener('popstate', alNavegar);
-    D.alCambiar(() => { cv = D.leerCV(); conciliar(); dibujarPasos(); pintarHojas(); });
+    D.alCambiar(() => { cv = D.leerCV(); conciliar(); dibujarPasos(); refrescarEstado(); pintarHojas(); });
     D.alConflicto((ev) => {
         toast({
             id: 'conflicto', texto: C.AVISO_CONFLICTO,
