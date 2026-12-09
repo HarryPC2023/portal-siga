@@ -1,10 +1,10 @@
-// js/entrevista-filtros.js — Guía «¿Cómo superar los filtros digitales de selección?» (diseño C: lectura con índice).
+// js/cv-filtros.js — Guía «¿Cómo superar los filtros digitales de selección?» (diseño C: lectura con índice).
 //
-// Todo el texto sale de entrevista-filtros-contenido.js; aquí solo se dibuja. Se ve UN aprendizaje a la vez, con índice, «Anterior / Siguiente»
+// Todo el texto sale de cv-filtros-contenido.js; aquí solo se dibuja. Se ve UN aprendizaje a la vez, con índice, «Anterior / Siguiente»
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { crearEjercicio } from './entrevista-filtros-oferta.js?v=1';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './entrevista-filtros-contenido.js?v=2';
+import { crearEjercicio } from './cv-filtros-oferta.js?v=2';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 
@@ -118,7 +118,7 @@ function pintarChecklist() {
 const ANCHOS = new Set(['caso', 'tabla', 'oferta', 'adapta', 'pronto']);
 
 // Reparte los bloques de un aprendizaje en bandas: dos columnas arriba («Por qué importa» y «Cómo se hace»), lo ancho a todo el ancho,
-// y «Error frecuente» junto a «Si solo recuerdas una cosa». Todo el texto sigue saliendo de entrevista-filtros-contenido.js.
+// y «Error frecuente» junto a «Si solo recuerdas una cosa». Todo el texto sigue saliendo de cv-filtros-contenido.js.
 function bandas(bl, a) {
     const out = [];
     let i = 0;

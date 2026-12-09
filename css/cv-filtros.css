@@ -1,4 +1,4 @@
-/* css/entrevista-filtros.css — Guía «¿Cómo superar los filtros digitales de selección?» (entrevista-filtros.html). Prefijo ef-.
+/* css/cv-filtros.css — Guía «¿Cómo superar los filtros digitales de selección?» (cv-filtros.html). Prefijo ef-.
    Fondo claro, cajas rectangulares con borde de color intenso, botones blancos con borde neón. Nada queda fijo al desplazarse (sin sticky). */
 .ef { --tinta: #1E2530; --cuerpo: #2F3A4D; --vio: #7C3AED; --nar: #EA580C; --ver: #059669; --azu: #2563EB; --roj: #DC2626; --tea: #0891B2;
       max-width: 1180px; margin: 0 auto; padding: 44px 32px 100px; box-sizing: border-box; font-family: 'Poppins', sans-serif; color: var(--cuerpo); }

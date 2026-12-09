@@ -1,4 +1,4 @@
-/* css/entrevista-filtros-oferta.css — Ejercicio «Adapta tu CV a una oferta» dentro de la guía de filtros digitales. Prefijo efo-.
+/* css/cv-filtros-oferta.css — Ejercicio «Adapta tu CV a una oferta» dentro de la guía de filtros digitales. Prefijo efo-.
    Mismo estilo que la guía: cajas con borde de color, botones blancos con borde de color. Nada queda fijo al desplazarse. */
 .efo { margin: 14px 0 6px; padding: 18px 20px; border: 2.5px solid #7C3AED; border-radius: 14px; background: #fff;
        box-shadow: 0 0 0 3px rgba(124, 58, 237, .12), 0 0 14px rgba(124, 58, 237, .25); font-family: 'Poppins', sans-serif; color: #2F3A4D; }

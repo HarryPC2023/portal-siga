@@ -1,4 +1,4 @@
-/* css/entrevista-recorrido.css — Barra «Antes · paso X de 8» (js/entrevista-recorrido.js). Prefijo er-. Nada queda fijo al desplazarse. */
+/* css/entrevista-recorrido.css — Barra «Antes · paso X de 7» (js/entrevista-recorrido.js). Prefijo er-. Nada queda fijo al desplazarse. */
 .er { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; padding: 10px 14px; box-sizing: border-box; font-family: 'Poppins', sans-serif;
       border: 2px solid #7C3AED; border-radius: 14px; background: #F7F3FF; box-shadow: 0 0 0 3px rgba(124, 58, 237, .12); }
 .er *, .er-pie * { box-sizing: border-box; }
