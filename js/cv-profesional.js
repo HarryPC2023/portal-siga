@@ -1748,18 +1748,6 @@ window.addEventListener('afterprint', () => {
 });
 
 // ───────────── pasos, estructura y navegación ─────────────
-function dibujarPasos() {
-    const r = evaluarCV(cv);
-    const estado = Object.fromEntries(r.secciones.map((s) => [s.id, s.estado]));
-    $('#dpPasos').replaceChildren(...C.PASOS.map((p, i) => el('button', {
-        type: 'button', class: `dp-paso${i === paso ? ' dp-paso-activo' : ''}`, 'aria-current': i === paso ? 'step' : null, onclick: () => irAPaso(i),
-    }, el('span', { class: `dp-punto dp-${SECCION_DE_PASO[p.id] ? estado[SECCION_DE_PASO[p.id]] : 'rev'}` }), el('span', { class: 'dp-paso-n', text: String(i + 1) }), el('span', { class: 'dp-paso-t', text: p.titulo }))));
-    pintarAvance(estado);
-    pintarHoja();
-    mostrarPasoActivo();
-    actualizarHub();
-}
-
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
 const HOJA_CINTAS = [
     { n: 'Formación', c: '#2F6BFF' }, { n: 'Habilidades', c: '#00A86B' }, { n: 'Certificaciones', c: '#00A99D' },
@@ -1787,35 +1775,6 @@ function pintarHoja() {
     const etapas = [[0, 'Recién empiezas'], [3, 'A la mitad'], [6, 'CV completo']];
     cont.innerHTML = '<div class="dpc-tres">' + etapas.map(([n, t], i) =>
         (i ? '<span class="dpc-fl">→</span>' : '') + `<div class="dpc-h">${svgHoja(n, n === 6)}<small>${t}</small></div>`).join('') + '</div>';
-}
-
-// Barra de pasos con flechas < > (como la de Asesorías): las flechas solo aparecen si hay pasos que no caben.
-let ultimoPasoVisto = -1;
-function actualizarFlechas() {
-    const nav = $('#dpPasos'), izq = $('.dpc-flecha-izq'), der = $('.dpc-flecha-der');
-    if (!nav || !izq || !der) return;
-    const resto = nav.scrollWidth - nav.clientWidth;
-    izq.hidden = resto <= 2 || nav.scrollLeft <= 2;
-    der.hidden = resto <= 2 || nav.scrollLeft >= resto - 2;
-}
-function mostrarPasoActivo() {
-    const nav = $('#dpPasos');
-    if (!nav) return;
-    const act = $('.dp-paso-activo', nav);
-    if (act && ultimoPasoVisto !== paso) {                                   // solo al CAMBIAR de paso: no pelea con quien desliza a mano
-        const primera = ultimoPasoVisto === -1;
-        ultimoPasoVisto = paso;
-        nav.scrollTo({ left: Math.max(0, act.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2), behavior: primera ? 'auto' : 'smooth' });
-    }
-    actualizarFlechas();
-}
-function enlazarFlechas() {
-    const nav = $('#dpPasos');
-    const mover = (signo) => nav.scrollBy({ left: signo * Math.max(160, nav.clientWidth * 0.7), behavior: 'smooth' });
-    $('.dpc-flecha-izq').addEventListener('click', () => mover(-1));
-    $('.dpc-flecha-der').addEventListener('click', () => mover(1));
-    nav.addEventListener('scroll', actualizarFlechas, { passive: true });
-    window.addEventListener('resize', actualizarFlechas);
 }
 
 // Aviso de «sección lista» del panel: el mensaje de "completado" aparece solo si es verdad.
@@ -1848,7 +1807,6 @@ function dibujarPaso() {
         cuerpo,
         ...(p.consejo ? [el('div', { class: 'dp-consejo' }, el('strong', { text: 'Consejo: ' }), p.consejo)] : []),
         nav);
-    dibujarPasos();
     refrescarEstado();
     pintarHojas();
 }
@@ -1881,7 +1839,6 @@ function mostrarModo() {
     $('#dpHub').hidden = modo !== 'hub';
     $('#dpConstructor').hidden = modo !== 'constructor';
     $('#dpPrevia').hidden = modo !== 'previa';
-    const barra = $('.dpc-pasos-wrap'); if (barra) barra.style.display = modo === 'hub' ? 'none' : '';   // la barra de pasos solo se ve dentro de una sección
     escalar();
 }
 
@@ -1922,7 +1879,7 @@ function alNavegar() {
 function refrescarMemoria() {
     cv = D.leerCV();
     clearTimeout(refrescarMemoria.t);
-    refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); dibujarPasos(); refrescarEstado(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
+    refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); refrescarEstado(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
 }
 
 // Llega algo de otro dispositivo: se actualiza lo que se ve SIN reconstruir el formulario.
@@ -1938,10 +1895,6 @@ function conciliar() {
 function armar() {
     $('#dpApp').replaceChildren(
         el('div', { id: 'dpHub', class: 'hub', hidden: true }),
-        el('div', { class: 'dpc-pasos-wrap' },
-            el('button', { type: 'button', class: 'dpc-flecha dpc-flecha-izq', 'aria-label': 'Ver pasos anteriores', hidden: true, text: '‹' }),
-            el('nav', { id: 'dpPasos', class: 'dp-pasos', 'aria-label': 'Pasos del CV' }),
-            el('button', { type: 'button', class: 'dpc-flecha dpc-flecha-der', 'aria-label': 'Ver más pasos', hidden: true, text: '›' })),
         el('div', { id: 'dpConstructor', class: 'dp-constructor' },
             el('section', { id: 'dpPanel', class: 'dp-panel' }),
             el('aside', { class: 'dp-lateral', 'aria-label': 'Vista previa de tu CV' },
@@ -1964,7 +1917,6 @@ function armar() {
     $('#dpHub').append(hub.el);
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => escalar()); $$('.dp-a4-wrap').forEach((w) => ro.observe(w)); }
     window.addEventListener('resize', escalar);
-    enlazarFlechas();
 }
 
 function leerHash() {
@@ -1989,7 +1941,7 @@ async function iniciar() {
     if (modo === 'previa') abrirPrevia();
 
     window.addEventListener('popstate', alNavegar);
-    D.alCambiar(() => { cv = D.leerCV(); conciliar(); dibujarPasos(); refrescarEstado(); pintarHojas(); });
+    D.alCambiar(() => { cv = D.leerCV(); conciliar(); refrescarEstado(); pintarHojas(); });
     D.alConflicto((ev) => {
         toast({
             id: 'conflicto', texto: C.AVISO_CONFLICTO,
