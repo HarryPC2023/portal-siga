@@ -48,10 +48,6 @@
 
 /* barra de avance del panel */
 .dpc-avance { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 18px; }
-.dpc-seg { display: flex; gap: 5px; }
-.dpc-seg i { width: 34px; height: 8px; border-radius: 5px; background: #e4e8f3; }
-.dpc-seg i.ok { background: #1F9D55; }
-.dpc-seg i.act { background: var(--dpc-naranja); }
 .dpc-avance span { font: 700 16px 'Figtree', sans-serif; color: var(--dpc-naranja-os); }
 .dpc-listo { background: #E7F8EF; border: 1.5px solid #12A150; color: #0B6B36; font: 700 17px 'Figtree', sans-serif; border-radius: 12px; padding: 13px 18px; margin: 4px 0 18px; }
 .dpc-listo[hidden] { display: none; }
@@ -251,7 +247,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
     .dpc .dp-hero .dp-suave { font-size: 15.5px; }
     .dpc .dp-paso { padding: 10px 14px 10px 12px; font-size: 15px; }
     .dpc .dp-paso-titulo { font-size: 26px; }
-    .dpc-seg i { width: 24px; }
     .dpc-tip { font-size: 15px; padding: 16px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .dp-btn-primario { transition: none; } }

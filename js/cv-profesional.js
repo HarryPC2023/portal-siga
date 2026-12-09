@@ -1818,13 +1818,9 @@ function enlazarFlechas() {
     window.addEventListener('resize', actualizarFlechas);
 }
 
-// Barra de avance del panel: un segmento por paso (verde = listo, naranja = el paso actual) y el mensaje de "completado" solo si es verdad.
+// Aviso de «sección lista» del panel: el mensaje de "completado" aparece solo si es verdad.
 function pintarAvance(estado) {
     const idActual = C.PASOS[paso].id;
-    $$('.dpc-seg i').forEach((seg, i) => {
-        const sec = SECCION_DE_PASO[C.PASOS[i].id];
-        seg.className = `${i === paso ? 'act' : ''} ${sec && estado[sec] === 'verde' ? 'ok' : ''}`.trim();
-    });
     const listo = $('[data-listo]');
     if (!listo) return;
     const msg = SECCION_DE_PASO[idActual] && estado[SECCION_DE_PASO[idActual]] === 'verde' ? C.COMPLETADO[idActual] : '';
@@ -1843,8 +1839,7 @@ function dibujarPaso() {
     $('#dpPanel').replaceChildren(
         el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
         el('div', { class: 'dpc-avance' },
-            el('div', { class: 'dpc-seg', 'aria-hidden': 'true' }, ...C.PASOS.map(() => el('i'))),
-            el('span', { text: `Paso ${paso + 1} de ${C.PASOS.length} · ${C.ETAPAS[p.id] || ''}` })),
+            el('span', { text: `Sección ${paso + 1} de ${C.PASOS.length}` })),
         el('h2', { class: 'dp-paso-titulo' }, `${paso + 1}. ${p.titulo}`),
         // replaceChildren es del navegador (no de el()): un null se escribiría como el texto «null», por eso se usa ...[].
         ...(p.etiquetaPaso ? [el('span', { class: 'dpc-recomendado', text: p.etiquetaPaso })] : []),
