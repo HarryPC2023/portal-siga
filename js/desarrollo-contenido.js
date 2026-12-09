@@ -33,6 +33,11 @@ export const PASOS = [
         consejo: 'Sé honesto al describir tus capacidades. Si lo deseas, indica tu nivel de dominio en conocimientos y herramientas. En idiomas, puedes indicar tu nivel general y detallar tus habilidades. Evita porcentajes como «Python 85 %»: dan una falsa sensación de precisión.',
     },
     {
+        id: 'perfil', titulo: 'Perfil profesional', etiquetaPaso: 'Recomendado',
+        porQue: 'Una breve presentación para explicar qué estudias, qué conocimientos o intereses quieres destacar y hacia dónde te gustaría orientar tu desarrollo profesional.',
+        consejo: 'Escríbelo en primera persona y con tus palabras. Tu perfil se construye con lo que sí tienes hoy: tu formación, lo que estás aprendiendo y lo que te interesa.',
+    },
+    {
         id: 'certificaciones', titulo: 'Certificaciones', etiquetaPaso: 'Opcional',
         porQue: 'Lo que has aprendido fuera del aula también cuenta, incluso si fue un solo curso.',
         consejo: 'Prioriza lo que se relaciona con lo que buscas. Copia el nombre tal como aparece en tu constancia y conserva tú el documento: SIGA solo guarda el nombre y, si quieres, un enlace.',
@@ -46,11 +51,6 @@ export const PASOS = [
         id: 'experiencia', titulo: 'Experiencia', etiquetaPaso: 'Opcional',
         porQue: 'No se limita a empleos formales. También cuenta cualquier experiencia donde hayas asumido responsabilidades, colaborado con otras personas o aportado valor.',
         consejo: 'Lo que más aporta es lo que hiciste, más que el nombre del lugar. Si formas parte de un grupo o centro, cuenta qué responsabilidades asumiste o cómo colaboraste.',
-    },
-    {
-        id: 'perfil', titulo: 'Perfil profesional', etiquetaPaso: 'Recomendado',
-        porQue: 'Una breve presentación para explicar qué estudias, qué conocimientos o intereses quieres destacar y hacia dónde te gustaría orientar tu desarrollo profesional.',
-        consejo: 'Escríbelo en primera persona y con tus palabras. Tu perfil se construye con lo que sí tienes hoy: tu formación, lo que estás aprendiendo y lo que te interesa.',
     },
     {
         id: 'revision', titulo: 'Revisión',

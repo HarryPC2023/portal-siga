@@ -1799,7 +1799,7 @@ function dibujarPaso() {
         el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
         el('div', { class: 'dpc-avance' },
             el('span', { text: `Sección ${paso + 1} de ${C.PASOS.length}` })),
-        el('h2', { class: 'dp-paso-titulo' }, `${paso + 1}. ${p.titulo}`),
+        el('h2', { class: 'dp-paso-titulo' }, p.titulo),
         // replaceChildren es del navegador (no de el()): un null se escribiría como el texto «null», por eso se usa ...[].
         ...(p.etiquetaPaso ? [el('span', { class: 'dpc-recomendado', text: p.etiquetaPaso })] : []),
         el('p', { class: 'dp-suave', text: p.porQue }),
