@@ -13,6 +13,7 @@ import { supabase } from './auth-siga.js?v=9';
 import { crearDesarrollo, CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { evaluarCV, analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
 import { crearHub, calcularHub } from './cv-hub.js?v=2';
+import { E } from './cv-estado.js?v=1';
 import * as C from './desarrollo-contenido.js?v=9';
 import { htmlItemPrevia } from './cv-documento.js?v=4';
 import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=4';
@@ -47,14 +48,6 @@ function el(tag, props = {}, ...hijos) {
 }
 
 // ───────────── estado de la pantalla ─────────────
-let cv = null;                       // copia en memoria de lo guardado (se relee tras cada cambio)
-let paso = 0;                        // índice en C.PASOS
-let modo = 'hub';                    // 'hub' (Mis secciones) | 'constructor' | 'previa'
-let hub = null;                      // pantalla principal (js/cv-hub.js)
-let empujado = false;                // true si entramos a una sección o a la vista previa con pushState (el botón «atrás» vuelve al hub)
-let previaDesdeHub = false;          // la vista previa se abrió desde «Mis secciones»
-const sucios = new Set();            // «clave|campo» con texto escrito que aún no se manda a guardar
-const temporizadores = new Map();    // clave → temporizador del autoguardado
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
 const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias', habilidad: 'habilidades' };
@@ -76,7 +69,7 @@ function recolectar(clave) {
 }
 
 function limpiarSucios(clave) {
-    for (const k of [...sucios]) if (k.startsWith(clave + '|')) sucios.delete(k);
+    for (const k of [...E.sucios]) if (k.startsWith(clave + '|')) E.sucios.delete(k);
 }
 
 // Indicador de la tarjeta («Guardando…» → «✓ Guardado»). Solo existe en las tarjetas de las listas.
@@ -88,7 +81,7 @@ function marcarEstado(clave, estado) {
 }
 
 function flush(clave) {
-    clearTimeout(temporizadores.get(clave)); temporizadores.delete(clave);
+    clearTimeout(E.temporizadores.get(clave)); E.temporizadores.delete(clave);
     const obj = recolectar(clave);
     limpiarSucios(clave);
     if (!obj) return;
@@ -102,11 +95,11 @@ function flush(clave) {
 
 function programar(clave) {
     marcarEstado(clave, 'guardando');
-    clearTimeout(temporizadores.get(clave));
-    temporizadores.set(clave, setTimeout(() => flush(clave), 400));
+    clearTimeout(E.temporizadores.get(clave));
+    E.temporizadores.set(clave, setTimeout(() => flush(clave), 400));
 }
 
-function flushTodo() { [...temporizadores.keys()].forEach(flush); }
+function flushTodo() { [...E.temporizadores.keys()].forEach(flush); }
 
 // ───────────── campos de formulario ─────────────
 function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcional = false, area = false, ayuda = '', extra = {}, validar = null, lista = null }) {
@@ -114,13 +107,13 @@ function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcio
     const valor = (D.leerClave(clave) || {})[nombre];
     // Con `lista`, el campo es un desplegable de opciones que además permite escribir cualquier otro texto.
     const combo = lista ? campoConLista({ aria: etiqueta, catalogo: lista.catalogo, descripcion: lista.descripcion, placeholder, ocupado: () => false,
-        enviar: (v) => { combo.entrada.value = String(v || '').trim(); sucios.add(`${clave}|${nombre}`); flush(clave); } }) : null;
+        enviar: (v) => { combo.entrada.value = String(v || '').trim(); E.sucios.add(`${clave}|${nombre}`); flush(clave); } }) : null;
     const input = combo ? combo.entrada : area ? el('textarea', { id, rows: 3, placeholder }) : el('input', { id, type: tipo, placeholder, autocomplete: 'off', ...extra });
     if (combo) input.id = id;
     input.value = Array.isArray(valor) ? valor.join(', ') : (valor ?? '');
     input.dataset.clave = clave;
     input.dataset.campo = nombre;
-    input.addEventListener('input', () => { sucios.add(`${clave}|${nombre}`); programar(clave); });
+    input.addEventListener('input', () => { E.sucios.add(`${clave}|${nombre}`); programar(clave); });
     input.addEventListener('blur', () => flush(clave));
     // Validación opcional: solo AVISA junto al campo; nunca impide escribir ni guardar.
     const aviso = validar ? el('small', { role: 'status', hidden: true }) : null;
@@ -147,7 +140,7 @@ function valorDe(clave, nombre) {
 function sincronizarCampos(raiz) {
     for (const input of $$('[data-clave]', raiz)) {
         if (input.type === 'checkbox') { input.checked = !!(D.leerClave(input.dataset.clave) || {})[input.dataset.campo]; continue; }
-        if (document.activeElement === input || sucios.has(`${input.dataset.clave}|${input.dataset.campo}`)) continue;
+        if (document.activeElement === input || E.sucios.has(`${input.dataset.clave}|${input.dataset.campo}`)) continue;
         const v = valorDe(input.dataset.clave, input.dataset.campo);
         if (input.value !== v) input.value = v;
     }
@@ -214,10 +207,10 @@ function borrarPasos(ids, { nombre, mensaje, conAjustes }) {
         if (clave === CLAVE_FORMACION) D.guardarClave(clave, { ...FORMACION_VACIA });
         else D.borrarClave(clave);
     }
-    cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
+    E.cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
     toast({ id: 'borrado', texto: mensaje || `Listo. Se borró lo de ${nombre}.`, boton: 'Deshacer', alBoton: () => {
         for (const { clave, valor } of snap) D.guardarClave(clave, valor);
-        cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
+        E.cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
     } });
 }
 
@@ -394,7 +387,7 @@ const ejemplosAsignados = { proyecto: new Map(), certificacion: new Map(), logro
 const LISTA_DE_TIPO = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias' };
 function indiceEjemplo(tipo, clave, total) {
     const mapa = ejemplosAsignados[tipo];
-    const vivas = new Set(((cv && cv[LISTA_DE_TIPO[tipo]]) || []).map((e) => D.claveDe(tipo, e.id)));
+    const vivas = new Set(((E.cv && E.cv[LISTA_DE_TIPO[tipo]]) || []).map((e) => D.claveDe(tipo, e.id)));
     for (const k of [...mapa.keys()]) if (!vivas.has(k) && k !== clave) mapa.delete(k);
     if (mapa.has(clave)) return mapa.get(clave) % total;
     const usos = new Array(total).fill(0);
@@ -918,11 +911,11 @@ function guardarTarjeta(tipo, id, clave) {
 }
 
 function quitar(tipo, id, clave) {
-    clearTimeout(temporizadores.get(clave)); temporizadores.delete(clave); limpiarSucios(clave);
+    clearTimeout(E.temporizadores.get(clave)); E.temporizadores.delete(clave); limpiarSucios(clave);
     D.quitarElemento(tipo, id);
     const tarjeta = $(`.dp-tarjeta[data-id="${id}"]`);
     if (tarjeta) tarjeta.remove();                  // el alumno acaba de pedirlo: se quita aunque el foco esté dentro
-    cv = D.leerCV();
+    E.cv = D.leerCV();
     conciliar();
     refrescarMemoria();
 }
@@ -931,7 +924,7 @@ function quitar(tipo, id, clave) {
 function reconciliarLista(tipo) {
     const cont = $(`[data-lista="${tipo}"]`);
     if (!cont) return;
-    const items = cv[COLECCION[tipo]];
+    const items = E.cv[COLECCION[tipo]];
     const existentes = new Map($$('.dp-tarjeta', cont).map((t) => [t.dataset.id, t]));
     const ids = new Set(items.map((i) => i.id));
     for (const [id, tarjeta] of existentes) if (!ids.has(id) && !tarjeta.contains(document.activeElement)) { tarjeta.remove(); existentes.delete(id); }
@@ -1004,7 +997,7 @@ function bloqueLista(tipo, { vacio, botonTexto, base }) {
         // Al abrir la página con 2 o más tarjetas guardadas, arrancan todas plegadas (una lista larga abierta cansa); solo la primera vez por lista.
         if (!plegadoInicial.has(tipo)) {
             plegadoInicial.add(tipo);
-            const guardadas = cv[COLECCION[tipo]] || [];
+            const guardadas = E.cv[COLECCION[tipo]] || [];
             if (guardadas.length >= 2) guardadas.forEach((i) => plegadas.add(i.id));
         }
         reconciliarLista(tipo);
@@ -1034,7 +1027,7 @@ function casillaEgresado(c) {
     const chk = el('input', { type: 'checkbox', id: 'f-egresado' });
     chk.dataset.clave = c; chk.dataset.campo = 'egresado';
     chk.checked = !!(D.leerClave(c) || {}).egresado;
-    chk.addEventListener('change', () => { sucios.add(`${c}|egresado`); flush(c); });
+    chk.addEventListener('change', () => { E.sucios.add(`${c}|egresado`); flush(c); });
     return chk;
 }
 
@@ -1188,7 +1181,7 @@ let avisoGenericaVisto = false;    // el aviso de palabras genéricas sale una s
 function pasoPerfil() {
     const P = C.PERFIL, A = P.asistente, O = C.OFERTA_AYUDA, clave = CLAVE_PERFIL;
     const base = 'p-perfil';
-    const semilla = sumaTexto((cv.formacion || {}).carrera);                  // el ejemplo cambia según la carrera, no se guarda
+    const semilla = sumaTexto((E.cv.formacion || {}).carrera);                  // el ejemplo cambia según la carrera, no se guarda
     const ejB = P.ejemplosBusca[semilla % P.ejemplosBusca.length];
     const nD = P.ejemplosDestacar.length;
     const ejD = [P.ejemplosDestacar[semilla % nD], P.ejemplosDestacar[(semilla + 1) % nD]].join(', ');
@@ -1217,7 +1210,7 @@ function pasoPerfil() {
 
     const nombresPropios = () => {
         const vistos = new Set(), lista = [];
-        [...(cv.proyectos || []), ...(cv.habilidades || [])].forEach((x) => {
+        [...(E.cv.proyectos || []), ...(E.cv.habilidades || [])].forEach((x) => {
             const n = String(x.nombre || '').trim(), k = n.toLowerCase();
             if (n && !vistos.has(k)) { vistos.add(k); lista.push(n); }
         });
@@ -1280,7 +1273,7 @@ function pasoPerfil() {
         if (largo) avisoLargo.textContent = `${v.trim().length} caracteres. ${P.avisoLargo}`;
     };
     function abrir() {
-        const f = cv.formacion || {}, car = String(f.carrera || '').trim(), uni = String(f.universidad || '').trim();
+        const f = E.cv.formacion || {}, car = String(f.carrera || '').trim(), uni = String(f.universidad || '').trim();
         if (!estTocado) gEst.value = car ? (uni ? `${car} en ${uni}` : car) : '';
         pintarChips();
         guia.hidden = false; boton.setAttribute('aria-expanded', 'true'); revisarTexto(); pintarBorrador(); ajustarCrecen(guia); (gEst.value ? gLibre : gEst).focus();
@@ -1310,7 +1303,7 @@ function guardarHabilidad(id, cambios, quitar = []) {
     refrescarMemoria(); pintarChips();
 }
 
-const yaExiste = (cat, nombre) => cv.habilidades.some((h) => h.categoria === cat && String(h.nombre || '').trim().toLowerCase() === nombre.toLowerCase());
+const yaExiste = (cat, nombre) => E.cv.habilidades.some((h) => h.categoria === cat && String(h.nombre || '').trim().toLowerCase() === nombre.toLowerCase());
 
 function filaAgregar({ cat, info, conNivel }) {
     const chips = el('div', { class: 'dp-chips', 'data-chips': cat });
@@ -1365,7 +1358,7 @@ function grupoIdiomas() {
         error, el('small', { class: 'dp-ayuda', text: C.AVISO_IDIOMAS }));
 }
 
-const personalesElegidas = () => cv.habilidades.filter((h) => h.categoria === 'personal' && String(h.nombre || '').trim());
+const personalesElegidas = () => E.cv.habilidades.filter((h) => h.categoria === 'personal' && String(h.nombre || '').trim());
 const personalesLlenas = () => personalesElegidas().length >= C.MAX_PERSONALES;
 
 function grupoPersonales() {
@@ -1388,7 +1381,7 @@ function agregarPersonal(texto, entrada, error) {
     const fallo = (t) => { if (e) { e.textContent = t; e.hidden = false; } };
     if (!nombre) return fallo('Escribe algo antes de agregarla.');
     if (yaExiste('personal', nombre)) return fallo('Ya la agregaste.');
-    if (cv.habilidades.filter((h) => h.categoria === 'personal').length >= C.MAX_PERSONALES) return fallo(`Puedes elegir hasta ${C.MAX_PERSONALES}. Quita una para elegir otra.`);
+    if (E.cv.habilidades.filter((h) => h.categoria === 'personal').length >= C.MAX_PERSONALES) return fallo(`Puedes elegir hasta ${C.MAX_PERSONALES}. Quita una para elegir otra.`);
     if (e) e.hidden = true;
     D.nuevoElemento('habilidad', { categoria: 'personal', nombre });
     if (entrada) entrada.value = '';
@@ -1472,7 +1465,7 @@ function pintarPersonales() {
 function pintarChips() {
     for (const cont of $$('[data-chips]')) {
         const cat = cont.dataset.chips;
-        const lista = cv.habilidades.filter((h) => h.categoria === cat);
+        const lista = E.cv.habilidades.filter((h) => h.categoria === cat);
         const firma = lista.map((h) => `${h.id}|${h.nombre}|${h.nivel || ''}|${JSON.stringify(h.detalle || '')}`).join('~');
         if (cont.dataset.firma === firma) continue;
         cont.dataset.firma = firma;
@@ -1486,7 +1479,7 @@ function pintarChips() {
 // Herramientas que el alumno ya escribió en sus proyectos y todavía no están en Habilidades (solo el nombre, sin nivel).
 function herramientasDeProyectos() {
     const vistos = new Set(), salida = [];
-    for (const p of cv.proyectos || []) {
+    for (const p of E.cv.proyectos || []) {
         for (const parte of String(p.herramientas || '').split(/[,;\n]+/)) {
             const nombre = parte.trim();
             const clave = nombre.toLowerCase();
@@ -1539,7 +1532,7 @@ function ayudaPdf() {
 }
 
 function pintarRevision(cont) {
-    const r = evaluarCV(cv);
+    const r = evaluarCV(E.cv);
     const resumen = C.resumenSemaforo(r.resumen || {});
     const noCabe = !ajusteActual.cabe && disenoDe(ajustesCV()).unaHoja;
     cont.replaceChildren(...[
@@ -1630,7 +1623,7 @@ function elegirFoto() {
 function quitarFoto() { guardarFoto(null); refrescarMemoria(); }
 
 // ───────────── diseño, color y foto elegidos ─────────────
-const ajustesCV = () => (cv && cv.ajustes) || {};
+const ajustesCV = () => (E.cv && E.cv.ajustes) || {};
 function cambiarAjuste(cambios) { D.guardarClave(CLAVE_AJUSTES, { ...ajustesCV(), ...cambios }); refrescarMemoria(); }
 
 // Opciones de la hoja. En pantalla, sin foto se muestra una silueta (conEjemplo); en el PDF no.
@@ -1674,7 +1667,7 @@ function panelDiseno() {
 function pintarHojas() {
     medirAjuste();                                         // primero se mide: de ahí sale cuánto se compacta
     const op = opcionesHoja(true);
-    const html = htmlHoja(cv, op);
+    const html = htmlHoja(E.cv, op);
     for (const a4 of $$('.dp-a4')) {
         if (a4.closest('#dpHojaImpresion') || a4.closest('#dpMedida')) continue;
         configurarHoja(a4, op, ajusteActual.params);
@@ -1701,7 +1694,7 @@ function medirAjuste() {
     const op = opcionesHoja(true);
     const a4 = $('.dp-a4', medida); const dentro = $('.dp-a4-in', a4);
     configurarHoja(a4, op, PARAMS_BASE);
-    dentro.innerHTML = htmlHoja(cv, op);
+    dentro.innerHTML = htmlHoja(E.cv, op);
     // Alto útil: Moderno usa la hoja entera (297 mm); Creativo, un milímetro menos (evita una segunda hoja en blanco); Profesional deja 14 mm de margen abajo.
     sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';
     ajusteActual = { ...ajustarAUnaHoja({ a4, dentro, disponible: sonda.offsetHeight }), diseno: op.diseno };
@@ -1726,12 +1719,12 @@ function nombreArchivoCV(nombre) {
 
 function imprimir() {
     flushTodo();
-    cv = D.leerCV();
+    E.cv = D.leerCV();
     medirAjuste();                                        // con los datos recién leídos
     if (tituloOriginal === null) tituloOriginal = document.title;
-    document.title = nombreArchivoCV((cv.datos || {}).nombre);
+    document.title = nombreArchivoCV((E.cv.datos || {}).nombre);
     const op = opcionesHoja(false);                       // sin foto, la silueta NO sale en el PDF
-    const interior = `<div class="dp-a4-in">${htmlHoja(cv, op)}</div>`;
+    const interior = `<div class="dp-a4-in">${htmlHoja(E.cv, op)}</div>`;
     // Profesional: una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
     const cuerpo = op.diseno === 'profesional'
         ? `<table class="cv-tabla"><thead><tr><td><div class="cv-esp"></div></td></tr></thead><tbody><tr><td>${interior}</td></tr></tbody><tfoot><tr><td><div class="cv-esp"></div></td></tr></tfoot></table>`
@@ -1779,7 +1772,7 @@ function pintarHoja() {
 
 // Aviso de «sección lista» del panel: el mensaje de "completado" aparece solo si es verdad.
 function pintarAvance(estado) {
-    const idActual = C.PASOS[paso].id;
+    const idActual = C.PASOS[E.paso].id;
     const listo = $('[data-listo]');
     if (!listo) return;
     const msg = SECCION_DE_PASO[idActual] && estado[SECCION_DE_PASO[idActual]] === 'verde' ? C.COMPLETADO[idActual] : '';
@@ -1788,7 +1781,7 @@ function pintarAvance(estado) {
 }
 
 function dibujarPaso() {
-    const p = C.PASOS[paso];
+    const p = C.PASOS[E.paso];
     const cuerpo = { datos: pasoDatos, formacion: pasoFormacion, proyectos: pasoProyectos, habilidades: pasoHabilidades, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
@@ -1799,7 +1792,7 @@ function dibujarPaso() {
     $('#dpPanel').replaceChildren(
         el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
         el('div', { class: 'dpc-avance' },
-            el('span', { text: `Sección ${paso + 1} de ${C.PASOS.length}` })),
+            el('span', { text: `Sección ${E.paso + 1} de ${C.PASOS.length}` })),
         el('h2', { class: 'dp-paso-titulo' }, p.titulo),
         // replaceChildren es del navegador (no de el()): un null se escribiría como el texto «null», por eso se usa ...[].
         ...(p.etiquetaPaso ? [el('span', { class: 'dpc-recomendado', text: p.etiquetaPaso })] : []),
@@ -1814,11 +1807,11 @@ function dibujarPaso() {
 
 function irAPaso(i) {
     flushTodo();
-    const venia = modo;
-    paso = Math.max(0, Math.min(C.PASOS.length - 1, i));
-    modo = 'constructor';
-    if (venia === 'hub') { history.pushState(null, '', '#' + C.PASOS[paso].id); empujado = true; }   // «atrás» vuelve a las tarjetas
-    else history.replaceState(null, '', '#' + C.PASOS[paso].id);
+    const venia = E.modo;
+    E.paso = Math.max(0, Math.min(C.PASOS.length - 1, i));
+    E.modo = 'constructor';
+    if (venia === 'hub') { history.pushState(null, '', '#' + C.PASOS[E.paso].id); E.empujado = true; }   // «atrás» vuelve a las tarjetas
+    else history.replaceState(null, '', '#' + C.PASOS[E.paso].id);
     mostrarModo();
     dibujarPaso();
     const h = $('#dpPanel .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -1826,29 +1819,29 @@ function irAPaso(i) {
 }
 
 function abrirPrevia() {
-    flushTodo(); cv = D.leerCV();
-    previaDesdeHub = modo === 'hub';
-    if (previaDesdeHub) { history.pushState(null, '', '#previa'); empujado = true; }
+    flushTodo(); E.cv = D.leerCV();
+    E.previaDesdeHub = E.modo === 'hub';
+    if (E.previaDesdeHub) { history.pushState(null, '', '#previa'); E.empujado = true; }
     else history.replaceState(null, '', '#previa');
-    modo = 'previa';
-    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
+    E.modo = 'previa';
+    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = E.previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
     mostrarModo(); pintarHojas();
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 function mostrarModo() {
-    $('#dpHub').hidden = modo !== 'hub';
-    $('#dpConstructor').hidden = modo !== 'constructor';
-    $('#dpPrevia').hidden = modo !== 'previa';
+    $('#dpHub').hidden = E.modo !== 'hub';
+    $('#dpConstructor').hidden = E.modo !== 'constructor';
+    $('#dpPrevia').hidden = E.modo !== 'previa';
     escalar();
 }
 
 // ───────────── pantalla principal «Mis secciones» (js/cv-hub.js) ─────────────
-function actualizarHub() { if (hub) hub.actualizar(cv); }
+function actualizarHub() { if (E.hub) E.hub.actualizar(E.cv); }
 
 // Refresca lo que depende del estado del CV: el aviso de «sección lista» del panel y la pantalla principal (tarjetas, estados y conteo).
 function refrescarEstado() {
-    const r = evaluarCV(cv);
+    const r = evaluarCV(E.cv);
     pintarAvance(Object.fromEntries(r.secciones.map((s) => [s.id, s.estado])));
     pintarContinuar();
     actualizarHub();
@@ -1857,7 +1850,7 @@ function refrescarEstado() {
 // Botón «Continuar con [sección]» del pie de cada sección: sugiere la siguiente según el estado del CV (la regla del hub, sin la sección actual).
 function pintarContinuar() {
     const b = $('[data-continuar]'); if (!b) return;
-    const d = calcularHub(cv, C.PASOS[paso].id).destino;
+    const d = calcularHub(E.cv, C.PASOS[E.paso].id).destino;
     b.dataset.destino = d.id;
     b.textContent = d.id === 'revision' ? 'Revisar mi CV' : `Continuar con ${d.nombre}`;
 }
@@ -1869,32 +1862,33 @@ function abrirDesdeHub(id) {
 }
 
 function irAHub() {
-    flushTodo(); cv = D.leerCV();
-    if (empujado) { empujado = false; history.back(); return; }                 // deshace el pushState: el manejador de «atrás» muestra el hub
-    modo = 'hub'; history.replaceState(null, '', location.pathname + location.search);
+    flushTodo(); E.cv = D.leerCV();
+    if (E.empujado) { E.empujado = false; history.back(); return; }                 // deshace el pushState: el manejador de «atrás» muestra el hub
+    E.modo = 'hub'; history.replaceState(null, '', location.pathname + location.search);
     mostrarModo(); actualizarHub();
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 // Botón «atrás» (o «adelante») del navegador: se muestra lo que diga la dirección actual.
 function alNavegar() {
-    flushTodo(); cv = D.leerCV(); empujado = false;
+    flushTodo(); E.cv = D.leerCV(); E.empujado = false;
     leerHash(); mostrarModo();
-    if (modo === 'hub') actualizarHub();
-    else if (modo === 'previa') { previaDesdeHub = false; pintarHojas(); }
+    if (E.modo === 'hub') actualizarHub();
+    else if (E.modo === 'previa') { E.previaDesdeHub = false; pintarHojas(); }
     else dibujarPaso();
 }
 
 // ───────────── cambios de datos: propios y de otros dispositivos ─────────────
 function refrescarMemoria() {
-    cv = D.leerCV();
+    E.cv = D.leerCV();
     clearTimeout(refrescarMemoria.t);
     refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); refrescarEstado(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
 }
+E.alRefrescar = refrescarMemoria;   // gancho para los archivos que se separen del director (sin importar este archivo)
 
 // Llega algo de otro dispositivo: se actualiza lo que se ve SIN reconstruir el formulario.
 function conciliar() {
-    const id = C.PASOS[paso].id;
+    const id = C.PASOS[E.paso].id;
     if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos($('#dpPanel'));
     else if (TIPO_DE_PASO[id]) { reconciliarLista(TIPO_DE_PASO[id]); if (id === 'experiencia') sincronizarCampos($('#dpPanel')); }
     else if (id === 'habilidades') pintarChips();
@@ -1915,7 +1909,7 @@ function armar() {
                 el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Ver más grande', onclick: () => abrirPrevia() }))),
         el('div', { id: 'dpPrevia', class: 'dp-previa', hidden: true },
             el('div', { class: 'dp-previa-barra' },
-                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (previaDesdeHub ? irAHub() : irAPaso(paso)) }),
+                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (E.previaDesdeHub ? irAHub() : irAPaso(E.paso)) }),
                 el('span', { 'data-ajuste': '' }),
                 el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir })),
             el('div', { class: 'dp-a4-wrap dp-a4-grande' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' }))),
@@ -1923,17 +1917,17 @@ function armar() {
             el('p', { class: 'dp-suave', 'data-nota-diseno': '' })),
         // Medición de la página (fuera de pantalla): cuánto ocupa el CV frente al alto útil de un A4.
         el('div', { id: 'dpMedida', class: 'dp-medida', 'aria-hidden': 'true' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' })), el('div', { id: 'dpSonda', class: 'dp-sonda' })));
-    hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia() });
-    $('#dpHub').append(hub.el);
+    E.hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia() });
+    $('#dpHub').append(E.hub.el);
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => escalar()); $$('.dp-a4-wrap').forEach((w) => ro.observe(w)); }
     window.addEventListener('resize', escalar);
 }
 
 function leerHash() {
     const h = location.hash.replace('#', '');
-    if (h === 'previa') { modo = 'previa'; return; }
+    if (h === 'previa') { E.modo = 'previa'; return; }
     const i = C.PASOS.findIndex((p) => p.id === h);
-    if (i >= 0) { paso = i; modo = 'constructor'; } else modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
+    if (i >= 0) { E.paso = i; E.modo = 'constructor'; } else E.modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
 }
 
 async function iniciar() {
@@ -1946,12 +1940,12 @@ async function iniciar() {
             el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Reintentar', onclick: () => location.reload() })));
         return;
     }
-    cv = D.leerCV();
+    E.cv = D.leerCV();
     armar(); pintarHoja(); leerHash(); mostrarModo(); dibujarPaso();
-    if (modo === 'previa') abrirPrevia();
+    if (E.modo === 'previa') abrirPrevia();
 
     window.addEventListener('popstate', alNavegar);
-    D.alCambiar(() => { cv = D.leerCV(); conciliar(); refrescarEstado(); pintarHojas(); });
+    D.alCambiar(() => { E.cv = D.leerCV(); conciliar(); refrescarEstado(); pintarHojas(); });
     D.alConflicto((ev) => {
         toast({
             id: 'conflicto', texto: C.AVISO_CONFLICTO,
