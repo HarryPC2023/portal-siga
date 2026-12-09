@@ -1,6 +1,6 @@
-// js/entrevista-filtros-contenido.js — Texto de la guía «¿Cómo superar los filtros digitales de selección?».
+// js/cv-filtros-contenido.js — Texto de la guía «¿Cómo superar los filtros digitales de selección?».
 //
-// Todo el contenido vive aquí; entrevista-filtros.js solo lo dibuja. Es contenido permanente de SIGA: no se guarda nada del alumno.
+// Todo el contenido vive aquí; cv-filtros.js solo lo dibuja. Es contenido permanente de SIGA: no se guarda nada del alumno.
 // Reglas de la sección: SIGA no mantiene información externa (sin leyes, cifras ni nombres de empresas), los ejemplos son «casos ficticios»
 // y la guía no promete resultados. Los verbos de la tabla del aprendizaje 3 son tipos de participación, NO una escala.
 //
@@ -11,7 +11,7 @@ export const GUIA = {
     id: 'filtros',
     pildora: 'ANTES DE POSTULAR',
     titulo: ['¿Cómo superar los ', 'filtros digitales', ' de selección?'],
-    volver: { texto: '← Prepárate para tu Entrevista', href: 'entrevista.html' },
+    volver: { texto: '← CV Profesional', href: 'cv-profesional.html' },
     intro: {
         titulo: '¿Por qué mi CV no avanza?',
         texto: 'Es una de las dudas más comunes al postular. No hay una sola causa ni una respuesta segura, pero estas son frecuentes y las puedes mejorar:',

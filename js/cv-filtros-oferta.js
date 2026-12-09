@@ -1,4 +1,4 @@
-// js/entrevista-filtros-oferta.js — Ejercicio «Adapta tu CV a una oferta» (se abre dentro de la guía de filtros digitales).
+// js/cv-filtros-oferta.js — Ejercicio «Adapta tu CV a una oferta» (se abre dentro de la guía de filtros digitales).
 //
 // Principios:
 //  • NO se guarda nada: ni la oferta ni el CV pegado ni las líneas escritas. Todo vive en la pantalla y se pierde al salir.
