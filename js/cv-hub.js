@@ -44,7 +44,8 @@ const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 const algoEscrito = (o) => Object.values(o || {}).some((v) => typeof v === 'string' && txt(v));
 const lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
 
-export function calcularHub(cv) {
+// excluir (opcional): id de una sección que no se propone como destino (la que la persona está editando).
+export function calcularHub(cv, excluir) {
     const c = cv || {};
     const r = evaluarCV(c);
     const col = Object.fromEntries(r.secciones.map((s) => [s.id, s.estado]));
@@ -61,8 +62,8 @@ export function calcularHub(cv) {
     };
     const faltan = SECCIONES.filter((s) => s.req && estados[s.id] !== 'listo');
     const base = faltan.length === 0 && r.listo;
-    const enCurso = SECCIONES.find((s) => estados[s.id] === 'curso');
-    const destino = enCurso || faltan[0] || REVISION;
+    const enCurso = SECCIONES.find((s) => s.id !== excluir && estados[s.id] === 'curso');
+    const destino = enCurso || faltan.find((s) => s.id !== excluir) || REVISION;
     const hayAvance = SECCIONES.some((s) => estados[s.id] !== 'nuevo');
     return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, hayAvance };
 }

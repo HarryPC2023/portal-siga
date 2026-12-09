@@ -101,7 +101,7 @@
     padding: 10px 16px; font: inherit; font-size: 15px; cursor: pointer; text-decoration: none; line-height: 1.3;
 }
 .dp-btn:hover { border-color: var(--dp-azul); }
-.dp-btn:focus-visible, .dp-btn-texto:focus-visible, .dp-paso:focus-visible { outline: 3px solid rgba(60, 124, 248, .35); outline-offset: 2px; }
+.dp-btn:focus-visible, .dp-btn-texto:focus-visible { outline: 3px solid rgba(60, 124, 248, .35); outline-offset: 2px; }
 .dp-btn-primario { background: var(--dp-morado); border-color: var(--dp-morado); color: #fff; }
 .dp-btn-primario:hover { background: #5200a3; border-color: #5200a3; }
 .dp-btn-chico { padding: 5px 10px; font-size: 12px; }
@@ -125,14 +125,6 @@
 /* ───────────── pasos ───────────── */
 .dp-app { min-height: 200px; }
 .dp-cargando { background: #fff; border: 1.5px solid var(--dp-borde); border-radius: 12px; padding: 24px; color: var(--dp-suave); }
-.dp-pasos { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-.dp-paso {
-    flex: none; display: flex; align-items: center; gap: 7px; border: 1.5px solid #e3e6ee; background: #fff; color: var(--dp-texto);
-    border-radius: 8px; padding: 9px 13px; font: inherit; font-size: 14.5px; cursor: pointer;
-}
-.dp-paso-activo { border-color: var(--dp-morado); background: var(--dp-morado-tinte); }
-.dp-paso-n { font-weight: 500; }
-
 .dp-punto { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
 .dp-rojo { background: #D92D20; } .dp-ambar { background: #E0A100; } .dp-verde { background: #1F9D55; }
 .dp-gris { background: #9aa3b5; } .dp-rev { background: var(--dp-morado); }
@@ -254,8 +246,6 @@
     .dp-lema { font-size: 16px; }
     .dp-banner { padding: 20px 18px; }
     .dp-banner .dp-btn-blanco { width: 100%; text-align: center; }
-    .dp-paso-t { display: none; }
-    .dp-paso-activo .dp-paso-t { display: inline; }
     .dp-agregar { flex-wrap: wrap; }
 }
 
