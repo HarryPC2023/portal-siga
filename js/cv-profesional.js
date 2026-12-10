@@ -11,7 +11,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=2';
-import { crearHub, calcularHub } from './cv-hub.js?v=2';
+import { crearHub, calcularHub } from './cv-hub.js?v=3';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=3';
@@ -20,7 +20,7 @@ import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
-import { pantallaUnion } from './cv-pantalla-union.js?v=3';
+import { pantallaUnion } from './cv-pantalla-union.js?v=4';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
@@ -151,8 +151,8 @@ function refrescarEstado() {
 // Botón «Continuar con [sección]» del pie de cada sección: sugiere la siguiente según el estado del CV (la regla del hub, sin la sección actual).
 function pintarContinuar() {
     const b = $('[data-continuar]'); if (!b) return;
-    const d = calcularHub(E.cv, C.PASOS[E.paso].id).destino;
-    b.dataset.destino = d.id;
+    const h = calcularHub(E.cv, C.PASOS[E.paso].id), d = h.destino;
+    b.dataset.destino = h.destinoAbrir;
     b.textContent = d.id === 'revision' ? 'Revisar mi CV' : `Continuar con ${d.nombre}`;
 }
 

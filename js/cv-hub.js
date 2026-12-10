@@ -22,10 +22,11 @@ const ICONOS = {
     filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
 };
 
-// Las 8 secciones con contenido, en el orden en que se muestran las tarjetas. req = recomendada.
+// Las 7 tarjetas con contenido, en el orden en que se muestran. req = recomendada.
+// «Datos básicos» y «Formación académica» comparten una sola pantalla y una sola tarjeta (id 'datos'); la hoja A4 sigue mostrando
+// la zona de Formación aparte (FORMACION_HOJA), porque en el CV impreso son dos partes distintas.
 export const SECCIONES = [
-    { id: 'datos', nombre: 'Datos básicos', etiqueta: '', req: true, color: '#0284C7', ic: 'user', lineas: 3 },
-    { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 },
+    { id: 'datos', nombre: 'Datos básicos y Formación académica', corto: 'Datos y formación', etiqueta: '', req: true, color: '#0284C7', ic: 'user', lineas: 3 },
     { id: 'proyectos', nombre: 'Proyectos', etiqueta: 'Recomendado para tu primer CV', req: true, color: '#7A1CFF', ic: 'folder', lineas: 4 },
     { id: 'habilidades', nombre: 'Habilidades', etiqueta: 'Recomendado', req: true, color: '#00A86B', ic: 'bolt', lineas: 2 },
     { id: 'perfil', nombre: 'Perfil profesional', etiqueta: 'Recomendado', req: true, color: '#C026D3', ic: 'star', lineas: 3 },
@@ -33,11 +34,12 @@ export const SECCIONES = [
     { id: 'logros', nombre: 'Logros', etiqueta: 'Opcional', req: false, color: '#E5192E', ic: 'trophy', lineas: 2 },
     { id: 'experiencia', nombre: 'Experiencia', etiqueta: 'Opcional', req: false, color: '#D97800', ic: 'bag', lineas: 3 },
 ];
+const FORMACION_HOJA = { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 };
 const REVISION = { id: 'revision', nombre: 'Revisión', color: '#14213D', ic: 'check' };
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
-const GRUPOS = [['Lo esencial', ['datos', 'formacion', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'logros', 'experiencia']], ['Al final', ['revision', 'filtros']]];
+const GRUPOS = [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'logros', 'experiencia']], ['Al final', ['revision', 'filtros']]];
 const ORDEN_HOJA = ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'logros', 'experiencia'];
-const porId = (id) => [...SECCIONES, REVISION, FILTROS].find((s) => s.id === id);
+const porId = (id) => [...SECCIONES, FORMACION_HOJA, REVISION, FILTROS].find((s) => s.id === id);
 
 // ───────────── cálculo (sin DOM: se puede probar solo) ─────────────
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -46,13 +48,16 @@ const lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
 
 // excluir (opcional): id de una sección que no se propone como destino (la que la persona está editando).
 export function calcularHub(cv, excluir) {
+    if (excluir === 'formacion') excluir = 'datos';      // las dos comparten tarjeta
     const c = cv || {};
     const r = evaluarCV(c);
     const col = Object.fromEntries(r.secciones.map((s) => [s.id, s.estado]));
     const poColor = (id, conAmbar) => (col[id] === 'verde' ? 'listo' : conAmbar && col[id] === 'ambar' ? 'curso' : 'nuevo');
+    const parteD = col.datos === 'verde' ? 'listo' : (col.datos === 'ambar' || algoEscrito(c.datos)) ? 'curso' : 'nuevo';
+    const parteF = col.formacion === 'verde' ? 'listo' : (col.formacion === 'ambar' || algoEscrito(c.formacion)) ? 'curso' : 'nuevo';
     const estados = {
-        datos: col.datos === 'verde' ? 'listo' : (col.datos === 'ambar' || algoEscrito(c.datos)) ? 'curso' : 'nuevo',
-        formacion: col.formacion === 'verde' ? 'listo' : (col.formacion === 'ambar' || algoEscrito(c.formacion)) ? 'curso' : 'nuevo',
+        datos: parteD === 'listo' && parteF === 'listo' ? 'listo' : parteD === 'nuevo' && parteF === 'nuevo' ? 'nuevo' : 'curso',   // la tarjeta junta las dos
+        formacion: parteF,                                                                                                          // solo para la zona de la hoja
         proyectos: poColor('proyectos', true),
         habilidades: poColor('habilidades', false),
         certificaciones: poColor('certificaciones', true),
@@ -65,7 +70,10 @@ export function calcularHub(cv, excluir) {
     const enCurso = SECCIONES.find((s) => s.id !== excluir && estados[s.id] === 'curso');
     const destino = enCurso || faltan.find((s) => s.id !== excluir) || REVISION;
     const hayAvance = SECCIONES.some((s) => estados[s.id] !== 'nuevo');
-    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, hayAvance };
+    // Al abrir la tarjeta unida se va a la hoja que falta: Formación si Datos ya está lista, y Datos en cualquier otro caso.
+    const abrirDatos = parteD === 'listo' && parteF !== 'listo' ? 'formacion' : 'datos';
+    const destinoAbrir = destino.id === 'datos' ? abrirDatos : destino.id;
+    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos, hayAvance };
 }
 
 // ───────────── dibujo ─────────────
@@ -95,7 +103,7 @@ export function crearHub({ alAbrir, alPrevia }) {
         if (s.id === 'revision') chips = [el('span', { class: h.base ? 'hub-chip hub-ok' : 'hub-chip hub-tinta', text: h.base ? 'Lista para revisar' : 'Al final' })];
         else if (s.id === 'filtros') chips = [el('span', { class: 'hub-chip hub-nuevo', text: 'Guía' })];
         else { const c = CHIP[h.estados[s.id]]; chips = [el('span', { class: c[0], text: c[1] }), s.etiqueta ? el('span', { class: 'hub-tag', text: s.etiqueta }) : null]; }
-        return el('button', { type: 'button', class: 'hub-mini' + (s.id === 'filtros' ? ' hub-guia' : ''), 'data-id': s.id, style: '--c:' + s.color, onclick: () => alAbrir(s.id) },
+        return el('button', { type: 'button', class: 'hub-mini' + (s.id === 'filtros' ? ' hub-guia' : ''), 'data-id': s.id, style: '--c:' + s.color, onclick: () => alAbrir(s.id === 'datos' ? h.abrirDatos : s.id) },
             icono(s.ic), el('span', { class: 'hub-tx' }, el('span', { class: 'hub-cn', text: s.nombre }), el('span', { class: 'hub-ch' }, chips)));
     }
 
@@ -122,7 +130,7 @@ export function crearHub({ alAbrir, alPrevia }) {
         const d = h.destino;
         const etiqueta = d.id === 'revision' ? 'Revisar mi CV' : h.hayAvance ? 'Continuar con ' + d.nombre : 'Empezar por mis datos';
         const faltan = h.faltan.length
-            ? [`Te faltan ${h.faltan.length} recomendadas: `, el('b', { text: unir(h.faltan.map((x) => x.nombre)) }), '.']
+            ? [`Te faltan ${h.faltan.length} recomendadas: `, el('b', { text: unir(h.faltan.map((x) => x.corto || x.nombre)) }), '.']
             : ['Lo recomendado ya está listo. Ya puedes revisar tu CV.'];
         const izq = el('div', { class: 'hub-izq' },
             ...GRUPOS.map(([titulo, ids]) => el('div', { class: 'hub-grupo' }, el('h3', { text: titulo }), el('div', { class: 'hub-gc' }, ...ids.map((id) => tarjeta(porId(id), h))))));
@@ -130,14 +138,14 @@ export function crearHub({ alAbrir, alPrevia }) {
         // Al pasar el mouse por una tarjeta se ilumina su zona en la hoja (solo PC: en el celular no existe «pasar el mouse»).
         const zonas = () => [...cuerpo.querySelectorAll('.hub-der .hub-zona')];
         cuerpo.querySelectorAll('.hub-izq .hub-mini').forEach((b) => {
-            const on = () => zonas().forEach((z) => z.classList.toggle('hub-on', z.dataset.id === b.dataset.id));
+            const on = () => zonas().forEach((z) => z.classList.toggle('hub-on', z.dataset.id === b.dataset.id || (b.dataset.id === 'datos' && z.dataset.id === 'formacion')));
             const off = () => zonas().forEach((z) => z.classList.remove('hub-on'));
             b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('mouseleave', off); b.addEventListener('blur', off);
         });
         raiz.replaceChildren(
             el('div', { class: 'hub-barra' },
                 el('p', { class: 'hub-cuenta' }, el('b', { text: String(h.listas) }), ` de ${h.total} secciones listas`),
-                el('button', { type: 'button', class: 'hub-btn hub-btn-1', text: etiqueta, onclick: () => alAbrir(d.id) }),
+                el('button', { type: 'button', class: 'hub-btn hub-btn-1', text: etiqueta, onclick: () => alAbrir(h.destinoAbrir) }),
                 el('button', { type: 'button', class: 'hub-btn hub-btn-2', text: 'Ver mi CV / Descargar PDF', onclick: () => alPrevia() })),
             el('p', { class: 'hub-faltan' }, ...faltan),
             cuerpo);

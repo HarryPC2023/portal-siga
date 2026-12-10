@@ -17,6 +17,7 @@ const c = CLAVE_FORMACION;
 const F = C.FORMACION, FI = F.fichas;
 const COLOR = { datos: '#0284C7', formacion: '#00A86B' };
 const HOJAS = ['datos', 'formacion'];
+const TITULO = 'Datos básicos y Formación académica';
 const MAX_OTROS = 6;
 const sumaTexto = (v) => [...String(v || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0);
 const DE_PERFIL = ['universidad', 'carrera', 'ingreso'];
@@ -314,16 +315,10 @@ export function pantallaUnion(p, { alHub }) {
         n.append(botonBorrarPaso(pasos[id], n));
         return n;
     };
-    // El selector ya dice en qué hoja estás, así que el título solo queda para lectores de pantalla (y para enfocar al cambiar de hoja);
-    // la frase de la hoja va como primera línea de su tarjeta, y la tarjeta queda justo debajo del selector.
-    const pagina = (id, contenido) => {
-        const marco = contenido.querySelector('.dpc-datos-campos') || contenido.querySelector('.dpu-caja');
-        marco.prepend(el('p', { class: 'dpp-sub', text: pasos[id].porQue }));
-        return el('section', { class: 'dpu-pagina', 'data-hoja': id, 'aria-label': pasos[id].titulo },
-            el('h2', { class: 'dpp-titulo', text: pasos[id].titulo }),
-            el('div', { class: 'dpp-listo', hidden: true, role: 'status' }),
-            contenido, nav(id));
-    };
+    // El título y su frase van arriba, una sola vez (como en las demás secciones); cada hoja trae solo su tarjeta y sus botones.
+    const pagina = (id, contenido) => el('section', { class: 'dpu-pagina', 'data-hoja': id, 'aria-label': pasos[id].titulo },
+        el('div', { class: 'dpp-listo', hidden: true, role: 'status' }),
+        contenido, nav(id));
     const pDatos = pagina('datos', hojaDatos(pasos.datos)), pForm = pagina('formacion', hojaFormacion());
     const paginas = { datos: pDatos, formacion: pForm };
 
@@ -333,8 +328,10 @@ export function pantallaUnion(p, { alHub }) {
     const seg = el('div', { class: 'dpu-seg', role: 'tablist', 'aria-label': 'Datos básicos y Formación académica' }, ind, ...botones);
     const pista = el('div', { class: 'dpu-pista' }, pDatos, pForm);
     const vista = el('div', { class: 'dpu-vista' }, pista);
+    const titulo = el('h2', { class: 'dpp-titulo dp-paso-titulo', text: TITULO });
+    const sub = el('p', { class: 'dpp-sub', text: pasos[activa].porQue });
     const raiz = el('div', { class: 'dpu-pantalla' },
-        el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => alHub() }), seg, vista);
+        el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => alHub() }), titulo, sub, seg, vista);
 
     const medir = () => { const alto = paginas[activa].offsetHeight; if (alto) vista.style.height = alto + 'px'; };
     function pintarSel() {
@@ -342,12 +339,12 @@ export function pantallaUnion(p, { alHub }) {
         seg.style.setProperty('--sc', COLOR[activa]);
         ind.style.transform = `translateX(${pos * 100}%)`;
         pista.style.transform = `translateX(-${pos * 50}%)`;
+        sub.textContent = pasos[activa].porQue;
         botones.forEach((b, i) => { b.setAttribute('aria-selected', i === pos ? 'true' : 'false'); b.tabIndex = i === pos ? 0 : -1; });
         for (const h of HOJAS) {
             const pg = paginas[h], on = h === activa;
             if (on) pg.removeAttribute('inert'); else pg.setAttribute('inert', '');
             pg.setAttribute('aria-hidden', on ? 'false' : 'true');
-            $('.dpp-titulo', pg).classList.toggle('dp-paso-titulo', on);       // el director enfoca el título de la hoja activa
             const listo = $('.dpp-listo', pg);
             if (on) listo.setAttribute('data-listo', ''); else { listo.removeAttribute('data-listo'); listo.hidden = true; }
         }
