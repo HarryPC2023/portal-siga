@@ -3,9 +3,9 @@
 import { armarSemilla, abrirEnHistorias } from './entrevista-semilla.js?v=1';
 import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=9';
+import * as C from './desarrollo-contenido.js?v=10';
 import { htmlItemPrevia } from './cv-documento.js?v=4';
-import { $, $$, D, campo, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=2';
+import { $, $$, D, campo, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=3';
 import { camposCertificacion, camposExperiencia, camposLogroTexto, camposProyecto, leerItem } from './cv-campos.js?v=2';
 
 export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias', habilidad: 'habilidades' };

@@ -2,9 +2,9 @@
 
 import { evaluarCV } from './desarrollo-reglas.js?v=2';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=9';
+import * as C from './desarrollo-contenido.js?v=10';
 import { disenoDe } from './cv-disenos.js?v=4';
-import { el } from './cv-base.js?v=2';
+import { el } from './cv-base.js?v=3';
 import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=1';
 import { zonaBorrarTodo } from './cv-borrado.js?v=1';
 

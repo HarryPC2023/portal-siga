@@ -4,7 +4,7 @@ import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
 import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=4';
 import { ajustarAUnaHoja, PARAMS_BASE } from './cv-ajuste.js?v=1';
-import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=2';
+import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=3';
 
 // ───────────── foto del CV: solo en este dispositivo ─────────────
 // La foto NO se sube a SIGA ni a la cuenta: se guarda en este navegador (localStorage), ya recortada y reducida.

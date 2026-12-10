@@ -3,12 +3,14 @@
 import { supabase } from './auth-siga.js?v=9';
 import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=9';
+import * as C from './desarrollo-contenido.js?v=10';
 import { armarBorradorPerfil } from './desarrollo-redaccion.js?v=2';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
-import { $, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, limpiarSucios, ofertaAyuda, sincronizarCampos } from './cv-base.js?v=2';
+import { $, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, limpiarSucios, ofertaAyuda, sincronizarCampos } from './cv-base.js?v=3';
 import { pintarChips } from './cv-habilidades.js?v=1';
+import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=1';
+import { tarjetaContacto } from './cv-datos-tarjeta.js?v=1';
 
 // El perfil de SIGA guarda la carrera por su id («sistemas»); aquí se convierte en su nombre completo («Ingeniería de Sistemas»).
 // Todas las carreras de la UNI (nombre completo), con su facultad como descripción en la lista.
@@ -18,13 +20,28 @@ const resolverCarrera = (id) => { for (const f of FACULTADES) { const c = f.carr
 // ───────────── contenido de cada paso ─────────────
 export function pasoDatos() {
     const c = CLAVE_DATOS;
-    return el('div', {},
+    const ayudaLinkedin = el('details', { class: 'dpc-ayuda-enlace' },
+        el('summary', { text: '¿Cómo copio mi enlace de LinkedIn?' }),
+        el('ol', {},
+            el('li', { text: 'Abre linkedin.com en el navegador (también sirve el del celular) e inicia sesión.' }),
+            el('li', { text: 'Entra a tu perfil.' }),
+            el('li', { text: 'Copia la dirección de la barra del navegador y pégala aquí: SIGA quita lo que sobra.' })));
+    const campoLinkedin = campo({ clave: c, nombre: 'linkedin', etiqueta: 'LinkedIn', opcional: true, placeholder: 'linkedin.com/in/tu-usuario', ayuda: 'Si no tienes, déjalo vacío.', ayudaReemplazable: true, validar: avisoLinkedin, normalizar: normalizarEnlace, extra: { inputmode: 'url' } });
+    campoLinkedin.append(ayudaLinkedin);
+    const campos = el('div', { class: 'dpc-datos-campos' },
         campo({ clave: c, nombre: 'nombre', etiqueta: 'Nombre completo', placeholder: 'Nombre y apellidos', extra: { autocomplete: 'name' } }),
-        campo({ clave: c, nombre: 'correo', etiqueta: 'Correo electrónico', placeholder: 'nombre@correo.com', tipo: 'email', extra: { autocomplete: 'email' } }),
-        campo({ clave: c, nombre: 'telefono', etiqueta: 'Teléfono', placeholder: '987 654 321', tipo: 'tel', extra: { autocomplete: 'tel' } }),
-        campo({ clave: c, nombre: 'linkedin', etiqueta: 'LinkedIn', opcional: true, placeholder: 'linkedin.com/in/tu-usuario', ayuda: 'Si no tienes, déjalo vacío.' }),
-        campo({ clave: c, nombre: 'github', etiqueta: 'GitHub', opcional: true, placeholder: 'github.com/tu-usuario', ayuda: 'Si no tienes, déjalo vacío.' }),
+        campo({ clave: c, nombre: 'correo', etiqueta: 'Correo electrónico', placeholder: 'nombre.apellido@correo.com', tipo: 'email', extra: { autocomplete: 'email' }, ayuda: APOYO_CORREO, ayudaReemplazable: true, validar: avisoCorreo }),
+        campo({ clave: c, nombre: 'telefono', etiqueta: 'Teléfono', placeholder: '987 654 321', tipo: 'tel', extra: { autocomplete: 'tel' }, validar: avisoTelefono, normalizar: normalizarTelefono }),
+        campoLinkedin,
+        campo({ clave: c, nombre: 'github', etiqueta: 'GitHub', opcional: true, placeholder: 'github.com/tu-usuario', ayuda: 'Si no tienes, déjalo vacío.', ayudaReemplazable: true, validar: avisoGithub, normalizar: normalizarEnlace, extra: { inputmode: 'url' } }),
         campo({ clave: c, nombre: 'distrito', etiqueta: 'Distrito', opcional: true, placeholder: 'Por ejemplo: Rímac' }));
+    // Tarjeta de contacto en vivo: lee lo que hay en los campos (también cuando llega algo de otro dispositivo).
+    const { raiz: tarjeta, pintar } = tarjetaContacto((k) => { const i = campos.querySelector(`[data-campo="${k}"]`); return i ? i.value : ''; });
+    const caja = el('div', { class: 'dpc-datos', 'data-pinta': '' }, campos, tarjeta);
+    caja._pintar = pintar;
+    campos.addEventListener('input', pintar);
+    pintar();
+    return caja;
 }
 
 // Avisos junto a los años de Formación: solo orientan, nunca impiden escribir.

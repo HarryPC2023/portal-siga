@@ -15,7 +15,7 @@ export const PASOS = [
     {
         id: 'datos', titulo: 'Datos básicos',
         porQue: 'Solo lo que una empresa necesita para contactarte.',
-        consejo: 'Puedes poner LinkedIn, GitHub, ambos o ninguno. No pongas DNI, dirección exacta ni foto: no hacen falta.',
+        consejo: 'Puedes poner LinkedIn, GitHub, ambos o ninguno. No pongas DNI ni dirección exacta. La foto es opcional: se sube en Revisión y solo se guarda en este dispositivo; si no la subes, tu CV sale sin ella.',
     },
     {
         id: 'formacion', titulo: 'Formación',

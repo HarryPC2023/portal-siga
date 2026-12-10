@@ -2,7 +2,7 @@
 
 import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=2';
+import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=3';
 import { COLECCION } from './cv-listas.js?v=1';
 
 // ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────

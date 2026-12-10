@@ -2,9 +2,9 @@
 
 import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=9';
+import * as C from './desarrollo-contenido.js?v=10';
 import { armarBorrador, armarBorradorExperiencia, armarBorradorLogro, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=2';
-import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=2';
+import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=3';
 
 export const leerItem = (clave) => D.leerClave(clave) || {};
 

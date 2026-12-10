@@ -3,7 +3,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { crearDesarrollo } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=9';
+import * as C from './desarrollo-contenido.js?v=10';
 
 export const D = crearDesarrollo(SigaEstado);
 // ───────────── utilidades de DOM ─────────────
@@ -71,7 +71,7 @@ function programar(clave) {
 
 export function flushTodo() { [...E.temporizadores.keys()].forEach(flush); }
 // ───────────── campos de formulario ─────────────
-export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcional = false, area = false, ayuda = '', extra = {}, validar = null, lista = null }) {
+export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcional = false, area = false, ayuda = '', extra = {}, validar = null, lista = null, normalizar = null, ayudaReemplazable = false }) {
     const id = `f-${clave.replace(/\W/g, '_')}-${nombre}`;
     const valor = (D.leerClave(clave) || {})[nombre];
     // Con `lista`, el campo es un desplegable de opciones que además permite escribir cualquier otro texto.
@@ -85,19 +85,37 @@ export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text'
     input.addEventListener('input', () => { E.sucios.add(`${clave}|${nombre}`); programar(clave); });
     input.addEventListener('blur', () => flush(clave));
     // Validación opcional: solo AVISA junto al campo; nunca impide escribir ni guardar.
+    // nivel 'aviso' y 'error' son los de siempre; 'suave' es un aviso amable de color ámbar (Datos básicos).
     const aviso = validar ? el('small', { role: 'status', hidden: true }) : null;
+    const ayudaEl = ayuda ? el('small', { class: 'dp-ayuda', text: ayuda }) : null;
     const revisar = () => {
         if (!validar) return;
         const r = validar(input.value);
         aviso.hidden = !r;
-        if (r) { aviso.textContent = r.mensaje; aviso.className = r.nivel === 'aviso' ? 'dp-ayuda' : 'dp-error'; }
+        if (ayudaEl && ayudaReemplazable) ayudaEl.hidden = !!r;   // el aviso ocupa el lugar de la frase de apoyo
+        if (r) { aviso.textContent = r.mensaje; aviso.className = r.nivel === 'aviso' ? 'dp-ayuda' : r.nivel === 'suave' ? 'dp-ayuda dp-aviso-suave' : 'dp-error'; }
     };
     if (validar) { input.addEventListener('input', revisar); revisar(); }
+    // Normalización opcional: al pegar o al salir del campo reescribe el valor (p. ej. limpia un enlace) y dice qué cambió.
+    // normalizar(valor) devuelve { valor, nota }. El cambio se anuncia como un «input» para que se guarde igual que si lo hubiera escrito la persona.
+    const nota = normalizar ? el('small', { class: 'dp-nota-limpia', role: 'status', hidden: true }) : null;
+    if (normalizar) {
+        const aplicar = () => {
+            const r = normalizar(input.value);
+            if (!r) return;
+            if (r.valor !== input.value) { input.value = r.valor; input.dispatchEvent(new Event('input', { bubbles: true })); }
+            if (r.nota) { nota.textContent = r.nota; nota.hidden = false; }
+        };
+        input.addEventListener('change', aplicar);
+        input.addEventListener('paste', () => setTimeout(aplicar, 0));
+        input.addEventListener('input', (ev) => { if (ev.isTrusted) nota.hidden = true; });   // al seguir escribiendo, la nota ya no aplica
+    }
     return el('div', { class: 'dp-campo' },
         el('label', { for: id }, etiqueta, opcional ? el('span', { class: 'dp-opc', text: ' (opcional)' }) : null),
         combo ? combo.caja : input,
         aviso,
-        ayuda ? el('small', { class: 'dp-ayuda', text: ayuda }) : null);
+        nota,
+        ayudaEl);
 }
 
 function valorDe(clave, nombre) {
