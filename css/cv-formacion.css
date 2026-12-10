@@ -1,10 +1,13 @@
 /* css/cv-formacion.css — Pantalla propia de «Formación académica» (js/cv-pantalla-formacion.js).
    Colores claros con bordes intensos; los detalles opcionales son etiquetas con solo borde (sin relleno). */
 
-.dpc .dpf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
-.dpc .dpf-panel { background: #fff; border: 3px solid #2F6BFF; border-radius: 18px; padding: 24px 28px 26px; box-shadow: 0 0 20px rgba(47, 107, 255, .25); }
-.dpc .dpf-panel .dp-fila-siga { margin-bottom: 12px; }
-.dpc .dpf-h3 { margin: 22px 0 4px; font: 700 17px 'Figtree', sans-serif; color: #0A4E75; }
+.dpc .dpf { max-width: 1000px; }
+/* Una sola tarjeta violeta con brillo (como la maqueta aprobada): credencial arriba, campos, detalles y las dos vistas abajo. */
+.dpc .dpf-tarjeta { background: #fff; border: 3px solid #7C3AED; border-radius: 18px; padding: 22px 24px 24px; box-shadow: 0 0 0 3px #fff, 0 0 18px #7C3AED; min-width: 0; }
+.dpc .dpf-tarjeta input:focus, .dpc .dpf-tarjeta select:focus { border-color: #7C3AED; box-shadow: 0 0 8px #7C3AED; outline: none; }
+.dpc .dpf-tarjeta .dp-fila-siga { margin: 4px 0 12px; }
+.dpc .dpf-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+.dpc .dpf-h3 { margin: 22px 0 4px; font: 700 17px 'Figtree', sans-serif; color: #1c2540; }
 
 /* Etiquetas de detalles: solo borde. Activa = borde más grueso, un ✓ y un leve resplandor (sin relleno). */
 .dpc .dpf-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
@@ -16,7 +19,7 @@
 .dpc .dpf-sug { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: #FFB300; color: #1c2540; font: 800 11px 'Figtree', sans-serif; vertical-align: middle; }
 .dpc .dpf-sug[hidden] { display: none; }
 
-.dpc .dpf-det { border: 2px solid var(--c); border-radius: 12px; background: #fff; padding: 12px 14px; margin: 10px 0; }
+.dpc .dpf-det { border-left: 5px solid var(--c); background: #fafcff; border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 10px 0; }
 .dpc .dpf-det[hidden] { display: none; }
 .dpc .dpf-det .dp-campo { margin: 0; }
 .dpc .dpf-cursos-ayuda { margin-top: 6px; }
@@ -26,15 +29,17 @@
 .dpc .dpf-quitar { margin-top: 8px; background: #fff; border: 2px solid #C0392B; color: #C0392B; border-radius: 8px; padding: 4px 12px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .dpf-quitar:hover { background: #FDECEA; }
 
-/* Columna derecha */
-.dpc .dpf-lado { display: grid; gap: 14px; min-width: 0; }
-.dpc .dpf-cred { position: relative; border: 2px solid #7C3AED; border-radius: 20px; padding: 22px 18px 16px; background: linear-gradient(135deg, #F3EDFF, #E6FBF6 60%, #FFF6D6); }
+/* Credencial y vistas */
+.dpc .dpf-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+.dpc .dpf-dos > div { min-width: 0; }
+.dpc .dpf-cred { position: relative; border: 2px solid #7C3AED; border-radius: 20px; padding: 22px 18px 16px; margin-bottom: 14px; background: linear-gradient(135deg, #F3EDFF, #E6FBF6 60%, #FFF6D6); }
 .dpc .dpf-solo { position: absolute; top: -12px; right: 14px; background: #FFB300; color: #1c2540; border-radius: 99px; font: 800 12px 'Figtree', sans-serif; padding: 2px 11px; }
 .dpc .dpf-cred-u { font: 800 18px 'Figtree', sans-serif; color: #1c2540; overflow-wrap: anywhere; }
 .dpc .dpf-cred-c { font-size: 15.5px; color: #3b4a75; margin-top: 2px; overflow-wrap: anywhere; }
 .dpc .dpf-cred-p { display: inline-block; margin-top: 10px; background: #fff; border: 2px solid #12B981; color: #0b7a56; border-radius: 99px; padding: 3px 12px; font: 800 13px 'Figtree', sans-serif; white-space: normal; }
-.dpc .dpf-cap { margin: 4px 0 -6px; font: 800 13px 'Figtree', sans-serif; color: #51608a; letter-spacing: .02em; }
+.dpc .dpf-cap { margin: 8px 0 6px; font: 800 13px 'Figtree', sans-serif; color: #51608a; letter-spacing: .02em; }
 .dpc .dpf-pestanas { display: flex; gap: 6px; margin: 0; }
+.dpc .dpf-cap-ats { margin-top: 42px; }
 .dpc .dpf-pestanas button { background: #fff; border: 2px solid #12B981; color: #0b7a56; border-radius: 8px; padding: 4px 12px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .dpf-pestanas button.on { background: #12B981; color: #fff; }
 
@@ -48,10 +53,11 @@
 .dpc .dpf-papel.clasico h4 { border-bottom: 2px solid #1c2540; padding-bottom: 3px; }
 .dpc .dpf-papel.moderno h4 { border-left: 5px solid #12B981; padding-left: 8px; color: #0b7a56; }
 .dpc .dpf-papel.creativo h4 { display: inline-block; background: #FFB300; padding: 3px 10px; border-radius: 6px; color: #1c2540; }
-.dpc .dpf-ats { margin: 0; background: #F4F7FF; border: 2px dashed #9FB1D9; color: #14213D; border-radius: 12px; padding: 14px; font: 13px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 110px; }
+.dpc .dpf-ats { margin: 0; background: #1c2540; color: #d7e3ff; border-radius: 10px; padding: 14px; font: 13px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 110px; }
 
 @media (max-width: 960px) {
-    .dpc .dpf { grid-template-columns: minmax(0, 1fr); }
-    .dpc .dpf-panel { padding: 20px 18px 22px; }
-    .dpc .dpf-otro-par { grid-template-columns: minmax(0, 1fr); }
+    .dpc .dpf-dos { grid-template-columns: minmax(0, 1fr); }
+    .dpc .dpf-cap-ats { margin-top: 14px; }
+    .dpc .dpf-tarjeta { padding: 18px 16px 20px; }
+    .dpc .dpf-fila, .dpc .dpf-otro-par { grid-template-columns: minmax(0, 1fr); }
 }

@@ -230,19 +230,18 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     }
 
     // ───────────── armado ─────────────
-    const consejo = el('div', { class: 'dpp-consejo' },
-        el('div', { class: 'dpp-consejo-cab' }, el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }), el('strong', { text: 'Consejo' })),
-        el('p', { text: p.consejo }));
-    const panel = el('div', { class: 'dpf-panel' },
+    const fila = (...hijos) => el('div', { class: 'dpf-fila' }, ...hijos);
+    const tarjeta = el('div', { class: 'dpf-tarjeta' },
+        cred,
         el('div', { class: 'dp-fila-siga' }, marca, restablecer),
-        cUniversidad, cCarrera, cFechas, cEgresado,
+        fila(cUniversidad, cCarrera), cFechas, cEgresado,
         el('small', { class: 'dp-ayuda', text: F.ayudaPeriodo }),
         el('h3', { class: 'dpf-h3', text: F.detallesTitulo }), chips,
-        ...DETALLES.map((d) => cajasDetalle[d.k]), cajaOtros);
-    const lado = el('div', { class: 'dpf-lado' }, cred, consejo,
-        el('p', { class: 'dpf-cap', text: F.vistaCv }), pestanas, papel,
-        el('p', { class: 'dpf-cap', text: F.vistaAts }), ats);
-    caja = el('div', { class: 'dpf', 'data-pinta': '' }, panel, lado);
+        ...DETALLES.map((d) => cajasDetalle[d.k]), cajaOtros,
+        el('div', { class: 'dpf-dos' },
+            el('div', {}, pestanas, el('p', { class: 'dpf-cap', text: F.vistaCv }), papel),
+            el('div', {}, el('p', { class: 'dpf-cap dpf-cap-ats', text: F.vistaAts }), ats)));
+    caja = el('div', { class: 'dpf', 'data-pinta': '' }, tarjeta);
     caja._pintar = () => {
         for (const d of DETALLES) if (tiene(d.k)) activos.add(d.k);
         const guardados = otrosGuardados();
@@ -256,7 +255,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     const nav = el('div', { class: 'dpp-nav' },
         el('button', { type: 'button', class: 'dpp-btn', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) alAbrir(d); } }));
     nav.append(botonBorrarPaso(p, nav));
-    return el('div', { class: 'dpp-datos dpp-formacion' },
+    return el('div', { class: 'dpp-formacion' },
         el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => alHub() }),
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: p.titulo }),
         el('p', { class: 'dpp-sub', text: p.porQue }),
