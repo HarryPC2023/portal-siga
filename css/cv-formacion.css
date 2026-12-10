@@ -13,6 +13,8 @@
 .dpc .dpf-caja .dpf-h3 { margin-top: 0; }
 .dpc .dpf-tarjeta input:focus, .dpc .dpf-tarjeta select:focus { border-color: #7C3AED; box-shadow: 0 0 8px #7C3AED; outline: none; }
 .dpc .dpf-tarjeta .dp-fila-siga { margin: 0 0 12px; }
+.dpc .dpf-caja-datos .dpc-fechas { margin-top: 26px; }
+.dpc .dpf-caja-datos .dpf-fila { row-gap: 6px; }
 .dpc .dpf-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; }
 .dpc .dpf-h3 { margin: 22px 0 4px; font: 700 17px 'Figtree', sans-serif; color: #1c2540; }
 
