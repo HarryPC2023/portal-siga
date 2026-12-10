@@ -20,7 +20,7 @@ import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
-import { pantallaUnion } from './cv-pantalla-union.js?v=4';
+import { pantallaUnion } from './cv-pantalla-union.js?v=5';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────

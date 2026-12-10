@@ -40,12 +40,14 @@
 .dpc .dpu-ficha.abierta { grid-column: span 2; border-width: 3px; background: color-mix(in srgb, var(--k) 4%, #fff); box-shadow: 0 0 14px color-mix(in srgb, var(--k) 40%, transparent); }
 .dpc .dpu-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dpc .dpu-cab b { font: 700 17px 'Figtree', sans-serif; color: var(--k); }
+.dpc .dpu-cab-tit { all: unset; box-sizing: border-box; flex: 1; min-width: 0; cursor: pointer; padding: 4px 0; border-radius: 8px; }
+.dpc .dpu-cab-tit:focus-visible { outline: 3px solid #7A1CFF; outline-offset: 2px; }
 .dpc .dpu-ficha-cuerpo .dp-campo { margin: 0; }
 .dpc .dpu-ficha-cuerpo .dp-campo > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dpc .dpu-ficha-cuerpo .dp-ayuda { margin: 0; }
 .dpc .dpu-cab-btns { display: flex; gap: 8px; align-items: center; }
-.dpc .dpu-plegar { background: #fff; border: 2px solid var(--k); color: var(--k); border-radius: 8px; padding: 3px 11px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }
-.dpc .dpu-plegar:hover { background: color-mix(in srgb, var(--k) 8%, #fff); }
+.dpc .dpu-menos { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--k); background: #fff; color: var(--k); display: grid; place-items: center; font: 700 18px/1 'Figtree', sans-serif; cursor: pointer; padding: 0; }
+.dpc .dpu-menos:hover { background: color-mix(in srgb, var(--k) 8%, #fff); }
 .dpc .dpu-ficha.guardada .dpu-mas { border-width: 3px; }
 .dpc .dpu-ficha.guardada .dpu-nota { color: #1c2540; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .dpc .dpu-quitar { background: #fff; border: 2px solid #C0392B; color: #C0392B; border-radius: 8px; padding: 3px 11px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }

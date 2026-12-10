@@ -81,12 +81,6 @@ function hojaFormacion() {
             E.alRefrescar();
             if ($('#dpPantalla') && $('[data-clave="cv:formacion"]')) sincronizarCampos($('#dpPantalla'));
         });
-    } else if (previo.desdeSiga && !previo.sigaVals) {
-        // Lo prellenado antes no guardó qué venía del perfil: se anota ahora para poder mostrar la etiqueta «de tu perfil».
-        leerDatosSiga(supabase, { resolverCarrera }).then((s) => {
-            const actual = D.leerClave(c);
-            if (actual && !actual.sigaVals) { D.guardarClave(c, guardarSiga(s, actual)); if (caja && caja._pintar) caja._pintar(); }
-        });
     }
 
     // ───────────── campos ocultos y casillas (se guardan con el resto de campos) ─────────────
@@ -107,22 +101,12 @@ function hojaFormacion() {
     const chkTercio = casilla('tercio', 'f-tercio'); chkTercio.hidden = true;
     const esEgresado = () => periodoFormacion({ ingreso: leer('ingreso'), egreso: leer('egreso'), egresado: chkEgresado.checked }).situacion === 'Egresado';
 
-    // ───────────── datos de siempre, con la etiqueta «de tu perfil» hasta que se editen ─────────────
+    // ───────────── datos de siempre (prellenados desde el perfil la primera vez) ─────────────
     const cUniversidad = campo({ clave: c, nombre: 'universidad', etiqueta: 'Universidad', placeholder: 'Universidad Nacional de Ingeniería' });
     const cCarrera = campo({ clave: c, nombre: 'carrera', etiqueta: 'Carrera', placeholder: C.FORMACION.carrera, lista: listaCarreras, ayuda: 'Elige de la lista o escribe la tuya.' });
     const cIngreso = campo({ clave: c, nombre: 'ingreso', etiqueta: 'Año de ingreso', placeholder: '', opcional: true, extra: { inputmode: 'numeric', maxlength: '4' }, validar: (v) => avisoAnio(v) });
     const cEgreso = campo({ clave: c, nombre: 'egreso', etiqueta: 'Año de egreso', placeholder: '', opcional: true, extra: { inputmode: 'numeric', maxlength: '4' },
         validar: (v) => avisoAnio(v) || avisoOrden($('input[data-campo="ingreso"]', caja || document), v) });
-    const etiquetas = {};
-    [['universidad', cUniversidad], ['carrera', cCarrera], ['ingreso', cIngreso]].forEach(([k, nodo]) => {
-        const lab = $('label', nodo);
-        etiquetas[k] = el('span', { class: 'dpu-tag', text: F.deTuPerfil, hidden: true });
-        if (lab) lab.append(etiquetas[k]);
-    });
-    function pintarEtiquetas() {
-        const d = D.leerClave(c) || {};
-        for (const k of DE_PERFIL) etiquetas[k].hidden = !(d.desdeSiga && d.sigaVals && String(d[k] || '').trim() && String(d[k]).trim() === String(d.sigaVals[k] || '').trim());
-    }
     const cEgresadoSwitch = el('label', { class: 'dp-casilla', for: 'f-egresado' }, chkEgresado, ' Ya egresé');
 
     // ───────────── fichas de detalles ─────────────
@@ -133,9 +117,11 @@ function hojaFormacion() {
         const btn = el('button', { type: 'button', class: 'dpu-ficha-btn', 'aria-expanded': 'false', onclick: () => abrir(def.k) },
             mas, el('b', { text: def.t }), notaCerrada);
         const cuerpo = el('div', { class: 'dpu-ficha-cuerpo', hidden: true },
-            el('div', { class: 'dpu-cab' }, el('b', { text: def.t }), el('div', { class: 'dpu-cab-btns' },
-                el('button', { type: 'button', class: 'dpu-plegar', 'aria-label': `Replegar ${def.t}`, text: 'Replegar ▲', onclick: () => plegar(def.k) }),
-                el('button', { type: 'button', class: 'dpu-quitar', text: 'Quitar', onclick: () => quitar(def.k) }))),
+            el('div', { class: 'dpu-cab' },
+                el('button', { type: 'button', class: 'dpu-cab-tit', 'aria-expanded': 'true', onclick: () => plegar(def.k) }, el('b', { text: def.t })),
+                el('div', { class: 'dpu-cab-btns' },
+                    el('button', { type: 'button', class: 'dpu-menos', 'aria-label': `Cerrar ${def.t}`, text: '−', onclick: () => plegar(def.k) }),
+                    el('button', { type: 'button', class: 'dpu-quitar', text: 'Quitar', onclick: () => quitar(def.k) }))),
             notaAbierta, ...contenido);
         const raiz = el('div', { class: 'dpu-ficha', style: `--k:${def.color}`, 'data-ficha': def.k }, btn, cuerpo);
         fichas[def.k] = { raiz, btn, cuerpo, notaCerrada, notaAbierta, mas };
@@ -294,24 +280,23 @@ function hojaFormacion() {
             const guardados = otrosGuardados();
             if (JSON.stringify(guardados) !== JSON.stringify(otros.filter(noVacio))) { otros = guardados; pintarOtros(); }
         }
-        pintarFichas(); pintarEtiquetas();
+        pintarFichas();
     };
-    caja.addEventListener('input', () => { pintarFichas(); pintarEtiquetas(); });
-    caja.addEventListener('click', () => pintarEtiquetas());
-    caja.addEventListener('focusout', () => pintarEtiquetas());
-    pintarOtros(); pintarFichas(); pintarEtiquetas();
+    caja.addEventListener('input', () => pintarFichas());
+    pintarOtros(); pintarFichas();
     return caja;
 }
 
 // ───────────── la pantalla: selector + hojas que se deslizan ─────────────
 // p = paso abierto (datos o formacion) · alHub() vuelve a «Mis secciones».
-export function pantallaUnion(p, { alHub }) {
+export function pantallaUnion(p, { alHub, alAbrir }) {
     let activa = p.id === 'formacion' ? 'formacion' : 'datos';
     const pasos = Object.fromEntries(C.PASOS.map((x) => [x.id, x]));
     const nav = (id) => {
-        const otra = id === 'datos' ? 'formacion' : 'datos';
-        const n = el('div', { class: 'dpp-nav' },
-            el('button', { type: 'button', class: 'dpp-btn', style: `border-color:${COLOR[otra]};box-shadow:0 0 14px color-mix(in srgb, ${COLOR[otra]} 35%, transparent)`, text: id === 'datos' ? F.siguienteDatos : F.volverDatos, onclick: () => ir(otra) }));
+        // Un solo botón, a la sección que sigue en el orden fijo: no es una sugerencia, cada quien empieza por donde quiera.
+        const sig = C.PASOS[C.PASOS.findIndex((x) => x.id === 'formacion') + 1];
+        const n = el('div', { class: 'dpp-nav' });
+        if (sig && alAbrir) n.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => alAbrir(sig.id) }));
         n.append(botonBorrarPaso(pasos[id], n));
         return n;
     };
