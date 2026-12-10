@@ -314,11 +314,13 @@ export function pantallaUnion(p, { alHub }) {
         n.append(botonBorrarPaso(pasos[id], n));
         return n;
     };
-    // El título y la frase de cada hoja van dentro de su tarjeta, para que el selector quede justo encima de ella.
+    // El selector ya dice en qué hoja estás, así que el título solo queda para lectores de pantalla (y para enfocar al cambiar de hoja);
+    // la frase de la hoja va como primera línea de su tarjeta, y la tarjeta queda justo debajo del selector.
     const pagina = (id, contenido) => {
         const marco = contenido.querySelector('.dpc-datos-campos') || contenido.querySelector('.dpu-caja');
-        marco.prepend(el('h2', { class: 'dpp-titulo', text: pasos[id].titulo }), el('p', { class: 'dpp-sub', text: pasos[id].porQue }));
+        marco.prepend(el('p', { class: 'dpp-sub', text: pasos[id].porQue }));
         return el('section', { class: 'dpu-pagina', 'data-hoja': id, 'aria-label': pasos[id].titulo },
+            el('h2', { class: 'dpp-titulo', text: pasos[id].titulo }),
             el('div', { class: 'dpp-listo', hidden: true, role: 'status' }),
             contenido, nav(id));
     };

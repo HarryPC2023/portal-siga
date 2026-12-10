@@ -14,9 +14,9 @@
 .dpc .dpu-pista { display: flex; width: 200%; align-items: flex-start; transition: transform .35s; }
 .dpc .dpu-pagina { width: 50%; min-width: 0; box-sizing: border-box; padding: 4px 18px 26px 4px; }
 .dpc .dpu-pantalla > .dpp-volver { display: block; width: fit-content; }
-.dpc .dpu-pagina .dpp-titulo { margin: 0 0 4px; }
-.dpc .dpu-pagina .dpp-sub { margin: 0 0 20px; }
-.dpc .dpu-pagina .dpp-datos .dpc-datos-campos > .dpp-titulo, .dpc .dpu-pagina .dpp-datos .dpc-datos-campos > .dpp-sub { grid-column: 1 / -1; }
+.dpc .dpu-pagina .dpp-titulo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dpc .dpu-pagina .dpp-sub { margin: 0 0 18px; }
+.dpc .dpu-pagina .dpp-datos .dpc-datos-campos > .dpp-sub { grid-column: 1 / -1; }
 .dpc .dpu-pagina .dpp-datos .dpc-datos-campos > .dpp-sub + .dp-campo { grid-column: 1 / -1; margin-top: 0; }
 
 /* ───────────── Formación ───────────── */
