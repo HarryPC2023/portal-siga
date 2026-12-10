@@ -60,7 +60,7 @@ function hojaDatos(p) {
 function hojaFormacion() {
     let caja = null;                                              // raíz de la hoja; se asigna al final
     const leer = (k) => { const i = caja && $(`[data-campo="${k}"]`, caja); return i ? i.value : ''; };
-    const abiertas = new Set();
+    const abiertas = new Set(), plegadas = new Set();
     let mostrarBeca2 = false;
 
     // ───────────── prellenado desde SIGA (solo copia, nunca pisa lo escrito; sin botón de restablecer) ─────────────
@@ -128,13 +128,16 @@ function hojaFormacion() {
     const fichas = {};
     const nuevaFicha = (def, ...contenido) => {
         const notaCerrada = el('span', { class: 'dpu-nota' }), notaAbierta = el('span', { class: 'dpu-nota' });
+        const mas = el('span', { class: 'dpu-mas', 'aria-hidden': 'true', text: '+' });
         const btn = el('button', { type: 'button', class: 'dpu-ficha-btn', 'aria-expanded': 'false', onclick: () => abrir(def.k) },
-            el('span', { class: 'dpu-mas', 'aria-hidden': 'true', text: '+' }), el('b', { text: def.t }), notaCerrada);
+            mas, el('b', { text: def.t }), notaCerrada);
         const cuerpo = el('div', { class: 'dpu-ficha-cuerpo', hidden: true },
-            el('div', { class: 'dpu-cab' }, el('b', { text: def.t }), el('button', { type: 'button', class: 'dpu-quitar', text: 'Quitar', onclick: () => quitar(def.k) })),
+            el('div', { class: 'dpu-cab' }, el('b', { text: def.t }), el('div', { class: 'dpu-cab-btns' },
+                el('button', { type: 'button', class: 'dpu-plegar', 'aria-label': `Replegar ${def.t}`, text: 'Replegar ▲', onclick: () => plegar(def.k) }),
+                el('button', { type: 'button', class: 'dpu-quitar', text: 'Quitar', onclick: () => quitar(def.k) }))),
             notaAbierta, ...contenido);
         const raiz = el('div', { class: 'dpu-ficha', style: `--k:${def.color}`, 'data-ficha': def.k }, btn, cuerpo);
-        fichas[def.k] = { raiz, btn, cuerpo, notaCerrada, notaAbierta };
+        fichas[def.k] = { raiz, btn, cuerpo, notaCerrada, notaAbierta, mas };
         return raiz;
     };
     const ayuda = (texto) => el('small', { class: 'dp-ayuda', text: texto });
@@ -213,14 +216,27 @@ function hojaFormacion() {
         flush(c);
     }
     function abrir(k) {
-        abiertas.add(k);
+        abiertas.add(k); plegadas.delete(k);
         if (k === 'tercio') { chkTercio.checked = true; E.sucios.add(`${c}|tercio`); flush(c); }
         pintarFichas();
         const i = $('input[type="text"]', fichas[k].cuerpo); if (i) i.focus();
     }
+    function plegar(k) {
+        abiertas.delete(k); plegadas.add(k);
+        pintarFichas();
+        fichas[k].btn.focus();
+    }
+    // Resumen corto de lo escrito, para la ficha replegada.
+    const resumen = (k) => {
+        const t = (n) => leer(n).trim();
+        if (k === 'promedio') return [t('promedio'), t('promedioHasta') && !esEgresado() ? `hasta ${t('promedioHasta')}` : ''].filter(Boolean).join(' · ');
+        if (k === 'tercio') return esEgresado() ? 'Al egresar' : (t('tercioHasta') ? `Hasta ${t('tercioHasta')}` : 'Incluido en tu CV');
+        if (k === 'beca') return [t('beca'), t('beca2')].filter(Boolean).join(' · ');
+        return t(k);
+    };
     async function quitar(k) {
         if (k !== 'tercio' && tiene(k) && !(await confirmarModal({ titulo: 'Quitar este detalle', texto: 'Se borrará lo que escribiste en este detalle de tu CV.', ok: 'Quitar' }))) return;
-        vaciarCampos(CAMPOS_DE[k]); abiertas.delete(k); if (k === 'beca') mostrarBeca2 = false;
+        vaciarCampos(CAMPOS_DE[k]); abiertas.delete(k); plegadas.delete(k); if (k === 'beca') mostrarBeca2 = false;
         pintarFichas();
         fichas[k].btn.focus();
     }
@@ -228,7 +244,7 @@ function hojaFormacion() {
     function pintarFichas() {
         if (!caja) return;
         const egr = esEgresado();
-        const abierta = (k) => abiertas.has(k) || tiene(k);
+        const abierta = (k) => abiertas.has(k) || (tiene(k) && !plegadas.has(k));
         for (const d of FICHAS) {
             const f = fichas[d.k], on = abierta(d.k);
             f.raiz.classList.toggle('abierta', on);
@@ -239,6 +255,14 @@ function hojaFormacion() {
         const nota = (k, t) => { fichas[k].notaCerrada.textContent = t; fichas[k].notaAbierta.textContent = t; };
         nota('promedio', egr ? FI.promedio.notaEgresado : FI.promedio.nota);
         nota('tercio', FI.tercio.nota); nota('beca', FI.beca.nota); nota('tesis', FI.tesis.nota); nota('cursos', FI.cursos.nota);
+        // ficha replegada con contenido: muestra lo escrito en vez de la nota
+        for (const d of FICHAS) {
+            const f = fichas[d.k], guardada = !abierta(d.k) && tiene(d.k);
+            f.mas.textContent = guardada ? '✓' : '+';
+            f.raiz.classList.toggle('guardada', guardada);
+            if (guardada) f.notaCerrada.textContent = resumen(d.k);
+            f.btn.setAttribute('aria-label', guardada ? `Abrir ${d.t}: ${resumen(d.k)}` : `Abrir ${d.t}`);
+        }
         cPromHasta.hidden = egr; ayudaProm.hidden = egr;
         cTercioHasta.hidden = egr; ayudaTercio.textContent = egr ? FI.tercio.ayudaEgresado : FI.tercio.ayuda;
         // beca: segunda línea y tipo
@@ -290,11 +314,14 @@ export function pantallaUnion(p, { alHub }) {
         n.append(botonBorrarPaso(pasos[id], n));
         return n;
     };
-    const pagina = (id, contenido) => el('section', { class: 'dpu-pagina', 'data-hoja': id, 'aria-label': pasos[id].titulo },
-        el('h2', { class: 'dpp-titulo', text: pasos[id].titulo }),
-        el('p', { class: 'dpp-sub', text: pasos[id].porQue }),
-        el('div', { class: 'dpp-listo', hidden: true, role: 'status' }),
-        contenido, nav(id));
+    // El título y la frase de cada hoja van dentro de su tarjeta, para que el selector quede justo encima de ella.
+    const pagina = (id, contenido) => {
+        const marco = contenido.querySelector('.dpc-datos-campos') || contenido.querySelector('.dpu-caja');
+        marco.prepend(el('h2', { class: 'dpp-titulo', text: pasos[id].titulo }), el('p', { class: 'dpp-sub', text: pasos[id].porQue }));
+        return el('section', { class: 'dpu-pagina', 'data-hoja': id, 'aria-label': pasos[id].titulo },
+            el('div', { class: 'dpp-listo', hidden: true, role: 'status' }),
+            contenido, nav(id));
+    };
     const pDatos = pagina('datos', hojaDatos(pasos.datos)), pForm = pagina('formacion', hojaFormacion());
     const paginas = { datos: pDatos, formacion: pForm };
 
