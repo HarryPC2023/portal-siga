@@ -25,7 +25,7 @@ const ICONOS = {
 // Las 8 secciones con contenido, en el orden en que se muestran las tarjetas. req = recomendada.
 export const SECCIONES = [
     { id: 'datos', nombre: 'Datos básicos', etiqueta: '', req: true, color: '#0284C7', ic: 'user', lineas: 3 },
-    { id: 'formacion', nombre: 'Formación', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 },
+    { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 },
     { id: 'proyectos', nombre: 'Proyectos', etiqueta: 'Recomendado para tu primer CV', req: true, color: '#7A1CFF', ic: 'folder', lineas: 4 },
     { id: 'habilidades', nombre: 'Habilidades', etiqueta: 'Recomendado', req: true, color: '#00A86B', ic: 'bolt', lineas: 2 },
     { id: 'perfil', nombre: 'Perfil profesional', etiqueta: 'Recomendado', req: true, color: '#C026D3', ic: 'star', lineas: 3 },

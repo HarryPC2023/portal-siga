@@ -18,9 +18,9 @@ export const PASOS = [
         consejo: 'Puedes poner LinkedIn, GitHub, ambos o ninguno. No pongas DNI ni dirección exacta. La foto es opcional: se sube en Revisión y solo se guarda en este dispositivo; si no la subes, tu CV sale sin ella.',
     },
     {
-        id: 'formacion', titulo: 'Formación',
+        id: 'formacion', titulo: 'Formación académica',
         porQue: 'Este CV es tuyo: puedes cambiar lo que SIGA te prellena y tu perfil no se modifica.',
-        consejo: 'Elige hasta 5 cursos relacionados con el puesto al que postulas. El promedio es opcional: inclúyelo solo si te favorece.',
+        consejo: 'Cuenta dónde estudias y suma solo los detalles que te favorezcan: todos son opcionales. Cada persona elige los suyos, sea cual sea su trayectoria.',
     },
     {
         id: 'proyectos', titulo: 'Proyectos', etiquetaPaso: 'Recomendado para tu primer CV',
@@ -511,6 +511,16 @@ export const FORMACION = {
     ayudaPeriodo: 'Basta con el año. Si sigues estudiando, pon el año en que esperas terminar (saldrá «previsto»); si no lo sabes, déjalo vacío y saldrá «actualidad». Marca «Ya egresé» solo si ya terminaste tus cursos.',
     cursos: ['Estadística, Programación, Gestión de proyectos', 'Mecánica de materiales, Dibujo técnico, Física', 'Costos, Contabilidad, Investigación de operaciones',
         'Química orgánica, Laboratorio, Estadística', 'Diseño de planos, Topografía, Presupuestos', 'Circuitos eléctricos, Control, Matemática'],
+    detallesTitulo: 'Detalles que suman (opcionales)',
+    promedioAyuda: 'Usa tu promedio ponderado acumulado; si ya egresaste, el final. Inclúyelo solo si te favorece.',
+    tercioAyuda: 'Saldrá como «Tercio superior» en tu CV.',
+    cursosConsejo: 'Incluye un curso cuando lo que aprendiste sea relevante para el puesto y puedas explicarlo o mostrar algo que hiciste con eso. No basta con haberlo aprobado.',
+    queCursos: '¿Qué cursos incluir?',
+    queCursosTexto: 'No importa si lo aprendiste en clase, por tu cuenta, haciendo proyectos o después de desaprobarlo: el origen no le quita valor a lo que sabes. Lo que cuenta es lo que dominas hoy, si es relevante para el puesto y si puedes respaldarlo. Si lo que sabes no corresponde a ningún curso de tu malla, agrégalo en Habilidades, Proyectos o Certificaciones.',
+    sugerido: 'Sugerido para tu CV actual',
+    notaPantalla: 'Solo en pantalla · no sale en tu CV',
+    vistaCv: 'Así sale en tu CV',
+    vistaAts: 'Así lo lee un programa (ATS)',
 };
 export const NIVELES = ['Básico', 'Intermedio', 'Avanzado'];
 

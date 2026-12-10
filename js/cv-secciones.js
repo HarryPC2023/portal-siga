@@ -1,13 +1,11 @@
-// js/cv-secciones.js — Pantallas de Datos básicos, Formación y Perfil profesional del CV Profesional.
+// js/cv-secciones.js — Pantallas de Datos básicos y Perfil profesional del CV Profesional (Formación académica vive en cv-pantalla-formacion.js).
 
-import { supabase } from './auth-siga.js?v=9';
-import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
+import { CLAVE_DATOS, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=10';
+import * as C from './desarrollo-contenido.js?v=11';
 import { armarBorradorPerfil } from './desarrollo-redaccion.js?v=2';
-import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
-import { $, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, limpiarSucios, ofertaAyuda, sincronizarCampos } from './cv-base.js?v=3';
+import { $, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, ofertaAyuda } from './cv-base.js?v=3';
 import { pintarChips } from './cv-habilidades.js?v=1';
 import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=1';
 import { tarjetaContacto } from './cv-datos-tarjeta.js?v=1';
@@ -15,8 +13,8 @@ import { tarjetaContacto } from './cv-datos-tarjeta.js?v=1';
 // El perfil de SIGA guarda la carrera por su id («sistemas»); aquí se convierte en su nombre completo («Ingeniería de Sistemas»).
 // Todas las carreras de la UNI (nombre completo), con su facultad como descripción en la lista.
 const CARRERAS = FACULTADES.flatMap((f) => f.carreras.map((c) => ({ nombre: c.nombre, facultad: f.nombre })));
-const listaCarreras = { catalogo: CARRERAS.map((c) => c.nombre), descripcion: (n) => (CARRERAS.find((c) => c.nombre === n) || {}).facultad || '' };
-const resolverCarrera = (id) => { for (const f of FACULTADES) { const c = f.carreras.find((x) => x.id === id); if (c) return c.nombre; } return ''; };
+export const listaCarreras = { catalogo: CARRERAS.map((c) => c.nombre), descripcion: (n) => (CARRERAS.find((c) => c.nombre === n) || {}).facultad || '' };
+export const resolverCarrera = (id) => { for (const f of FACULTADES) { const c = f.carreras.find((x) => x.id === id); if (c) return c.nombre; } return ''; };
 // ───────────── contenido de cada paso ─────────────
 export function pasoDatos() {
     const c = CLAVE_DATOS;
@@ -42,79 +40,6 @@ export function pasoDatos() {
     campos.addEventListener('input', pintar);
     pintar();
     return caja;
-}
-
-// Avisos junto a los años de Formación: solo orientan, nunca impiden escribir.
-const avisoAnio = (v) => (String(v).trim() && !/^\d{4}$/.test(String(v).trim()) ? { nivel: 'aviso', mensaje: 'Escribe el año con 4 dígitos, por ejemplo 2027.' } : null);
-const avisoOrden = (entradaIngreso, egreso) => {
-    const i = String(entradaIngreso ? entradaIngreso.value : '').trim(), e = String(egreso).trim();
-    return /^\d{4}$/.test(i) && /^\d{4}$/.test(e) && Number(e) < Number(i) ? { nivel: 'error', mensaje: 'El año de egreso es anterior al de ingreso.' } : null;
-};
-function casillaEgresado(c) {
-    const chk = el('input', { type: 'checkbox', id: 'f-egresado' });
-    chk.dataset.clave = c; chk.dataset.campo = 'egresado';
-    chk.checked = !!(D.leerClave(c) || {}).egresado;
-    chk.addEventListener('change', () => { E.sucios.add(`${c}|egresado`); flush(c); });
-    return chk;
-}
-
-export function pasoFormacion() {
-    const c = CLAVE_FORMACION;
-    const marca = el('span', { class: 'dp-etiqueta-siga', 'data-marca-siga': '' });
-    const actualizarMarca = () => { marca.hidden = !(D.leerClave(c) || {}).desdeSiga; marca.textContent = 'Prellenado desde SIGA · editable'; };
-    actualizarMarca();
-    const restablecer = el('button', {
-        type: 'button', class: 'dp-btn dp-btn-chico', text: 'Restablecer datos de SIGA',
-        onclick: async () => {
-            const s = await leerDatosSiga(supabase, { resolverCarrera });
-            const nombres = [s.universidad && 'universidad', s.carrera && 'carrera', s.ingreso && 'año de ingreso'].filter(Boolean);
-            const lista = nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : nombres[0];
-            const si = await confirmarModal({
-                titulo: 'Restablecer datos de SIGA',
-                texto: `Volveremos a copiar de tu perfil de SIGA: ${lista}. Lo que hayas editado en esos campos se reemplazará. Tus cursos y tu promedio no cambian, y tu perfil de SIGA tampoco.`,
-                ok: 'Restablecer',
-            });
-            if (!si) return;
-            flush(c);
-            const actual = D.leerClave(c) || {};
-            const nuevo = { ...actual, universidad: s.universidad || actual.universidad || '', carrera: s.carrera || actual.carrera || '', ingreso: s.ingreso || actual.ingreso || '', desdeSiga: true, sinSiga: false };
-            limpiarSucios(c);
-            D.guardarClave(c, nuevo);
-            E.alRefrescar();
-            sincronizarCampos($('#dpPanel'));
-            actualizarMarca();
-        },
-    });
-    // Primera vez: copiar lo que SIGA ya sabe. No pisa nada que el alumno haya escrito mientras tanto.
-    // También se completa si la carrera quedó vacía (por ejemplo, un CV iniciado antes de que SIGA la leyera); nunca pisa lo escrito.
-    const previo = D.leerClave(c);
-    if (previo === undefined || (!String(previo.carrera || '').trim() && !previo.sinSiga)) {
-        leerDatosSiga(supabase, { resolverCarrera }).then((s) => {
-            const actual = D.leerClave(c);
-            if (actual === undefined) {
-                D.guardarClave(c, { universidad: s.universidad, carrera: s.carrera, ingreso: s.ingreso, cursos: [], promedio: '', desdeSiga: true });
-            } else {
-                const mezcla = { ...actual };
-                let cambio = false;
-                for (const k of ['universidad', 'carrera', 'ingreso']) if (!mezcla[k] && s[k]) { mezcla[k] = s[k]; cambio = true; }
-                if (cambio) D.guardarClave(c, mezcla);
-            }
-            E.alRefrescar();
-            if ($('#dpPanel') && $('[data-clave="cv:formacion"]')) { sincronizarCampos($('#dpPanel')); actualizarMarca(); }
-        });
-    }
-    return el('div', {},
-        el('div', { class: 'dp-fila-siga' }, marca, restablecer),
-        campo({ clave: c, nombre: 'universidad', etiqueta: 'Universidad', placeholder: 'Universidad Nacional de Ingeniería' }),
-        campo({ clave: c, nombre: 'carrera', etiqueta: 'Carrera', placeholder: C.FORMACION.carrera, lista: listaCarreras, ayuda: 'Elige de la lista o escribe la tuya.' }),
-        el('div', { class: 'dpc-fechas' },
-            campo({ clave: c, nombre: 'ingreso', etiqueta: 'Año de ingreso', placeholder: '2023', opcional: true, extra: { inputmode: 'numeric', maxlength: '4' }, validar: (v) => avisoAnio(v) }),
-            campo({ clave: c, nombre: 'egreso', etiqueta: 'Año de egreso', placeholder: '2027', opcional: true, extra: { inputmode: 'numeric', maxlength: '4' },
-                validar: (v) => avisoAnio(v) || avisoOrden($('input[data-campo="ingreso"]', $('#dpPanel') || document), v) })),
-        el('label', { class: 'dp-casilla', for: 'f-egresado' }, casillaEgresado(c), ' Ya egresé'),
-        el('small', { class: 'dp-ayuda', text: C.FORMACION.ayudaPeriodo }),
-        campo({ clave: c, nombre: 'cursos', etiqueta: 'Cursos relevantes', opcional: true, placeholder: C.FORMACION.cursos[sumaTexto((D.leerClave(c) || {}).carrera) % C.FORMACION.cursos.length], ayuda: 'Separa con comas. Hasta 5, relacionados con el puesto al que postulas.' }),
-        campo({ clave: c, nombre: 'promedio', etiqueta: 'Promedio académico', opcional: true, placeholder: 'Déjalo vacío si no deseas incluirlo' }));
 }
 
 // ───────────── Perfil profesional ─────────────

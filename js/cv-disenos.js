@@ -8,7 +8,7 @@
 //     después el lateral. La posición en la hoja la decide el CSS, no el orden del HTML.
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
-import { esc, periodoFormacion, periodoDe, conEnlaces, TIPO_CERT } from './cv-documento.js?v=4';
+import { esc, periodoFormacion, periodoDe, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=5';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
 import { esEnlaceWeb } from './desarrollo-reglas.js?v=2';
 
@@ -116,8 +116,7 @@ function datosHoja(cv) {
     const d = cv.datos || {}, f = cv.formacion || {};
     const { periodo, situacion } = periodoFormacion(f);
     const carrera = t(f.carrera);
-    const cursos = (Array.isArray(f.cursos) ? f.cursos : []).map(t).filter(Boolean).slice(0, 5);
-    const hayFormacion = !!(t(f.universidad) || carrera || t(f.ingreso) || t(f.egreso) || f.egresado === true || t(f.promedio) || cursos.length);
+    const hayFormacion = !!(t(f.universidad) || carrera || t(f.ingreso) || t(f.egreso) || f.egresado === true || lineasFormacion(f).length > 0);
 
     const hab = (cv.habilidades || []).filter((h) => t(h.nombre));
     const de = (cat) => hab.filter((h) => h.categoria === cat);
@@ -132,7 +131,7 @@ function datosHoja(cv) {
         subtitulo: carrera ? (situacion ? `${situacion} de ${carrera}` : carrera) : '',
         contacto,
         perfil: lineas((cv.perfil || {}).texto),
-        formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, cursos, promedio: t(f.promedio) } : null,
+        formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, detalles: lineasFormacion(f) } : null,
         proyectos: (cv.proyectos || []).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
             .map((p) => ({ nombre: t(p.nombre), fecha: periodoDe(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
         experiencias: (cv.experiencias || []).filter((e) => t(e.puesto) || t(e.queHiciste))
@@ -212,9 +211,8 @@ function htmlProfesional(cv, op) {
         const f = h.formacion;
         const l1 = f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '';
         const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('Formación', fila(l1 + sub(esc(l2))
-            + (f.cursos.length ? sub(`Cursos relevantes: ${esc(f.cursos.join(', '))}`) : '')
-            + (f.promedio ? sub(`Promedio académico: ${esc(f.promedio)}`) : ''), f.periodo));
+        sec('Formación académica', fila(l1 + sub(esc(l2))
+            + f.detalles.map((x) => sub(esc(x))).join(''), f.periodo));
     }
     if (h.proyectos.length) {
         sec('Proyectos', h.proyectos.map((p) => fila(
@@ -276,9 +274,8 @@ function htmlModerno(cv, op) {
         const f = h.formacion;
         const l1 = f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '';
         const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('school', 'Formación', item(f.periodo, l1 + sub(esc(l2))
-            + (f.cursos.length ? sub(`Cursos relevantes: ${esc(f.cursos.join(', '))}`) : '')
-            + (f.promedio ? sub(`Promedio académico: ${esc(f.promedio)}`) : '')));
+        sec('school', 'Formación académica', item(f.periodo, l1 + sub(esc(l2))
+            + f.detalles.map((x) => sub(esc(x))).join('')));
     }
     if (h.proyectos.length) {
         sec('folder', 'Proyectos', h.proyectos.map((p) => item(p.fecha,
@@ -364,12 +361,11 @@ function htmlCreativo(cv, op) {
 
     // Fila de arriba: perfil + formación.
     const f = h.formacion;
-    const bloqueFormacion = f ? tarjeta('cr-o', 'school', 'Formación',
+    const bloqueFormacion = f ? tarjeta('cr-o', 'school', 'Formación académica',
         (f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '')
         + sub(esc([f.carrera, f.situacion].filter(Boolean).join(' · ')))
         + (f.periodo ? `<span class="cr-yr">${esc(f.periodo)}</span>` : '')
-        + (f.cursos.length ? sub(`Cursos relevantes: ${esc(f.cursos.join(', '))}`) : '')
-        + (f.promedio ? sub(`Promedio académico: ${esc(f.promedio)}`) : '')) : '';
+        + f.detalles.map((x) => sub(esc(x))).join('')) : '';
     const bloquePerfil = h.perfil.length ? tarjeta('cr-t', 'user', 'Perfil', parrafos(h.perfil)) : '';
     const filaArriba = (bloquePerfil ? `<div class="${f ? 'cr-s4' : 'cr-s6'}">${bloquePerfil}</div>` : '')
         + (bloqueFormacion ? `<div class="${bloquePerfil ? 'cr-s2' : 'cr-s6'}">${bloqueFormacion}</div>` : '');

@@ -176,7 +176,7 @@ export const APRENDIZAJES = [
             { t: 'sec', texto: 'Cómo se hace' },
             { t: 'lista', ordenada: true, items: [
                 'Usa texto real, no una imagen de tu CV.',
-                'Pon títulos de sección claros: Educación, Experiencia, Habilidades.',
+                'Pon títulos de sección claros: Formación académica, Experiencia, Habilidades.',
                 'Prefiere una estructura simple, de arriba hacia abajo, y revisa que las columnas o tablas no complican la lectura.',
                 'Elige una letra legible y no pongas información importante solo dentro de imágenes, íconos o encabezados.',
                 'Si la oferta pide un formato (PDF o Word), usa ese.'] },

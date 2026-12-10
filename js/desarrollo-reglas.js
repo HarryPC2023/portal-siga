@@ -167,7 +167,7 @@ function evaluarPerfil(p = {}) {
 
 // ───────────── resultado completo ─────────────
 export const NOMBRES_SECCION = {
-    datos: 'Datos básicos', formacion: 'Formación', proyectos: 'Proyectos',
+    datos: 'Datos básicos', formacion: 'Formación académica', proyectos: 'Proyectos',
     habilidades: 'Habilidades', certificaciones: 'Certificaciones', logros: 'Logros', experiencia: 'Experiencia',
     perfil: 'Perfil profesional',
 };

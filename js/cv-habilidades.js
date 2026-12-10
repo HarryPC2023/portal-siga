@@ -1,7 +1,7 @@
 // js/cv-habilidades.js — Pantalla de Habilidades del CV Profesional: técnicas, herramientas, idiomas y personales (chips con nivel), y las herramientas que vienen de los proyectos.
 
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=10';
+import * as C from './desarrollo-contenido.js?v=11';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
 import { $, $$, D, campoConLista, el } from './cv-base.js?v=3';
 

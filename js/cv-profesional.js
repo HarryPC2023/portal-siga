@@ -13,20 +13,21 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=2';
 import { crearHub, calcularHub } from './cv-hub.js?v=2';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=10';
+import * as C from './desarrollo-contenido.js?v=11';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=3';
 import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
 import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
-import { pasoDatos, pasoFormacion, pasoPerfil } from './cv-secciones.js?v=2';
+import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
 import { pantallaDatos } from './cv-pantalla-datos.js?v=4';
+import { pantallaFormacion } from './cv-pantalla-formacion.js?v=1';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaDatos };
+const PANTALLAS = { datos: pantallaDatos, formacion: pantallaFormacion };
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
@@ -34,7 +35,7 @@ const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
 const HOJA_CINTAS = [
-    { n: 'Formación', c: '#2F6BFF' }, { n: 'Habilidades', c: '#00A86B' }, { n: 'Certificaciones', c: '#00A99D' },
+    { n: 'Formación académica', c: '#2F6BFF' }, { n: 'Habilidades', c: '#00A86B' }, { n: 'Certificaciones', c: '#00A99D' },
     { n: 'Proyectos', c: '#7A1CFF' }, { n: 'Experiencia', c: '#D97800' }, { n: 'Logros', c: '#E5192E' },
 ];
 function svgHoja(hechas, sello) {
@@ -80,7 +81,7 @@ function dibujarPaso() {
         return;
     }
     $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, formacion: pasoFormacion, proyectos: pasoProyectos, habilidades: pasoHabilidades, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
+    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, habilidades: pasoHabilidades, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.

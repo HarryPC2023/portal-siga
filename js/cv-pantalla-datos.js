@@ -2,7 +2,7 @@
 // El director (cv-profesional.js) la dibuja en #dpPantalla en vez de #dpPanel. Aquí solo hay lo funcional de siempre
 // («← Mis secciones», «Continuar con…», «Borrar todo», aviso de sección lista) con diseño nuevo; los campos vienen de pasoDatos().
 import { el } from './cv-base.js?v=3';
-import { pasoDatos } from './cv-secciones.js?v=2';
+import { pasoDatos } from './cv-secciones.js?v=3';
 import { botonBorrarPaso } from './cv-borrado.js?v=1';
 
 // p = paso de C.PASOS · alHub() vuelve a «Mis secciones» · alAbrir(id) abre la sección sugerida por «Continuar con…».

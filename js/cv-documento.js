@@ -34,6 +34,24 @@ export function periodoFormacion(f = {}, anio = new Date().getFullYear()) {
     return { periodo, situacion };
 }
 
+// Líneas de detalle de Formación académica, en texto simple: promedio, tercio superior, reconocimiento, proyecto de grado, cursos y «otros detalles».
+// Una sola fuente para la pantalla de Formación y para los 3 diseños del CV, así lo que se ve al escribir es lo que se imprime.
+export function lineasFormacion(f = {}) {
+    const { situacion } = periodoFormacion(f);
+    const lista = [];
+    if (t(f.promedio)) lista.push(`Promedio ponderado ${situacion === 'Egresado' ? 'final' : 'acumulado'}: ${t(f.promedio)}`);
+    if (f.tercio === true) lista.push('Tercio superior');
+    if (t(f.beca)) lista.push(`Reconocimiento: ${t(f.beca)}`);
+    if (t(f.tesis)) lista.push(`Proyecto de grado: ${t(f.tesis)}`);
+    const cursos = (Array.isArray(f.cursos) ? f.cursos : []).map(t).filter(Boolean).slice(0, 5);
+    if (cursos.length) lista.push(`Cursos relevantes: ${cursos.join(', ')}`);
+    (Array.isArray(f.otros) ? f.otros : []).slice(0, 6).forEach((o) => {
+        const ti = t(o && o.titulo), tx = t(o && o.texto);
+        if (ti || tx) lista.push(ti && tx ? `${ti}: ${tx}` : (ti || tx));
+    });
+    return lista;
+}
+
 // «2024 – actualidad», «2025», «marzo de 2025 – noviembre de 2025» o '' si no puso fechas.
 export function periodoDe(p, sinFechaSigue = 'En desarrollo') {
     const d = t(p.desde), h = t(p.hasta);

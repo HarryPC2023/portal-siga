@@ -3,7 +3,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { crearDesarrollo } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=10';
+import * as C from './desarrollo-contenido.js?v=11';
 
 export const D = crearDesarrollo(SigaEstado);
 // ───────────── utilidades de DOM ─────────────
