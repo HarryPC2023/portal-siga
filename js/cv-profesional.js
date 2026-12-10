@@ -13,21 +13,20 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=2';
 import { crearHub, calcularHub } from './cv-hub.js?v=2';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=11';
+import * as C from './desarrollo-contenido.js?v=12';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=3';
 import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
 import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
-import { pantallaDatos } from './cv-pantalla-datos.js?v=4';
-import { pantallaFormacion } from './cv-pantalla-formacion.js?v=3';
+import { pantallaUnion } from './cv-pantalla-union.js?v=1';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaDatos, formacion: pantallaFormacion };
+const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };

@@ -38,11 +38,21 @@ export function periodoFormacion(f = {}, anio = new Date().getFullYear()) {
 // Una sola fuente para la pantalla de Formación y para los 3 diseños del CV, así lo que se ve al escribir es lo que se imprime.
 export function lineasFormacion(f = {}) {
     const { situacion } = periodoFormacion(f);
+    const egresado = situacion === 'Egresado';
     const lista = [];
-    if (t(f.promedio)) lista.push(`Promedio ponderado ${situacion === 'Egresado' ? 'final' : 'acumulado'}: ${t(f.promedio)}`);
-    if (f.tercio === true) lista.push('Tercio superior');
-    if (t(f.beca)) lista.push(`Reconocimiento: ${t(f.beca)}`);
-    if (t(f.tesis)) lista.push(`Proyecto de grado: ${t(f.tesis)}`);
+    if (t(f.promedio)) {
+        const hasta = !egresado && t(f.promedioHasta) ? ` (hasta ${t(f.promedioHasta)})` : '';
+        lista.push(`Promedio ponderado ${egresado ? 'final' : 'acumulado'}: ${t(f.promedio)}${hasta}`);
+    }
+    // El periodo dice hasta cuándo vale el reconocimiento: el último ciclo cerrado (estudiante) o «al egresar».
+    if (f.tercio === true) lista.push(`Tercio superior${egresado ? ' (al egresar)' : t(f.tercioHasta) ? ` (hasta ${t(f.tercioHasta)})` : ''}`);
+    // Beca o intercambio (hasta 2). Lo guardado antes, sin tipo, sigue saliendo como «Reconocimiento».
+    const TIPO_BECA = { beca: 'Beca', intercambio: 'Intercambio' };
+    [[f.beca, f.becaTipo], [f.beca2, f.beca2Tipo]].forEach(([txt, tipo]) => { if (t(txt)) lista.push(`${TIPO_BECA[tipo] || 'Reconocimiento'}: ${t(txt)}`); });
+    if (t(f.tesis)) {
+        const estado = f.tesisEstado === 'desarrollo' ? ' (en desarrollo)' : f.tesisEstado === 'sustentada' ? ' (sustentada)' : '';
+        lista.push(`Proyecto de grado${estado}: ${t(f.tesis)}`);
+    }
     const cursos = (Array.isArray(f.cursos) ? f.cursos : []).map(t).filter(Boolean).slice(0, 5);
     if (cursos.length) lista.push(`Cursos relevantes: ${cursos.join(', ')}`);
     (Array.isArray(f.otros) ? f.otros : []).slice(0, 6).forEach((o) => {

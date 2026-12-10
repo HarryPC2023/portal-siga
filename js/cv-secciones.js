@@ -2,7 +2,7 @@
 
 import { CLAVE_DATOS, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=11';
+import * as C from './desarrollo-contenido.js?v=12';
 import { armarBorradorPerfil } from './desarrollo-redaccion.js?v=2';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
 import { $, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, ofertaAyuda } from './cv-base.js?v=3';

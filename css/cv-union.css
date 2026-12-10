@@ -1,0 +1,71 @@
+/* css/cv-union.css — Pantalla unida «Datos básicos + Formación académica» (js/cv-pantalla-union.js).
+   Dos hojas que se deslizan con un selector arriba; los detalles de Formación son fichas con borde que se abren al tocarlas.
+   Fondos claros, bordes de color sobre cajas blancas, sin rellenos de color. */
+
+/* ───────────── selector de hojas ───────────── */
+.dpc .dpu-seg { --sc: #0284C7; position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: #fff; border: 2.5px solid var(--sc); border-radius: 16px; padding: 4px; margin: 4px 0 18px; box-shadow: 0 0 16px color-mix(in srgb, var(--sc) 35%, transparent); transition: border-color .3s, box-shadow .3s; max-width: 100%; }
+.dpc .dpu-seg i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 11px; background: var(--sc); transition: transform .3s, background .3s; }
+.dpc .dpu-seg button { position: relative; z-index: 1; background: transparent; border: 0; padding: 11px 26px; font: 700 16px 'Figtree', sans-serif; color: #1c2540; cursor: pointer; border-radius: 11px; white-space: nowrap; }
+.dpc .dpu-seg button[aria-selected="true"] { color: #fff; }
+.dpc .dpu-seg button:focus-visible { outline: 3px solid #7A1CFF; outline-offset: 2px; }
+
+/* ───────────── hojas que se deslizan ───────────── */
+.dpc .dpu-vista { overflow: hidden; transition: height .3s; }
+.dpc .dpu-pista { display: flex; width: 200%; align-items: flex-start; transition: transform .35s; }
+.dpc .dpu-pagina { width: 50%; min-width: 0; box-sizing: border-box; padding: 4px 18px 26px 4px; }
+.dpc .dpu-pagina .dpp-titulo { margin-top: 0; }
+
+/* ───────────── Formación ───────────── */
+.dpc .dpu-f4 { display: grid; grid-template-columns: 1.3fr 1.3fr .8fr .8fr; gap: 0 22px; }
+.dpc .dpu-formacion .dpu-caja { background: #fff; border: 3px solid #00A86B; border-radius: 18px; padding: 24px 28px 26px; box-shadow: 0 0 20px rgba(0, 168, 107, .25); min-width: 0; }
+.dpc .dpu-formacion .dpu-caja input:focus { border-color: #7C3AED; box-shadow: 0 0 8px #7C3AED; outline: none; }
+.dpc .dpu-formacion .dp-casilla { margin-top: 6px; }
+.dpc .dpu-tag { display: inline-block; font-size: 12px; font-weight: 700; color: #0b7a56; border: 1.5px solid #00A86B; border-radius: 7px; padding: 0 7px; margin-left: 8px; vertical-align: middle; }
+.dpc .dpu-zona { margin-top: 22px; border-top: 2px dashed #CBD6EE; padding-top: 18px; }
+.dpc .dpu-zona h3 { margin: 0 0 2px; font: 400 26px 'Russo One', sans-serif; color: #1c2540; }
+.dpc .dpu-zona > .dp-ayuda { margin: 0 0 14px; display: block; }
+
+.dpc .dpu-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.dpc .dpu-ficha { position: relative; border: 2.5px solid var(--k); border-radius: 14px; background: #fff; min-width: 0; }
+.dpc .dpu-ficha-btn { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 104px; padding: 14px 52px 14px 16px; cursor: pointer; border-radius: 12px; }
+.dpc .dpu-ficha-btn:hover { background: color-mix(in srgb, var(--k) 6%, #fff); }
+.dpc .dpu-ficha-btn:focus-visible { outline: 3px solid #7A1CFF; outline-offset: 2px; }
+.dpc .dpu-ficha-btn b { font: 700 16.5px 'Figtree', sans-serif; color: #1c2540; }
+.dpc .dpu-mas { position: absolute; top: 12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--k); color: var(--k); display: grid; place-items: center; font: 700 18px/1 'Figtree', sans-serif; }
+.dpc .dpu-nota { font-size: 13.5px; line-height: 1.4; color: #566080; }
+.dpc .dpu-ficha-cuerpo { padding: 14px 16px 16px; display: grid; gap: 8px; }
+.dpc .dpu-ficha-cuerpo[hidden], .dpc .dpu-ficha-btn[hidden] { display: none; }
+.dpc .dpu-ficha.abierta { grid-column: span 2; border-width: 3px; background: color-mix(in srgb, var(--k) 4%, #fff); box-shadow: 0 0 14px color-mix(in srgb, var(--k) 40%, transparent); }
+.dpc .dpu-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dpc .dpu-cab b { font: 700 17px 'Figtree', sans-serif; color: var(--k); }
+.dpc .dpu-ficha-cuerpo .dp-campo { margin: 0; }
+.dpc .dpu-ficha-cuerpo .dp-campo > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dpc .dpu-ficha-cuerpo .dp-ayuda { margin: 0; }
+.dpc .dpu-quitar { background: #fff; border: 2px solid #C0392B; color: #C0392B; border-radius: 8px; padding: 3px 11px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpu-quitar:hover { background: #FDECEA; }
+.dpc .dpu-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dpc .dpu-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.dpc .dpu-tipo { background: #fff; border: 2px solid var(--k); color: #1c2540; border-radius: 999px; padding: 4px 13px; font: 700 13.5px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpu-tipo[aria-pressed="true"] { border-width: 3px; padding: 3px 12px; box-shadow: 0 0 10px color-mix(in srgb, var(--k) 45%, transparent); }
+.dpc .dpu-linea { display: grid; gap: 8px; }
+.dpc .dpu-mas-linea { justify-self: start; background: #fff; border: 2px dashed var(--k); color: var(--k); border-radius: 10px; padding: 4px 12px; font: 700 13.5px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpu-cursos-ayuda summary { cursor: pointer; font-weight: 700; color: #1D4ED8; font-size: 14px; }
+.dpc .dpu-cursos-ayuda p { margin: 6px 0 0; }
+
+@media (max-width: 960px) {
+    .dpc .dpu-f4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dpc .dpu-formacion .dpu-caja { padding: 20px 18px 22px; }
+}
+@media (max-width: 620px) {
+    .dpc .dpu-f4, .dpc .dpu-par { grid-template-columns: minmax(0, 1fr); }
+    .dpc .dpu-ficha.abierta { grid-column: span 1; }
+    .dpc .dpu-fichas { grid-template-columns: minmax(0, 1fr); }
+    .dpc .dpu-seg { display: grid; width: 100%; }
+    .dpc .dpu-seg button { padding: 11px 8px; font-size: 15px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dpc .dpu-seg, .dpc .dpu-seg i, .dpc .dpu-vista, .dpc .dpu-pista { transition: none; }
+}
+
+/* Lo oculto con el atributo hidden no debe reaparecer por las reglas de display de arriba. */
+.dpc .dpu-ficha [hidden], .dpc .dpu-pagina [hidden] { display: none !important; }
