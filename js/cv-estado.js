@@ -9,5 +9,6 @@ export const E = {
     previaDesdeHub: false,         // la vista previa se abrió desde «Mis secciones»
     sucios: new Set(),             // «clave|campo» con texto escrito que aún no se manda a guardar
     temporizadores: new Map(),     // clave → temporizador del autoguardado
+    alConciliar: null,             // gancho: lo mismo para conciliar (llega algo de otro dispositivo)
     alRefrescar: null              // gancho: el director pone aquí refrescarMemoria para que otros archivos lo llamen sin importarlo (evita ciclos)
 };
