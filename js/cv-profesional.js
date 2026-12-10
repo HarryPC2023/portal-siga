@@ -12,13 +12,13 @@ import { evaluarCV } from './desarrollo-reglas.js?v=2';
 import { crearHub, calcularHub } from './cv-hub.js?v=2';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=9';
-import { disenoDe } from './cv-disenos.js?v=4';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=2';
 import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
 import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
-import { ajusteActual, ajustesCV, cambiarAjuste, escalar, imprimir, panelDiseno, pintarHojas } from './cv-hoja.js?v=1';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoFormacion, pasoPerfil } from './cv-secciones.js?v=1';
-import { BORRABLE, botonBorrarPaso, zonaBorrarTodo } from './cv-borrado.js?v=1';
+import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 
 
@@ -30,61 +30,6 @@ const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', 
 
 
 
-// ───────────── revisión con semáforo ─────────────
-const ROTULO_ESTADO = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', gris: 'Gris' };
-const PASO_DE_SECCION = Object.fromEntries(C.PASOS.map((p, i) => [p.id, i]));   // se calcula: reordenar o añadir pasos no rompe el «Ir al paso»
-
-function pasoRevision() {
-    const cont = el('div', { class: 'dp-revision', 'data-revision': '' });
-    pintarRevision(cont);
-    return cont;
-}
-
-// Qué desplegables de Ayuda están abiertos: la pantalla se repinta con cada cambio y no debe cerrarlos.
-const ayudasAbiertas = new Set();
-function desplegable(id, titulo, ...contenido) {
-    const d = el('details', { class: 'dpc-det dpc-ayuda', open: ayudasAbiertas.has(id) ? true : null }, el('summary', { text: titulo }), ...contenido);
-    d.addEventListener('toggle', () => { if (d.open) ayudasAbiertas.add(id); else ayudasAbiertas.delete(id); });
-    return d;
-}
-function ayudaPdf() {
-    return desplegable('pdf', C.AYUDA_PDF_TITULO,
-        el('p', { class: 'dp-suave', text: C.AYUDA_PDF_INTRO }),
-        el('ol', { class: 'dpc-pasos-pdf' }, C.AYUDA_PDF_PASOS.map((t) => el('li', { text: t }))));
-}
-
-function pintarRevision(cont) {
-    const r = evaluarCV(E.cv);
-    const resumen = C.resumenSemaforo(r.resumen || {});
-    const noCabe = !ajusteActual.cabe && disenoDe(ajustesCV()).unaHoja;
-    cont.replaceChildren(...[
-        // 1 · Resultado
-        el('div', { class: 'dp-leyenda' }, C.LEYENDA.map((l) => el('span', { class: 'dp-leyenda-item' }, el('span', { class: `dp-punto dp-${l.estado}` }), el('b', { text: l.nombre + ': ' }), l.texto))),
-        ...r.secciones.map((s) => el('div', { class: `dp-fila dp-fila-${s.estado}` },
-            el('span', { class: `dp-punto dp-${s.estado}`, 'aria-hidden': 'true' }),
-            el('div', { class: 'dp-fila-texto' }, el('strong', {}, s.nombre, el('span', { class: 'dp-solo-lector', text: ` (${ROTULO_ESTADO[s.estado]})` })), el('span', { text: s.mensaje })),
-            el('button', { type: 'button', class: 'dp-btn-texto', text: 'Ir al paso', onclick: () => irAPaso(PASO_DE_SECCION[s.id]) }))),
-        resumen ? el('p', { class: 'dpc-resumen-sem', text: resumen }) : null,
-        // 2 · Decisión
-        panelDiseno(),
-        noCabe ? el('div', { class: 'dp-ajuste dp-ajuste-largo dpc-no-cabe', role: 'status' },
-            el('span', { text: C.AVISO_NO_CABE }),
-            el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: C.CAMBIAR_A_PROFESIONAL, onclick: () => cambiarAjuste({ diseno: 'profesional' }) })) : null,
-        el('div', { class: 'dp-acciones' },
-            el('button', { type: 'button', class: 'dp-btn', text: 'Ver mi CV', onclick: () => abrirPrevia() }),
-            el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir })),
-        // 3 · Tranquilidad
-        el('p', { class: 'dp-suave dpc-tranquilo', text: C.NOTA_DESCARGA }),
-        // 4 · Ayuda
-        el('div', { class: 'dpc-ayudas' },
-            desplegable('semaforo', C.SEMAFORO_TITULO, el('p', { class: 'dp-suave' }, el('strong', { text: C.AVISO_SEMAFORO_TITULO + '. ' }), C.AVISO_SEMAFORO)),
-            ayudaPdf(),
-            desplegable('paginas', C.PAGINAS_TITULO, el('p', { class: 'dp-suave', text: C.CONSEJO_PROFESIONAL }))),
-        // 5 · Inspiración
-        el('p', { class: 'dpc-portafolio', text: C.CONSEJO_PORTAFOLIO }),
-        // 6 · Empezar de cero
-        zonaBorrarTodo()].filter(Boolean));
-}
 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
