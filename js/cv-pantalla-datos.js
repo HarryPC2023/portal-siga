@@ -19,9 +19,10 @@ export function pantallaDatos(p, { alHub, alAbrir }) {
     lado.append(el('div', { class: 'dpp-consejo' },
         el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }),
         el('div', {}, el('strong', { text: 'Consejo' }), el('p', { text: p.consejo }))));
+    // La ayuda de LinkedIn va debajo, en la columna derecha: así el panel de campos se alinea con el final del consejo.
     const ayuda = caja.querySelector('.dpc-ayuda-enlace');
-    if (ayuda) lado.append(ayuda);
     caja.append(lado);
+    if (ayuda) caja.append(ayuda);
     return el('div', { class: 'dpp-datos' },
         el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => alHub() }),
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: p.titulo }),
