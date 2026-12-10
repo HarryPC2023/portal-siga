@@ -20,10 +20,15 @@ import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoFormacion, pasoPerfil } from './cv-secciones.js?v=2';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
+import { pantallaDatos } from './cv-pantalla-datos.js?v=1';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
+// Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
+const PANTALLAS = { datos: pantallaDatos };
+const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
+const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
 
 // ───────────── pasos, estructura y navegación ─────────────
@@ -68,6 +73,13 @@ function pintarAvance(estado) {
 
 function dibujarPaso() {
     const p = C.PASOS[E.paso];
+    if (PANTALLAS[p.id]) {
+        $('#dpPanel').replaceChildren();                       // nada del constructor viejo se queda escondido
+        $('#dpPantalla').replaceChildren(PANTALLAS[p.id](p, { alHub: () => irAHub(), alAbrir: abrirDesdeHub }));
+        refrescarEstado();
+        return;
+    }
+    $('#dpPantalla').replaceChildren();
     const cuerpo = { datos: pasoDatos, formacion: pasoFormacion, proyectos: pasoProyectos, habilidades: pasoHabilidades, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
@@ -100,7 +112,7 @@ function irAPaso(i) {
     else history.replaceState(null, '', '#' + C.PASOS[E.paso].id);
     mostrarModo();
     dibujarPaso();
-    const h = $('#dpPanel .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const h = $(tienePantalla() ? '#dpPantalla .dp-paso-titulo' : '#dpPanel .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
@@ -116,8 +128,11 @@ function abrirPrevia() {
 }
 
 function mostrarModo() {
+    const propia = tienePantalla();
     $('#dpHub').hidden = E.modo !== 'hub';
-    $('#dpConstructor').hidden = E.modo !== 'constructor';
+    $('#dpConstructor').hidden = E.modo !== 'constructor' || propia;
+    $('#dpPantalla').hidden = !propia;
+    $('#dpMain').classList.toggle('dpc-pantalla', propia);   // en una pantalla propia se quita también la cabecera de la página
     $('#dpPrevia').hidden = E.modo !== 'previa';
     escalar();
 }
@@ -175,7 +190,7 @@ E.alRefrescar = refrescarMemoria;   // gancho para los archivos que se separen d
 // Llega algo de otro dispositivo: se actualiza lo que se ve SIN reconstruir el formulario.
 function conciliar() {
     const id = C.PASOS[E.paso].id;
-    if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos($('#dpPanel'));
+    if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos(raizPaso());
     else if (TIPO_DE_PASO[id]) { reconciliarLista(TIPO_DE_PASO[id]); if (id === 'experiencia') sincronizarCampos($('#dpPanel')); }
     else if (id === 'habilidades') pintarChips();
     else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }
@@ -189,6 +204,7 @@ E.alAbrirPrevia = abrirPrevia;   // gancho para los archivos que se separen del 
 function armar() {
     $('#dpApp').replaceChildren(
         el('div', { id: 'dpHub', class: 'hub', hidden: true }),
+        el('div', { id: 'dpPantalla', class: 'dpp', hidden: true }),
         el('div', { id: 'dpConstructor', class: 'dp-constructor' },
             el('section', { id: 'dpPanel', class: 'dp-panel' }),
             el('aside', { class: 'dp-lateral', 'aria-label': 'Vista previa de tu CV' },
