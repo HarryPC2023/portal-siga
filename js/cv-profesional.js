@@ -1,4 +1,6 @@
-// js/cv-profesional.js — Constructor del CV Profesional (siete pasos, semáforo, vista previa A4 e impresión).
+// js/cv-profesional.js — Director del CV Profesional: arranque, navegación (Mis secciones, sección, vista previa), conciliación con otros dispositivos y cabecera.
+// Cada parte vive en su archivo: cv-estado (estado compartido), cv-base (datos, DOM, autoguardado, campos, avisos), cv-campos (formularios de las tarjetas),
+// cv-listas (tarjetas y pantallas con lista), cv-habilidades, cv-secciones (Datos, Formación, Perfil), cv-revision, cv-borrado y cv-hoja (hoja A4, foto, impresión).
 //
 // Principios:
 //  • Los datos viven en SigaEstado (módulo «desarrollo»), vía js/desarrollo-estado.js. Aquí no hay tablas ni mecanismos propios.
@@ -20,16 +22,9 @@ import { pasoDatos, pasoFormacion, pasoPerfil } from './cv-secciones.js?v=1';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
-
-
-
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
-
-
-
-
 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
