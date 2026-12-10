@@ -1,12 +1,12 @@
 /* css/cv-formacion.css — Pantalla propia de «Formación académica» (js/cv-pantalla-formacion.js).
    Colores claros con bordes intensos; los detalles opcionales son etiquetas con solo borde (sin relleno). */
 
-.dpc .dpf { max-width: 1000px; }
-/* Una sola tarjeta violeta con brillo (como la maqueta aprobada): credencial arriba, campos, detalles y las dos vistas abajo. */
-.dpc .dpf-tarjeta { background: #fff; border: 3px solid #7C3AED; border-radius: 18px; padding: 22px 24px 24px; box-shadow: 0 0 0 3px #fff, 0 0 18px #7C3AED; min-width: 0; }
+.dpc .dpf { max-width: none; width: 100%; }
+/* Sin contenedor general: cada pieza va suelta sobre el fondo y usa todo el ancho. */
+.dpc .dpf-tarjeta { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; min-width: 0; }
 .dpc .dpf-tarjeta input:focus, .dpc .dpf-tarjeta select:focus { border-color: #7C3AED; box-shadow: 0 0 8px #7C3AED; outline: none; }
 .dpc .dpf-tarjeta .dp-fila-siga { margin: 4px 0 12px; }
-.dpc .dpf-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+.dpc .dpf-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; }
 .dpc .dpf-h3 { margin: 22px 0 4px; font: 700 17px 'Figtree', sans-serif; color: #1c2540; }
 
 /* Etiquetas de detalles: solo borde. Activa = borde más grueso, un ✓ y un leve resplandor (sin relleno). */
@@ -58,6 +58,6 @@
 @media (max-width: 960px) {
     .dpc .dpf-dos { grid-template-columns: minmax(0, 1fr); }
     .dpc .dpf-cap-ats { margin-top: 14px; }
-    .dpc .dpf-tarjeta { padding: 18px 16px 20px; }
+
     .dpc .dpf-fila, .dpc .dpf-otro-par { grid-template-columns: minmax(0, 1fr); }
 }
