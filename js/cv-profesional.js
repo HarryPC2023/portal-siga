@@ -8,17 +8,17 @@
 //  • El CV es una copia propia: el paso «Formación» copia datos de SIGA pero jamás escribe en el perfil académico.
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { evaluarCV } from './desarrollo-reglas.js?v=2';
 import { crearHub, calcularHub } from './cv-hub.js?v=2';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=9';
 import { disenoDe } from './cv-disenos.js?v=4';
-import { $, $$, D, el, esVacio, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=2';
-import { COLECCION, pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
+import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=2';
+import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
 import { pasoHabilidades, pintarChips } from './cv-habilidades.js?v=1';
 import { ajusteActual, ajustesCV, cambiarAjuste, escalar, imprimir, panelDiseno, pintarHojas } from './cv-hoja.js?v=1';
 import { pasoDatos, pasoFormacion, pasoPerfil } from './cv-secciones.js?v=1';
+import { BORRABLE, botonBorrarPaso, zonaBorrarTodo } from './cv-borrado.js?v=1';
 
 
 
@@ -28,78 +28,6 @@ const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'pr
 const TIPO_DE_PASO = { proyectos: 'proyecto', certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
 
 
-
-
-// ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────
-const BORRABLE = {
-    datos: { claves: [CLAVE_DATOS] }, formacion: { claves: [CLAVE_FORMACION] }, perfil: { claves: [CLAVE_PERFIL] },
-    proyectos: { tipo: 'proyecto' }, habilidades: { tipo: 'habilidad' }, certificaciones: { tipo: 'certificacion' }, logros: { tipo: 'logro' }, experiencia: { tipo: 'experiencia' },
-};
-// Formación no se borra del todo: queda vacía y marcada, para que SIGA no vuelva a prellenarla sola (el botón «Restablecer datos de SIGA» sigue ahí).
-const FORMACION_VACIA = { universidad: '', carrera: '', ingreso: '', cursos: [], promedio: '', sinSiga: true };
-
-// Lo que hay guardado en esos pasos: [{ clave, valor }]
-function guardadoDe(ids, conAjustes) {
-    const todo = D.leerCV(), res = [];
-    for (const id of ids) {
-        const b = BORRABLE[id]; if (!b) continue;
-        if (b.claves) b.claves.forEach((clave) => { const v = D.leerClave(clave); if (v !== undefined) res.push({ clave, valor: JSON.parse(JSON.stringify(v)) }); });
-        else (todo[COLECCION[b.tipo]] || []).forEach(({ id: eid, ...valor }) => res.push({ clave: D.claveDe(b.tipo, eid), valor: JSON.parse(JSON.stringify(valor)) }));
-    }
-    if (conAjustes) { const v = D.leerClave(CLAVE_AJUSTES); if (v !== undefined) res.push({ clave: CLAVE_AJUSTES, valor: JSON.parse(JSON.stringify(v)) }); }
-    return res;
-}
-
-function borrarPasos(ids, { nombre, mensaje, conAjustes }) {
-    flushTodo();
-    const snap = guardadoDe(ids, conAjustes);
-    if (!snap.some((x) => !esVacio({ ...x.valor, sinSiga: false }))) { toast({ id: 'borrado', texto: `No hay nada escrito en ${nombre}.` }); return; }
-    for (const { clave } of snap) {
-        if (clave === CLAVE_FORMACION) D.guardarClave(clave, { ...FORMACION_VACIA });
-        else D.borrarClave(clave);
-    }
-    E.cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
-    toast({ id: 'borrado', texto: mensaje || `Listo. Se borró lo de ${nombre}.`, boton: 'Deshacer', alBoton: () => {
-        for (const { clave, valor } of snap) D.guardarClave(clave, valor);
-        E.cv = D.leerCV(); refrescarMemoria(); dibujarPaso();
-    } });
-}
-
-// Pide confirmar ahí mismo (sin ventana emergente), justo debajo de `ancla`.
-function confirmarBorrado(ancla, { ids, nombre, titulo, texto, mensaje, conAjustes }) {
-    $$('.dpc-conf-borrar').forEach((n) => n.remove());
-    const bNo = el('button', { type: 'button', class: 'dp-btn', text: 'Cancelar' });
-    const bSi = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Sí, borrar' });
-    const caja = el('div', { class: 'dpc-conf-borrar', role: 'alertdialog', 'aria-label': titulo },
-        el('strong', { text: titulo }), el('p', { text: texto }), el('div', { class: 'dp-acciones' }, bSi, bNo));
-    bNo.addEventListener('click', () => { caja.remove(); if (ancla.focus) ancla.focus(); });
-    bSi.addEventListener('click', () => { caja.remove(); borrarPasos(ids, { nombre, mensaje, conAjustes }); });
-    ancla.after(caja);
-    bNo.focus();
-}
-
-function botonBorrarPaso(p, nav) {
-    const lista = !!BORRABLE[p.id].tipo;
-    const b = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Borrar todo' });
-    b.addEventListener('click', () => confirmarBorrado(nav, {
-        ids: [p.id], nombre: p.titulo,
-        titulo: `¿Borrar todo lo que escribiste en ${p.titulo}?`,
-        texto: (lista ? 'Se quitan todos los elementos de esta lista en este CV.' : 'Se vacían estos campos en este CV.') + (p.id === 'formacion' ? ' Tu perfil de SIGA no se modifica.' : '') + ' Después tendrás unos segundos para deshacerlo.',
-    }));
-    return b;
-}
-
-function zonaBorrarTodo() {
-    const b = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Borrar todo mi CV' });
-    b.addEventListener('click', () => confirmarBorrado(b, {
-        ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, mensaje: 'Listo. Se borró todo tu CV.',
-        titulo: '¿Borrar todo tu CV?',
-        texto: 'Se vacían todos los pasos. Como el CV se guarda en tu cuenta, también se borra en tu celular y en tus otros dispositivos. Tu foto y tu perfil de SIGA no se modifican. Después tendrás unos segundos para deshacerlo.',
-    }));
-    return el('div', { class: 'dpc-zona-borrar' },
-        el('strong', { text: '¿Quieres empezar de cero?' }),
-        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos: datos, formación, proyectos, habilidades, certificaciones, logros, experiencia y perfil.' }), b);
-}
 
 
 // ───────────── revisión con semáforo ─────────────
@@ -312,7 +240,10 @@ function conciliar() {
     else if (id === 'habilidades') pintarChips();
     else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }
 }
-E.alConciliar = conciliar;   // gancho para los archivos que se separen del director
+E.alConciliar = conciliar;
+E.alDibujarPaso = dibujarPaso;
+E.alIrAPaso = irAPaso;
+E.alAbrirPrevia = abrirPrevia;   // gancho para los archivos que se separen del director
 
 // ───────────── arranque ─────────────
 function armar() {
