@@ -335,12 +335,20 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 .dpc .dpp-sub { font-size: 17.5px; color: var(--dpc-suave); margin: 0 0 22px; }
 .dpc .dpp-listo { background: #E7F8EF; border: 1.5px solid #12A150; color: #0B6B36; font: 700 16px 'Figtree', sans-serif; border-radius: 12px; padding: 12px 18px; margin: 0 0 18px; }
 .dpc .dpp-listo[hidden] { display: none; }
-.dpc .dpp-datos .dpc-datos { gap: 28px; grid-template-columns: minmax(0, 1fr) 320px; }
-.dpc .dpp-datos .dpc-datos-campos { background: #fff; border: 3px solid #0284C7; border-radius: 18px; padding: 6px 32px 34px; box-shadow: 0 0 20px rgba(2, 132, 199, .25); }
+.dpc .dpp-datos .dpc-datos { gap: 24px; grid-template-columns: minmax(0, 1fr) 330px; }
+.dpc .dpp-datos .dpc-datos-campos { background: #fff; border: 3px solid #0284C7; border-radius: 18px; padding: 6px 28px 22px; box-shadow: 0 0 20px rgba(2, 132, 199, .25); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 22px; }
+.dpc .dpp-datos .dpc-datos-campos > .dp-campo:first-child, .dpc .dpp-datos .dpc-datos-campos > .dp-campo:last-child { grid-column: 1 / -1; }
+.dpc .dpp-lado { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .dpc .dpp-datos .dpc-tc { margin-top: 0; }
-.dpc .dpp-consejo { margin-top: 22px; border: 2px solid #E0A100; background: #FFF6DD; color: #6b4500; border-radius: 12px; padding: 15px 18px; font-size: 15.5px; line-height: 1.55; }
+.dpc .dpp-consejo { display: flex; gap: 12px; align-items: flex-start; border: 2px solid #E0A100; background: #FFF6DD; color: #6b4500; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
+.dpc .dpp-consejo-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #FFE9A8; display: grid; place-items: center; font-size: 18px; }
+.dpc .dpp-consejo strong { display: block; font-size: 15px; color: #7A4B00; }
+.dpc .dpp-consejo p { margin: 2px 0 0; }
+.dpc .dpp-datos .dpc-ayuda-enlace { margin: 0; background: #fff; border: 2px solid #7A1CFF; border-radius: 14px; padding: 10px 14px; font-size: 14.5px; }
+.dpc .dpp-datos .dpc-ayuda-enlace summary { color: #7A1CFF; }
 .dpc .dpp-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .dpc .dpp-nav .dp-btn-borrar { margin-left: auto; }
 .dpc .dpp-btn { background: #fff; border: 2.5px solid #0284C7; color: #075985; font: 700 17px 'Figtree', sans-serif; padding: 13px 24px; border-radius: 12px; box-shadow: 0 0 14px rgba(2, 132, 199, .35); cursor: pointer; }
 .dpc .dpp-btn:hover { background: #E6F4FC; }
-@media (max-width: 960px) { .dpc .dpp-datos .dpc-datos { grid-template-columns: minmax(0, 1fr); } .dpc .dpp-datos .dpc-datos-campos { padding: 4px 18px 26px; } }
+@media (max-width: 960px) { .dpc .dpp-datos .dpc-datos { grid-template-columns: minmax(0, 1fr); } .dpc .dpp-datos .dpc-datos-campos { padding: 4px 18px 20px; } .dpc .dpp-datos .dpc-tc { max-width: none; } }
+@media (max-width: 620px) { .dpc .dpp-datos .dpc-datos-campos { grid-template-columns: minmax(0, 1fr); } }

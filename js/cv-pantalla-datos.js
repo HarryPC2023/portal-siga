@@ -11,12 +11,22 @@ export function pantallaDatos(p, { alHub, alAbrir }) {
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() del director.
         el('button', { type: 'button', class: 'dpp-btn', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) alAbrir(d); } }));
     nav.append(botonBorrarPaso(p, nav));
+    // Lado derecho: tarjeta de contacto, consejo y ayuda de LinkedIn juntos, para que la pantalla no quede tan larga.
+    // Se reubican los nodos que ya arma pasoDatos() (conservan sus eventos); los campos quedan en pareja a la izquierda.
+    const caja = pasoDatos();
+    const lado = el('div', { class: 'dpp-lado' });
+    lado.append(caja.querySelector('.dpc-tc'));
+    lado.append(el('div', { class: 'dpp-consejo' },
+        el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }),
+        el('div', {}, el('strong', { text: 'Consejo' }), el('p', { text: p.consejo }))));
+    const ayuda = caja.querySelector('.dpc-ayuda-enlace');
+    if (ayuda) lado.append(ayuda);
+    caja.append(lado);
     return el('div', { class: 'dpp-datos' },
         el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => alHub() }),
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: p.titulo }),
         el('p', { class: 'dpp-sub', text: p.porQue }),
         el('div', { class: 'dpp-listo', 'data-listo': '', hidden: true, role: 'status' }),
-        pasoDatos(),
-        el('div', { class: 'dpp-consejo' }, el('strong', { text: 'Consejo: ' }), p.consejo),
+        caja,
         nav);
 }
