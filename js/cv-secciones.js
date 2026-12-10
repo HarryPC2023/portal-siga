@@ -1,4 +1,4 @@
-// js/cv-secciones.js — Pantallas de Datos básicos y Perfil profesional del CV Profesional (Formación académica vive en cv-pantalla-formacion.js).
+// js/cv-secciones.js — Pantallas de Datos básicos y Perfil profesional del CV Profesional (Formación académica vive en cv-pantalla-union.js, junto con Datos básicos).
 
 import { CLAVE_DATOS, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
