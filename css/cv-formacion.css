@@ -3,9 +3,16 @@
 
 .dpc .dpf { max-width: none; width: 100%; }
 /* Sin contenedor general: cada pieza va suelta sobre el fondo y usa todo el ancho. */
-.dpc .dpf-tarjeta { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; min-width: 0; }
+.dpc .dpf-tarjeta { display: grid; gap: 20px; min-width: 0; }
+.dpc .dpf-caja { background: #fff; border: 3px solid var(--cj, #7C3AED); border-radius: 18px; padding: 20px 24px 22px; box-shadow: 0 0 0 3px #fff, 0 0 16px color-mix(in srgb, var(--cj, #7C3AED) 70%, transparent); min-width: 0; }
+.dpc .dpf-caja-datos { --cj: #12B981; }
+.dpc .dpf-caja-detalles { --cj: #FF8A00; }
+.dpc .dpf-caja-cv { --cj: #2F6BFF; }
+.dpc .dpf-caja-ats { --cj: #7C3AED; }
+.dpc .dpf-caja .dpf-cap { margin: 0 0 8px; }
+.dpc .dpf-caja .dpf-h3 { margin-top: 0; }
 .dpc .dpf-tarjeta input:focus, .dpc .dpf-tarjeta select:focus { border-color: #7C3AED; box-shadow: 0 0 8px #7C3AED; outline: none; }
-.dpc .dpf-tarjeta .dp-fila-siga { margin: 4px 0 12px; }
+.dpc .dpf-tarjeta .dp-fila-siga { margin: 0 0 12px; }
 .dpc .dpf-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; }
 .dpc .dpf-h3 { margin: 22px 0 4px; font: 700 17px 'Figtree', sans-serif; color: #1c2540; }
 
@@ -30,7 +37,7 @@
 .dpc .dpf-quitar:hover { background: #FDECEA; }
 
 /* Credencial y vistas */
-.dpc .dpf-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+.dpc .dpf-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .dpc .dpf-dos > div { min-width: 0; }
 .dpc .dpf-cred { position: relative; border: 2px solid #7C3AED; border-radius: 20px; padding: 22px 18px 16px; margin-bottom: 14px; background: linear-gradient(135deg, #F3EDFF, #E6FBF6 60%, #FFF6D6); }
 .dpc .dpf-solo { position: absolute; top: -12px; right: 14px; background: #FFB300; color: #1c2540; border-radius: 99px; font: 800 12px 'Figtree', sans-serif; padding: 2px 11px; }
@@ -39,7 +46,6 @@
 .dpc .dpf-cred-p { display: inline-block; margin-top: 10px; background: #fff; border: 2px solid #12B981; color: #0b7a56; border-radius: 99px; padding: 3px 12px; font: 800 13px 'Figtree', sans-serif; white-space: normal; }
 .dpc .dpf-cap { margin: 8px 0 6px; font: 800 13px 'Figtree', sans-serif; color: #51608a; letter-spacing: .02em; }
 .dpc .dpf-pestanas { display: flex; gap: 6px; margin: 0; }
-.dpc .dpf-cap-ats { margin-top: 42px; }
 .dpc .dpf-pestanas button { background: #fff; border: 2px solid #12B981; color: #0b7a56; border-radius: 8px; padding: 4px 12px; font: 700 13px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .dpf-pestanas button.on { background: #12B981; color: #fff; }
 
@@ -57,7 +63,7 @@
 
 @media (max-width: 960px) {
     .dpc .dpf-dos { grid-template-columns: minmax(0, 1fr); }
-    .dpc .dpf-cap-ats { margin-top: 14px; }
+    .dpc .dpf-caja { padding: 16px 16px 18px; }
 
     .dpc .dpf-fila, .dpc .dpf-otro-par { grid-template-columns: minmax(0, 1fr); }
 }

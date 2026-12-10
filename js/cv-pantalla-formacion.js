@@ -231,16 +231,19 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
 
     // ───────────── armado ─────────────
     const fila = (...hijos) => el('div', { class: 'dpf-fila' }, ...hijos);
+    // Cada parte va en su propio contenedor (borde de color y brillo), sin un cuadro grande que lo envuelva todo.
     const tarjeta = el('div', { class: 'dpf-tarjeta' },
         cred,
-        el('div', { class: 'dp-fila-siga' }, marca, restablecer),
-        fila(cUniversidad, cCarrera), cFechas, cEgresado,
-        el('small', { class: 'dp-ayuda', text: F.ayudaPeriodo }),
-        el('h3', { class: 'dpf-h3', text: F.detallesTitulo }), chips,
-        ...DETALLES.map((d) => cajasDetalle[d.k]), cajaOtros,
+        el('section', { class: 'dpf-caja dpf-caja-datos' },
+            el('div', { class: 'dp-fila-siga' }, marca, restablecer),
+            fila(cUniversidad, cCarrera), cFechas, cEgresado,
+            el('small', { class: 'dp-ayuda', text: F.ayudaPeriodo })),
+        el('section', { class: 'dpf-caja dpf-caja-detalles' },
+            el('h3', { class: 'dpf-h3', text: F.detallesTitulo }), chips,
+            ...DETALLES.map((d) => cajasDetalle[d.k]), cajaOtros),
         el('div', { class: 'dpf-dos' },
-            el('div', {}, pestanas, el('p', { class: 'dpf-cap', text: F.vistaCv }), papel),
-            el('div', {}, el('p', { class: 'dpf-cap dpf-cap-ats', text: F.vistaAts }), ats)));
+            el('section', { class: 'dpf-caja dpf-caja-cv' }, el('p', { class: 'dpf-cap', text: F.vistaCv }), pestanas, papel),
+            el('section', { class: 'dpf-caja dpf-caja-ats' }, el('p', { class: 'dpf-cap', text: F.vistaAts }), ats)));
     caja = el('div', { class: 'dpf', 'data-pinta': '' }, tarjeta);
     caja._pintar = () => {
         for (const d of DETALLES) if (tiene(d.k)) activos.add(d.k);
