@@ -16,9 +16,12 @@ export function pantallaDatos(p, { alHub, alAbrir }) {
     const caja = pasoDatos();
     const lado = el('div', { class: 'dpp-lado' });
     lado.append(caja.querySelector('.dpc-tc'));
+    // Ícono y título en la misma fila; el texto debajo, a todo el ancho de la tarjeta (sin hueco a la izquierda).
     lado.append(el('div', { class: 'dpp-consejo' },
-        el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }),
-        el('div', {}, el('strong', { text: 'Consejo' }), el('p', { text: p.consejo }))));
+        el('div', { class: 'dpp-consejo-cab' },
+            el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }),
+            el('strong', { text: 'Consejo' })),
+        el('p', { text: p.consejo })));
     // La ayuda de LinkedIn va debajo, en la columna derecha: así el panel de campos se alinea con el final del consejo.
     const ayuda = caja.querySelector('.dpc-ayuda-enlace');
     caja.append(lado);

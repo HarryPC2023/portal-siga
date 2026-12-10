@@ -342,10 +342,11 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 .dpc .dpp-lado { display: grid; gap: 16px; align-content: start; min-width: 0; grid-column: 2; grid-row: 1; }
 .dpc .dpp-datos .dpc-datos > .dpc-ayuda-enlace { grid-column: 2; grid-row: 2; align-self: start; }
 .dpc .dpp-datos .dpc-tc { margin-top: 0; }
-.dpc .dpp-consejo { display: flex; gap: 12px; align-items: flex-start; border: 2px solid #E0A100; background: #FFF6DD; color: #6b4500; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
+.dpc .dpp-consejo { display: block; border: 2px solid #E0A100; background: #FFF6DD; color: #6b4500; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
 .dpc .dpp-consejo-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #FFE9A8; display: grid; place-items: center; font-size: 18px; }
-.dpc .dpp-consejo strong { display: block; font-size: 15px; color: #7A4B00; }
-.dpc .dpp-consejo p { margin: 2px 0 0; }
+.dpc .dpp-consejo-cab { display: flex; align-items: center; gap: 10px; }
+.dpc .dpp-consejo strong { font-size: 16px; color: #7A4B00; }
+.dpc .dpp-consejo p { margin: 8px 0 0; }
 .dpc .dpp-datos .dpc-ayuda-enlace { margin: 0; background: #fff; border: 2px solid #7A1CFF; border-radius: 14px; padding: 10px 14px; font-size: 14.5px; }
 .dpc .dpp-datos .dpc-ayuda-enlace summary { color: #7A1CFF; }
 .dpc .dpp-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
