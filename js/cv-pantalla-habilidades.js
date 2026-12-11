@@ -276,10 +276,18 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         flechaIzq.style.left = afuera(libreIzq) + 'px'; flechaDer.style.right = afuera(libreDer) + 'px';
     }
     addEventListener('resize', centrarFlechas);
+    // Mientras el carrusel va hacia un destino, la pestaña marcada es solo el destino: no se enciende cada tarjeta que pasa por el camino.
+    let destino = null, temporizadorDestino = 0;
+    const llegado = () => { destino = null; clearTimeout(temporizadorDestino); };
     function ir(k) {
+        const lejos = Math.abs(orden.indexOf(k) - orden.indexOf(actual)) > 1;       // un salto largo va directo, sin recorrer las tarjetas del medio
         actual = k; marcarTab();
         const sl = vistas.get(k).slide;
-        car.scrollTo({ left: sl.offsetLeft - PAD_CARRUSEL, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        const left = sl.offsetLeft - PAD_CARRUSEL;
+        const suave = !lejos && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (suave) { destino = left; clearTimeout(temporizadorDestino); temporizadorDestino = setTimeout(llegado, 900); }
+        else llegado();
+        car.scrollTo({ left, behavior: suave ? 'smooth' : 'auto' });
     }
     function mover(d) { const i = Math.max(0, Math.min(orden.length - 1, orden.indexOf(actual) + d)); vistas.forEach((v) => v.cerrarLista()); ir(orden[i]); }
     let ticking = false;
@@ -287,6 +295,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         if (ticking) return; ticking = true;
         requestAnimationFrame(() => {
             ticking = false;
+            if (destino !== null) { if (Math.abs(car.scrollLeft - destino) < 3) llegado(); return; }      // en camino: no se cambia la pestaña
             let mejor = actual, dist = Infinity;
             GRUPOS.forEach((g) => { const d = Math.abs(vistas.get(g.k).slide.offsetLeft - PAD_CARRUSEL - car.scrollLeft); if (d < dist) { dist = d; mejor = g.k; } });
             if (mejor !== actual) { actual = mejor; marcarTab(); }
