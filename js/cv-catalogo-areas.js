@@ -15,7 +15,7 @@ export const CATALOGO_AREAS = {
     ingenieria: {
         nombre: 'Ingeniería y tecnología',
         conocimientos: [
-            'Análisis de datos', 'Investigación', 'Planificación', 'Programación', 'Dibujo técnico', 'Modelado 3D', 'Estadística', 'Gestión de proyectos', 'Presupuestos',
+            'Análisis de datos', 'Investigación', 'Programación', 'Dibujo técnico', 'Modelado 3D', 'Estadística', 'Gestión de proyectos', 'Presupuestos',
             'Análisis estructural', 'Topografía', 'Análisis químico', 'Control de calidad', 'Optimización', 'Simulación de procesos', 'Bases de datos', 'Diseño de planos',
             'Redacción técnica', 'Mecánica de materiales', 'Circuitos eléctricos', 'Termodinámica', 'Seguridad industrial', 'Análisis financiero', 'Gestión de inventarios',
             'Mediciones y calibración', 'Experimentación', 'Investigación de operaciones', 'Diseño de producto', 'Contabilidad de costos', 'Cálculo numérico',
@@ -86,7 +86,7 @@ export const CATALOGO_AREAS = {
             'Emprendimiento y modelos de negocio', 'Fundamentos de marketing', 'Cobranzas',
         ],
         software: [
-            'Excel', 'Google Sheets', 'Power BI', 'Tableau', 'SAP', 'SAP Business One', 'Odoo', 'Microsoft Dynamics 365', 'QuickBooks', 'CONCAR', 'Contasis',
+            'Excel', 'Google Sheets', 'Power BI', 'Tableau', 'SAP ERP', 'SAP Business One', 'Odoo', 'Microsoft Dynamics 365', 'QuickBooks', 'CONCAR', 'Contasis',
             'Starsoft', 'SUNAT Operaciones en Línea (SOL)', 'SIRE (SUNAT)', 'Programa de Libros Electrónicos (PLE)', 'PDT Planilla Electrónica (PLAME)', 'SPSS',
             'Stata', 'EViews', 'R', 'Python', 'SQL', 'HubSpot', 'Salesforce', 'MS Project', 'Trello', 'Word', 'PowerPoint', 'Canva',
         ],
@@ -94,9 +94,9 @@ export const CATALOGO_AREAS = {
             'Calculadora financiera', 'Terminal punto de venta (POS)', 'Lector de código de barras', 'Impresora de tickets y comprobantes', 'Caja registradora', 'Balanza comercial',
         ],
         metodos: [
-            'Análisis de ratios financieros', 'Análisis horizontal y vertical', 'Punto de equilibrio', 'Valor actual neto (VAN) y TIR', 'Análisis de sensibilidad',
+            'Análisis de ratios financieros', 'Análisis horizontal y vertical', 'Punto de equilibrio', 'Cálculo de VAN y TIR', 'Análisis de sensibilidad',
             'Proyecciones financieras', 'Costeo ABC', 'Clasificación ABC de inventarios', 'Conciliación bancaria', 'Arqueo de caja', 'Análisis FODA', 'Análisis PESTEL',
-            'Cinco fuerzas de Porter', 'Modelo Canvas', 'Balanced Scorecard', 'Análisis de mercado', 'Encuestas', 'Entrevistas', 'Grupo focal (focus group)',
+            'Cinco fuerzas de Porter', 'Business Model Canvas', 'Balanced Scorecard', 'Análisis de mercado', 'Encuestas', 'Entrevistas', 'Grupo focal (focus group)',
             'Benchmarking', 'Mapa de procesos', 'Metodología Lean', 'Scrum', 'Diagrama de Pareto', 'Análisis y descripción de puestos', 'Evaluación del desempeño',
             'Elaboración de informes ejecutivos',
         ],
