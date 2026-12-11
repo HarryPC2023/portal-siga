@@ -77,12 +77,6 @@ export const CATEGORIAS_PROYECTO = [
     { id: 'centro', nombre: 'Centro u organización estudiantil', texto: 'Proyectos dentro de centros, capítulos o grupos estudiantiles.' },
     { id: 'ext', nombre: 'Para un negocio, empresa o comunidad', texto: 'Trabajos por encargo, colaboraciones y aportes concretos para otras personas u organizaciones, con o sin pago.' },
 ];
-// Habilidades: ayudas añadidas para quien busca sus primeras prácticas.
-export const DESDE_PROYECTOS = {
-    titulo: 'Herramientas que anotaste en tus proyectos',
-    ayuda: 'Toca una para añadirla a tus herramientas. Puedes ponerle nivel después.',
-};
-export const AYUDA_CONSERVAR = 'Conserva tú los certificados o constancias de lo que sabes: SIGA no guarda documentos, pero te servirán cuando una empresa los pida.';
 
 export const MODALIDADES_PROYECTO = [{ id: 'solo', nombre: 'Solo' }, { id: 'equipo', nombre: 'En equipo' }];
 
@@ -424,13 +418,6 @@ export const TIPOS_EXPERIENCIA = [
     'Organización de eventos', 'Freelance o actividades independientes', 'Apoyo en negocios familiares', 'Trabajos temporales',
 ];
 
-// Cuatro categorías de habilidades. Las dos primeras admiten un nivel OPCIONAL; idiomas lleva nivel general (y detalle opcional); las personales no llevan nivel.
-export const HABILIDADES = {
-    tecnica: { titulo: 'Conocimientos técnicos', ayuda: 'Lo que sabes hacer y aplicar. Escribe lo tuyo o elige de la lista. Nivel de dominio opcional.' },
-    herramienta: { titulo: 'Herramientas y tecnologías', ayuda: 'Programas, aplicaciones, equipos y recursos que sabes utilizar. Aquí van las que sabes usar, no solo las de un proyecto concreto. Nivel de dominio opcional.' },
-    idioma: { titulo: 'Idiomas', ayuda: 'Indica tu nivel general y, si lo deseas, detalla tus niveles de comprensión auditiva, comprensión lectora, expresión oral y expresión escrita.' },
-    personal: { titulo: 'Habilidades personales', ayuda: 'Selecciona hasta 5 que realmente te representen. Piensa en situaciones en las que las hayas demostrado: trabajos grupales, proyectos, actividades universitarias, voluntariado u otras experiencias. Por ejemplo, coordinar un equipo puede reflejar liderazgo.' },
-};
 // Habilidades personales: ideas para elegir (hasta MAX_PERSONALES). Son de uso general; cada una lleva una explicación corta que se ve en la lista.
 // El CV solo guarda el nombre. El orden mezcla temas para que las 6 primeras ideas sean variadas.
 export const DESCRIPCION_PERSONAL = {
@@ -475,13 +462,10 @@ export const DETALLE_IDIOMA = [   // [clave guardada, etiqueta del formulario, c
     ['au', 'Comprensión auditiva', 'comprensión auditiva'], ['le', 'Comprensión lectora', 'lectura'],
     ['or', 'Expresión oral', 'expresión oral'], ['es', 'Expresión escrita', 'expresión escrita'],
 ];
-export const AYUDA_QUE_INCLUIR = 'Piensa en los conocimientos que has adquirido en tus cursos, proyectos, investigaciones, actividades o experiencias. Incluye aquello que sabes aplicar y que puede aportar valor a tu perfil profesional. Cuentan los conocimientos de la universidad, no solo los de cursos externos o certificaciones, siempre que seas honesto con tu nivel.';
-export const AYUDA_NIVELES = 'Básico: conozco los fundamentos. Intermedio: lo he aplicado en trabajos o proyectos. Avanzado: lo uso con soltura en situaciones complejas. Es tu propia valoración y puedes dejarlo vacío.';
 export const AVISO_IDIOMAS = 'Niveles declarados por ti, no una certificación oficial.';
 // Ideas para elegir en Habilidades y en las herramientas de cada proyecto. UN SOLO catálogo para todos: no depende de la carrera.
 // Mezclan varias facultades y escalas; el alumno puede escribir lo que quiera (son solo ideas). Se muestran 6 a la vez (las primeras que no haya elegido)
 // y la lista completa, en orden alfabético, se abre desde el propio campo. Revisarlas con estudiantes o docentes de otras facultades antes de ampliarlas.
-const intercalar = (a, b, cada = 3) => { const s = []; let j = 0; a.forEach((x, i) => { s.push(x); if ((i + 1) % cada === 0 && j < b.length) s.push(b[j++]); }); while (j < b.length) s.push(b[j++]); return s; };
 const IDEAS_SW = ['Excel', 'AutoCAD', 'Python', 'Canva', 'SolidWorks', 'Power BI', 'MATLAB', 'Word', 'PowerPoint', 'Google Workspace', 'SQL', 'Git', 'Revit', 'SPSS', 'Photoshop',
     'Notion', 'Trello', 'Minitab', 'LabVIEW', 'Primavera P6', 'ArcGIS', 'Figma', 'Visio', 'SAP2000', 'ETABS', 'Arena', 'ProModel', 'R', 'JavaScript', 'Java', 'ANSYS',
     'Aspen HYSYS', 'SketchUp', 'MS Project', 'Tableau', 'Google Colab', 'Overleaf', 'Lumion'];
@@ -492,11 +476,7 @@ const IDEAS_ME = ['Encuestas', 'Entrevistas', 'Revisión bibliográfica', 'Obser
     'Scrum', 'Diseño de experimentos', 'Diagrama de flujo', 'Diagrama de Pareto', 'Simulación', 'Análisis FODA', 'Trabajo colaborativo', 'Modelado matemático', 'Muestreo',
     'Benchmarking', 'Lluvia de ideas', 'Mapa de procesos', 'Cálculo de costos', 'Metodología Lean', 'Design Thinking', 'Análisis de datos', 'Gestión de proyectos',
     'Pruebas con usuarios', 'Levantamiento topográfico'];
-const IDEAS_TEC = ['Análisis de datos', 'Investigación', 'Planificación', 'Programación', 'Dibujo técnico', 'Modelado 3D', 'Estadística', 'Gestión de proyectos', 'Presupuestos',
-    'Análisis estructural', 'Topografía', 'Análisis químico', 'Control de calidad', 'Optimización', 'Simulación de procesos', 'Bases de datos', 'Diseño de planos',
-    'Redacción técnica', 'Mecánica de materiales', 'Circuitos eléctricos', 'Termodinámica', 'Seguridad industrial', 'Análisis financiero', 'Gestión de inventarios',
-    'Mediciones y calibración', 'Experimentación', 'Investigación de operaciones', 'Diseño de producto', 'Contabilidad de costos', 'Cálculo numérico'];
-export const CATALOGO = { per: null, sw: IDEAS_SW, eq: IDEAS_EQ, me: IDEAS_ME, tec: IDEAS_TEC, her: intercalar(IDEAS_SW, IDEAS_EQ) };
+export const CATALOGO = { per: null, sw: IDEAS_SW, eq: IDEAS_EQ, me: IDEAS_ME };
 export const IDEAS = {
     titulo: 'Ideas:',
     placeholder: 'Escribe o elige de la lista',

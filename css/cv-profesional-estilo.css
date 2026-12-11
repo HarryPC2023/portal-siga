@@ -159,7 +159,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
 .dpc .dpc-op-idea:hover, .dpc .dpc-op-idea.activa { background: #FFF1E8; color: var(--dpc-naranja-os); }
 .dpc .dpc-sug-tit { font-size: 14px; color: var(--dp-suave); margin: 14px 0 2px; }
 .dpc .dpc-sugerencias { margin-bottom: 14px; }
-.dpc .dpc-desdeproy { margin: 18px 0 6px; padding: 12px 16px; border-left: 4px solid var(--dpc-naranja); background: #FFF8F2; border-radius: 0 10px 10px 0; }
 .dpc .dpc-conservar { margin-top: 24px; }
 .dpc .dpc-fila-cert { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
 .dpc .dpc-ejemplo { margin: 6px 0 12px; padding: 10px 14px; background: #F7F4EE; border-radius: 10px; font-size: 15px; line-height: 1.6; }
@@ -191,8 +190,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
 .dpc .dpc-acciones-guia { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 16px; }
 
 /* ───── paso Habilidades: nivel opcional, editor de idioma y ayudas ───── */
-.dpc .dpc-nivel { font: inherit; font-size: 13px; border: 0; background: rgba(255, 255, 255, .85); color: var(--dp-suave); border-radius: 6px; padding: 2px 8px; cursor: pointer; margin-left: 2px; }
-.dpc .dpc-nivel:hover { color: var(--dpc-naranja-os); }
 .dpc .dpc-ayudas { margin-top: 6px; }
 .dpc .dpc-ayudas .dpc-det { margin-top: 12px; }
 .dpc .dpc-recomendado { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; background: #FFF1E6; color: #A83F06; border: 1px solid #F4B88C; font-size: 14px; font-weight: 700; }
@@ -201,10 +198,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
 .dpc .dpc-sug-texto { flex: 1 1 280px; }
 .dpc .dpc-sug-boton { text-decoration: none; white-space: nowrap; }
 .dpc .dpc-ayudas .dp-suave { margin: 0 0 14px; }
-.dpc .dpc-det4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 10px 0 14px; }
-.dpc .dpc-det4 label { display: block; font-size: 14px; color: var(--dp-suave); margin-bottom: 4px; }
-.dpc .dpc-editor { margin-top: 10px; border: 1.5px dashed var(--dpc-naranja); border-radius: 12px; background: #FFFAF5; padding: 14px 18px 16px; }
-.dpc .dpc-editor[hidden] { display: none; }
 .dpc .dp-agregar + .dpc-det { margin-top: 12px; }
 
 /* ───── pantallas medianas y celular ───── */
