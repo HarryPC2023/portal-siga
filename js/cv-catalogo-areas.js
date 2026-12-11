@@ -75,7 +75,33 @@ export const CATALOGO_AREAS = {
             'Diagramas de relaciones y zonificación', 'Análisis de casos análogos', 'Cálculo de costos', 'Diagrama de Gantt', 'Elaboración de láminas y presentación de proyectos',
         ],
     },
+    negocios: {
+        nombre: 'Negocios, economía y contabilidad',
+        conocimientos: [
+            'Contabilidad financiera', 'Contabilidad de costos', 'Análisis financiero', 'Estados financieros', 'Presupuestos', 'Flujo de caja', 'Tributación',
+            'Planillas y remuneraciones', 'Fundamentos de auditoría', 'Control interno', 'Finanzas corporativas', 'Evaluación de proyectos de inversión',
+            'Matemática financiera', 'Microeconomía', 'Macroeconomía', 'Econometría', 'Estadística', 'Gestión comercial y ventas', 'Atención al cliente',
+            'Gestión del talento humano', 'Reclutamiento y selección', 'Gestión de proyectos', 'Planeamiento estratégico', 'Gestión de operaciones',
+            'Logística y cadena de suministro', 'Gestión de inventarios', 'Gestión de compras', 'Comercio exterior', 'Gestión de riesgos',
+            'Emprendimiento y modelos de negocio', 'Fundamentos de marketing', 'Cobranzas',
+        ],
+        software: [
+            'Excel', 'Google Sheets', 'Power BI', 'Tableau', 'SAP', 'SAP Business One', 'Odoo', 'Microsoft Dynamics 365', 'QuickBooks', 'CONCAR', 'Contasis',
+            'Starsoft', 'SUNAT Operaciones en Línea (SOL)', 'SIRE (SUNAT)', 'Programa de Libros Electrónicos (PLE)', 'PDT Planilla Electrónica (PLAME)', 'SPSS',
+            'Stata', 'EViews', 'R', 'Python', 'SQL', 'HubSpot', 'Salesforce', 'MS Project', 'Trello', 'Word', 'PowerPoint', 'Canva',
+        ],
+        equipos: [
+            'Calculadora financiera', 'Terminal punto de venta (POS)', 'Lector de código de barras', 'Impresora de tickets y comprobantes', 'Caja registradora', 'Balanza comercial',
+        ],
+        metodos: [
+            'Análisis de ratios financieros', 'Análisis horizontal y vertical', 'Punto de equilibrio', 'Valor actual neto (VAN) y TIR', 'Análisis de sensibilidad',
+            'Proyecciones financieras', 'Costeo ABC', 'Clasificación ABC de inventarios', 'Conciliación bancaria', 'Arqueo de caja', 'Análisis FODA', 'Análisis PESTEL',
+            'Cinco fuerzas de Porter', 'Modelo Canvas', 'Balanced Scorecard', 'Análisis de mercado', 'Encuestas', 'Entrevistas', 'Grupo focal (focus group)',
+            'Benchmarking', 'Mapa de procesos', 'Metodología Lean', 'Scrum', 'Diagrama de Pareto', 'Análisis y descripción de puestos', 'Evaluación del desempeño',
+            'Elaboración de informes ejecutivos',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // negocios (Negocios, economía y contabilidad), ciencias (Ciencias naturales y exactas), salud (Salud),
+    // ciencias (Ciencias naturales y exactas), salud (Salud),
     // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
 };
