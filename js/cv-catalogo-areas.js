@@ -132,7 +132,37 @@ export const CATALOGO_AREAS = {
             'Elaboración de protocolos de laboratorio',
         ],
     },
+    salud: {
+        nombre: 'Salud',
+        conocimientos: [
+            'Anatomía humana', 'Fisiología', 'Fisiopatología', 'Patología', 'Farmacología', 'Microbiología y parasitología', 'Inmunología', 'Bioquímica clínica',
+            'Salud pública', 'Epidemiología', 'Bioestadística', 'Promoción de la salud', 'Prevención de enfermedades', 'Atención primaria de salud',
+            'Salud materno-infantil', 'Salud del adulto mayor', 'Salud ocupacional', 'Salud mental comunitaria', 'Salud bucal', 'Nutrición y dietética',
+            'Fundamentos de rehabilitación y fisioterapia', 'Fundamentos de cuidados de enfermería', 'Fundamentos de primeros auxilios',
+            'Fundamentos de soporte vital básico', 'Seguridad del paciente', 'Control de infecciones', 'Bioseguridad', 'Bioética', 'Terminología médica',
+            'Documentación clínica', 'Gestión de servicios de salud', 'Calidad en salud', 'Salud intercultural', 'Investigación en salud',
+            'Fundamentos de atención en emergencias y desastres',
+        ],
+        software: [
+            'Excel', 'Google Sheets', 'SPSS', 'Stata', 'R', 'EpiData', 'REDCap', 'PubMed', 'Zotero', 'Mendeley', 'Historia clínica electrónica (HCE)', 'SIHCE (MINSA)',
+            'HISMINSA', 'NetLab', 'Plataformas de telesalud', 'WHO Anthro', 'WHO AnthroPlus', 'RadiAnt DICOM Viewer', 'Google Forms', 'Word', 'PowerPoint', 'Canva',
+        ],
+        equipos: [
+            'Estetoscopio', 'Tensiómetro', 'Pulsioxímetro', 'Termómetro clínico', 'Glucómetro', 'Balanza clínica', 'Tallímetro', 'Cinta antropométrica', 'Infantómetro',
+            'Monitor de signos vitales', 'Electrocardiógrafo', 'Desfibrilador externo automático (DEA)', 'Resucitador manual (Ambú)', 'Nebulizador', 'Otoscopio',
+            'Oftalmoscopio', 'Martillo de reflejos', 'Bomba de infusión', 'Autoclave', 'Microscopio óptico', 'Centrífuga', 'Analizador hematológico', 'Ecógrafo',
+            'Equipo de rayos X', 'Unidad dental', 'Lámpara de fotocurado', 'Equipo de electroterapia', 'Ultrasonido terapéutico',
+        ],
+        metodos: [
+            'Toma de signos vitales', 'Antropometría', 'Valoración nutricional', 'Cálculo de requerimientos nutricionales', 'Anamnesis y entrevista clínica',
+            'Fundamentos de triaje', 'Técnicas de asepsia y antisepsia', 'Esterilización y desinfección', 'Manejo de residuos biocontaminados', 'Higiene de manos',
+            'Procesamiento de muestras de laboratorio', 'Observación microscópica', 'Consejería en salud', 'Educación para la salud', 'Entrevista motivacional',
+            'Visita domiciliaria', 'Campañas de salud', 'Vigilancia epidemiológica', 'Análisis de situación de salud (ASIS)', 'Encuestas de salud',
+            'Diseño de estudios epidemiológicos', 'Medicina basada en evidencia', 'Revisión sistemática de literatura', 'Análisis estadístico en salud',
+            'Elaboración de materiales educativos', 'Atención centrada en la persona', 'Elaboración de informes y registros de atención',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // salud (Salud),
     // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
+    // agropecuaria (Agropecuaria, forestal y veterinaria): novena área, se arma al final, después de las otras tres.
 };
