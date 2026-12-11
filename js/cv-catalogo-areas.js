@@ -202,7 +202,7 @@ export const CATALOGO_AREAS = {
             'Derecho internacional', 'Derecho comparado', 'Derecho notarial y registral', 'Contratación pública', 'Propiedad intelectual', 'Protección de datos personales',
             'Derechos humanos', 'Argumentación jurídica', 'Fundamentos de conciliación y arbitraje', 'Ciencia política', 'Teoría política', 'Sistemas electorales',
             'Políticas públicas', 'Gestión pública', 'Presupuesto público', 'Control gubernamental', 'Gobernabilidad y descentralización', 'Transparencia y gobierno abierto',
-            'Ética pública', 'Relaciones internacionales', 'Diplomacia y política exterior', 'Metodología de la investigación',
+            'Ética pública', 'Relaciones internacionales', 'Diplomacia y política exterior', 'Comunicación política', 'Metodología de la investigación',
         ],
         software: [
             'SPIJ', 'Consulta de Expedientes Judiciales (CEJ)', 'SINOE', 'Mesa de Partes Electrónica del Poder Judicial', 'Servicio de Publicidad Registral en Línea (SPRL)', 'SEACE',
@@ -245,7 +245,38 @@ export const CATALOGO_AREAS = {
             'Elaboración de proyectos sociales', 'Marco lógico', 'Sistematización de experiencias', 'Diseño de investigación', 'Revisión de literatura', 'Elaboración de informes de investigación',
         ],
     },
+    comunicacion: {
+        nombre: 'Comunicación, marketing y diseño',
+        conocimientos: [
+            'Teoría de la comunicación', 'Comunicación social', 'Semiótica', 'Periodismo', 'Periodismo de datos', 'Ética de la comunicación',
+            'Comunicación corporativa', 'Comunicación interna', 'Relaciones públicas', 'Comunicación de crisis', 'Comunicación para el desarrollo', 'Comunicación política',
+            'Lenguaje audiovisual', 'Narrativa transmedia', 'Marketing', 'Marketing digital', 'Marketing de contenidos', 'Comportamiento del consumidor',
+            'Investigación de mercados', 'Branding', 'Publicidad', 'Publicidad digital', 'Analítica web', 'Posicionamiento en buscadores (SEO)',
+            'Derechos de autor', 'Diseño gráfico', 'Teoría del color', 'Tipografía', 'Composición visual', 'Diseño editorial',
+            'Experiencia de usuario (UX)', 'Diseño de interfaces (UI)', 'Accesibilidad digital', 'Fotografía', 'Animación', 'Ilustración',
+            'Dirección de arte', 'Diseño de envases y empaques', 'Diseño industrial', 'Diseño de moda', 'Diseño textil', 'Historia del arte y del diseño',
+        ],
+        software: [
+            'Adobe Photoshop', 'Adobe Illustrator', 'Adobe InDesign', 'Adobe Premiere Pro', 'Adobe After Effects', 'Adobe Lightroom',
+            'Adobe Audition', 'DaVinci Resolve', 'CapCut', 'Audacity', 'Figma', 'Canva',
+            'Affinity', 'Blender', 'SolidWorks', 'Fusion 360', 'Rhinoceros', 'Procreate',
+            'WordPress', 'Google Analytics', 'Google Search Console', 'Google Ads', 'Meta Business Suite', 'Meta Ads Manager',
+            'Metricool', 'Mailchimp', 'Looker Studio', 'Google Trends', 'Excel', 'PowerPoint',
+        ],
+        equipos: [
+            'Cámara fotográfica', 'Cámara de video', 'Trípode', 'Estabilizador (gimbal)', 'Micrófono', 'Grabadora de audio',
+            'Audífonos de monitoreo', 'Mezcladora de audio', 'Kit de iluminación', 'Teleprompter', 'Tableta gráfica', 'Dron',
+            'Equipo de transmisión en vivo', 'Impresora de gran formato', 'Impresora 3D', 'Máquina de coser',
+        ],
+        metodos: [
+            'Redacción periodística', 'Redacción publicitaria', 'Redacción para web', 'Entrevista periodística', 'Investigación periodística', 'Verificación de datos',
+            'Elaboración de notas de prensa', 'Elaboración de planes de comunicación', 'Elaboración de planes de marketing', 'Estrategia de contenidos', 'Calendario editorial', 'Gestión de redes sociales',
+            'Storytelling', 'Guion audiovisual', 'Storyboard', 'Producción de podcast', 'Edición de video', 'Edición de audio',
+            'Edición fotográfica', 'Segmentación y buyer persona', 'Diseño de campañas publicitarias', 'Email marketing', 'Marketing de influencers', 'Pruebas A/B',
+            'Design thinking', 'Investigación de usuarios', 'Wireframing y prototipado', 'Pruebas de usabilidad', 'Arquitectura de información', 'Diseño de identidad visual',
+            'Elaboración de manuales de marca', 'Mapa del recorrido del cliente', 'Brief creativo', 'Patronaje',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // comunicacion (Comunicación, marketing y diseño).
     // agropecuaria (Agropecuaria, forestal y veterinaria): última área, se arma al final.
 };
