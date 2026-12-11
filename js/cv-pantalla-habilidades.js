@@ -272,7 +272,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         if (!marco.isConnected) return;
         const r = marco.getBoundingClientRect();
         const libreIzq = r.left, libreDer = document.documentElement.clientWidth - r.right;
-        const afuera = (libre) => (libre >= 56 ? -Math.round(Math.min(Math.max(libre * 0.62, 50), 130)) : -8);
+        const afuera = (libre) => (libre >= 56 ? -Math.round(Math.min(Math.max(libre * 0.4, 48), 90)) : -8);
         flechaIzq.style.left = afuera(libreIzq) + 'px'; flechaDer.style.right = afuera(libreDer) + 'px';
     }
     addEventListener('resize', centrarFlechas);
