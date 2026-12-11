@@ -79,8 +79,3 @@
     .dpc .dpr-paso { padding: 6px 10px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .dpc .dpr-carta.gira { animation: none; } }
-
-/* ejemplos para inspirarse */
-.dpc .dpr-ejemplos { margin-top: 26px; border-top: 2px dashed var(--linea); padding-top: 16px; }
-.dpc .dpr-carta.dpr-ej { border-style: dashed; border-color: var(--c2); background: #FBF8FF; }
-.dpc .dpr-cv.dpr-cv-largo { -webkit-line-clamp: unset; display: block; overflow: visible; }
