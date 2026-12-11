@@ -101,7 +101,38 @@ export const CATALOGO_AREAS = {
             'Elaboración de informes ejecutivos',
         ],
     },
+    ciencias: {
+        nombre: 'Ciencias naturales y exactas',
+        conocimientos: [
+            'Matemática aplicada', 'Cálculo diferencial e integral', 'Álgebra lineal', 'Ecuaciones diferenciales', 'Métodos numéricos', 'Probabilidad y estadística',
+            'Modelamiento matemático', 'Física general', 'Mecánica clásica', 'Termodinámica', 'Electromagnetismo', 'Óptica', 'Fundamentos de mecánica cuántica',
+            'Astronomía', 'Química general', 'Química orgánica', 'Química inorgánica', 'Química analítica', 'Fisicoquímica', 'Bioquímica',
+            'Biología celular y molecular', 'Genética', 'Microbiología', 'Biotecnología', 'Ecología', 'Biodiversidad y taxonomía', 'Geología general', 'Hidrología',
+            'Ciencias ambientales', 'Cambio climático', 'Estándares de calidad ambiental (ECA)', 'Límites máximos permisibles (LMP)', 'Fundamentos de evaluación de impacto ambiental', 'Bioseguridad en laboratorio',
+            'Gestión de calidad en laboratorios (ISO/IEC 17025)',
+        ],
+        software: [
+            'Excel', 'Google Sheets', 'Python', 'R', 'MATLAB', 'GNU Octave', 'Mathematica', 'Maple', 'GeoGebra', 'LaTeX', 'Jupyter Notebook', 'Origin', 'GraphPad Prism',
+            'Minitab', 'SPSS', 'Stata', 'ImageJ', 'QGIS', 'ArcGIS', 'ChemDraw', 'Gaussian (química computacional)', 'LabVIEW', 'COMSOL Multiphysics', 'BLAST', 'Zotero',
+            'Mendeley', 'Word', 'PowerPoint',
+        ],
+        equipos: [
+            'Microscopio óptico', 'Microscopio estereoscópico', 'Balanza analítica', 'Balanza de precisión', 'Espectrofotómetro UV-Visible',
+            'Espectrómetro de absorción atómica (AAS)', 'Cromatógrafo de gases', 'Cromatógrafo líquido de alta resolución (HPLC)', 'pH-metro', 'Conductímetro',
+            'Refractómetro', 'Centrífuga', 'Estufa de secado', 'Mufla', 'Autoclave', 'Incubadora', 'Baño termostático', 'Agitador magnético',
+            'Campana de extracción de gases', 'Cabina de flujo laminar', 'Micropipetas', 'Termociclador (PCR)', 'Equipo de electroforesis', 'Osciloscopio', 'Multímetro',
+            'Generador de funciones', 'Telescopio', 'Estación meteorológica',
+        ],
+        metodos: [
+            'Preparación de soluciones y diluciones', 'Titulación (volumetría)', 'Espectrofotometría', 'Cromatografía', 'Destilación', 'Extracción y filtración',
+            'Microscopía', 'Siembra y recuento microbiológico', 'Tinción de Gram', 'Reacción en cadena de la polimerasa (PCR)', 'Electroforesis', 'Muestreo de suelos y aguas',
+            'Trabajo de campo', 'Medición y registro de variables ambientales', 'Calibración de instrumentos', 'Análisis de incertidumbre y error', 'Diseño de experimentos',
+            'Análisis estadístico de datos', 'Regresión lineal', 'Análisis de varianza (ANOVA)', 'Pruebas de hipótesis', 'Modelamiento y simulación numérica',
+            'Análisis geoespacial', 'Método científico', 'Revisión de literatura científica', 'Elaboración de informes de laboratorio', 'Redacción de artículos científicos',
+            'Elaboración de protocolos de laboratorio',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // ciencias (Ciencias naturales y exactas), salud (Salud),
+    // salud (Salud),
     // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
 };
