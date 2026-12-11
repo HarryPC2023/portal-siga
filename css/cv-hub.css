@@ -14,8 +14,6 @@
 .hub-cuenta b { font: 400 30px 'Russo One', sans-serif; color: #00A86B; margin-right: 4px; }
 .hub-btn { background: #fff; border: 2px solid #2F6BFF; border-radius: 8px; padding: 11px 18px; font-weight: 700; font-size: 16px; color: #1B3FA0; }
 .hub-btn:hover { background: #EEF3FF; }
-.hub-btn-1 { background: var(--hub-naranja); border-color: var(--hub-naranja); color: #fff; box-shadow: 0 4px 0 var(--hub-naranja-os); }
-.hub-btn-1:hover { background: #D14E08; }
 .hub-btn-2 { border-color: #00A86B; color: #046C47; }
 .hub-btn-2:hover { background: #E9F8F1; }
 .hub-faltan { margin: 0 0 20px; font-size: 15px; color: var(--hub-suave); }

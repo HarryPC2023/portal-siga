@@ -69,11 +69,10 @@ export function calcularHub(cv, excluir) {
     const base = faltan.length === 0 && r.listo;
     const enCurso = SECCIONES.find((s) => s.id !== excluir && estados[s.id] === 'curso');
     const destino = enCurso || faltan.find((s) => s.id !== excluir) || REVISION;
-    const hayAvance = SECCIONES.some((s) => estados[s.id] !== 'nuevo');
     // Al abrir la tarjeta unida se va a la hoja que falta: Formación si Datos ya está lista, y Datos en cualquier otro caso.
     const abrirDatos = parteD === 'listo' && parteF !== 'listo' ? 'formacion' : 'datos';
     const destinoAbrir = destino.id === 'datos' ? abrirDatos : destino.id;
-    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos, hayAvance };
+    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos };
 }
 
 // ───────────── dibujo ─────────────
@@ -127,8 +126,6 @@ export function crearHub({ alAbrir, alPrevia }) {
     function pintar(cv) {
         const h = calcularHub(cv);
         ultimo = h;
-        const d = h.destino;
-        const etiqueta = d.id === 'revision' ? 'Revisar mi CV' : h.hayAvance ? 'Continuar con ' + d.nombre : 'Empezar por mis datos';
         const faltan = h.faltan.length
             ? [`Te faltan ${h.faltan.length} recomendadas: `, el('b', { text: unir(h.faltan.map((x) => x.corto || x.nombre)) }), '.']
             : ['Lo recomendado ya está listo. Ya puedes revisar tu CV.'];
@@ -145,7 +142,6 @@ export function crearHub({ alAbrir, alPrevia }) {
         raiz.replaceChildren(
             el('div', { class: 'hub-barra' },
                 el('p', { class: 'hub-cuenta' }, el('b', { text: String(h.listas) }), ` de ${h.total} secciones listas`),
-                el('button', { type: 'button', class: 'hub-btn hub-btn-1', text: etiqueta, onclick: () => alAbrir(h.destinoAbrir) }),
                 el('button', { type: 'button', class: 'hub-btn hub-btn-2', text: 'Ver mi CV / Descargar PDF', onclick: () => alPrevia() })),
             el('p', { class: 'hub-faltan' }, ...faltan),
             cuerpo);
