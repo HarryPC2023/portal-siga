@@ -168,14 +168,14 @@ function irAHub() {
     if (E.empujado) { E.empujado = false; history.back(); return; }                 // deshace el pushState: el manejador de «atrás» muestra el hub
     E.modo = 'hub'; history.replaceState(null, '', location.pathname + location.search);
     mostrarModo(); actualizarHub();
-    window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });                                  // la pantalla principal se abre desde arriba: se ven la cabecera y las tres hojas
 }
 
 // Botón «atrás» (o «adelante») del navegador: se muestra lo que diga la dirección actual.
 function alNavegar() {
     flushTodo(); E.cv = D.leerCV(); E.empujado = false;
     leerHash(); mostrarModo();
-    if (E.modo === 'hub') actualizarHub();
+    if (E.modo === 'hub') { actualizarHub(); window.scrollTo({ top: 0 }); }
     else if (E.modo === 'previa') { E.previaDesdeHub = false; pintarHojas(); }
     else dibujarPaso();
 }
