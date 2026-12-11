@@ -9,6 +9,8 @@
 //  5. «Métodos y técnicas» admite metodologías, procedimientos, técnicas de análisis y modelos de trabajo.
 //  6. Las habilidades personales son un catálogo compartido y no se repiten dentro de cada área.
 //  7. Lo que suene a competencia que exige título o colegiatura se redacta como conocimiento.
+//  8. Una herramienta o sistema entra solo si el estudiante tiene una oportunidad realista de conocerlo o usarlo durante su formación
+//     (acceso público, o acceso restringido que se use en prácticas, internado o convenios). No entra lo reservado a funcionarios o entidades sin vía de familiarización.
 // Son solo ideas: la persona puede escribir lo que quiera. El área elegida decide qué ideas se ofrecen, no qué puede registrar.
 
 export const CATALOGO_AREAS = {
@@ -192,7 +194,58 @@ export const CATALOGO_AREAS = {
             'Investigación-acción', 'Diagnóstico pedagógico', 'Análisis de resultados de evaluación',
         ],
     },
+    derecho: {
+        nombre: 'Derecho y ciencia política',
+        conocimientos: [
+            'Derecho constitucional', 'Derecho civil', 'Derecho penal', 'Derecho procesal civil', 'Derecho procesal penal', 'Derecho laboral',
+            'Derecho administrativo', 'Derecho comercial y societario', 'Derecho tributario', 'Derecho de familia', 'Derecho ambiental', 'Derecho del consumidor',
+            'Derecho internacional', 'Derecho comparado', 'Derecho notarial y registral', 'Contratación pública', 'Propiedad intelectual', 'Protección de datos personales',
+            'Derechos humanos', 'Argumentación jurídica', 'Fundamentos de conciliación y arbitraje', 'Ciencia política', 'Teoría política', 'Sistemas electorales',
+            'Políticas públicas', 'Gestión pública', 'Presupuesto público', 'Control gubernamental', 'Gobernabilidad y descentralización', 'Transparencia y gobierno abierto',
+            'Ética pública', 'Relaciones internacionales', 'Diplomacia y política exterior', 'Metodología de la investigación',
+        ],
+        software: [
+            'SPIJ', 'Consulta de Expedientes Judiciales (CEJ)', 'SINOE', 'Mesa de Partes Electrónica del Poder Judicial', 'Servicio de Publicidad Registral en Línea (SPRL)', 'SEACE',
+            'PLADICOP', 'SIAF-SP', 'vLex', 'LP Pasión por el Derecho', 'Firma Perú (DNIe)', 'Plataforma Digital Única del Estado Peruano (gob.pe)',
+            'Adobe Acrobat', 'Word', 'Excel', 'PowerPoint', 'Zotero', 'Mendeley',
+            'SPSS', 'Stata', 'R',
+        ],
+        equipos: [
+            'Escáner de documentos', 'Lector de DNI electrónico', 'Grabadora de audio', 'Micrófono', 'Equipo de videoconferencia',
+        ],
+        metodos: [
+            'Redacción jurídica', 'Elaboración de contratos', 'Elaboración de informes legales', 'Investigación jurídica', 'Análisis de jurisprudencia', 'Interpretación jurídica',
+            'Estudio de casos legales', 'Revisión de expedientes', 'Debida diligencia legal', 'Cumplimiento normativo', 'Técnicas de negociación', 'Oratoria y debate',
+            'Análisis de políticas públicas', 'Mapeo de actores', 'Marco lógico', 'Método comparado', 'Técnica legislativa', 'Encuestas de opinión',
+            'Análisis estadístico de datos', 'Revisión de literatura', 'Elaboración de informes de investigación',
+        ],
+    },
+    psicologia: {
+        nombre: 'Psicología, trabajo social y ciencias sociales',
+        conocimientos: [
+            'Psicología general', 'Psicología del desarrollo', 'Psicología social', 'Psicología comunitaria', 'Psicología educativa', 'Psicología organizacional',
+            'Psicología clínica', 'Psicometría', 'Fundamentos de psicopatología', 'Fundamentos de evaluación psicológica', 'Fundamentos de intervención en crisis', 'Fundamentos de neuropsicología',
+            'Salud mental comunitaria', 'Ética profesional', 'Trabajo social', 'Intervención social y comunitaria', 'Programas sociales', 'Políticas sociales',
+            'Sistema de Focalización de Hogares (SISFOH)', 'Trabajo con familias', 'Desarrollo comunitario', 'Género e igualdad', 'Interculturalidad', 'Derechos de niñas, niños y adolescentes',
+            'Inclusión social', 'Sociología', 'Antropología', 'Teoría social', 'Desigualdad y pobreza', 'Demografía',
+            'Metodología de la investigación social', 'Estadística aplicada a las ciencias sociales',
+        ],
+        software: [
+            'SPSS', 'Stata', 'R', 'JASP', 'jamovi', 'NVivo',
+            'ATLAS.ti', 'MAXQDA', 'Excel', 'Google Forms', 'Zotero', 'Mendeley',
+            'Word', 'PowerPoint', 'Canva', 'PsychoPy', 'KoboToolbox',
+        ],
+        equipos: [
+            'Grabadora de audio', 'Cámara de video', 'Cámara fotográfica', 'Micrófono', 'Tablet para trabajo de campo', 'Equipo de videoconferencia',
+        ],
+        metodos: [
+            'Entrevista semiestructurada', 'Observación participante', 'Historia de vida', 'Grupo focal', 'Encuestas', 'Diseño de cuestionarios',
+            'Etnografía', 'Estudio de casos', 'Análisis cualitativo', 'Análisis documental', 'Análisis estadístico de datos', 'Diagnóstico social',
+            'Elaboración de fichas e informes sociales', 'Visita domiciliaria', 'Dinámicas grupales', 'Diseño de talleres psicoeducativos', 'Entrevista motivacional', 'Mapeo de actores',
+            'Elaboración de proyectos sociales', 'Marco lógico', 'Sistematización de experiencias', 'Diseño de investigación', 'Revisión de literatura', 'Elaboración de informes de investigación',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
-    // agropecuaria (Agropecuaria, forestal y veterinaria): novena área, se arma al final, después de las otras tres.
+    // comunicacion (Comunicación, marketing y diseño).
+    // agropecuaria (Agropecuaria, forestal y veterinaria): última área, se arma al final.
 };
