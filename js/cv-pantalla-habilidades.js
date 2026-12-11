@@ -261,7 +261,15 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         GRUPOS.forEach((g) => vistas.get(g.k).tab.setAttribute('aria-pressed', String(g.k === actual)));
         const i = orden.indexOf(actual);
         flechaIzq.hidden = i <= 0; flechaDer.hidden = i >= orden.length - 1;      // en los extremos no hay a dónde ir
+        centrarFlechas();
     }
+    // las flechas van a la mitad de la altura de la tarjeta activa (cada grupo tiene su propia altura)
+    function centrarFlechas() {
+        const sl = vistas.get(actual) && vistas.get(actual).slide; if (!sl) return;
+        const y = (sl.offsetTop + sl.offsetHeight / 2) + 'px';
+        flechaIzq.style.top = y; flechaDer.style.top = y;
+    }
+    addEventListener('resize', centrarFlechas);
     function ir(k) {
         actual = k; marcarTab();
         const sl = vistas.get(k).slide;
@@ -283,6 +291,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         vistas.get(g.k).pintar();
         const n = delGrupo(g).length, v = vistas.get(g.k);
         v.punto.hidden = !n; v.aviso.hidden = !n;
+        centrarFlechas();
     }
     function repintar() { GRUPOS.forEach(repintarGrupo); }
 
