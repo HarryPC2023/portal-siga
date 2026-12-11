@@ -268,6 +268,12 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         const sl = vistas.get(actual) && vistas.get(actual).slide; if (!sl) return;
         const y = (sl.offsetTop + sl.offsetHeight / 2) + 'px';
         flechaIzq.style.top = y; flechaDer.style.top = y;
+        // si hay espacio libre a los lados del carrusel, las flechas se van ahí (fuera de la tarjeta); si no, se quedan sobre el borde
+        if (!marco.isConnected) return;
+        const r = marco.getBoundingClientRect();
+        const libreIzq = r.left, libreDer = document.documentElement.clientWidth - r.right;
+        const afuera = (libre) => (libre >= 56 ? -Math.round(Math.min(Math.max(libre * 0.62, 50), 130)) : -8);
+        flechaIzq.style.left = afuera(libreIzq) + 'px'; flechaDer.style.right = afuera(libreDer) + 'px';
     }
     addEventListener('resize', centrarFlechas);
     function ir(k) {
@@ -326,5 +332,6 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         barra, tabs, marco, nav);
     activa = { repintar };
     marcarTab(); repintar();
+    requestAnimationFrame(centrarFlechas);      // ya con la pantalla en la página, para medir el espacio libre
     return raiz;
 }
