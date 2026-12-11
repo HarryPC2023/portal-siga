@@ -46,11 +46,36 @@ export const CATALOGO_AREAS = {
             'Lluvia de ideas', 'Mapa de procesos', 'Cálculo de costos', 'Metodología Lean', 'Design Thinking', 'Pruebas con usuarios', 'Levantamiento topográfico',
             'Construcción de maquetas',
             // nuevos
-            'Kanban', 'Six Sigma', 'Ciclo PDCA', 'Diagrama de Ishikawa', 'Diagrama de Gantt', 'Modelado de información de construcción (BIM)', 'Modelado UML',
+            'Kanban', 'Six Sigma', 'Ciclo PDCA', 'Diagrama de Ishikawa', 'Diagrama de Gantt', 'Metodología BIM (Modelado de información de construcción)', 'Modelado UML',
             'Pruebas de software', 'Revisión de código', 'Estudio de métodos y tiempos', 'AMEF (análisis de modos y efectos de falla)', '5S',
         ],
     },
+    arquitectura: {
+        nombre: 'Arquitectura y urbanismo',
+        conocimientos: [
+            'Diseño arquitectónico', 'Dibujo arquitectónico', 'Modelado 3D', 'Renderizado', 'Planificación urbana', 'Diseño urbano', 'Normativa de edificación (RNE)',
+            'Zonificación y parámetros urbanísticos', 'Expediente técnico', 'Metrados y presupuestos de obra', 'Seguimiento de obra', 'Topografía', 'Estructuras básicas',
+            'Instalaciones sanitarias y eléctricas', 'Diseño bioclimático', 'Accesibilidad universal', 'Conservación y restauración del patrimonio', 'Diseño de interiores',
+            'Diseño de mobiliario', 'Paisajismo', 'Iluminación arquitectónica', 'Sostenibilidad en edificación', 'Materiales y procesos constructivos',
+            'Historia y teoría de la arquitectura', 'Geometría descriptiva', 'Gestión de obras', 'Gestión del riesgo de desastres',
+        ],
+        software: [
+            'AutoCAD', 'Revit', 'SketchUp', 'ArchiCAD', 'Rhinoceros', 'Grasshopper', '3ds Max', 'Blender', 'Lumion', 'Enscape', 'Twinmotion', 'D5 Render', 'V-Ray',
+            'Photoshop', 'Illustrator', 'InDesign', 'Canva', 'QGIS', 'ArcGIS', 'Civil 3D', 'Navisworks', 'MS Project', 'S10 ERP (Presupuestos)', 'Delphin Express',
+            'Google Earth', 'Excel',
+        ],
+        equipos: [
+            'Estación total', 'Teodolito', 'Nivel óptico', 'Distanciómetro láser', 'GPS topográfico', 'Dron', 'Escáner láser 3D', 'Impresora 3D', 'Cortadora láser', 'Plóter',
+            'Tableta gráfica', 'Cinta métrica (wincha)', 'Cámara fotográfica', 'Luxómetro', 'Termohigrómetro',
+        ],
+        metodos: [
+            'Estudio de sitio', 'Levantamiento arquitectónico', 'Programa arquitectónico', 'Análisis de usuarios', 'Entrevistas', 'Encuestas', 'Observación en campo',
+            'Estudio de asoleamiento y vientos', 'Mapeo urbano', 'Diagnóstico participativo', 'Metodología BIM (Modelado de información de construcción)',
+            'Construcción de maquetas', 'Bocetos y croquis a mano alzada', 'Moodboard', 'Design Thinking', 'Análisis FODA', 'Benchmarking', 'Lluvia de ideas',
+            'Diagramas de relaciones y zonificación', 'Análisis de casos análogos', 'Cálculo de costos', 'Diagrama de Gantt', 'Elaboración de láminas y presentación de proyectos',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // arquitectura (Arquitectura y urbanismo), negocios (Negocios, economía y contabilidad), ciencias (Ciencias naturales y exactas), salud (Salud),
+    // negocios (Negocios, economía y contabilidad), ciencias (Ciencias naturales y exactas), salud (Salud),
     // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
 };
