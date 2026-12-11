@@ -1,6 +1,6 @@
 // js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto, Experiencia, Certificación y Logro (con sus guías de ayuda para redactar).
 
-import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=2';
+import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=3';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
 import { armarBorrador, armarBorradorExperiencia, armarBorradorLogro, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=2';

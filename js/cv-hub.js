@@ -7,7 +7,7 @@
 //   listo = verde, o (Experiencia y Perfil) con algo escrito · curso = ámbar, o rojo con algo escrito · nuevo = vacío.
 //   Una sección opcional vacía nunca sale «En curso».
 // El sello de Revisión se enciende cuando lo recomendado está listo Y evaluarCV no marca rojo ni ámbar. Nunca bloquea nada: el PDF se saca siempre.
-import { evaluarCV } from './desarrollo-reglas.js?v=2';
+import { evaluarCV } from './desarrollo-reglas.js?v=3';
 
 const ICONOS = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',

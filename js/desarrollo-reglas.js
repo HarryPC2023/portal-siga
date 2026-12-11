@@ -57,6 +57,8 @@ export function analizarEnlaceWeb(v) {
 }
 
 // ───────────── ayudas para saber si un elemento está completo ─────────────
+// Un proyecto va al CV salvo que se haya desmarcado «Va en mi CV» (los guardados antes de esa opción no tienen la marca y siguen yendo).
+export const proyectoEnCV = (p) => p.enCV !== false;
 export const proyectoTieneContenido = (p) => !!(txt(p.nombre) || txt(p.queHiciste) || txt(p.herramientas) || txt(p.evidencia));
 export const proyectoCompleto = (p) => !!(txt(p.nombre) && txt(p.queHiciste) && txt(p.herramientas));   // el resultado/evidencia es opcional
 
@@ -103,7 +105,11 @@ function evaluarFormacion(f = {}) {
 }
 
 function evaluarProyectos(lista = []) {
-    const reales = lista.filter(proyectoTieneContenido);
+    const conTexto = lista.filter(proyectoTieneContenido);
+    const reales = conTexto.filter(proyectoEnCV);
+    if (conTexto.length && !reales.length) {
+        return { estado: AMBAR, mensaje: 'Tienes proyectos guardados, pero ninguno va en tu CV. Marca los que quieras mostrar.' };
+    }
     if (!reales.length) {
         return { estado: GRIS, mensaje: 'Recomendado para tu primer CV. Aún no tienes proyectos: puedes empezar con un trabajo de un curso, aunque sea parcial.' };
     }

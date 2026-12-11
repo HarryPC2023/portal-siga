@@ -10,7 +10,7 @@ import * as C from './desarrollo-contenido.js?v=12';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { $, D, campo, confirmarModal, el, flush, flushTodo, sincronizarCampos } from './cv-base.js?v=3';
 import { listaCarreras, pasoDatos, resolverCarrera } from './cv-secciones.js?v=3';
-import { periodoFormacion } from './cv-documento.js?v=6';
+import { periodoFormacion } from './cv-documento.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=1';
 
 const c = CLAVE_FORMACION;

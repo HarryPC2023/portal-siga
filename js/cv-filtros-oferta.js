@@ -7,6 +7,7 @@
 //  • Todo el texto se pone como texto (nunca como HTML).
 import { SigaEstado } from './sync-estado.js?v=1';
 import { crearDesarrollo } from './desarrollo-estado.js?v=3';
+import { proyectoEnCV } from './desarrollo-reglas.js?v=3';
 
 const D = crearDesarrollo(SigaEstado);
 
@@ -42,7 +43,7 @@ async function leerTextoCV() {
         const lineas = [];
         // Los datos de contacto (correo, teléfono, enlaces) no se leen: no sirven para comparar con una oferta.
         ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'logros', 'experiencias'].forEach((s) => {
-            const v = cv[s];
+            const v = s === 'proyectos' ? (cv[s] || []).filter(proyectoEnCV) : cv[s];
             (Array.isArray(v) ? v : [v]).forEach((it) => { const t = []; textosDe(it, t); if (t.length) lineas.push(t.join(' · ')); });
         });
         return lineas.join('\n');

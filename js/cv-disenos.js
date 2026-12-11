@@ -8,9 +8,9 @@
 //     después el lateral. La posición en la hoja la decide el CSS, no el orden del HTML.
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
-import { esc, periodoFormacion, periodoDe, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=6';
+import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=7';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
-import { esEnlaceWeb } from './desarrollo-reglas.js?v=2';
+import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=3';
 
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
@@ -132,8 +132,8 @@ function datosHoja(cv) {
         contacto,
         perfil: lineas((cv.perfil || {}).texto),
         formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, detalles: lineasFormacion(f) } : null,
-        proyectos: (cv.proyectos || []).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
-            .map((p) => ({ nombre: t(p.nombre), fecha: periodoDe(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
+        proyectos: (cv.proyectos || []).filter(proyectoEnCV).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
+            .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
         experiencias: (cv.experiencias || []).filter((e) => t(e.puesto) || t(e.queHiciste))
             .map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })),
         certificaciones: (cv.certificaciones || []).filter((c) => t(c.nombre) || t(c.institucion)),

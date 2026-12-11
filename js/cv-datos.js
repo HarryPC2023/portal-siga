@@ -1,6 +1,6 @@
 // js/cv-datos.js — Reglas de la pantalla Datos básicos del CV Profesional: avisos suaves, limpieza de enlaces y formato del teléfono peruano.
 // Son funciones puras (sin DOM) para poder probarlas solas. Los avisos solo orientan: nunca impiden escribir ni guardar.
-import { validarCorreo } from './desarrollo-reglas.js?v=2';
+import { validarCorreo } from './desarrollo-reglas.js?v=3';
 
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 const soloDigitos = (v) => String(v ?? '').replace(/\D/g, '');

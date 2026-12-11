@@ -5,7 +5,7 @@
 // Todo lo que escribe el alumno pasa por esc() antes de entrar al HTML.
 
 import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
-import { esEnlaceWeb } from './desarrollo-reglas.js?v=2';
+import { esEnlaceWeb } from './desarrollo-reglas.js?v=3';
 
 export function esc(valor) {
     return String(valor == null ? '' : valor).replace(/[&<>"']/g, (c) => (
@@ -70,9 +70,15 @@ export function periodoDe(p, sinFechaSigue = 'En desarrollo') {
     return d || h;
 }
 
+// Periodo del proyecto con el tamaño del equipo, si lo indicó: «2025 – actualidad · equipo de 4».
+export function periodoProyecto(p) {
+    const eq = p.modalidad === 'equipo' && t(p.personas) ? `equipo de ${t(p.personas)}` : '';
+    return unir([periodoDe(p, ''), eq]) || periodoDe(p);
+}
+
 function htmlProyectos(lista) {
     return lista.map((p) => {
-        const titulo = unir([t(p.nombre) ? `<strong>${esc(t(p.nombre))}</strong>` : '', esc(periodoDe(p)), esc(t(p.herramientas))]);
+        const titulo = unir([t(p.nombre) ? `<strong>${esc(t(p.nombre))}</strong>` : '', esc(periodoProyecto(p)), esc(t(p.herramientas))]);
         return '<div class="dp-cv-item">'
             + (titulo ? `<p class="dp-cv-p">${titulo}</p>` : '')
             + (t(p.queHiciste) ? `<p class="dp-cv-p">${esc(t(p.queHiciste))}</p>` : '')
