@@ -4,6 +4,7 @@
 // Nada de esta pantalla lleva a otra sección. Los datos viven en los mismos elementos «proyecto» de siempre:
 //   queHiciste (texto final que se imprime) · herramientas / herr · evidencia (resultado + enlace) · enCV (va o no al CV) + las respuestas de cada paso.
 import { E } from './cv-estado.js?v=2';
+import * as C from './desarrollo-contenido.js?v=12';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=3';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=2';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=3';
@@ -79,8 +80,28 @@ function cabecera(p) {
 let activa = null;
 export function conciliarProyectos() { if (activa) activa.recargar(); }
 
+// Ejemplo de un proyecto completo (solo se muestra: no se guarda ni cuenta en tu CV).
+function ejemplo() {
+    const filas = [
+        ['1 · Origen y equipo', 'Proyecto de curso · En equipo de 4 · marzo – julio de 2025'],
+        ['2 · En qué consistió', 'Medimos y representamos en un plano los niveles de ruido de cinco zonas del campus.'],
+        ['3 · Tu aporte', 'Diseñé el plan de mediciones y procesé los datos en hojas de cálculo.'],
+        ['4 · Con qué', 'Excel · Sonómetro · Muestreo por zonas'],
+        ['5 · Resultado', 'Se presentó ante el centro de estudios de la facultad.'],
+    ];
+    return el('details', { class: 'dpr-ejemplo' },
+        el('summary', { text: 'Ver un ejemplo de proyecto completo' }),
+        el('div', { class: 'dpr-ej-cuerpo' },
+            ...filas.map(([a, b]) => el('p', {}, el('b', { text: a + ': ' }), b)),
+            el('div', { class: 'dpr-prev' }, el('small', { class: 'dpr-t', text: 'Así saldría en el CV' }),
+                el('b', { text: 'Mapa de ruido del campus · equipo de 4 · marzo – julio de 2025' }),
+                el('p', { class: 'dpr-extra', text: 'Medimos y representamos en un plano los niveles de ruido de cinco zonas del campus. Diseñé el plan de mediciones y procesé los datos en hojas de cálculo.' }),
+                el('p', { class: 'dpr-extra', text: 'Herramientas: Excel, Sonómetro, Muestreo por zonas. Resultado o evidencia: Se presentó ante el centro de estudios de la facultad.' })),
+            el('small', { class: 'dpr-ay', text: 'Es solo un ejemplo inventado: no se guarda ni se agrega a tu CV.' })));
+}
+
 // ───────────── la pantalla ─────────────
-export function pantallaProyectos(paso, { alHub }) {
+export function pantallaProyectos(paso, { alHub, alAbrir }) {
     let lista = D.leerCV().proyectos.map(aModelo);
     let abierta = null, nPaso = 0, animar = false;
     let pill = null, cajaPasos = null, syncTexto = null;
@@ -323,8 +344,10 @@ export function pantallaProyectos(paso, { alHub }) {
     // ── armado ──
     const volver = el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => { guardarTodo(); alHub(); } });
     const nav = el('div', { class: 'dpp-nav' });
+    const sig = C.PASOS[C.PASOS.findIndex((x) => x.id === paso.id) + 1];
+    if (sig && alAbrir) nav.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => { guardarTodo(); alAbrir(sig.id); } }));
     nav.append(botonBorrarPaso(paso, nav));
-    const caja = el('section', { class: 'dpr-caja', 'aria-label': 'Mis proyectos' }, el('p', { class: 'dpr-rot', text: 'Mi CV' }), slots, aviso, deck);
+    const caja = el('section', { class: 'dpr-caja', 'aria-label': 'Mis proyectos' }, el('p', { class: 'dpr-rot', text: 'Mi CV' }), slots, aviso, ejemplo(), deck);
     const raiz = el('div', { class: 'dpr-pantalla' }, volver,
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }), el('p', { class: 'dpp-sub', text: paso.porQue }), caja, nav);
     activa = { recargar };

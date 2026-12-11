@@ -79,3 +79,10 @@
     .dpc .dpr-paso { padding: 6px 10px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .dpc .dpr-carta.gira { animation: none; } }
+
+/* ejemplo plegable */
+.dpc .dpr-ejemplo { margin-top: 12px; border: 2px solid var(--c2); border-radius: 12px; background: #fff; padding: 0 14px; }
+.dpc .dpr-ejemplo summary { cursor: pointer; padding: 11px 0; font: 700 15px 'Figtree', sans-serif; color: #5b12c4; }
+.dpc .dpr-ejemplo summary:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
+.dpc .dpr-ej-cuerpo { padding-bottom: 14px; }
+.dpc .dpr-ej-cuerpo > p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; }
