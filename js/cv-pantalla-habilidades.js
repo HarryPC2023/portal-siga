@@ -22,6 +22,8 @@ const GRUPOS = [
 const GRUPO_ANTIGUO = { tecnica: 'conocimientos', herramienta: 'software' };   // lo guardado antes de que existiera «grupo»
 const AREA_POR_DEFECTO = 'ingenieria';
 const MAX_VISIBLES = 8;
+const PAD_CARRUSEL = 28;     // debe coincidir con el relleno lateral de .dph-car en css/cv-habilidades.css
+const IDIOMAS = ['Inglés', 'Español', 'Portugués', 'Francés', 'Alemán', 'Italiano', 'Chino mandarín', 'Japonés', 'Coreano', 'Ruso', 'Árabe', 'Quechua', 'Aimara', 'Neerlandés', 'Catalán', 'Hindi', 'Turco', 'Polaco', 'Sueco', 'Lengua de señas'];
 const LEYENDA = [['Básico', 'conozco los fundamentos'], ['Intermedio', 'lo he aplicado en trabajos o proyectos'], ['Avanzado', 'lo uso con soltura en situaciones complejas']];
 const ACCESO = 'Marcar una herramienta o equipo significa que la conoces o la has usado. No implica certificación, autorización ni habilitación profesional para utilizarla en cualquier contexto.';
 const AVISO_PCT = 'Evita porcentajes como «85 %»: dan una falsa sensación de precisión. Elige un nivel o déjalo sin nivel.';
@@ -71,7 +73,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     const botonQuitar = (h, g) => el('button', { type: 'button', class: 'dph-x', 'aria-label': `Quitar ${h.nombre}`, text: '×',
         onclick: () => { D.quitarElemento('habilidad', h.id); E.alRefrescar(); repintarGrupo(g); } });
     const leyenda = (g) => el('p', { class: 'dph-ley', style: `--c:${g.col}` },
-        LEYENDA.map(([a, b], i) => [i ? ' · ' : '', el('b', { text: `${a}: ` }), b]), '. El nivel es opcional.');
+        LEYENDA.flatMap(([a, b], i) => [i ? ' · ' : '', el('b', { text: `${a}: ` }), b]), '. El nivel es opcional.');
     const nota = (g, texto) => el('p', { class: 'dph-nota', style: `--c:${g.col}`, text: texto });
     const contador = (g, n) => {
         if (g.k === 'p') return ['Elegidas ', el('span', { class: 'dph-cnt', text: `· ${n} de ${C.MAX_PERSONALES}` })];
@@ -98,10 +100,10 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         const msg = el('p', { class: 'dph-msg', role: 'status' });
         const chosen = el('div', { class: 'dph-chosen' + (esIdioma ? ' col' : '') });
         const lab = el('p', { class: 'dph-lab' });
-        let ideasBox = null, entrada = null, lista = null, pct = null, q = '', abierta = false, activaIdx = -1, visibles = [], labIdeas = null;
+        let extraNuevo = () => ({}), limpiarNuevo = () => {}, ideasBox = null, entrada = null, lista = null, pct = null, q = '', abierta = false, activaIdx = -1, visibles = [], labIdeas = null;
 
         // ideas ofrecidas (catálogo del área, o el general de personales) sin las ya elegidas
-        const catalogoDe = () => (esPersonal ? C.CATALOGO.per : ((catalogo && catalogo[areaClave] && catalogo[areaClave][g.areaKey]) || []));
+        const catalogoDe = () => (esPersonal ? C.CATALOGO.per : esIdioma ? IDIOMAS : ((catalogo && catalogo[areaClave] && catalogo[areaClave][g.areaKey]) || []));
         const libres = () => catalogoDe().filter((x) => !yaExiste(g.cat, x));
         const llena = () => esPersonal && delGrupo(g).length >= C.MAX_PERSONALES;
         const descr = (x) => (esPersonal ? C.DESCRIPCION_PERSONAL[x] : '') || '';
@@ -120,10 +122,10 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
                 : [el('div', { class: 'dph-op nada', text: llena() ? 'Ya elegiste el máximo.' : 'Sin coincidencias: pulsa Enter para agregar lo que escribiste.' })]));
         }
         function elegirIdea(x) {
-            if (agregar(g, x, msg)) { q = ''; entrada.value = ''; pct.hidden = true; cerrarLista(); repintarGrupo(g); entrada.focus(); } else repintarGrupo(g);
+            if (agregar(g, x, msg, extraNuevo())) { q = ''; entrada.value = ''; pct.hidden = true; cerrarLista(); limpiarNuevo(); repintarGrupo(g); entrada.focus(); } else repintarGrupo(g);
         }
         function enviarLibre() {
-            if (agregar(g, entrada.value, msg)) { q = ''; entrada.value = ''; pct.hidden = true; cerrarLista(); repintarGrupo(g); } else { cerrarLista(); }
+            if (agregar(g, entrada.value, msg, extraNuevo())) { q = ''; entrada.value = ''; pct.hidden = true; cerrarLista(); limpiarNuevo(); repintarGrupo(g); } else { cerrarLista(); }
         }
 
         function pintarIdeas() {
@@ -131,11 +133,12 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             const qn = sinTildes(q.trim());
             const todasLibres = libres();
             const lis = qn ? todasLibres.filter((x) => sinTildes(x).includes(qn)).slice(0, 24) : todasLibres.slice(0, MAX_VISIBLES);
+            const sinCat = !catalogo && !esPersonal && !esIdioma;
             labIdeas.hidden = llena();
             ideasBox.hidden = llena();
             ideasBox.replaceChildren(...(lis.length
-                ? lis.map((x) => el('button', { type: 'button', class: 'dph-idea', text: `+ ${x}`, title: descr(x) || null, onclick: () => { if (agregar(g, x, msg)) { q = ''; entrada.value = ''; pct.hidden = true; } repintarGrupo(g); } }))
-                : [el('span', { class: 'dph-vacio', text: !catalogo && !esPersonal ? 'Cargando ideas…' : (qn ? 'Sin coincidencias: pulsa Enter para agregar lo que escribiste.' : 'Ya elegiste todas las ideas de este grupo.') })]));
+                ? lis.map((x) => el('button', { type: 'button', class: 'dph-idea', text: `+ ${x}`, title: descr(x) || null, onclick: () => { if (agregar(g, x, msg, extraNuevo())) { q = ''; entrada.value = ''; pct.hidden = true; limpiarNuevo(); } repintarGrupo(g); } }))
+                : [el('span', { class: 'dph-vacio', text: sinCat ? 'Cargando ideas…' : (qn ? 'Sin coincidencias: pulsa Enter para agregar lo que escribiste.' : 'Ya elegiste todas las ideas de este grupo.') })]));
         }
 
         function pintarElegidas() {
@@ -182,30 +185,23 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         const body = el('div', { class: 'dph-sbody' });
         slide.append(el('header', { class: 'dph-sh' }, el('div', {}, el('h2', { text: g.nombre }), el('p', { text: g.sub }))), body);
 
-        if (esIdioma) {
-            const nom = el('input', { type: 'text', class: 'dph-in', placeholder: 'Ejemplo: Inglés', 'aria-label': 'Idioma', autocomplete: 'off' });
-            const niv = selectNivel('Intermedio', { vacio: false, etiqueta: 'Nivel general', alCambiar: () => {} });
-            const dets = C.DETALLE_IDIOMA.map(([k, etiqueta]) => { const s = el('select', { id: `dph-nuevo-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES.map((n) => el('option', { value: n, text: n }))); return { k, s, etiqueta }; });
-            const detNuevo = el('details', { class: 'dph-det' }, el('summary', { text: 'Detallar por habilidad (opcional)' }),
-                el('div', { class: 'dph-det4' }, dets.map(({ s, etiqueta }) => el('label', { for: s.id }, el('span', { text: etiqueta }), s))));
-            const enviar = () => {
-                const d = {}; dets.forEach(({ k, s }) => { if (s.value) d[k] = s.value; });
-                if (agregar(g, nom.value, msg, { nivel: niv.value, ...(Object.keys(d).length ? { detalle: d } : {}) })) {
-                    nom.value = ''; dets.forEach(({ s }) => { s.value = ''; }); detNuevo.open = false; repintarGrupo(g);
-                }
-            };
-            nom.addEventListener('input', () => { msg.textContent = ''; });
-            nom.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
-            body.append(el('div', { class: 'dph-addrow' }, nom, niv, el('button', { type: 'button', class: 'dph-btn', text: 'Agregar', onclick: enviar })),
-                detNuevo, msg, lab, leyenda(g), chosen, nota(g, C.AVISO_IDIOMAS));
-        } else {
+        {
             entrada = el('input', { type: 'text', class: 'dph-in', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': `dph-lista-${g.k}`, 'aria-autocomplete': 'list',
-                'aria-label': `Buscar o agregar a ${g.nombre}`, placeholder: PLACEHOLDER, autocomplete: 'off' });
+                'aria-label': esIdioma ? 'Buscar o agregar un idioma' : `Buscar o agregar a ${g.nombre}`, placeholder: esIdioma ? 'Busca, elige o escribe un idioma' : PLACEHOLDER, autocomplete: 'off' });
             lista = el('div', { class: 'dph-lista', id: `dph-lista-${g.k}`, role: 'listbox', 'aria-label': g.nombre, hidden: true });
             const flecha = el('button', { type: 'button', class: 'dph-flecha', 'aria-label': `Ver todas las ideas de ${g.nombre}`, tabindex: '-1', text: '▼' });
             pct = el('p', { class: 'dph-pct', hidden: true, text: AVISO_PCT });
             labIdeas = el('p', { class: 'dph-lab dph-lab-ideas' });
             ideasBox = el('div', { class: 'dph-ideas' });
+            let nivNuevo = null, detNuevo = null;
+            if (esIdioma) {
+                nivNuevo = selectNivel('Intermedio', { vacio: false, etiqueta: 'Nivel general del idioma que vas a agregar', alCambiar: () => {} });
+                const dets = C.DETALLE_IDIOMA.map(([k, etiqueta]) => { const sl = el('select', { id: `dph-nuevo-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES.map((n) => el('option', { value: n, text: n }))); return { k, sl, etiqueta }; });
+                detNuevo = el('details', { class: 'dph-det' }, el('summary', { text: 'Detallar por habilidad (opcional)' }),
+                    el('div', { class: 'dph-det4' }, dets.map(({ sl, etiqueta }) => el('label', { for: sl.id }, el('span', { text: etiqueta }), sl))));
+                extraNuevo = () => { const d = {}; dets.forEach(({ k, sl }) => { if (sl.value) d[k] = sl.value; }); return { nivel: nivNuevo.value, ...(Object.keys(d).length ? { detalle: d } : {}) }; };
+                limpiarNuevo = () => { dets.forEach(({ sl }) => { sl.value = ''; }); detNuevo.open = false; };
+            }
             entrada.addEventListener('input', () => {
                 q = entrada.value; msg.textContent = ''; pct.hidden = !/%/.test(q);
                 abierta = true; activaIdx = -1; pintarLista(); pintarIdeas();
@@ -228,15 +224,17 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             });
             flecha.addEventListener('mousedown', (e) => e.preventDefault());
             flecha.addEventListener('click', () => { if (abierta) cerrarLista(); else { entrada.focus(); abierta = true; activaIdx = -1; pintarLista(); } });
-            body.append(el('div', { class: 'dph-addrow' },
+            // append() del navegador escribiría «null» si alguna pieza falta: aquí solo se añaden las que existen
+            [el('div', { class: 'dph-addrow' },
                 el('div', { class: 'dph-combo' }, el('div', { class: 'dph-cin' }, entrada, flecha), lista),
-                el('button', { type: 'button', class: 'dph-btn', text: 'Agregar', onclick: enviarLibre })),
-                pct, msg, labIdeas, ideasBox, lab, esPersonal ? null : leyenda(g), chosen,
-                (g.k === 's' || g.k === 'e') ? nota(g, ACCESO) : null);
+                nivNuevo, el('button', { type: 'button', class: 'dph-btn', text: 'Agregar', onclick: enviarLibre })),
+                detNuevo, pct, msg, labIdeas, ideasBox, lab, (esPersonal || esIdioma) ? null : leyenda(g), esIdioma ? leyenda(g) : null, chosen,
+                (g.k === 's' || g.k === 'e') ? nota(g, ACCESO) : null, esIdioma ? nota(g, C.AVISO_IDIOMAS) : null,
+            ].filter(Boolean).forEach((x) => body.append(x));
         }
 
         const pintar = () => {
-            if (labIdeas) labIdeas.replaceChildren(esPersonal ? 'Ideas para todas las carreras' : `Ideas de ${(catalogo && catalogo[areaClave] && catalogo[areaClave].nombre) || '…'} `, el('span', { class: 'dph-refill', text: '· se renuevan al elegir' }));
+            if (labIdeas) labIdeas.replaceChildren(esIdioma ? 'Idiomas frecuentes ' : esPersonal ? 'Ideas para todas las carreras' : `Ideas de ${(catalogo && catalogo[areaClave] && catalogo[areaClave].nombre) || '…'} `, el('span', { class: 'dph-refill', text: '· se renuevan al elegir' }));
             if (entrada) entrada.placeholder = llena() ? C.IDEAS.llenas : PLACEHOLDER;
             pintarIdeas(); pintarElegidas();
             if (abierta) pintarLista();
@@ -245,7 +243,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     }
 
     // ── pestañas, carrusel y área ──
-    const tabs = el('div', { class: 'dph-tabs', role: 'group', 'aria-label': 'Grupos de habilidades' });
+    const tabs = el('div', { class: 'dph-tabs', role: 'group', 'aria-label': 'Grupos de habilidades' });   // las flechas ‹ › del carrusel se arman más abajo
     const car = el('div', { class: 'dph-car', tabindex: '-1' });
     const cuentaTab = new Map();
     GRUPOS.forEach((g) => {
@@ -256,21 +254,27 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         vistas.set(g.k, { ...v, tab, punto, aviso }); cuentaTab.set(g.k, 0);
         tabs.append(tab); car.append(v.slide);
     });
-    function marcarTab() { GRUPOS.forEach((g) => vistas.get(g.k).tab.setAttribute('aria-pressed', String(g.k === actual))); }
+    const orden = GRUPOS.map((g) => g.k);
+    const flechaIzq = el('button', { type: 'button', class: 'dph-nav dph-nav-izq', 'aria-label': 'Grupo anterior', text: '‹', onclick: () => mover(-1) });
+    const flechaDer = el('button', { type: 'button', class: 'dph-nav dph-nav-der', 'aria-label': 'Grupo siguiente', text: '›', onclick: () => mover(1) });
+    function marcarTab() {
+        GRUPOS.forEach((g) => vistas.get(g.k).tab.setAttribute('aria-pressed', String(g.k === actual)));
+        const i = orden.indexOf(actual);
+        flechaIzq.hidden = i <= 0; flechaDer.hidden = i >= orden.length - 1;      // en los extremos no hay a dónde ir
+    }
     function ir(k) {
         actual = k; marcarTab();
         const sl = vistas.get(k).slide;
-        car.scrollTo({ left: sl.offsetLeft - car.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        car.scrollTo({ left: sl.offsetLeft - PAD_CARRUSEL, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
-    const orden = GRUPOS.map((g) => g.k);
-    const mover = (d) => { const i = Math.max(0, Math.min(orden.length - 1, orden.indexOf(actual) + d)); vistas.forEach((v) => v.cerrarLista()); ir(orden[i]); };
+    function mover(d) { const i = Math.max(0, Math.min(orden.length - 1, orden.indexOf(actual) + d)); vistas.forEach((v) => v.cerrarLista()); ir(orden[i]); }
     let ticking = false;
     car.addEventListener('scroll', () => {
         if (ticking) return; ticking = true;
         requestAnimationFrame(() => {
             ticking = false;
             let mejor = actual, dist = Infinity;
-            GRUPOS.forEach((g) => { const d = Math.abs(vistas.get(g.k).slide.offsetLeft - car.offsetLeft - car.scrollLeft); if (d < dist) { dist = d; mejor = g.k; } });
+            GRUPOS.forEach((g) => { const d = Math.abs(vistas.get(g.k).slide.offsetLeft - PAD_CARRUSEL - car.scrollLeft); if (d < dist) { dist = d; mejor = g.k; } });
             if (mejor !== actual) { actual = mejor; marcarTab(); }
         });
     });
@@ -306,13 +310,11 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     const sig = C.PASOS[C.PASOS.findIndex((x) => x.id === paso.id) + 1];
     if (sig && alAbrir) nav.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => alAbrir(sig.id) }));
     nav.append(botonBorrarPaso(paso, nav));
-    const prevSig = el('div', { class: 'dph-cnav' },
-        el('button', { type: 'button', class: 'dph-btn', text: '← Grupo anterior', onclick: () => mover(-1) }),
-        el('button', { type: 'button', class: 'dph-btn dph-btn-sig', text: 'Grupo siguiente →', onclick: () => mover(1) }));
+    const marco = el('div', { class: 'dph-marco' }, flechaIzq, car, flechaDer);
     const raiz = el('div', { class: 'dph-pantalla' }, volver,
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }),
         el('p', { class: 'dpp-sub', text: 'Pon solo lo que puedas explicar o mostrar con algo que hiciste. Cuenta lo que aprendiste en la universidad, por tu cuenta o en proyectos.' }),
-        barra, tabs, car, prevSig, nav);
+        barra, tabs, marco, nav);
     activa = { repintar };
     marcarTab(); repintar();
     return raiz;

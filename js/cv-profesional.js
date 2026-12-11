@@ -21,7 +21,7 @@ import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
 import { pantallaUnion } from './cv-pantalla-union.js?v=5';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=1';
-import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=1';
+import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=2';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
