@@ -80,24 +80,25 @@ function cabecera(p) {
 let activa = null;
 export function conciliarProyectos() { if (activa) activa.recargar(); }
 
-// Ejemplo de un proyecto completo (solo se muestra: no se guarda ni cuenta en tu CV).
-function ejemplo() {
-    const filas = [
-        ['1 · Origen y equipo', 'Proyecto de curso · En equipo de 4 · marzo – julio de 2025'],
-        ['2 · En qué consistió', 'Medimos y representamos en un plano los niveles de ruido de cinco zonas del campus.'],
-        ['3 · Tu aporte', 'Diseñé el plan de mediciones y procesé los datos en hojas de cálculo.'],
-        ['4 · Con qué', 'Excel · Sonómetro · Muestreo por zonas'],
-        ['5 · Resultado', 'Se presentó ante el centro de estudios de la facultad.'],
-    ];
-    return el('details', { class: 'dpr-ejemplo' },
-        el('summary', { text: 'Ver un ejemplo de proyecto completo' }),
-        el('div', { class: 'dpr-ej-cuerpo' },
-            ...filas.map(([a, b]) => el('p', {}, el('b', { text: a + ': ' }), b)),
-            el('div', { class: 'dpr-prev' }, el('small', { class: 'dpr-t', text: 'Así saldría en el CV' }),
-                el('b', { text: 'Mapa de ruido del campus · equipo de 4 · marzo – julio de 2025' }),
-                el('p', { class: 'dpr-extra', text: 'Medimos y representamos en un plano los niveles de ruido de cinco zonas del campus. Diseñé el plan de mediciones y procesé los datos en hojas de cálculo.' }),
-                el('p', { class: 'dpr-extra', text: 'Herramientas: Excel, Sonómetro, Muestreo por zonas. Resultado o evidencia: Se presentó ante el centro de estudios de la facultad.' })),
-            el('small', { class: 'dpr-ay', text: 'Es solo un ejemplo inventado: no se guarda ni se agrega a tu CV.' })));
+// Ejemplos para inspirarse (solo se muestran: no se guardan ni cuentan en tu CV). «Usar como base» crea una copia tuya para editar.
+const EJEMPLOS = [
+    { nombre: 'Mapa de ruido del campus', categoria: 'curso', modalidad: 'equipo', personas: '4', desde: 'marzo de 2025', hasta: 'julio de 2025',
+      queConsistio: 'medimos y representamos en un plano los niveles de ruido de cinco zonas del campus', aporte: 'diseñé el plan de mediciones y procesé los datos en hojas de cálculo',
+      herr: { sw: ['Excel'], eq: ['Sonómetro'], me: ['Muestreo por zonas'] }, resultado: 'Se presentó ante el centro de estudios de la facultad.' },
+    { nombre: 'Puente de espagueti', categoria: 'propia', modalidad: 'solo',
+      queConsistio: 'construí y probé una maqueta de puente hasta que cedió bajo carga', aporte: 'calculé dónde reforzar las uniones y registré el peso que soportó',
+      herr: { sw: [], eq: ['Cinta métrica', 'Balanza'], me: ['Prueba de carga'] }, resultado: 'Soportó 3 kg antes de ceder.' },
+    { nombre: 'Encuesta sobre horarios de estudio', categoria: 'inv', modalidad: 'equipo', personas: '3',
+      queConsistio: 'aplicamos una encuesta a estudiantes de primeros ciclos sobre cuándo estudian mejor', aporte: 'redacté las preguntas y analicé las respuestas con gráficos',
+      herr: { sw: ['Formularios de Google', 'Excel'], eq: [], me: ['Encuestas'] }, resultado: 'Participaron 60 estudiantes.' },
+];
+function tarjetaEjemplo(ex, alUsar) {
+    const p = aModelo({ ...ex, id: 'ejemplo' });
+    return el('div', { class: 'dpr-carta dpr-ej' },
+        el('span', { class: 'dpr-sello e0', text: 'Ejemplo' }), el('h4', { text: cabecera(p) }),
+        el('p', { class: 'dpr-cv dpr-cv-largo', text: textoFinal(p) }),
+        el('p', { class: 'dpr-extra', text: `Herramientas: ${herrTodas(p).join(', ')}. Resultado: ${t(p.res)}` }),
+        el('button', { type: 'button', class: 'dpr-btn', text: 'Usar como base', onclick: () => alUsar(ex) }));
 }
 
 // ───────────── la pantalla ─────────────
@@ -312,6 +313,16 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         pintarTodo();
         const a = deck.querySelector('.abierta'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
+    function usarEjemplo(ex) {
+        guardarTodo();
+        const { id, ...datos } = aGuardado(aModelo({ ...ex, id: 'ejemplo', enCV: false }));
+        const base = D.nuevoElemento('proyecto', datos);
+        const p = aModelo(base); p.enCV = false;
+        lista.push(p); abierta = p; nPaso = 0; animar = true;
+        E.cv = D.leerCV(); E.alRefrescar();
+        pintarTodo();
+        const a = deck.querySelector('.abierta'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     async function quitar(p) {
         const ok = await confirmarModal({ titulo: '¿Borrar este proyecto?', texto: `Se quita «${tituloDe(p)}» de tu lista y de tu CV. Tendrás unos segundos para deshacer.`, ok: 'Sí, borrar' });
         if (!ok) return;
@@ -341,13 +352,19 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         if (abierta) pintarSlots(); else pintarTodo();
     }
 
+    // ── ejemplos para inspirarse ──
+    const ejemplos = el('div', { class: 'dpr-ejemplos' },
+        el('p', { class: 'dpr-rot', text: 'Ejemplos para inspirarte' }),
+        el('small', { class: 'dpr-ay', text: 'Son inventados: no se guardan ni van a tu CV. Si alguno se parece a lo que hiciste, úsalo como base y cámbialo.' }),
+        el('div', { class: 'dpr-deck' }, ...EJEMPLOS.map((ex) => tarjetaEjemplo(ex, usarEjemplo))));
+
     // ── armado ──
     const volver = el('button', { type: 'button', class: 'dpp-volver', text: '← Mis secciones', onclick: () => { guardarTodo(); alHub(); } });
     const nav = el('div', { class: 'dpp-nav' });
     const sig = C.PASOS[C.PASOS.findIndex((x) => x.id === paso.id) + 1];
     if (sig && alAbrir) nav.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => { guardarTodo(); alAbrir(sig.id); } }));
     nav.append(botonBorrarPaso(paso, nav));
-    const caja = el('section', { class: 'dpr-caja', 'aria-label': 'Mis proyectos' }, el('p', { class: 'dpr-rot', text: 'Mi CV' }), slots, aviso, ejemplo(), deck);
+    const caja = el('section', { class: 'dpr-caja', 'aria-label': 'Mis proyectos' }, el('p', { class: 'dpr-rot', text: 'Mi CV' }), slots, aviso, deck, ejemplos);
     const raiz = el('div', { class: 'dpr-pantalla' }, volver,
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }), el('p', { class: 'dpp-sub', text: paso.porQue }), caja, nav);
     activa = { recargar };
