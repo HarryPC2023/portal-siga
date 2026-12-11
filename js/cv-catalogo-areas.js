@@ -277,6 +277,37 @@ export const CATALOGO_AREAS = {
             'Elaboración de manuales de marca', 'Mapa del recorrido del cliente', 'Brief creativo', 'Patronaje',
         ],
     },
-    // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // agropecuaria (Agropecuaria, forestal y veterinaria): última área, se arma al final.
+    agropecuaria: {
+        nombre: 'Agropecuaria, forestal, pesquera y veterinaria',
+        conocimientos: [
+            'Agronomía', 'Fisiología vegetal', 'Edafología', 'Fertilidad y nutrición de cultivos', 'Fitopatología', 'Entomología agrícola',
+            'Manejo integrado de plagas', 'Riego y drenaje', 'Producción de cultivos', 'Fruticultura', 'Horticultura', 'Cultivos andinos',
+            'Agroecología', 'Agricultura orgánica', 'Agricultura de precisión', 'Mejoramiento genético de plantas', 'Manejo poscosecha', 'Zootecnia',
+            'Nutrición animal', 'Producción animal', 'Mejoramiento genético animal', 'Reproducción animal', 'Pastos y forrajes', 'Anatomía y fisiología animal',
+            'Sanidad animal', 'Parasitología veterinaria', 'Epidemiología veterinaria', 'Fundamentos de patología veterinaria', 'Fundamentos de farmacología veterinaria', 'Fundamentos de clínica y cirugía veterinaria',
+            'Salud pública veterinaria', 'Inocuidad de los alimentos', 'Bienestar animal', 'Silvicultura', 'Dasometría y medición forestal', 'Manejo forestal',
+            'Fauna silvestre', 'Agroforestería', 'Conservación de bosques', 'Legislación forestal y de fauna silvestre', 'Prevención y control de incendios forestales', 'Servicios ecosistémicos',
+            'Economía agraria', 'Extensión agraria', 'Gestión de empresas agropecuarias', 'Cambio climático y agricultura', 'Acuicultura', 'Biología de organismos acuáticos',
+            'Ecología acuática', 'Recursos hidrobiológicos', 'Pesca y gestión pesquera',
+        ],
+        software: [
+            'QGIS', 'ArcGIS', 'Google Earth Pro', 'Google Earth Engine', 'AutoCAD', 'R',
+            'Python', 'InfoStat', 'CROPWAT', 'AquaCrop', 'SNIFFS', 'SINIA',
+            'SIGIA (SENASA)', 'KoboToolbox', 'Excel', 'Word', 'PowerPoint',
+        ],
+        equipos: [
+            'Microscopio', 'Estereomicroscopio', 'Balanza analítica', 'Medidor de pH', 'Conductivímetro', 'Refractómetro',
+            'Medidor de humedad del suelo', 'Medidor de oxígeno disuelto', 'Barreno de suelos', 'Estación meteorológica', 'Pluviómetro', 'Receptor GPS',
+            'Clinómetro', 'Hipsómetro', 'Cinta diamétrica', 'Brújula', 'Equipo de riego por goteo', 'Autoclave',
+            'Incubadora', 'Ecógrafo veterinario', 'Dron', 'Tractor agrícola', 'Motosierra',
+        ],
+        metodos: [
+            'Muestreo de suelos', 'Análisis de suelos', 'Propagación e injertación de plantas', 'Identificación de plagas y enfermedades', 'Control biológico', 'Elaboración de compost',
+            'Diseño de sistemas de riego', 'Cálculo de balance hídrico', 'Diseño de ensayos de campo', 'Análisis estadístico de datos', 'Formulación de raciones', 'Evaluación de pasturas',
+            'Manejo reproductivo', 'Registros productivos', 'Elaboración de planes de bioseguridad', 'Planificación de programas de vacunación y sanidad animal', 'Necropsia', 'Inspección sanitaria de alimentos',
+            'Evaluación del bienestar animal', 'Inventario forestal', 'Cubicación de madera', 'Elaboración de planes de manejo forestal', 'Teledetección y análisis con SIG', 'Georreferenciación con GPS',
+            'Cartografía de predios', 'Cálculo de costos de producción', 'Elaboración de proyectos agropecuarios', 'Diagnóstico rural participativo', 'Facilitación de escuelas de campo', 'Monitoreo de la calidad del agua',
+            'Revisión de literatura', 'Elaboración de informes técnicos',
+        ],
+    },
 };
