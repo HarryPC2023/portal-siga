@@ -162,7 +162,37 @@ export const CATALOGO_AREAS = {
             'Elaboración de materiales educativos', 'Atención centrada en la persona', 'Elaboración de informes y registros de atención',
         ],
     },
+    educacion: {
+        nombre: 'Educación',
+        conocimientos: [
+            'Pedagogía', 'Didáctica general', 'Psicología del aprendizaje', 'Desarrollo infantil y adolescente', 'Currículo Nacional de la Educación Básica',
+            'Planificación curricular', 'Evaluación de aprendizajes', 'Didáctica de la matemática', 'Didáctica de la comunicación y la lectoescritura',
+            'Didáctica de las ciencias', 'Didáctica de las ciencias sociales', 'Educación inicial', 'Educación primaria', 'Educación secundaria', 'Educación superior',
+            'Educación inclusiva', 'Atención a la diversidad', 'Convivencia escolar', 'Tutoría y orientación educativa', 'Fundamentos de orientación vocacional',
+            'Gestión educativa', 'Liderazgo pedagógico', 'Investigación educativa', 'Educación intercultural bilingüe', 'Educación ambiental', 'Educación emocional',
+            'Tecnología educativa', 'Educación virtual', 'Psicomotricidad', 'Estimulación temprana', 'Educación artística', 'Educación física', 'Normativa educativa',
+            'Educación para el trabajo',
+        ],
+        software: [
+            'Google Classroom', 'Moodle', 'Canvas LMS', 'Microsoft Teams', 'Zoom', 'Google Meet', 'Google Forms', 'Microsoft Forms', 'Canva', 'Genially', 'Kahoot',
+            'Mentimeter', 'Padlet', 'Wordwall', 'Educaplay', 'Liveworksheets', 'Edpuzzle', 'Nearpod', 'H5P', 'ClassDojo', 'Scratch', 'Miro', 'SIAGIE', 'PerúEduca',
+            'Word', 'Excel', 'PowerPoint', 'OBS Studio',
+        ],
+        equipos: [
+            'Pizarra interactiva', 'Proyector multimedia', 'Tablet educativa', 'Cámara web', 'Micrófono', 'Cámara de documentos', 'Kit de robótica educativa',
+            'Impresora 3D', 'Lentes de realidad virtual', 'Equipo de sonido',
+        ],
+        metodos: [
+            'Planificación de sesiones de aprendizaje', 'Elaboración de unidades didácticas', 'Elaboración de programación curricular',
+            'Diseño de rúbricas e instrumentos de evaluación', 'Evaluación formativa y retroalimentación', 'Aprendizaje basado en proyectos',
+            'Aprendizaje basado en problemas', 'Aprendizaje cooperativo', 'Aula invertida', 'Gamificación', 'Estudio de casos', 'Aprendizaje-servicio',
+            'Diseño universal para el aprendizaje (DUA)', 'Enseñanza diferenciada', 'Estrategias de comprensión lectora', 'Elaboración de materiales didácticos',
+            'Diseño de cursos virtuales', 'Diseño instruccional (ADDIE)', 'Aplicación de la taxonomía de Bloom', 'Gestión del aula', 'Observación de aula',
+            'Monitoreo y acompañamiento pedagógico', 'Tutoría grupal e individual', 'Mediación de conflictos escolares', 'Escuelas para familias',
+            'Investigación-acción', 'Diagnóstico pedagógico', 'Análisis de resultados de evaluación',
+        ],
+    },
     // Pendientes de revisión con Harry (se agregan al cerrar cada una):
-    // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
+    // derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
     // agropecuaria (Agropecuaria, forestal y veterinaria): novena área, se arma al final, después de las otras tres.
 };
