@@ -6,7 +6,6 @@ import * as C from './desarrollo-contenido.js?v=12';
 import { armarBorradorPerfil } from './desarrollo-redaccion.js?v=2';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
 import { $, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, confirmarModal, el, entradaCrece, flush, ofertaAyuda } from './cv-base.js?v=3';
-import { pintarChips } from './cv-habilidades.js?v=1';
 import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=1';
 import { tarjetaContacto } from './cv-datos-tarjeta.js?v=1';
 

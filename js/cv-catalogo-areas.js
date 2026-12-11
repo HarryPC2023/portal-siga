@@ -1,5 +1,5 @@
 // js/cv-catalogo-areas.js — Catálogo de ideas de Habilidades por área profesional (CV Profesional).
-// Aún no lo usa ninguna pantalla: el catálogo vive aparte del diseño y se conectará al construir Habilidades.
+// Lo usa la pantalla de Habilidades (js/cv-pantalla-habilidades.js), que lo carga solo al abrirse; el catálogo vive aparte del diseño.
 //
 // Reglas acordadas (se pueden variar):
 //  1. No duplicar una sugerencia entre categorías cuando es exactamente lo mismo.
