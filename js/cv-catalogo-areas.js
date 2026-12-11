@@ -1,0 +1,56 @@
+// js/cv-catalogo-areas.js — Catálogo de ideas de Habilidades por área profesional (CV Profesional).
+// Aún no lo usa ninguna pantalla: el catálogo vive aparte del diseño y se conectará al construir Habilidades.
+//
+// Reglas acordadas (se pueden variar):
+//  1. No duplicar una sugerencia entre categorías cuando es exactamente lo mismo.
+//  2. No quitar conceptos relacionados si son conocimientos o actividades distintas.
+//  3. «Software y tecnologías» admite programas, lenguajes, frameworks, plataformas y sistemas operativos.
+//  4. «Equipos» son dispositivos, instrumentos, máquinas o herramientas físicas; no materiales ni productos elaborados.
+//  5. «Métodos y técnicas» admite metodologías, procedimientos, técnicas de análisis y modelos de trabajo.
+//  6. Las habilidades personales son un catálogo compartido y no se repiten dentro de cada área.
+//  7. Lo que suene a competencia que exige título o colegiatura se redacta como conocimiento.
+// Son solo ideas: la persona puede escribir lo que quiera. El área elegida decide qué ideas se ofrecen, no qué puede registrar.
+
+export const CATALOGO_AREAS = {
+    ingenieria: {
+        nombre: 'Ingeniería y tecnología',
+        conocimientos: [
+            'Análisis de datos', 'Investigación', 'Planificación', 'Programación', 'Dibujo técnico', 'Modelado 3D', 'Estadística', 'Gestión de proyectos', 'Presupuestos',
+            'Análisis estructural', 'Topografía', 'Análisis químico', 'Control de calidad', 'Optimización', 'Simulación de procesos', 'Bases de datos', 'Diseño de planos',
+            'Redacción técnica', 'Mecánica de materiales', 'Circuitos eléctricos', 'Termodinámica', 'Seguridad industrial', 'Análisis financiero', 'Gestión de inventarios',
+            'Mediciones y calibración', 'Experimentación', 'Investigación de operaciones', 'Diseño de producto', 'Contabilidad de costos', 'Cálculo numérico',
+            // nuevos
+            'Algoritmos y estructuras de datos', 'Desarrollo web', 'Ingeniería de software', 'Redes de computadoras', 'Ciberseguridad', 'Aprendizaje automático',
+            'Control automático', 'Programación de PLC', 'Mecánica de fluidos', 'Electrónica analógica y digital', 'Sistemas embebidos', 'Procesamiento de señales',
+            'Gestión de mantenimiento', 'Gestión ambiental', 'Mecánica de suelos', 'Hidráulica',
+        ],
+        software: [
+            'Excel', 'AutoCAD', 'Python', 'Canva', 'SolidWorks', 'Power BI', 'MATLAB', 'Word', 'PowerPoint', 'Google Workspace', 'SQL', 'Git', 'Revit', 'SPSS', 'Photoshop',
+            'Notion', 'Trello', 'Minitab', 'LabVIEW', 'Primavera P6', 'ArcGIS', 'Figma', 'Visio', 'SAP2000', 'ETABS', 'Arena', 'ProModel', 'R', 'JavaScript', 'Java', 'ANSYS',
+            'Aspen HYSYS', 'SketchUp', 'MS Project', 'Tableau', 'Google Colab', 'Overleaf', 'Lumion',
+            // nuevos
+            'C++', 'Docker', 'Linux', 'PostgreSQL', 'MySQL', 'GitHub', 'Visual Studio Code', 'Postman', 'Jira', 'React', 'Node.js', 'Django', 'Simulink', 'Autodesk Inventor',
+            'Fusion 360', 'Civil 3D', 'Cisco Packet Tracer', 'Wireshark', 'Unity',
+        ],
+        equipos: [
+            'Multímetro', 'Impresora 3D', 'Estación total', 'Microscopio', 'Cámara fotográfica', 'Arduino', 'Raspberry Pi', 'Osciloscopio', 'Balanza analítica', 'Nivel óptico',
+            'Cortadora láser', 'Dron', 'Torno', 'Fresadora', 'Soldadora', 'Protoboard', 'Sensores', 'Cinta métrica', 'Probetas y pipetas', 'Equipo de protección personal',
+            'Vernier', 'Mufla', 'Tableta gráfica', 'Proyector',
+            // nuevos
+            'Pinza amperimétrica', 'Fuente de alimentación regulable', 'Generador de funciones', 'PLC (controlador lógico programable)', 'Router', 'Switch de red',
+            'Escáner 3D', 'Teodolito', 'Máquina universal de ensayos',
+        ],
+        metodos: [
+            'Encuestas', 'Entrevistas', 'Revisión bibliográfica', 'Observación en campo', 'Estudio de casos', 'Prototipado', 'Ensayos de laboratorio', 'Análisis estadístico',
+            'Scrum', 'Diseño de experimentos', 'Diagrama de flujo', 'Diagrama de Pareto', 'Simulación', 'Análisis FODA', 'Modelado matemático', 'Muestreo', 'Benchmarking',
+            'Lluvia de ideas', 'Mapa de procesos', 'Cálculo de costos', 'Metodología Lean', 'Design Thinking', 'Pruebas con usuarios', 'Levantamiento topográfico',
+            'Construcción de maquetas',
+            // nuevos
+            'Kanban', 'Six Sigma', 'Ciclo PDCA', 'Diagrama de Ishikawa', 'Diagrama de Gantt', 'Modelado de información de construcción (BIM)', 'Modelado UML',
+            'Pruebas de software', 'Revisión de código', 'Estudio de métodos y tiempos', 'AMEF (análisis de modos y efectos de falla)', '5S',
+        ],
+    },
+    // Pendientes de revisión con Harry (se agregan al cerrar cada una):
+    // arquitectura (Arquitectura y urbanismo), negocios (Negocios, economía y contabilidad), ciencias (Ciencias naturales y exactas), salud (Salud),
+    // educacion (Educación), derecho (Derecho y ciencias sociales, incluye Psicología y Trabajo social), comunicacion (Comunicación, marketing y diseño).
+};
