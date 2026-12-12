@@ -159,9 +159,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
 .dpc .dpc-op-idea:hover, .dpc .dpc-op-idea.activa { background: #FFF1E8; color: var(--dpc-naranja-os); }
 .dpc .dpc-sug-tit { font-size: 14px; color: var(--dp-suave); margin: 14px 0 2px; }
 .dpc .dpc-sugerencias { margin-bottom: 14px; }
-.dpc .dpc-conservar { margin-top: 24px; }
-.dpc .dpc-fila-cert { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
-.dpc .dpc-ejemplo { margin: 6px 0 12px; padding: 10px 14px; background: #F7F4EE; border-radius: 10px; font-size: 15px; line-height: 1.6; }
 .dpc .dpc-aviso-priv { margin: 10px 0 0; padding: 8px 12px; background: #FAEEDA; color: #633806; border-radius: 10px; font-size: 14px; }
 .dpc .dpc-det .dpc-aviso-priv { margin: 4px 0 12px; }
 .dpc .dp-chip.dpc-sug { background: #fff; border: 1.5px dashed #b4bac8; color: #4a4f5b; cursor: pointer; font: inherit; font-size: 14px; }
@@ -201,7 +198,6 @@ html[data-tema="oscuro"] .dpc .dp-hero .dp-suave { color: var(--hero-texto, #cbc
     .dpc .dp-constructor { grid-template-columns: minmax(0, 1fr); }
     .dpc .dp-panel { padding: 22px 18px 26px; min-height: 0; }
     .dpc .dpc-fechas { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .dpc .dpc-fila-cert { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .dpc .dpc-det { padding: 0 14px 4px; }
     .dpc-pega { display: none; }
 }

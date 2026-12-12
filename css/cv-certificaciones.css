@@ -12,7 +12,7 @@
 .dpc .dcz-page button {font:inherit;color:inherit;cursor:pointer}
 .dpc .dcz-page button:focus-visible, .dpc .dcz-page input:focus-visible, .dpc .dcz-page select:focus-visible {outline:3px solid #E7A39E;outline-offset:2px}
 .dpc .dcz-page {max-width:1120px;margin:0 auto;background:var(--paper);border:2px solid var(--ink);padding:16px 22px 22px;min-width:0;box-shadow:6px 6px 0 #D9CFB5}
-.dpc .dcz-flag {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:3px 0;font:600 11.5px var(--f2);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.dpc .dcz-flag {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:9px 0;font:600 11.5px var(--f2);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
 .dpc .dcz-mast {text-align:center;padding:10px 0 8px}
 .dpc .dcz-mast h1 {font:800 clamp(28px,5.2vw,52px)/1.08 var(--f3)}
 .dpc .dcz-mast h1 .dcz-k {color:var(--ink)}
