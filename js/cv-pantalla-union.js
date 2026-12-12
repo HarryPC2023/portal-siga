@@ -6,12 +6,12 @@
 import { supabase } from './auth-siga.js?v=9';
 import { CLAVE_FORMACION } from './desarrollo-estado.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=12';
+import * as C from './desarrollo-contenido.js?v=13';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
-import { $, D, campo, confirmarModal, el, flush, flushTodo, sincronizarCampos } from './cv-base.js?v=3';
-import { listaCarreras, pasoDatos, resolverCarrera } from './cv-secciones.js?v=4';
-import { periodoFormacion } from './cv-documento.js?v=8';
-import { botonBorrarPaso } from './cv-borrado.js?v=2';
+import { $, D, campo, confirmarModal, el, flush, flushTodo, sincronizarCampos } from './cv-base.js?v=4';
+import { listaCarreras, pasoDatos, resolverCarrera } from './cv-secciones.js?v=5';
+import { periodoFormacion } from './cv-documento.js?v=9';
+import { botonBorrarPaso } from './cv-borrado.js?v=3';
 
 const c = CLAVE_FORMACION;
 const F = C.FORMACION, FI = F.fichas;

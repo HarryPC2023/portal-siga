@@ -139,8 +139,9 @@ function evaluarHabilidades(lista = []) {
 }
 
 function evaluarCertificaciones(lista = []) {
-    const con = lista.filter((c) => txt(c.nombre) || txt(c.institucion) || txt(c.anio) || txt(c.enlace));
-    if (!con.length) return { estado: GRIS, mensaje: 'Opcional. No necesitas acumular certificados: una formación relacionada con lo que buscas puede aportar valor a tu CV.' };
+    const todas = lista.filter((c) => txt(c.nombre) || txt(c.institucion) || txt(c.anio) || txt(c.enlace));
+    const con = todas.filter((c) => c.enCV !== false);     // las que se dejaron «Fuera» no cuentan: no se imprimen
+    if (!con.length) return { estado: GRIS, mensaje: todas.length ? 'Opcional. Tienes certificaciones guardadas, pero ninguna va en tu CV por ahora.' : 'Opcional. No necesitas acumular certificados: una formación relacionada con lo que buscas puede aportar valor a tu CV.' };
     const sinInstitucion = con.find((c) => !txt(c.nombre) || !txt(c.institucion));
     if (sinInstitucion) {
         const nombre = txt(sinInstitucion.nombre) ? `«${txt(sinInstitucion.nombre)}»` : 'una formación sin nombre';

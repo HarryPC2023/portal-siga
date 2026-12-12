@@ -3,10 +3,10 @@
 // El director (cv-profesional.js) la dibuja en #dpPantalla. Lo guardado sigue siendo UN solo texto en cv:perfil → { texto }: lo que se escribe en la hoja es lo que va al PDF.
 // La pantalla no lee nada de otras secciones: ni formación, ni proyectos, ni habilidades.
 // Las 50–80 palabras (3 a 5 líneas) son una recomendación de guías de CV, no una regla: pasarse solo muestra un aviso y nunca corta ni impide guardar.
-import * as C from './desarrollo-contenido.js?v=12';
+import * as C from './desarrollo-contenido.js?v=13';
 import { CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
-import { $, campo, el } from './cv-base.js?v=3';
-import { botonBorrarPaso } from './cv-borrado.js?v=2';
+import { $, campo, el } from './cv-base.js?v=4';
+import { botonBorrarPaso } from './cv-borrado.js?v=3';
 
 const MIN = 50, MAX = 80;                       // palabras recomendadas
 const KS = ['q', 's', 'b'];

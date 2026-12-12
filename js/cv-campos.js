@@ -1,10 +1,9 @@
 // js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto, Experiencia, Certificación y Logro (con sus guías de ayuda para redactar).
 
-import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=3';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=12';
-import { armarBorrador, armarBorradorExperiencia, armarBorradorLogro, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=3';
-import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=3';
+import * as C from './desarrollo-contenido.js?v=13';
+import { armarBorrador, armarBorradorExperiencia, armarBorradorLogro, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=4';
+import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=4';
 
 export const leerItem = (clave) => D.leerClave(clave) || {};
 
@@ -54,8 +53,8 @@ function crearPeriodo({ clave, base, textoSigue, alCambiar }) {
 }
 // Cada tarjeta nueva toma el PRIMER ejemplo de la lista que no esté en uso (si todos lo están, el menos usado).
 // Al borrar una tarjeta su ejemplo queda libre; las demás tarjetas no cambian. Al recargar se reasignan en orden.
-const ejemplosAsignados = { proyecto: new Map(), certificacion: new Map(), logro: new Map(), experiencia: new Map() };
-const LISTA_DE_TIPO = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias' };
+const ejemplosAsignados = { proyecto: new Map(), logro: new Map(), experiencia: new Map() };
+const LISTA_DE_TIPO = { proyecto: 'proyectos', logro: 'logros', experiencia: 'experiencias' };
 function indiceEjemplo(tipo, clave, total) {
     const mapa = ejemplosAsignados[tipo];
     const vivas = new Set(((E.cv && E.cv[LISTA_DE_TIPO[tipo]]) || []).map((e) => D.claveDe(tipo, e.id)));
@@ -322,34 +321,6 @@ export function camposExperiencia(clave) {
         campo({ clave, nombre: 'puesto', etiqueta: 'Puesto o actividad', placeholder: 'Ej. ' + ej.puesto }),
         campo({ clave, nombre: 'organizacion', etiqueta: 'Organización o lugar', opcional: true, placeholder: 'Ej. ' + ej.org }),
         detPeriodo, bloqueDescripcion,
-    ];
-}
-
-// Certificación o formación complementaria: nombre (tal como aparece en la constancia), institución, año, tipo y enlace, estos dos últimos opcionales.
-export function camposCertificacion(clave) {
-    const Cc = C.CERTIFICACIONES;
-    const [ejNombre, ejInst] = Cc.ejemplos[indiceEjemplo('certificacion', clave, Cc.ejemplos.length)];
-    const caja = el('div', { class: 'dpc-opciones', role: 'group', 'aria-label': 'Tipo (opcional)', 'data-pinta': '', 'data-sel': 'tipo', 'data-clave-sel': clave },
-        ...C.TIPOS_CERTIFICACION.map((o) => el('button', {
-            type: 'button', class: 'dpc-op', 'data-valor': o.id, 'aria-pressed': 'false', text: o.nombre, title: o.texto,
-            onclick: () => {
-                flush(clave);
-                const actual = leerItem(clave);
-                const nuevo = { ...actual }; if (actual.tipo === o.id) delete nuevo.tipo; else nuevo.tipo = o.id;     // sin tipo = no se guarda la clave
-                D.guardarClave(clave, nuevo); E.alRefrescar(); pintarSel(caja);
-            },
-        })));
-    caja._pintar = () => pintarSel(caja);
-    pintarSel(caja);
-    return [
-        el('div', { class: 'dpc-fila-cert' },
-            campo({ clave, nombre: 'nombre', etiqueta: 'Nombre', placeholder: 'Ej. ' + ejNombre }),
-            campo({ clave, nombre: 'anio', etiqueta: 'Año', opcional: true, placeholder: '2025', extra: { inputmode: 'numeric', maxlength: '4' } })),
-        campo({ clave, nombre: 'institucion', etiqueta: 'Quién lo dio', placeholder: 'Ej. ' + ejInst }),
-        el('div', { class: 'dp-campo' }, el('span', { class: 'dpc-lab' }, 'Tipo', el('span', { class: 'dp-opc', text: ' (opcional)' })), caja,
-            el('small', { class: 'dp-ayuda', text: Cc.tipos.cierre })),
-        campo({ clave, nombre: 'enlace', etiqueta: 'Enlace de verificación', opcional: true, placeholder: 'https://…', ayuda: Cc.enlaceAyuda, validar: analizarEnlaceWeb, extra: { inputmode: 'url' } }),
-        el('p', { class: 'dpc-aviso-priv', text: Cc.enlacePrivacidad }),
     ];
 }
 

@@ -8,9 +8,9 @@
 //     después el lateral. La posición en la hoja la decide el CSS, no el orden del HTML.
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
-import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=8';
-import { detalleIdioma } from './desarrollo-redaccion.js?v=3';
-import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=3';
+import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=9';
+import { detalleIdioma } from './desarrollo-redaccion.js?v=4';
+import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=4';
 
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
@@ -136,7 +136,7 @@ function datosHoja(cv) {
             .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
         experiencias: (cv.experiencias || []).filter((e) => t(e.puesto) || t(e.queHiciste))
             .map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })),
-        certificaciones: (cv.certificaciones || []).filter((c) => t(c.nombre) || t(c.institucion)),
+        certificaciones: (cv.certificaciones || []).filter((c) => c.enCV !== false && (t(c.nombre) || t(c.institucion))),
         logros: (cv.logros || []).filter((l) => t(l.texto)),
         habilidades: {
             tecnica: de('tecnica').map(conNivel),
@@ -180,7 +180,8 @@ const sub = (txt) => (txt ? `<p class="cv-p cv-suave">${txt}</p>` : '');
 function itemsCertificaciones(lista) {
     return '<ul class="cv-ul">' + lista.map((c) => {
         const nombre = esc(t(c.nombre)) + (TIPO_CERT[t(c.tipo)] ? ` (${TIPO_CERT[t(c.tipo)]})` : '');
-        const resto = [esc(t(c.institucion)), esc(t(c.anio))].filter(Boolean).join(' · ');
+        const horas = /^\d+([.,]\d+)?$/.test(t(c.horas)) ? `${t(c.horas)} horas` : t(c.horas);
+        const resto = [esc(t(c.institucion)), esc(t(c.anio)), esc(horas)].filter(Boolean).join(' · ');
         const enlace = esEnlaceWeb(c.enlace) ? ` — <a href="${esc(t(c.enlace))}" rel="noopener noreferrer" target="_blank">${esc(t(c.enlace))}</a>` : '';
         return `<li>${[nombre, resto].filter(Boolean).join(' · ')}${enlace}</li>`;
     }).join('') + '</ul>';

@@ -2,9 +2,9 @@
 
 import { CLAVE_DATOS } from './desarrollo-estado.js?v=3';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
-import { campo, el } from './cv-base.js?v=3';
-import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=1';
-import { tarjetaContacto } from './cv-datos-tarjeta.js?v=1';
+import { campo, el } from './cv-base.js?v=4';
+import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=2';
+import { tarjetaContacto } from './cv-datos-tarjeta.js?v=2';
 
 // El perfil de SIGA guarda la carrera por su id («sistemas»); aquí se convierte en su nombre completo («Ingeniería de Sistemas»).
 // Todas las carreras de la UNI (nombre completo), con su facultad como descripción en la lista.

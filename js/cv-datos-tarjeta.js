@@ -1,6 +1,6 @@
 // js/cv-datos-tarjeta.js — Tarjeta «Así se verá tu contacto» de Datos básicos: se arma mientras la persona escribe.
 // Solo muestra lo que hay en los campos; no guarda nada. Es decorativa (aria-hidden): los campos ya dicen lo mismo.
-import { el } from './cv-base.js?v=3';
+import { el } from './cv-base.js?v=4';
 
 const ICONOS = {
     mail: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l9 6 9-6"/>',

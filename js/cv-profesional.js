@@ -10,28 +10,29 @@
 //  • El CV es una copia propia: el paso «Formación» copia datos de SIGA pero jamás escribe en el perfil académico.
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { evaluarCV } from './desarrollo-reglas.js?v=3';
-import { crearHub, calcularHub } from './cv-hub.js?v=4';
+import { evaluarCV } from './desarrollo-reglas.js?v=4';
+import { crearHub, calcularHub } from './cv-hub.js?v=5';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=12';
-import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=3';
-import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=2';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=2';
-import { pasoDatos } from './cv-secciones.js?v=4';
-import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=2';
-import { pantallaUnion } from './cv-pantalla-union.js?v=6';
-import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=2';
-import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=7';
-import { pantallaPerfil } from './cv-pantalla-perfil.js?v=2';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=2';
+import * as C from './desarrollo-contenido.js?v=13';
+import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
+import { pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=3';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=3';
+import { pasoDatos } from './cv-secciones.js?v=5';
+import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=3';
+import { pantallaUnion } from './cv-pantalla-union.js?v=7';
+import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=3';
+import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=1';
+import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=8';
+import { pantallaPerfil } from './cv-pantalla-perfil.js?v=3';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=3';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
-const TIPO_DE_PASO = { certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
+const TIPO_DE_PASO = { logros: 'logro', experiencia: 'experiencia' };
 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
@@ -82,7 +83,7 @@ function dibujarPaso() {
         return;
     }
     $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, revision: pasoRevision }[p.id]();
+    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, logros: pasoLogros, experiencia: pasoExperiencia, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.
@@ -194,6 +195,7 @@ function conciliar() {
     const id = C.PASOS[E.paso].id;
     if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos(raizPaso());
     else if (id === 'proyectos') conciliarProyectos();
+    else if (id === 'certificaciones') conciliarCertificaciones();
     else if (TIPO_DE_PASO[id]) { reconciliarLista(TIPO_DE_PASO[id]); if (id === 'experiencia') sincronizarCampos($('#dpPanel')); }
     else if (id === 'habilidades') conciliarHabilidades();
     else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }
