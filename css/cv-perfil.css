@@ -1,0 +1,81 @@
+/* css/cv-perfil.css — Pantalla «Perfil profesional» del CV Profesional (js/cv-pantalla-perfil.js): una hoja con renglones, tres preguntas que se despliegan,
+   regla de 50 a 80 palabras y un ejemplo a la vez. Fondos claros, borde de color por pregunta (azul = ¿Quién eres?, verde = ¿Qué sabes hacer?,
+   naranja = ¿Qué buscas o aportas?), rojo para avisos. Sin elementos fijos ni modo oscuro. */
+
+.dpc .dpf-pantalla { --ink: #1B1F3B; --mut: #5A6082; --linea: #D9DEF3; --azul: #2F6BFF; --verde: #12A66B; --naranja: #E8590C; --rojo: #D62839; }
+.dpc .dpf-pantalla > .dpp-volver { display: block; width: fit-content; }
+.dpc .dpf-pantalla > .dpp-titulo { margin: 10px 0 6px; }
+.dpc .dpf-pantalla > .dpp-sub { margin: 0 0 18px; max-width: 62ch; }
+.dpc .dpf-ayuda { display: block; color: var(--mut); font-size: 13.5px; }
+.dpc .dpf-ayuda[hidden] { display: none; }
+
+.dpc .dpf-dos { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 22px; align-items: start; max-width: 1100px; }
+@media (max-width: 760px) { .dpc .dpf-dos { grid-template-columns: 1fr; } }
+
+/* preguntas: botones con flecha que despliegan su descripción */
+.dpc .dpf-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.dpc .dpf-pill { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 2px solid var(--azul); border-radius: 999px; padding: 5px 10px; font: 700 14px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
+.dpc .dpf-pill.s { border-color: var(--verde); }
+.dpc .dpf-pill.b { border-color: var(--naranja); }
+.dpc .dpf-pill:hover, .dpc .dpf-pill[aria-expanded="true"] { background: #F3F6FF; }
+.dpc .dpf-pill:focus-visible, .dpc .dpf-btn:focus-visible, .dpc .dpf-seg:focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; }
+.dpc .dpf-chev { flex: none; font-style: normal; font-size: 12px; line-height: 1; }
+.dpc .dpf-chev::before { content: '▾'; }
+.dpc .dpf-pill[aria-expanded="true"] .dpf-chev::before { content: '▴'; }
+.dpc .dpf-pill.ok::before { content: '✓'; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--verde); color: #fff; font-size: 12px; }
+.dpc .dpf-desc { border: 2px solid var(--azul); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; background: #fff; color: var(--ink); }
+.dpc .dpf-desc.s { border-color: var(--verde); }
+.dpc .dpf-desc.b { border-color: var(--naranja); }
+.dpc .dpf-desc[hidden] { display: none; }
+.dpc .dpf-desc b { display: block; }
+
+/* hoja del CV */
+.dpc .dpf-hoja { border: 2px solid var(--ink); border-radius: 6px; background: #fff; padding: 16px 18px; }
+.dpc .dpf-cab span { display: block; height: 10px; border-radius: 5px; background: #E6E9F8; margin-bottom: 6px; }
+.dpc .dpf-cab .l { width: 55%; }
+.dpc .dpf-cab .s { width: 34%; }
+.dpc .dpf-et { font: 400 15px 'Russo One', sans-serif; color: var(--ink); margin: 12px 0 8px; border-bottom: 2px solid var(--azul); padding-bottom: 2px; }
+.dpc textarea.dpf-papel { display: block; width: 100%; min-height: 140px; box-sizing: border-box; border: 0; border-radius: 0; padding: 0; margin: 0; resize: none; overflow: hidden;
+    font: 500 16px/28px 'Figtree', sans-serif; color: var(--ink); background-color: #fff;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 27px, #D2D8F0 27px 28px), linear-gradient(to bottom, #F0FBF5 0 140px, #FFF1E6 140px 100%); }
+.dpc textarea.dpf-papel:focus { outline: 3px solid #FFB020; outline-offset: 3px; }
+
+/* regla de palabras */
+.dpc .dpf-regla { position: relative; height: 16px; border-radius: 8px; border: 2px solid var(--linea); margin: 16px 0 0; background: linear-gradient(to right, #EEF0FB 0 50%, #CFF0DF 50% 80%, #FFE3CF 80% 100%); }
+.dpc .dpf-regla i { position: absolute; top: -6px; width: 5px; height: 24px; border-radius: 3px; background: var(--ink); transform: translateX(-50%); transition: left .2s; }
+.dpc .dpf-marcas { position: relative; height: 20px; font-size: 12.5px; color: var(--mut); }
+.dpc .dpf-marcas span { position: absolute; transform: translateX(-50%); }
+.dpc .dpf-leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--mut); margin-top: 4px; }
+.dpc .dpf-leyenda span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.dpc .dpf-leyenda .g::before { background: #CFF0DF; border: 1px solid var(--verde); }
+.dpc .dpf-leyenda .o::before { background: #FFE3CF; border: 1px solid var(--naranja); }
+.dpc .dpf-cuenta { font-size: 14px; margin-top: 6px; min-height: 1.4em; color: var(--mut); font-weight: 600; }
+.dpc .dpf-cuenta.ok { color: #046C47; }
+.dpc .dpf-cuenta.largo { color: #A83F06; }
+.dpc .dpf-lectura { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.dpc .dpf-pista { border: 2px solid var(--rojo); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 600; color: #A5111F; background: #FFF0F1; }
+.dpc .dpf-pista::before { content: '! '; }
+
+/* ejemplo */
+.dpc .dpf-h3 { margin: 0; font: 400 19px 'Russo One', sans-serif; color: var(--ink); }
+.dpc .dpf-hoja-ej { border-color: var(--verde); background: #FCFFFD; margin-top: 8px; }
+.dpc .dpf-hoja-ej .dpf-et { border-color: var(--verde); }
+.dpc .dpf-ejlineas { font-size: 16px; line-height: 28px; color: var(--ink); }
+.dpc .dpf-seg { font: inherit; color: inherit; border: 0; border-radius: 4px 4px 0 0; padding: 1px 3px; margin: 0; text-align: left; cursor: pointer; }
+.dpc .dpf-seg.h-q { background: #DCE8FF; border-bottom: 3px solid var(--azul); }
+.dpc .dpf-seg.h-s { background: #D5F5E7; border-bottom: 3px solid var(--verde); }
+.dpc .dpf-seg.h-b { background: #FFE6D6; border-bottom: 3px solid var(--naranja); }
+.dpc .dpf-seg[aria-pressed="true"] { outline: 2px solid var(--ink); }
+.dpc .dpf-npal { margin-top: 8px; }
+.dpc .dpf-por { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; font-size: 14px; border: 2px solid var(--linea); background: #fff; color: var(--ink); }
+.dpc .dpf-por.q { border-color: var(--azul); }
+.dpc .dpf-por.s { border-color: var(--verde); }
+.dpc .dpf-por.b { border-color: var(--naranja); }
+.dpc .dpf-por[hidden] { display: none; }
+.dpc .dpf-acc { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.dpc .dpf-btn { background: #fff; border: 2px solid var(--azul); color: #1B3FA0; border-radius: 8px; padding: 6px 14px; font: 700 15px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpf-btn:hover { background: #EEF3FF; }
+.dpc .dpf-cont { font-size: 12px; color: var(--mut); font-weight: 500; }   /* «3 de 8»: chiquito y discreto */
+.dpc .dpf-aviso { margin: 12px 0 0; font-size: 13.5px; color: var(--mut); }
+
+@media (prefers-reduced-motion: reduce) { .dpc .dpf-regla i { transition: none; } }

@@ -22,12 +22,13 @@ import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
 import { pantallaUnion } from './cv-pantalla-union.js?v=5';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=1';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=6';
+import { pantallaPerfil } from './cv-pantalla-perfil.js?v=1';
 import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, habilidades: pantallaHabilidades };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
 const TIPO_DE_PASO = { certificaciones: 'certificacion', logros: 'logro', experiencia: 'experiencia' };
