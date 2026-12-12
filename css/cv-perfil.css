@@ -14,7 +14,7 @@
 
 /* preguntas: botones con flecha que despliegan su descripción */
 .dpc .dpf-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.dpc .dpf-pill { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 2px solid var(--azul); border-radius: 999px; padding: 5px 10px; font: 700 14px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
+.dpc .dpf-pill { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 2px solid var(--azul); border-radius: 10px; padding: 6px 12px; font: 700 14px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
 .dpc .dpf-pill.s { border-color: var(--verde); }
 .dpc .dpf-pill.b { border-color: var(--naranja); }
 .dpc .dpf-pill:hover, .dpc .dpf-pill[aria-expanded="true"] { background: #F3F6FF; }
@@ -61,7 +61,7 @@
 .dpc .dpf-hoja-ej { border-color: var(--verde); background: #FCFFFD; margin-top: 8px; }
 .dpc .dpf-hoja-ej .dpf-et { border-color: var(--verde); }
 .dpc .dpf-ejlineas { font-size: 16px; line-height: 28px; color: var(--ink); }
-.dpc .dpf-seg { font: inherit; color: inherit; border: 0; border-radius: 4px 4px 0 0; padding: 1px 3px; margin: 0; text-align: left; cursor: pointer; }
+.dpc .dpf-seg { display: block; width: 100%; box-sizing: border-box; font: inherit; color: inherit; border: 0; border-radius: 6px 6px 0 0; padding: 4px 14px; margin: 0; text-align: left; cursor: pointer; }
 .dpc .dpf-seg.h-q { background: #DCE8FF; border-bottom: 3px solid var(--azul); }
 .dpc .dpf-seg.h-s { background: #D5F5E7; border-bottom: 3px solid var(--verde); }
 .dpc .dpf-seg.h-b { background: #FFE6D6; border-bottom: 3px solid var(--naranja); }

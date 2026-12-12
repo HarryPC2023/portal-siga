@@ -122,7 +122,7 @@ export function pantallaPerfil(paso, { alHub, alAbrir }) {
         }));
         const otro = el('button', { type: 'button', class: 'dpf-btn', text: 'Ver otro ejemplo', onclick: () => { idx = (idx + 1) % EJEMPLOS.length; pintarEjemplo(); $('.dpf-btn', cajaEj).focus({ preventScroll: true }); } });
         cajaEj.replaceChildren(
-            el('div', { class: 'dpf-ejlineas' }, ...segs.flatMap((s, i) => (i ? [' ', s] : [s]))),
+            el('div', { class: 'dpf-ejlineas' }, ...segs),
             el('p', { class: 'dpf-ayuda dpf-npal', text: `${palabras(KS.map((k) => e[k]).join(' '))} palabras` }),
             por, tip,
             el('div', { class: 'dpf-acc' }, otro, el('span', { class: 'dpf-cont', 'aria-label': `Ejemplo ${idx + 1} de ${EJEMPLOS.length}`, text: `${idx + 1} de ${EJEMPLOS.length}` })));
