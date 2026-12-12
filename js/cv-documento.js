@@ -4,7 +4,7 @@
 // con títulos y listas normales, para que los filtros automáticos de las empresas lo lean bien.
 // Todo lo que escribe el alumno pasa por esc() antes de entrar al HTML.
 
-import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
+import { detalleIdioma } from './desarrollo-redaccion.js?v=3';
 import { esEnlaceWeb } from './desarrollo-reglas.js?v=3';
 
 export function esc(valor) {

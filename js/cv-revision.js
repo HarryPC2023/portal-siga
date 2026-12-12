@@ -3,10 +3,10 @@
 import { evaluarCV } from './desarrollo-reglas.js?v=3';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
-import { disenoDe } from './cv-disenos.js?v=4';
+import { disenoDe } from './cv-disenos.js?v=5';
 import { el } from './cv-base.js?v=3';
-import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=1';
-import { zonaBorrarTodo } from './cv-borrado.js?v=1';
+import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=2';
+import { zonaBorrarTodo } from './cv-borrado.js?v=2';
 
 // ───────────── revisión con semáforo ─────────────
 const ROTULO_ESTADO = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', gris: 'Gris' };

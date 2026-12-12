@@ -8,8 +8,8 @@
 //     después el lateral. La posición en la hoja la decide el CSS, no el orden del HTML.
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
-import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=7';
-import { detalleIdioma } from './desarrollo-redaccion.js?v=2';
+import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=8';
+import { detalleIdioma } from './desarrollo-redaccion.js?v=3';
 import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=3';
 
 // ───────────── catálogo: diseños y colores ─────────────

@@ -15,15 +15,15 @@ import { crearHub, calcularHub } from './cv-hub.js?v=4';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=3';
-import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=1';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=1';
-import { pasoDatos, pasoPerfil } from './cv-secciones.js?v=3';
-import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=1';
-import { pantallaUnion } from './cv-pantalla-union.js?v=5';
-import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=1';
-import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=6';
-import { pantallaPerfil } from './cv-pantalla-perfil.js?v=1';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=1';
+import { pasoCertificaciones, pasoExperiencia, pasoLogros, pasoProyectos, reconciliarLista } from './cv-listas.js?v=2';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=2';
+import { pasoDatos } from './cv-secciones.js?v=4';
+import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=2';
+import { pantallaUnion } from './cv-pantalla-union.js?v=6';
+import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=2';
+import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=7';
+import { pantallaPerfil } from './cv-pantalla-perfil.js?v=2';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=2';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', logros: 'logros', experiencia: 'experiencia', perfil: 'perfil' };
@@ -82,7 +82,7 @@ function dibujarPaso() {
         return;
     }
     $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, perfil: pasoPerfil, revision: pasoRevision }[p.id]();
+    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, certificaciones: pasoCertificaciones, logros: pasoLogros, experiencia: pasoExperiencia, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.

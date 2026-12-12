@@ -4,9 +4,9 @@ import { armarSemilla, abrirEnHistorias } from './entrevista-semilla.js?v=1';
 import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=3';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
-import { htmlItemPrevia } from './cv-documento.js?v=7';
+import { htmlItemPrevia } from './cv-documento.js?v=8';
 import { $, $$, D, campo, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=3';
-import { camposCertificacion, camposExperiencia, camposLogroTexto, camposProyecto, leerItem } from './cv-campos.js?v=2';
+import { camposCertificacion, camposExperiencia, camposLogroTexto, camposProyecto, leerItem } from './cv-campos.js?v=3';
 
 export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias', habilidad: 'habilidades' };
 // ───────────── tarjetas de las colecciones (proyectos, logros, experiencia) ─────────────

@@ -6,9 +6,9 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=12';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=3';
-import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=2';
+import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=3';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=3';
-import { botonBorrarPaso } from './cv-borrado.js?v=1';
+import { botonBorrarPaso } from './cv-borrado.js?v=2';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const CATS = [
