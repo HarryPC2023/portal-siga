@@ -55,8 +55,8 @@ function svgHoja(hechas, sello) {
     return s + '</svg>';
 }
 function pintarHoja() {
-    const cont = $('#dpHoja'); if (!cont || cont.dataset.listo) return;
-    cont.dataset.listo = '1';
+    const cont = $('#dpHoja'); if (!cont || cont.dataset.pintada) return;      // marca propia: «data-listo» es del aviso de sección lista y lo borraría
+    cont.dataset.pintada = '1';
     const etapas = [[0, 'Recién empiezas'], [3, 'A la mitad'], [6, 'CV completo']];
     cont.innerHTML = '<div class="dpc-tres">' + etapas.map(([n, t], i) =>
         (i ? '<span class="dpc-fl">→</span>' : '') + `<div class="dpc-h">${svgHoja(n, n === 6)}<small>${t}</small></div>`).join('') + '</div>';
@@ -65,7 +65,7 @@ function pintarHoja() {
 // Aviso de «sección lista» del panel: el mensaje de "completado" aparece solo si es verdad.
 function pintarAvance(estado) {
     const idActual = C.PASOS[E.paso].id;
-    const listo = $('[data-listo]');
+    const listo = $('#dpApp [data-listo]');                  // solo dentro de la sección, nunca en la cabecera
     if (!listo) return;
     const msg = SECCION_DE_PASO[idActual] && estado[SECCION_DE_PASO[idActual]] === 'verde' ? C.COMPLETADO[idActual] : '';
     listo.hidden = !msg;
