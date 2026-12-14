@@ -1,8 +1,8 @@
-// js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto, Experiencia, Certificación y Logro (con sus guías de ayuda para redactar).
+// js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto y Experiencia (con sus guías de ayuda para redactar).
 
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=13';
-import { armarBorrador, armarBorradorExperiencia, armarBorradorLogro, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=4';
+import * as C from './desarrollo-contenido.js?v=14';
+import { armarBorrador, armarBorradorExperiencia, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=5';
 import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=4';
 
 export const leerItem = (clave) => D.leerClave(clave) || {};
@@ -53,8 +53,8 @@ function crearPeriodo({ clave, base, textoSigue, alCambiar }) {
 }
 // Cada tarjeta nueva toma el PRIMER ejemplo de la lista que no esté en uso (si todos lo están, el menos usado).
 // Al borrar una tarjeta su ejemplo queda libre; las demás tarjetas no cambian. Al recargar se reasignan en orden.
-const ejemplosAsignados = { proyecto: new Map(), logro: new Map(), experiencia: new Map() };
-const LISTA_DE_TIPO = { proyecto: 'proyectos', logro: 'logros', experiencia: 'experiencias' };
+const ejemplosAsignados = { proyecto: new Map(), experiencia: new Map() };
+const LISTA_DE_TIPO = { proyecto: 'proyectos', experiencia: 'experiencias' };
 function indiceEjemplo(tipo, clave, total) {
     const mapa = ejemplosAsignados[tipo];
     const vivas = new Set(((E.cv && E.cv[LISTA_DE_TIPO[tipo]]) || []).map((e) => D.claveDe(tipo, e.id)));
@@ -322,76 +322,4 @@ export function camposExperiencia(clave) {
         campo({ clave, nombre: 'organizacion', etiqueta: 'Organización o lugar', opcional: true, placeholder: 'Ej. ' + ej.org }),
         detPeriodo, bloqueDescripcion,
     ];
-}
-
-// Logro: campo → oferta de ayuda → pistas. El asistente guarda solo lo que se usa del borrador.
-export function camposLogroTexto(clave) {
-    const L = C.LOGROS, A = L.asistente, O = C.OFERTA_AYUDA;
-    const base = 'l-' + clave.replace(/\W/g, '_');
-    const areaCampo = campo({ clave, nombre: 'texto', etiqueta: 'Describe tu logro', area: true,
-        placeholder: 'Ej. ' + L.ejemplos[indiceEjemplo('logro', clave, L.ejemplos.length)] });
-    const area = $('textarea', areaCampo);
-
-    let tipo = -1;       // solo vista, no se guarda; sin elegir se usa el primer tipo como base
-    const chips = el('div', { class: 'dpc-opciones', role: 'group', 'aria-label': 'Tipo de logro' });
-    const verbo = el('select', { id: `${base}-v`, 'aria-label': 'Verbo' });
-    const gA = entradaCrece({ id: `${base}-a`, autocomplete: 'off' });
-    const gB = entradaCrece({ id: `${base}-b`, autocomplete: 'off' });
-    const preB = el('span', { class: 'dpc-prefijo-txt' });
-    const borrador = el('div', { class: 'dpc-borrador', 'aria-live': 'polite' });
-    const errGuia = el('small', { class: 'dp-error', role: 'alert', hidden: true });
-    const T = () => A.tipos[tipo >= 0 ? tipo : 0];
-    const pregunta = (id, etiqueta, entrada, ayuda, opc) => el('div', { class: 'dpc-pregunta' },
-        el('label', { for: id }, etiqueta, opc ? el('span', { class: 'dp-opc', text: ' (opcional)' }) : null), entrada,
-        ayuda ? el('small', { class: 'dp-ayuda', text: ayuda }) : null);
-    const pintarTipo = () => {
-        const t = T();
-        verbo.replaceChildren(...t.verbos.map((v) => el('option', { value: v, text: v })));
-        gA.placeholder = 'Ej. ' + t.a; gB.placeholder = 'Ej. ' + t.b; preB.textContent = t.conector;
-    };
-    const pintarBorrador = () => {
-        const t = T();
-        const x = armarBorradorLogro({ verbo: verbo.value, a: gA.value, conector: t.conector, b: gB.value });
-        borrador.textContent = x || 'Completa «qué hiciste o conseguiste» y verás tu borrador aquí.';
-        borrador.classList.toggle('vacio', !x);
-        return x;
-    };
-    A.tipos.forEach((t, i) => {
-        const b = el('button', { type: 'button', class: 'dpc-op', 'aria-pressed': 'false', text: t.nombre });
-        b.addEventListener('click', () => {
-            tipo = tipo === i ? -1 : i;
-            $$('.dpc-op', chips).forEach((x, j) => { const on = j === tipo; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-            pintarTipo(); pintarBorrador();
-        });
-        chips.append(b);
-    });
-    const guia = el('div', { class: 'dpc-guia', hidden: true },
-        pregunta(`${base}-t`, A.pregTipo, chips, A.ayudaTipo, true),
-        pregunta(`${base}-v`, A.pregHice, el('div', { class: 'dpc-fila-verbo' }, verbo, gA), A.ayudaHice),
-        pregunta(`${base}-b`, A.pregAlcance, conPrefijo(preB, gB), A.ayudaAlcance, true),
-        bloqueBorrador(borrador, errGuia),
-        el('p', { class: 'dp-suave dpc-parcial', text: A.cierre }),
-        el('div', { class: 'dpc-acciones-guia' },
-            el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: C.OFERTA_AYUDA.revisar, onclick: async () => {
-                const x = pintarBorrador();
-                if (!x) { errGuia.textContent = 'Falta lo principal: qué hiciste o conseguiste.'; errGuia.hidden = false; return; }
-                if (area.value.trim() && !(await confirmarModal({ titulo: 'Reemplazar tu descripción', texto: 'Ya escribiste una descripción. Si usas el borrador, se reemplazará. Después podrás editarlo como quieras.', ok: 'Usar borrador' }))) return;
-                area.value = x; area.dispatchEvent(new Event('input', { bubbles: true })); flush(clave);
-                cerrar(); area.focus();
-            } }),
-            botonCerrarGuia(() => cerrar())));
-    [verbo, gA, gB].forEach((n) => n.addEventListener('input', () => { errGuia.hidden = true; pintarBorrador(); }));
-
-    const { boton, enlace } = ofertaAyuda(O.redactar, () => abrir());
-    const actualizar = () => {
-        const tiene = area.value.trim().length > 0, abierta = !guia.hidden;
-        boton.hidden = tiene || abierta; enlace.hidden = !tiene || abierta;
-    };
-    function abrir() { guia.hidden = false; boton.setAttribute('aria-expanded', 'true'); actualizar(); pintarBorrador(); ajustarCrecen(guia); gA.focus(); }
-    function cerrar() { guia.hidden = true; boton.setAttribute('aria-expanded', 'false'); actualizar(); }
-    area.addEventListener('input', actualizar);
-    pintarTipo(); pintarBorrador(); actualizar();
-    const bloque = el('div', { 'data-pinta': '' }, areaCampo, el('div', { class: 'dpc-caminos' }, boton, enlace), guia);
-    bloque._pintar = actualizar;
-    return [bloque];
 }

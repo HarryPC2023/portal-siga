@@ -1,6 +1,6 @@
 // js/cv-secciones.js — Pantalla de Datos básicos del CV Profesional y ayudas de carrera (Formación académica vive en cv-pantalla-union.js, junto con Datos básicos; Perfil profesional tiene su pantalla propia en cv-pantalla-perfil.js).
 
-import { CLAVE_DATOS } from './desarrollo-estado.js?v=3';
+import { CLAVE_DATOS } from './desarrollo-estado.js?v=4';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
 import { campo, el } from './cv-base.js?v=4';
 import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=2';

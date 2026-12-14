@@ -2,7 +2,7 @@
 //
 // Archivo PURO: sin DOM, sin red y SIN IA. Solo ordena las respuestas en frases con una plantilla.
 // No inventa nada: lo que el alumno deja vacío no aparece, y nunca se fabrica un resultado.
-import { VERBOS_TRABAJO, VERBOS_EXPERIENCIA, DETALLE_IDIOMA } from './desarrollo-contenido.js?v=13';
+import { VERBOS_TRABAJO, VERBOS_EXPERIENCIA, DETALLE_IDIOMA } from './desarrollo-contenido.js?v=14';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const sinPunto = (v) => t(v).replace(/[.\s]+$/, '');
@@ -121,11 +121,3 @@ export function armarBorradorExperiencia({ verbos = [], contexto, hizo, resultad
     return frases.join(' ');
 }
 
-// Borrador de un logro: «verbo + lo que hiciste [+ conector + detalle]». Solo ordena lo escrito; no agrega nada.
-export function armarBorradorLogro({ verbo = '', a = '', conector = '', b = '' } = {}) {
-    const limpia = (x) => t(x).replace(/[.\s]+$/, '');
-    const A = limpia(a), B = limpia(b), V = t(verbo);
-    if (!A) return '';
-    const parteA = V ? `${V} ${minuscula(A)}` : A.charAt(0).toUpperCase() + A.slice(1);
-    return `${parteA}${B && conector ? ' ' + conector + ' ' + minuscula(B) : ''}.`;
-}

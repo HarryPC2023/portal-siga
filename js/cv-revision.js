@@ -1,12 +1,12 @@
 // js/cv-revision.js — Revisión del CV Profesional: semáforo por sección, descarga del PDF, diseño y zona de borrado.
 
-import { evaluarCV } from './desarrollo-reglas.js?v=4';
+import { evaluarCV } from './desarrollo-reglas.js?v=5';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=13';
-import { disenoDe } from './cv-disenos.js?v=6';
+import * as C from './desarrollo-contenido.js?v=14';
+import { disenoDe } from './cv-disenos.js?v=7';
 import { el } from './cv-base.js?v=4';
 import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=3';
-import { zonaBorrarTodo } from './cv-borrado.js?v=3';
+import { zonaBorrarTodo } from './cv-borrado.js?v=4';
 
 // ───────────── revisión con semáforo ─────────────
 const ROTULO_ESTADO = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', gris: 'Gris' };

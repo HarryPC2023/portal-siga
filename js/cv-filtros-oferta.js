@@ -6,8 +6,8 @@
 //  • El CV Profesional solo se LEE (nunca se escribe desde aquí). Si no hay CV Profesional, se puede pegar el texto.
 //  • Todo el texto se pone como texto (nunca como HTML).
 import { SigaEstado } from './sync-estado.js?v=1';
-import { crearDesarrollo } from './desarrollo-estado.js?v=3';
-import { proyectoEnCV } from './desarrollo-reglas.js?v=4';
+import { crearDesarrollo } from './desarrollo-estado.js?v=4';
+import { proyectoEnCV } from './desarrollo-reglas.js?v=5';
 
 const D = crearDesarrollo(SigaEstado);
 
@@ -42,7 +42,7 @@ async function leerTextoCV() {
         const cv = D.leerCV();
         const lineas = [];
         // Los datos de contacto (correo, teléfono, enlaces) no se leen: no sirven para comparar con una oferta.
-        ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'logros', 'experiencias'].forEach((s) => {
+        ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'experiencias'].forEach((s) => {
             const v = s === 'proyectos' ? (cv[s] || []).filter(proyectoEnCV) : s === 'certificaciones' ? (cv[s] || []).filter((c) => c.enCV !== false) : cv[s];
             (Array.isArray(v) ? v : [v]).forEach((it) => { const t = []; textosDe(it, t); if (t.length) lineas.push(t.join(' · ')); });
         });
@@ -245,7 +245,7 @@ export function crearEjercicio() {
         otra.addEventListener('click', () => { e.oferta = ''; e.marcadas = new Set(); e.lineas = {}; ir(1); });
         return [
             el('div', { class: 'efo-card', style: '--c:#10B981' }, el('h3', { text: 'Líneas que escribiste para tu CV' }),
-                el('p', { class: 'efo-ay', text: 'Cópialas y colócalas en la experiencia, proyecto o logro donde corresponda.' }),
+                el('p', { class: 'efo-ay', text: 'Cópialas y colócalas en la experiencia o el proyecto donde corresponda.' }),
                 hechas.length ? lista : el('p', { class: 'efo-mini', text: 'No escribiste líneas nuevas. Si todo ya aparece en tu CV, está bien así.' })),
             el('div', { class: 'efo-nota' }, el('b', { text: 'Recuerda: ' }), 'adapta tu CV solo con lo que de verdad has hecho. Si una oferta pide algo que aún no tienes, igual puedes postular: ninguna oferta se cumple al 100 %. Y un filtro real de una empresa puede funcionar distinto; esto sirve para contar mejor lo que ya sabes, no para predecir un resultado.'),
             el('div', { class: 'efo-cta' }, el('span', { text: '¿Quieres guardar esas líneas en tu CV?' }), el('a', { class: 'efo-btn', href: 'cv-profesional.html', text: 'Abrir mi CV Profesional' })),

@@ -7,7 +7,7 @@
 //   listo = verde, o (Experiencia y Perfil) con algo escrito · curso = ámbar, o rojo con algo escrito · nuevo = vacío.
 //   Una sección opcional vacía nunca sale «En curso».
 // El sello de Revisión se enciende cuando lo recomendado está listo Y evaluarCV no marca rojo ni ámbar. Nunca bloquea nada: el PDF se saca siempre.
-import { evaluarCV } from './desarrollo-reglas.js?v=4';
+import { evaluarCV } from './desarrollo-reglas.js?v=5';
 
 const ICONOS = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -16,7 +16,6 @@ const ICONOS = {
     bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>',
-    trophy: '<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',
     bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
     check: '<path d="M4 12l5 5L20 6"/>',
     filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
@@ -31,14 +30,13 @@ export const SECCIONES = [
     { id: 'habilidades', nombre: 'Habilidades', etiqueta: 'Recomendado', req: true, color: '#00A86B', ic: 'bolt', lineas: 2 },
     { id: 'perfil', nombre: 'Perfil profesional', etiqueta: 'Recomendado', req: true, color: '#C026D3', ic: 'star', lineas: 3 },
     { id: 'certificaciones', nombre: 'Certificaciones', etiqueta: 'Opcional', req: false, color: '#00A99D', ic: 'badge', lineas: 2 },
-    { id: 'logros', nombre: 'Logros', etiqueta: 'Opcional', req: false, color: '#E5192E', ic: 'trophy', lineas: 2 },
     { id: 'experiencia', nombre: 'Experiencia', etiqueta: 'Opcional', req: false, color: '#D97800', ic: 'bag', lineas: 3 },
 ];
 const FORMACION_HOJA = { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 };
 const REVISION = { id: 'revision', nombre: 'Revisión', color: '#14213D', ic: 'check' };
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
-const GRUPOS = [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'logros', 'experiencia']], ['Al final', ['revision', 'filtros']]];
-const ORDEN_HOJA = ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'logros', 'experiencia'];
+const GRUPOS = [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'filtros']]];
+const ORDEN_HOJA = ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'experiencia'];
 const porId = (id) => [...SECCIONES, FORMACION_HOJA, REVISION, FILTROS].find((s) => s.id === id);
 
 // ───────────── cálculo (sin DOM: se puede probar solo) ─────────────
@@ -61,7 +59,6 @@ export function calcularHub(cv, excluir) {
         proyectos: poColor('proyectos', true),
         habilidades: poColor('habilidades', false),
         certificaciones: poColor('certificaciones', true),
-        logros: poColor('logros', false),
         experiencia: lista(c.experiencias).some((e) => txt(e.puesto) || txt(e.queHiciste)) ? 'listo' : 'nuevo',
         perfil: txt((c.perfil || {}).texto) ? 'listo' : 'nuevo',
     };

@@ -4,11 +4,11 @@
 // Nada de esta pantalla lleva a otra sección. Los datos viven en los mismos elementos «proyecto» de siempre:
 //   queHiciste (texto final que se imprime) · herramientas / herr · evidencia (resultado + enlace) · enCV (va o no al CV) + las respuestas de cada paso.
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=13';
+import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
-import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=4';
-import { proyectoCompleto } from './desarrollo-reglas.js?v=4';
-import { botonBorrarPaso } from './cv-borrado.js?v=3';
+import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
+import { proyectoCompleto } from './desarrollo-reglas.js?v=5';
+import { botonBorrarPaso } from './cv-borrado.js?v=4';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const CATS = [

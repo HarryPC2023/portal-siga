@@ -11,10 +11,9 @@
 //   proyecto:<id>       → { nombre, queHiciste, herramientas, evidencia, origen, orden }
 //   habilidad:<id>      → { categoria: 'tecnica'|'herramienta'|'idioma', nombre, nivel, orden }
 //   certificacion:<id>  → { nombre, institucion, anio, tipo, enlace, orden }   (tipo y enlace opcionales)
-//   logro:<id>          → { texto, respaldo, orden }
 //   experiencia:<id>    → { puesto, queHiciste, orden }
 //
-// Cada proyecto, habilidad, logro o experiencia es UN elemento con su propio id estable:
+// Cada proyecto, habilidad, certificación o experiencia es UN elemento con su propio id estable:
 // editar uno no reemplaza a los demás, y agregar o borrar desde otro dispositivo no los pisa.
 //
 // Se recibe `estado` (SigaEstado) por parámetro para poder probar este archivo sin la nube.
@@ -25,7 +24,6 @@ export const TIPOS = {
     proyecto: 'proyecto:',
     habilidad: 'habilidad:',
     certificacion: 'certificacion:',
-    logro: 'logro:',
     experiencia: 'experiencia:',
 };
 
@@ -74,7 +72,6 @@ export function crearDesarrollo(estado) {
             proyectos: coleccion('proyecto'),
             habilidades: coleccion('habilidad'),
             certificaciones: coleccion('certificacion'),
-            logros: coleccion('logro'),
             experiencias: coleccion('experiencia'),
         };
     }

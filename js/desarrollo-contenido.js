@@ -43,11 +43,6 @@ export const PASOS = [
         consejo: 'Prioriza lo que se relaciona con lo que buscas. Copia el nombre tal como aparece en tu constancia y conserva tú el documento: SIGA solo guarda el nombre y, si quieres, un enlace.',
     },
     {
-        id: 'logros', titulo: 'Logros', etiquetaPaso: 'Opcional',
-        porQue: 'Reconocimientos y resultados que vale la pena destacar.',
-        consejo: 'Describe qué hiciste y qué resultado tuvo. No inventes cifras: un hecho real y verificable pesa más que un número dudoso.',
-    },
-    {
         id: 'experiencia', titulo: 'Experiencia', etiquetaPaso: 'Opcional',
         porQue: 'No se limita a empleos formales. También cuenta cualquier experiencia donde hayas asumido responsabilidades, colaborado con otras personas o aportado valor.',
         consejo: 'Lo que más aporta es lo que hiciste, más que el nombre del lugar. Si formas parte de un grupo o centro, cuenta qué responsabilidades asumiste o cómo colaboraste.',
@@ -109,7 +104,7 @@ export const GRUPOS_HERRAMIENTAS = [
     { id: 'me', nombre: 'Métodos y técnicas', texto: 'Metodologías de investigación, procedimientos, técnicas de análisis y métodos de trabajo.' },
 ];
 
-// ═══ REGLAS DE LOS EJEMPLOS (Logros, Certificaciones, Proyectos, Experiencia) ═══
+// ═══ REGLAS DE LOS EJEMPLOS (Certificaciones, Proyectos, Experiencia) ═══
 // 1. Enseñan a comunicar, no qué trayectoria tener: ayudan a reconocer posibilidades que el estudiante quizá no había considerado.
 // 2. Neutrales y variados: distintas facultades, escalas (pequeños, medianos, elaborados) y tipos de trabajo; no siempre cifras ni resultados espectaculares.
 // 3. Son modelos de redacción: el estudiante cambia los datos por los suyos y no inventa resultados (cantidades, puestos, promedios, concursos).
@@ -206,76 +201,15 @@ export const OFERTA_AYUDA = {
     revisar: 'Revisar redacción',
 };
 
-// ───────────── Logros y reconocimientos (paso propio) ─────────────
-// Ayuda «¿No sabes dónde incluir algo?»: la misma en Proyectos y en Logros, para que nunca digan cosas distintas.
+// ───────────── Ayuda compartida «¿No sabes dónde incluir algo?» ─────────────
+// Ayuda «¿No sabes dónde incluir algo?»: compartida por las secciones que la usan, para que nunca digan cosas distintas.
 export const DONDE_INCLUIR = {
     resumen: '¿No sabes dónde incluir algo?',
     items: [
         ['Proyectos', 'lo que hiciste o desarrollaste.'],
-        ['Logros', 'lo que conseguiste o el impacto que generaste.'],
         ['Experiencia', 'las responsabilidades y funciones que desempeñaste, aunque hayan sido temporales.'],
     ],
     cierre: 'Una misma experiencia puede dar información a más de una sección, pero no repitas la misma descripción.',
-};
-
-export const LOGROS = {
-    vacio: 'Todavía no agregaste ningún logro. Si algo de las ayudas te suena, empieza por ahí.',
-    // Un ejemplo distinto por tarjeta (ver REGLAS DE LOS EJEMPLOS). Son modelos de redacción: no se guardan.
-    ejemplos: [
-        'Coordiné la distribución de tareas de un equipo de cinco estudiantes para completar un trabajo académico dentro del plazo establecido.',
-        'Obtuve el primer puesto en un concurso interno de mi facultad.',
-        'Participé en una campaña de reciclaje de mi facultad que logró recolectar una cantidad importante de papel.',
-        'Completé un curso de verano con la nota más alta de mi grupo.',
-        'Redacté el manual de uso de un equipo de laboratorio, que hoy consultan los estudiantes del curso.',
-        'Integré un equipo finalista en un concurso de proyectos universitarios.',
-        'Mantuve un promedio ponderado superior a 15 durante tres ciclos consecutivos.',
-        'Fui elegido para representar a mi sección en una reunión con las autoridades de la facultad.',
-    ],
-    reconocer: {
-        resumen: '¿Qué puede considerarse un logro?',
-        texto: 'No necesitas haber ganado un concurso ni recibido un premio. También cuentan lo que organizaste, las responsabilidades que asumiste, las personas a las que ayudaste y los resultados que conseguiste. Piensa si alguna vez has:',
-        items: [
-            'Obtenido un reconocimiento académico o una distinción.',
-            'Asumido un cargo de representación o liderazgo.',
-            'Organizado una actividad, evento o iniciativa.',
-            'Presentado un proyecto, investigación o ponencia.',
-            'Creado algo que otras personas llegaron a utilizar.',
-            'Ayudado a otros estudiantes mediante asesorías o tutorías.',
-        ],
-    },
-    descubrir: {
-        resumen: '¿No sabes qué resultado destacar?',
-        texto: 'Una experiencia se vuelve logro cuando identificas qué conseguiste con ella. Al añadir un logro, debajo de su campo verás pistas cortas para encontrarlo. No necesitas responderlas todas.',
-    },
-    pistas: {
-        titulo: 'Pistas para destacar el resultado',
-        items: ['¿Qué conseguiste?', '¿A quiénes ayudaste?', '¿Qué responsabilidad asumiste?', '¿Qué mejoró o llegó a realizarse?', '¿Te reconocieron o te seleccionaron?'],
-    },
-    // Asistente «Te ayudamos a redactarlo»: tipo (opcional, solo vista) → verbo + complemento → borrador editable.
-    // Cada tipo: verbos [forma], ejemplo del complemento, y una segunda parte opcional con conector fijo (sin género ni número).
-    asistente: {
-        pregTipo: '¿Qué tipo de logro es?',
-        ayudaTipo: 'Elige el que más se parezca; si ninguno encaja, sáltate esta pregunta.',
-        pregHice: '¿Qué hiciste o conseguiste?',
-        ayudaHice: 'Elige el verbo y completa la frase con tus palabras, sin repetirlo.',
-        pregAlcance: '¿Quieres añadir un detalle?',
-        ayudaAlcance: 'Dónde, con quién, durante cuánto tiempo o a quién benefició. Si no lo tienes claro, déjalo vacío.',
-        cierre: 'No todos los logros necesitan cifras. Si no conoces una cantidad exacta, no la inventes. Los ejemplos son modelos de redacción: sustituye los datos por los tuyos.',
-        tipos: [
-            { nombre: 'Reconocimiento', verbos: ['Obtuve', 'Recibí', 'Gané'], a: 'una beca por rendimiento académico', conector: 'de parte de', b: 'la universidad' },
-            { nombre: 'Liderazgo', verbos: ['Asumí', 'Ejercí'], a: 'la coordinación de un grupo de estudio', conector: 'durante', b: 'un ciclo académico' },
-            { nombre: 'Organización', verbos: ['Organicé', 'Coordiné', 'Colaboré en la organización de'], a: 'una jornada académica', conector: 'con', b: 'la participación de estudiantes de mi facultad' },
-            { nombre: 'Impacto', verbos: ['Elaboré', 'Creé', 'Diseñé', 'Desarrollé'], a: 'una guía de estudio', conector: 'que', b: 'otros compañeros de mi sección utilizaron' },
-            { nombre: 'Presentación académica', verbos: ['Presenté', 'Expuse'], a: 'los resultados de un trabajo de laboratorio', conector: 'en', b: 'una exposición del curso' },
-        ],
-    },
-    donde: DONDE_INCLUIR,
-    respaldo: {
-        etiqueta: 'Con qué lo respaldas',
-        pista: 'Puedes añadir un dato o referencia para dar más contexto y credibilidad a tu logro.',
-        placeholder: 'Una cantidad, un puesto obtenido, el nombre del evento o un enlace',
-        privacidad: 'Si pones un enlace, que no muestre tu DNI, dirección ni teléfono.',
-    },
 };
 
 // ───────────── Perfil profesional (paso propio) ─────────────
@@ -288,7 +222,6 @@ export const GUARDADO = {
     nota: 'Todo lo que escribes se guarda solo. Este botón registra el elemento en tu lista y cierra la tarjeta.',
     proyecto: { boton: 'Registrar proyecto', ok: 'Proyecto registrado en tu lista de proyectos.', falta: 'Escribe el nombre del proyecto para poder registrarlo.' },
     experiencia: { boton: 'Registrar experiencia', ok: 'Experiencia registrada en tu lista de experiencias.', falta: 'Escribe el puesto o la actividad para poder registrarla.' },
-    logro: { boton: 'Registrar logro', ok: 'Logro registrado en tu lista de logros.', falta: 'Describe tu logro para poder registrarlo.' },
 };
 
 // Ayuda permanente bajo «Desde» y «Hasta».
@@ -514,7 +447,6 @@ export const ETAPAS = {
     proyectos: 'Aquí está lo que más pesa: lo que ya has construido',
     habilidades: 'Lo que sabes hacer, con las palabras que buscan las empresas',
     certificaciones: 'Lo que aprendiste fuera del aula también cuenta',
-    logros: 'Lo que te distingue: lo que conseguiste',
     experiencia: 'También cuenta lo que no fue un empleo formal',
     perfil: 'Te presentas con tus propias palabras',
     revision: 'Último paso: revisa tu perfil y descárgalo',
@@ -526,11 +458,10 @@ export const COMPLETADO = {
     proyectos: 'Proyectos completos · Tu CV ya muestra lo que sabes hacer',
     habilidades: 'Habilidades registradas · Tu CV ya muestra lo que sabes usar',
     certificaciones: 'Formación complementaria registrada · Tu CV ya muestra lo que estudiaste además de tu carrera',
-    logros: 'Logro registrado · Es lo que te distingue',
 };
 
 // Consejo sobre la extensión del CV: se muestra solo en el paso de Revisión.
-export const CONSEJO_PROFESIONAL = 'Para estudiantes y recién egresados, una página suele ser suficiente para mostrar la formación académica, los proyectos, las habilidades y los logros más importantes. Un CV no destaca por tener más páginas, sino por presentar la información más relevante de forma clara y concisa. Si tienes más experiencia o contenido relevante, puedes pasar de una página, siempre que cada sección aporte valor. Antes que añadir información por llenar espacio, prioriza aquello que mejor represente tu perfil profesional.';
+export const CONSEJO_PROFESIONAL = 'Para estudiantes y recién egresados, una página suele ser suficiente para mostrar la formación académica, los proyectos, las habilidades y lo más relevante. Un CV no destaca por tener más páginas, sino por presentar la información más relevante de forma clara y concisa. Si tienes más experiencia o contenido relevante, puedes pasar de una página, siempre que cada sección aporte valor. Antes que añadir información por llenar espacio, prioriza aquello que mejor represente tu perfil profesional.';
 
 // Aviso suave bajo la descripción de un proyecto o una experiencia cuando empieza con un sustantivo («Proyecto de…», «Participación en…»).
 // Solo orienta: se descarta con un clic, no impide guardar y el sistema nunca cambia el texto del estudiante.

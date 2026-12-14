@@ -1,15 +1,14 @@
-// js/cv-listas.js — Secciones con lista del CV Profesional: tarjetas (plegado, borrado, reconciliación con otros dispositivos) y las pantallas de Proyectos, Certificaciones, Logros y Experiencia.
+// js/cv-listas.js — Secciones con lista del CV Profesional: tarjetas (plegado, borrado, reconciliación con otros dispositivos) y las pantallas de Proyectos, Certificaciones y Experiencia.
 
 import { armarSemilla, abrirEnHistorias } from './entrevista-semilla.js?v=1';
-import { analizarEnlaceWeb } from './desarrollo-reglas.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=13';
+import * as C from './desarrollo-contenido.js?v=14';
 import { htmlItemPrevia } from './cv-documento.js?v=9';
-import { $, $$, D, campo, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=4';
-import { camposExperiencia, camposLogroTexto, camposProyecto, leerItem } from './cv-campos.js?v=4';
+import { $, $$, D, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=4';
+import { camposExperiencia, camposProyecto, leerItem } from './cv-campos.js?v=5';
 
-export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', logro: 'logros', experiencia: 'experiencias', habilidad: 'habilidades' };
-// ───────────── tarjetas de las colecciones (proyectos, logros, experiencia) ─────────────
+export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', experiencia: 'experiencias', habilidad: 'habilidades' };
+// ───────────── tarjetas de las colecciones (proyectos, experiencia) ─────────────
 // ───────────── proyecto: categoría, equipo, periodo, descripción guiada y herramientas ─────────────
 
 
@@ -17,22 +16,12 @@ export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificacione
 
 const CAMPOS_TARJETA = {
     proyecto: (clave) => camposProyecto(clave),
-    logro: (clave) => [
-        ...camposLogroTexto(clave),
-        el('div', { class: 'dpc-pistas' }, el('strong', { text: C.LOGROS.pistas.titulo + ':' }),
-            el('div', {}, C.LOGROS.pistas.items.map((t) => el('span', { class: 'dpc-pista', text: t })))),
-        campo({
-            clave, nombre: 'respaldo', etiqueta: C.LOGROS.respaldo.etiqueta, opcional: true, placeholder: C.LOGROS.respaldo.placeholder, ayuda: C.LOGROS.respaldo.pista,
-            validar: (v) => (/^\s*[a-z][a-z0-9+.-]*:/i.test(v) ? analizarEnlaceWeb(v) : null),
-        }),
-        el('p', { class: 'dpc-aviso-priv', text: C.LOGROS.respaldo.privacidad }),
-    ],
     experiencia: (clave) => camposExperiencia(clave),
 };
-const ROTULO = { proyecto: 'Proyecto', logro: 'Logro', experiencia: 'Experiencia' };
+const ROTULO = { proyecto: 'Proyecto', experiencia: 'Experiencia' };
 
-const PRIMER_CAMPO = { proyecto: 'nombre', logro: 'texto', experiencia: 'puesto' };
-const SIN_TITULO = { proyecto: 'sin nombre todavía', logro: 'sin descripción todavía', experiencia: 'sin puesto todavía' };
+const PRIMER_CAMPO = { proyecto: 'nombre', experiencia: 'puesto' };
+const SIN_TITULO = { proyecto: 'sin nombre todavía', experiencia: 'sin puesto todavía' };
 const plegadas = new Set();        // ids de tarjetas plegadas (solo vista: no se guarda en la base)
 const plegadoInicial = new Set();  // tipos de lista cuyo plegado de arranque ya se aplicó en esta carga de la página
 
@@ -148,7 +137,7 @@ function bloquePrevia(tipo, clave) {
     return caja;
 }
 
-// «Registrar proyecto / experiencia / logro»: los datos ya se guardan solos; este botón los registra, cierra la tarjeta y la deja en la lista.
+// «Registrar proyecto / experiencia»: los datos ya se guardan solos; este botón los registra, cierra la tarjeta y la deja en la lista.
 function guardarTarjeta(tipo, id, clave) {
     const G = C.GUARDADO[tipo];
     const tarjeta = $(`.dp-tarjeta[data-id="${id}"]`);
@@ -296,25 +285,11 @@ export function pasoProyectos() {
 function listaAyuda(resumen, ...cuerpo) {
     return el('details', { class: 'dpc-det', open: null }, el('summary', { text: resumen }), ...cuerpo);
 }
-// «¿No sabes dónde incluir algo?»: plegada, igual en Proyectos y en Logros.
+// «¿No sabes dónde incluir algo?»: plegada, en Proyectos.
 const ayudaDonde = () => listaAyuda(C.DONDE_INCLUIR.resumen,
     el('ul', { class: 'dp-lista-ejemplos' }, C.DONDE_INCLUIR.items.map(([n, t]) => el('li', {}, el('strong', { text: n + ': ' }), t))),
     el('p', { class: 'dp-suave dpc-parcial', text: C.DONDE_INCLUIR.cierre }));
 const itemsUl = (items) => el('ul', { class: 'dp-lista-ejemplos' }, items.map((x) => el('li', { text: x })));
-
-export function pasoLogros() {
-    const L = C.LOGROS;
-    const sinLogros = D.leerCV().logros.length === 0;
-    const ayudas = el('div', { class: 'dpc-ayudas' },
-        el('details', { class: 'dpc-det', open: sinLogros ? true : null },
-            el('summary', { text: L.reconocer.resumen }),
-            el('p', { class: 'dp-suave', text: L.reconocer.texto }),
-            itemsUl(L.reconocer.items)),
-        listaAyuda(L.descubrir.resumen, el('p', { class: 'dp-suave', text: L.descubrir.texto })),
-        ayudaDonde());
-    return el('div', {}, ayudas,
-        bloqueLista('logro', { vacio: L.vacio, botonTexto: '+ Añadir logro', base: { texto: '', respaldo: '' } }));
-}
 
 export function pasoExperiencia() {
     const E = C.EXPERIENCIA;

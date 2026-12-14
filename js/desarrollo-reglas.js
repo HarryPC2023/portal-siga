@@ -12,7 +12,7 @@
 //   gris  → información opcional
 //
 // Forma esperada de `cv`:
-//   { datos, formacion, ajustes, proyectos[], habilidades[], certificaciones[], logros[], experiencias[] }
+//   { datos, formacion, ajustes, proyectos[], habilidades[], certificaciones[], experiencias[] }
 
 export const ROJO = 'rojo';
 export const AMBAR = 'ambar';
@@ -152,14 +152,6 @@ function evaluarCertificaciones(lista = []) {
     return { estado: VERDE, mensaje: con.length === 1 ? 'Formación complementaria registrada.' : `${con.length} formaciones complementarias registradas.` };
 }
 
-function evaluarLogros(lista = []) {
-    const con = lista.filter((l) => txt(l.texto));
-    if (!con.length) {
-        return { estado: GRIS, mensaje: 'Opcional. Un logro es lo que te distingue: puedes empezar con las ayudas del paso.' };
-    }
-    return { estado: VERDE, mensaje: con.length === 1 ? 'Logro registrado.' : `${con.length} logros registrados.` };
-}
-
 function evaluarExperiencia(lista = []) {
     const con = lista.filter((e) => txt(e.puesto) || txt(e.queHiciste));
     if (con.length) return { estado: GRIS, mensaje: `${con.length === 1 ? '1 experiencia registrada' : con.length + ' experiencias registradas'}. Es opcional.` };
@@ -175,7 +167,7 @@ function evaluarPerfil(p = {}) {
 // ───────────── resultado completo ─────────────
 export const NOMBRES_SECCION = {
     datos: 'Datos básicos', formacion: 'Formación académica', proyectos: 'Proyectos',
-    habilidades: 'Habilidades', certificaciones: 'Certificaciones', logros: 'Logros', experiencia: 'Experiencia',
+    habilidades: 'Habilidades', certificaciones: 'Certificaciones', experiencia: 'Experiencia',
     perfil: 'Perfil profesional',
 };
 
@@ -188,7 +180,6 @@ export function evaluarCV(cv) {
         proyectos: evaluarProyectos(lista(c.proyectos)),
         habilidades: evaluarHabilidades(lista(c.habilidades)),
         certificaciones: evaluarCertificaciones(lista(c.certificaciones)),
-        logros: evaluarLogros(lista(c.logros)),
         experiencia: evaluarExperiencia(lista(c.experiencias)),
         perfil: evaluarPerfil(c.perfil || {}),
     };

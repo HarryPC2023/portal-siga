@@ -1,14 +1,14 @@
 // js/cv-borrado.js — Borrar todo en el CV Profesional: el botón de cada sección y la zona «Borrar todo mi CV» (con confirmación y «Deshacer»).
 
-import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=3';
+import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
 import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=4';
-import { COLECCION } from './cv-listas.js?v=3';
+import { COLECCION } from './cv-listas.js?v=4';
 
 // ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────
 export const BORRABLE = {
     datos: { claves: [CLAVE_DATOS] }, formacion: { claves: [CLAVE_FORMACION] }, perfil: { claves: [CLAVE_PERFIL] },
-    proyectos: { tipo: 'proyecto' }, habilidades: { tipo: 'habilidad' }, certificaciones: { tipo: 'certificacion' }, logros: { tipo: 'logro' }, experiencia: { tipo: 'experiencia' },
+    proyectos: { tipo: 'proyecto' }, habilidades: { tipo: 'habilidad' }, certificaciones: { tipo: 'certificacion' }, experiencia: { tipo: 'experiencia' },
 };
 // Formación no se borra del todo: queda vacía y marcada, para que SIGA no vuelva a prellenarla sola (el botón «Restablecer datos de SIGA» sigue ahí).
 const FORMACION_VACIA = { universidad: '', carrera: '', ingreso: '', cursos: [], promedio: '', sinSiga: true };
@@ -73,7 +73,7 @@ export function zonaBorrarTodo() {
     }));
     return el('div', { class: 'dpc-zona-borrar' },
         el('strong', { text: '¿Quieres empezar de cero?' }),
-        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos: datos, formación, proyectos, habilidades, certificaciones, logros, experiencia y perfil.' }), b);
+        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos: datos, formación, proyectos, habilidades, certificaciones, experiencia y perfil.' }), b);
 }
 
 

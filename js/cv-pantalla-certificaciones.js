@@ -4,10 +4,10 @@
 //   nombre · institucion · anio (puede ser «En curso») · enlace · tipo (opcional) + horas (opcional) y enCV (va o no al CV; sin la marca, va).
 // Nada aquí evalúa ni puntúa las certificaciones de la persona, y SIGA no comprueba que un certificado sea auténtico.
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=13';
+import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
-import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=4';
-import { botonBorrarPaso } from './cv-borrado.js?v=3';
+import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=5';
+import { botonBorrarPaso } from './cv-borrado.js?v=4';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const TIPOS = [['certificacion', 'Certificación'], ['curso', 'Curso'], ['diplomado', 'Diplomado'], ['programa', 'Programa']];

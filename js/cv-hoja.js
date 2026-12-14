@@ -1,8 +1,8 @@
 // js/cv-hoja.js — Hoja del CV Profesional: vista previa A4 (lateral y grande), foto, diseño y color, ajuste a una hoja e impresión.
 
-import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=3';
+import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=6';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=7';
 import { ajustarAUnaHoja, PARAMS_BASE } from './cv-ajuste.js?v=1';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 

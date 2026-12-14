@@ -9,8 +9,8 @@
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
 import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=9';
-import { detalleIdioma } from './desarrollo-redaccion.js?v=4';
-import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=4';
+import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
+import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=5';
 
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
@@ -100,7 +100,6 @@ const ICONOS = {
     user: '<path d="M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
     bolt: '<path d="M13 3v7h6l-8 11v-7H5z"/>',
     idioma: '<path d="M4 5h7"/><path d="M9 3v2c0 4.4-2.2 8-5 8"/><path d="M5 9c0 2.1 3 3.9 6.7 4"/><path d="M12 20l4-9 4 9"/><path d="M19.1 18h-6.2"/>',
-    award: '<path d="M12 9m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0"/><path d="M12 15l3.4 5.9 1.6-3.2 3.6.2-3.4-5.9"/><path d="M6.8 12l-3.4 5.9 3.6-.2 1.6 3.2 3.4-5.9"/>',
 };
 const ico = (nombre) => `<svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONOS[nombre] || ''}</svg>`;
 
@@ -137,7 +136,6 @@ function datosHoja(cv) {
         experiencias: (cv.experiencias || []).filter((e) => t(e.puesto) || t(e.queHiciste))
             .map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })),
         certificaciones: (cv.certificaciones || []).filter((c) => c.enCV !== false && (t(c.nombre) || t(c.institucion))),
-        logros: (cv.logros || []).filter((l) => t(l.texto)),
         habilidades: {
             tecnica: de('tecnica').map(conNivel),
             herramienta: de('herramienta').map(conNivel),
@@ -186,9 +184,6 @@ function itemsCertificaciones(lista) {
         return `<li>${[nombre, resto].filter(Boolean).join(' · ')}${enlace}</li>`;
     }).join('') + '</ul>';
 }
-function itemsLogros(lista) {
-    return '<ul class="cv-ul">' + lista.map((l) => `<li>${esc(t(l.texto))}${t(l.respaldo) ? ` — ${conEnlaces(l.respaldo)}` : ''}</li>`).join('') + '</ul>';
-}
 
 function htmlFoto(op, clase) {
     if (esFotoValida(op.foto)) return `<img class="cv-foto ${clase}" src="${op.foto}" alt="">`;
@@ -234,7 +229,6 @@ function htmlProfesional(cv, op) {
     if (grupos.length) {
         sec('Habilidades', '<div class="pf-hab">' + grupos.map(([titulo, l]) => `<div class="pf-hab-g"><p class="pf-sh">${esc(titulo)}</p><ul class="cv-ul">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') + '</div>');
     }
-    if (h.logros.length) sec('Logros', itemsLogros(h.logros));
     if (!cuerpo.length) cuerpo.push(VACIO);
 
     const contacto = h.contacto.map((c) => `<span class="pf-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
@@ -292,7 +286,6 @@ function htmlModerno(cv, op) {
             + queHiciste(e.queHiciste))).join(''));
     }
     if (h.certificaciones.length) sec('certificate', 'Certificaciones y formación complementaria', itemsCertificaciones(h.certificaciones));
-    if (h.logros.length) sec('award', 'Logros', itemsLogros(h.logros));
     if (!principal.length) principal.push(VACIO);
 
     const chips = (l) => l.map((x) => `<span class="md-chip">${esc(x)}</span>`).join('');
@@ -344,7 +337,6 @@ function htmlCreativo(cv, op) {
         [h.experiencias.length, plural(h.experiencias.length, 'Experiencia', 'Experiencias')],
         [h.certificaciones.length, plural(h.certificaciones.length, 'Certificación', 'Certificaciones')],
         [idiomas.length, plural(idiomas.length, 'Idioma', 'Idiomas')],
-        [h.logros.length, plural(h.logros.length, 'Logro', 'Logros')],
     ].filter(([n]) => n > 0).slice(0, 4);
     const franja = cifras.length >= 2
         ? `<div class="cr-cf" style="--n:${cifras.length}">${cifras.map(([n, et]) => `<div><b>${n}</b><span>${esc(et)}</span></div>`).join('')}</div>` : '';
@@ -382,7 +374,7 @@ function htmlCreativo(cv, op) {
             + '</div></article>').join('')
         + '</div></div>' : '';
 
-    // Columna izquierda: experiencia, logros, idiomas. Columna derecha: habilidades, certificaciones.
+    // Columna izquierda: experiencia, idiomas. Columna derecha: habilidades, certificaciones.
     const izq = [];
     if (h.experiencias.length) {
         izq.push(tarjeta('cr-o', 'briefcase', 'Experiencia', h.experiencias.map((e) => '<div class="cr-tl"><i></i>'
@@ -390,7 +382,6 @@ function htmlCreativo(cv, op) {
             + sub(esc([e.organizacion, e.fecha].filter(Boolean).join(' · ')))
             + queHiciste(e.queHiciste) + '</div>').join('')));
     }
-    if (h.logros.length) izq.push(tarjeta('cr-o', 'award', 'Logros y actividades', itemsLogros(h.logros)));
     if (idiomas.length) {
         izq.push(tarjeta('cr-o', 'idioma', 'Idiomas', '<div class="cr-idiomas">' + idiomas.map((x) => {
             const n = nivelN(x);
