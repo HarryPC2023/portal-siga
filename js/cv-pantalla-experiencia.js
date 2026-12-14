@@ -311,28 +311,40 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         return hijos;
     }
 
-    // Estado vacío: el mensaje y, debajo, una línea de tiempo de EJEMPLOS de la carrera (solo vista; nada se guarda hasta que la persona los use).
-    function vacio() {
+    // Sin experiencias: la línea de tiempo muestra tarjetas de EJEMPLO de la carrera, con la misma forma que las reales
+    // (años, «Actual», fechas de muestra, «Añadir aquí»). Son solo vista: no se guardan hasta que la persona las edite y las añada.
+    const selectorCarrera = () => {
         const sel = el('select', { 'aria-label': 'Carrera para ver ejemplos' },
             el('option', { value: '', text: 'Elige tu carrera', ...(carrera ? {} : { selected: true }) }),
             EJEMPLOS_EXPERIENCIA.map(([fac, cs]) => el('optgroup', { label: fac }, cs.map(([n]) => el('option', { value: n, text: n, ...(n === carrera ? { selected: true } : {}) })))));
         sel.addEventListener('change', () => { carrera = sel.value; par = 0; dibujar(); });
+        return sel;
+    };
+    function ejemploHijos() {
         const c = EJEMPLOS_EXPERIENCIA.flatMap(([, cs]) => cs).find(([n]) => n === carrera);
-        const cuerpo = [];
-        if (!c) cuerpo.push(el('p', { class: 'dxp-peq', text: 'Elige una carrera para ver cómo se vería tu línea de tiempo con experiencias bien contadas.' }));
-        else {
-            const colores = ['#E5192E', '#D97800', '#0A8FA8'];
-            const tl = el('div', { class: 'dxp-tl dxp-tl-ej' }, ...c[1].map(([puesto, org, txt], i) => el('div', { class: 'dxp-n', style: `--c:${colores[i % 3]}` },
-                el('div', { class: 'dxp-c dxp-c-ej' },
-                    el('div', { class: 'dxp-h' }, el('b', {}, puesto, el('span', { class: 'dxp-fuera', text: 'Ejemplo' }))),
+        if (!c) return [];
+        const colores = ['#E5192E', '#D97800', '#0A8FA8'], y = anioActual();
+        const fechas = [`Mar ${y} – Actualidad`, `Sep ${y - 1} – Feb ${y}`, `Mar ${y - 1} – Ago ${y - 1}`];
+        const rotulos = ['Actualidad', String(y), String(y - 1)];
+        const hijos = [];
+        c[1].forEach(([puesto, org, txt], i) => {
+            hijos.push(el('div', { class: 'dxp-y', text: rotulos[i] }));
+            hijos.push(el('div', { class: 'dxp-n', style: `--c:${colores[i % 3]}` },
+                el('div', { class: 'dxp-c' },
+                    el('div', { class: 'dxp-h' }, el('b', {}, puesto, i === 0 ? el('span', { class: 'dxp-actual', text: 'Actual' }) : null, el('span', { class: 'dxp-fuera', text: 'Ejemplo' })), el('span', { class: 'dxp-f', text: fechas[i] })),
                     el('small', { class: 'dxp-o', text: org }),
                     el('p', { class: 'dxp-tt', text: txt }),
-                    el('div', { class: 'dxp-ac' }, el('button', { type: 'button', text: 'Usar como punto de partida', onclick: () => { const d = base(); d.puesto = puesto; d.organizacion = org; d.queHiciste = txt; abrirEditor({ tipo: 'nuevo', despuesDe: null, datos: d }); } }))))));
-            cuerpo.push(tl);
-        }
+                    el('div', { class: 'dxp-ac' }, el('button', { type: 'button', text: 'Editar y usar', onclick: () => {
+                        const d = base(); d.puesto = puesto; d.organizacion = org; d.queHiciste = txt; d.desde = fechas[i].split(' – ')[0].replace(/^(\w+) /, (m, mes) => ({ Mar: 'marzo', Sep: 'septiembre' }[mes] || mes) + ' de '); abrirEditor({ tipo: 'nuevo', despuesDe: null, datos: d });
+                    } })))));
+            hijos.push(el('button', { type: 'button', class: 'dxp-add dxp-add-peq', text: `Añadir aquí (otro cargo en ${org})`, onclick: () => nuevoEn(null, org) }));
+        });
+        return hijos;
+    }
+    function vacio() {
         return el('div', { class: 'dxp-vacio' }, el('h3', { text: VACIO.titulo }), el('p', { text: VACIO.texto }),
-            el('div', { class: 'dxp-sel' }, el('span', { text: 'Ejemplos de la carrera:' }), sel), ...cuerpo,
-            el('p', { class: 'dxp-peq', text: 'Son modelos de redacción: cuenta lo que tú hiciste, con tus palabras. Nada de esto se guarda hasta que lo uses y lo edites.' }));
+            el('div', { class: 'dxp-sel' }, el('span', { text: 'Ejemplos de la carrera:' }), selectorCarrera()),
+            el('p', { class: 'dxp-peq', text: 'Las tarjetas «Ejemplo» llevan fechas de muestra y no se guardan. Son modelos de redacción: cuenta lo que tú hiciste, con tus palabras.' }));
     }
 
     function dibujar() {
@@ -346,6 +358,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const tl = el('div', { class: 'dxp-tl' }, arriba);
         if (abierto && abierto.tipo === 'nuevo' && abierto.despuesDe === null) tl.append(el('div', { class: 'dxp-n', style: '--c:#0A8FA8' }, editor(abierto)));
         tl.append(...linea(recientes));
+        if (!items.length && !abierto) tl.append(...ejemploHijos());
 
         const partes = [tl];
         if (!items.length) partes.push(vacio());

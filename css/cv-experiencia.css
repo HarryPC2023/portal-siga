@@ -99,7 +99,7 @@
     .dpc .dxp-ac button { flex: 1 1 auto; }
 }
 
-/* estado vacío con ejemplos */
+/* estado vacío */
 .dpc .dxp-vacio .dxp-tl { margin-top: 12px; }
 .dpc .dxp-c-ej { border-style: dashed; border-left-style: solid; background: #FFFEFB; }
 .dpc .dxp-vacio .dxp-sel select { max-width: 100%; width: auto; min-width: 220px; border: 2px solid var(--linea); border-radius: 10px; padding: 8px 10px; background: #fff; font: inherit; min-height: 44px; }
