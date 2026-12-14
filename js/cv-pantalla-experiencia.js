@@ -109,6 +109,9 @@ const base = () => ({ puesto: '', organizacion: '', desde: '', hasta: '', sigue:
 // ───────────── la pantalla ─────────────
 export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     const leer = () => D.leerCV().experiencias.map((x) => ({ ...x }));
+    // Experiencias totalmente en blanco (las dejaba la pantalla anterior) no son experiencias: se descartan.
+    const enBlanco = (x) => !(t(x.puesto) || t(x.organizacion) || t(x.desde) || t(x.hasta) || t(x.queHiciste) || x.sigue);
+    leer().filter(enBlanco).forEach((x) => D.quitarElemento('experiencia', x.id));
     let items = ordenar(leer());
     let abierto = null;                 // null | { tipo: 'nuevo', despuesDe: id|null, datos } | { tipo: 'editar', id, datos }
     let plegadasAbiertas = false;
