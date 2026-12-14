@@ -20,8 +20,8 @@ const AVISO_LARGO_LETRAS = 1800; // o con tanto texto en total
 // ───────────── textos ─────────────
 const PERMANENTE = 'No inventes cifras ni exageres tu participación. Describe únicamente responsabilidades y resultados que puedas explicar.';
 const NOTA_GRUPO = 'Pertenecer a un grupo no es experiencia por sí solo; cuenta lo que hiciste allí.';
-const AVISO_ACADEMICA = 'Si fue una tarea de un curso, suele ir mejor en Proyectos.';
-const LINEA_OFERTA = 'Si postulas a una oferta, usa las mismas palabras que ella, solo donde de verdad lo hiciste. Por ejemplo, si dice «servicio al cliente», no escribas solo «atención a usuarios».';
+const AVISO_ACADEMICA = 'Si fue una tarea de un curso, suele ir mejor en la sección Proyectos de este mismo CV.';
+const LINEA_OFERTA = 'Si postulas a una oferta, usa las mismas palabras que ella, solo donde de verdad lo hiciste. Por ejemplo, si dice «servicio al cliente», no escribas solo «atención a usuarios». La guía «Reconoce las palabras clave» te explica cómo leer una oferta.';
 const AVISO_LARGO = 'En una página suelen caber 3 o 4 experiencias. Elige las que mejor ayuden a entender lo que puedes aportar; las demás puedes dejarlas fuera del CV.';
 const VACIO = { titulo: '¿Todavía no tienes experiencia?', texto: 'Está bien. Puedes comenzar destacando tu formación académica y los proyectos que has desarrollado. No necesitas inventar experiencias ni completar esta sección para tener un buen CV.' };
 const FORMAS = [
@@ -228,7 +228,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
                     el('p', { class: 'dxp-peq', text: 'No necesitas usar las tres formas ni completar todas las ayudas.' })));
             const aca = d.tipo === 'aca';
             avisoAca.hidden = !aca;
-            avisoAca.replaceChildren(...(aca ? [AVISO_ACADEMICA + ' ', el('button', { type: 'button', class: 'dxp-enl', text: 'Ir a Proyectos', onclick: () => salirA(() => alAbrir('proyectos')) })] : []));
+            avisoAca.textContent = aca ? AVISO_ACADEMICA : '';
         }
         chk.addEventListener('change', () => { d.sigue = chk.checked; if (d.sigue) { d.hasta = ''; cHasta.inp.value = ''; } cHasta.inp.disabled = d.sigue; cHasta.inp.placeholder = d.sigue ? 'Actualidad' : 'Febrero de 2025'; pintarTipo(); });
         cHasta.inp.disabled = !!d.sigue; if (d.sigue) cHasta.inp.placeholder = 'Actualidad';
@@ -256,8 +256,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const botones = el('div', { class: 'dxp-acc' },
             el('button', { type: 'button', class: 'dxp-b', text: cfg.tipo === 'nuevo' ? 'Añadir experiencia' : 'Guardar cambios', onclick: enviar }),
             el('button', { type: 'button', class: 'dxp-sec', text: 'Cancelar', onclick: cerrar }));
-        const oferta = el('p', { class: 'dxp-nota dxp-oferta' }, LINEA_OFERTA + ' ',
-            el('button', { type: 'button', class: 'dxp-enl', text: 'Comparar con una oferta', onclick: () => salirA(() => { location.href = 'cv-filtros.html#a-palabras'; }) }));
+        const oferta = el('p', { class: 'dxp-nota dxp-oferta', text: LINEA_OFERTA });
 
         caja.append(
             el('h3', { text: cfg.tipo === 'nuevo' ? 'Nueva experiencia' : 'Editar experiencia' }),
@@ -312,6 +311,30 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         return hijos;
     }
 
+    // Estado vacío: el mensaje y, debajo, una línea de tiempo de EJEMPLOS de la carrera (solo vista; nada se guarda hasta que la persona los use).
+    function vacio() {
+        const sel = el('select', { 'aria-label': 'Carrera para ver ejemplos' },
+            el('option', { value: '', text: 'Elige tu carrera', ...(carrera ? {} : { selected: true }) }),
+            EJEMPLOS_EXPERIENCIA.map(([fac, cs]) => el('optgroup', { label: fac }, cs.map(([n]) => el('option', { value: n, text: n, ...(n === carrera ? { selected: true } : {}) })))));
+        sel.addEventListener('change', () => { carrera = sel.value; par = 0; dibujar(); });
+        const c = EJEMPLOS_EXPERIENCIA.flatMap(([, cs]) => cs).find(([n]) => n === carrera);
+        const cuerpo = [];
+        if (!c) cuerpo.push(el('p', { class: 'dxp-peq', text: 'Elige una carrera para ver cómo se vería tu línea de tiempo con experiencias bien contadas.' }));
+        else {
+            const colores = ['#E5192E', '#D97800', '#0A8FA8'];
+            const tl = el('div', { class: 'dxp-tl dxp-tl-ej' }, ...c[1].map(([puesto, org, txt], i) => el('div', { class: 'dxp-n', style: `--c:${colores[i % 3]}` },
+                el('div', { class: 'dxp-c dxp-c-ej' },
+                    el('div', { class: 'dxp-h' }, el('b', {}, puesto, el('span', { class: 'dxp-fuera', text: 'Ejemplo' }))),
+                    el('small', { class: 'dxp-o', text: org }),
+                    el('p', { class: 'dxp-tt', text: txt }),
+                    el('div', { class: 'dxp-ac' }, el('button', { type: 'button', text: 'Usar como punto de partida', onclick: () => { const d = base(); d.puesto = puesto; d.organizacion = org; d.queHiciste = txt; abrirEditor({ tipo: 'nuevo', despuesDe: null, datos: d }); } }))))));
+            cuerpo.push(tl);
+        }
+        return el('div', { class: 'dxp-vacio' }, el('h3', { text: VACIO.titulo }), el('p', { text: VACIO.texto }),
+            el('div', { class: 'dxp-sel' }, el('span', { text: 'Ejemplos de la carrera:' }), sel), ...cuerpo,
+            el('p', { class: 'dxp-peq', text: 'Son modelos de redacción: cuenta lo que tú hiciste, con tus palabras. Nada de esto se guarda hasta que lo uses y lo edites.' }));
+    }
+
     function dibujar() {
         const recientes = [], antiguas = [];
         items.forEach((x, i) => { (x.sigue || i < MAX_VISIBLES ? recientes : antiguas).push(x); });
@@ -325,12 +348,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         tl.append(...linea(recientes));
 
         const partes = [tl];
-        if (!items.length) {
-            partes.push(el('div', { class: 'dxp-vacio' }, el('h3', { text: VACIO.titulo }), el('p', { text: VACIO.texto }),
-                el('div', { class: 'dxp-bs' },
-                    el('button', { type: 'button', text: 'Ver Formación académica', onclick: () => salirA(() => alAbrir('formacion')) }),
-                    el('button', { type: 'button', text: 'Ver Proyectos', onclick: () => salirA(() => alAbrir('proyectos')) }))));
-        }
+        if (!items.length) partes.push(vacio());
         if (antiguas.length) {
             const det = el('details', { class: 'dxp-ant', ...(plegadasAbiertas || antiguas.some((x) => abierto && abierto.id === x.id) ? { open: true } : {}) },
                 el('summary', { text: `Experiencias anteriores (${antiguas.length})` }),
