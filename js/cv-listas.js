@@ -5,7 +5,7 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { htmlItemPrevia } from './cv-documento.js?v=9';
 import { $, $$, D, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=4';
-import { camposExperiencia, camposProyecto, leerItem } from './cv-campos.js?v=5';
+import { camposProyecto, leerItem } from './cv-campos.js?v=6';
 
 export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', experiencia: 'experiencias', habilidad: 'habilidades' };
 // ───────────── tarjetas de las colecciones (proyectos, experiencia) ─────────────
@@ -16,7 +16,6 @@ export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificacione
 
 const CAMPOS_TARJETA = {
     proyecto: (clave) => camposProyecto(clave),
-    experiencia: (clave) => camposExperiencia(clave),
 };
 const ROTULO = { proyecto: 'Proyecto', experiencia: 'Experiencia' };
 
@@ -291,16 +290,4 @@ const ayudaDonde = () => listaAyuda(C.DONDE_INCLUIR.resumen,
     el('p', { class: 'dp-suave dpc-parcial', text: C.DONDE_INCLUIR.cierre }));
 const itemsUl = (items) => el('ul', { class: 'dp-lista-ejemplos' }, items.map((x) => el('li', { text: x })));
 
-export function pasoExperiencia() {
-    const E = C.EXPERIENCIA;
-    const sinExperiencias = D.leerCV().experiencias.length === 0;
-    const ayudas = el('div', { class: 'dpc-ayudas' },
-        el('details', { class: 'dpc-det', open: sinExperiencias ? true : null },
-            el('summary', { text: E.resumen }),
-            el('p', { class: 'dp-suave', text: E.texto }),
-            itemsUl(E.items),
-            el('p', { class: 'dp-suave dpc-parcial', text: E.cierre })));
-    return el('div', {}, ayudas,
-        bloqueLista('experiencia', { vacio: E.vacio, botonTexto: '+ Añadir experiencia', base: { puesto: '', organizacion: '', desde: '', hasta: '', sigue: false, queHiciste: '' } }));
-}
 

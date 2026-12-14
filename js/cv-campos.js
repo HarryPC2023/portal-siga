@@ -1,8 +1,8 @@
-// js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto y Experiencia (con sus guías de ayuda para redactar).
+// js/cv-campos.js — Formularios de las tarjetas del CV Profesional: Proyecto (con sus guías de ayuda para redactar).
 
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
-import { armarBorrador, armarBorradorExperiencia, verbosConjugados, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=5';
+import { armarBorrador, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=5';
 import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=4';
 
 export const leerItem = (clave) => D.leerClave(clave) || {};
@@ -226,100 +226,3 @@ function bloqueEvidencia(clave) {
     return det;
 }
 
-// Experiencia: puesto, organización (opcional), periodo (opcional) y «¿Qué hiciste?» con ayuda guiada.
-// El borrador no se escribe solo: el alumno completa cada frase tras un comienzo fijo (el verbo elegido, «La actividad consistía en»…),
-// así la oración siempre concuerda y nunca se añade nada que no haya dicho.
-export function camposExperiencia(clave) {
-    const E = C.EXPERIENCIA, O = C.OFERTA_AYUDA;
-    const ej = E.ejemplos[indiceEjemplo('experiencia', clave, E.ejemplos.length)];
-    const base = 'x-' + clave.replace(/\W/g, '_');
-    let pintarBorrador = () => '';
-
-    const { det: detPeriodo, chk: chkSigue } = crearPeriodo({ clave, base, textoSigue: 'Sigo en esta actividad', alCambiar: () => pintarBorrador() });
-
-    const areaCampo = campo({ clave, nombre: 'queHiciste', etiqueta: '¿Qué hiciste?', area: true, placeholder: 'Ej. ' + ej.hizo,
-        ayuda: 'Empieza con un verbo y cuenta tu participación. Con 2 o 3 líneas basta.' });
-    const area = $('textarea', areaCampo);
-
-    // Pregunta 1: tipo de trabajo (hasta 3 verbos; solo vista, no se guarda)
-    let verbos = [];
-    const avisoVerbos = el('small', { class: 'dp-ayuda', text: `Puedes elegir hasta ${C.MAX_VERBOS_EXPERIENCIA}.` });
-    const chips = el('div', { class: 'dpc-opciones', role: 'group', 'aria-label': 'Tipo de trabajo' });
-    C.VERBOS_EXPERIENCIA.forEach((v, i) => {
-        const b = el('button', { type: 'button', class: 'dpc-op', 'aria-pressed': 'false', text: v[0] });
-        b.addEventListener('click', () => {
-            if (verbos.includes(i)) verbos = verbos.filter((x) => x !== i);
-            else if (verbos.length >= C.MAX_VERBOS_EXPERIENCIA) { avisoVerbos.textContent = `Elige hasta ${C.MAX_VERBOS_EXPERIENCIA}: con más, la frase se vuelve una lista.`; return; }
-            else verbos = [...verbos, i];
-            avisoVerbos.textContent = `Puedes elegir hasta ${C.MAX_VERBOS_EXPERIENCIA}.`;
-            $$('.dpc-op', chips).forEach((x, j) => { const on = verbos.includes(j); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-            pintarBorrador();
-        });
-        chips.append(b);
-    });
-
-    // Preguntas 2 a 4: cada respuesta continúa un comienzo fijo, que cambia con el tiempo y los verbos elegidos
-    const gCon = entradaCrece({ id: `${base}-c`, autocomplete: 'off', placeholder: 'Ej. ' + ej.contexto });
-    const gHizo = entradaCrece({ id: `${base}-h`, autocomplete: 'off' });
-    const gRes = entradaCrece({ id: `${base}-r`, autocomplete: 'off', placeholder: 'Ej. ' + ej.resultado });
-    const preCon = el('span', { class: 'dpc-prefijo-txt' }), preHizo = el('span', { class: 'dpc-prefijo-txt' }), preRes = el('span', { class: 'dpc-prefijo-txt' });
-    const borrador = el('div', { class: 'dpc-borrador', 'aria-live': 'polite' });
-    const errGuia = el('small', { class: 'dp-error', role: 'alert', hidden: true });
-    const pregunta = (id, etiqueta, entrada, ayuda, opc) => el('div', { class: 'dpc-pregunta' },
-        el('label', { for: id }, etiqueta, opc ? el('span', { class: 'dp-opc', text: ' (opcional)' }) : null), entrada,
-        ayuda ? el('small', { class: 'dp-ayuda', text: ayuda }) : null);
-    const datos = () => ({ verbos, contexto: gCon.value, hizo: gHizo.value, resultado: gRes.value, sigue: chkSigue.checked });
-    pintarBorrador = () => {
-        const d = datos();
-        preCon.textContent = d.sigue ? 'La actividad consiste en' : 'La actividad consistía en';
-        const vs = verbosConjugados(verbos, d.sigue);
-        preHizo.textContent = vs || (d.sigue ? 'Me encargo de' : 'Me encargué de');
-        preRes.textContent = d.sigue ? 'Hasta ahora,' : 'Como resultado,';
-        const v0 = verbos.length ? C.VERBOS_EXPERIENCIA[verbos[0]][3] : 'ordenar el material y registrar su uso en cada práctica';
-        gHizo.placeholder = 'Ej. ' + v0;
-        const t = armarBorradorExperiencia(d);
-        borrador.textContent = t || 'Responde «en qué consistía» o «qué hiciste» y verás tu borrador aquí.';
-        borrador.classList.toggle('vacio', !t);
-        return t;
-    };
-    const guia = el('div', { class: 'dpc-guia', hidden: true },
-        pregunta(`${base}-v`, '¿Qué tipo de trabajo hiciste?', el('div', {}, chips, avisoVerbos)),
-        pregunta(`${base}-c`, '¿En qué consistía la actividad?', conPrefijo(preCon, gCon),
-            'Contexto: qué era y para qué existía. Cuéntalo como si se lo explicaras a alguien que no estuvo ahí.'),
-        pregunta(`${base}-h`, '¿Qué hiciste concretamente?', conPrefijo(preHizo, gHizo),
-            'Tus acciones: lo que hiciste tú, no el grupo. Completa la frase de modo que encaje con el verbo que elegiste.'),
-        pregunta(`${base}-r`, '¿Qué se logró?', conPrefijo(preRes, gRes),
-            'Un resultado o aporte, si lo hubo. No hace falta una cifra; si no hubo un resultado claro, déjalo vacío.', true),
-        bloqueBorrador(borrador, errGuia),
-        el('div', { class: 'dpc-acciones-guia' },
-            el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: C.OFERTA_AYUDA.revisar, onclick: async () => {
-                const t = pintarBorrador();
-                if (!t) { errGuia.textContent = 'Falta lo principal: en qué consistía la actividad o qué hiciste.'; errGuia.hidden = false; return; }
-                if (area.value.trim() && !(await confirmarModal({ titulo: 'Reemplazar tu descripción', texto: 'Ya escribiste una descripción. Si usas el borrador, se reemplazará. Después podrás editarlo como quieras.', ok: 'Usar borrador' }))) return;
-                area.value = t; area.dispatchEvent(new Event('input', { bubbles: true })); flush(clave);
-                cerrarGuia(); area.focus();
-            } }),
-            el('span', { class: 'dp-ayuda', text: 'Después podrás cambiar lo que quieras: la última palabra es tuya.' })));
-    [gCon, gHizo, gRes].forEach((n) => n.addEventListener('input', () => { errGuia.hidden = true; pintarBorrador(); }));
-
-    // La oferta de ayuda se ve con el campo vacío; con texto queda un enlace pequeño
-    const { boton: botonGuia, enlace } = ofertaAyuda(O.describir, () => abrirGuia());
-    const actualizarOferta = () => {
-        const tiene = area.value.trim().length > 0, abierta = !guia.hidden;
-        botonGuia.hidden = tiene || abierta;
-        enlace.hidden = !tiene || abierta;
-    };
-    function abrirGuia() { guia.hidden = false; botonGuia.setAttribute('aria-expanded', 'true'); actualizarOferta(); pintarBorrador(); ajustarCrecen(guia); gCon.focus(); }
-    function cerrarGuia() { guia.hidden = true; botonGuia.setAttribute('aria-expanded', 'false'); actualizarOferta(); }
-    guia.append(botonCerrarGuia(() => cerrarGuia()));
-    area.addEventListener('input', actualizarOferta);
-    const bloqueDescripcion = el('div', { 'data-pinta': '' }, areaCampo, el('div', { class: 'dpc-caminos' }, botonGuia, enlace), guia);
-    bloqueDescripcion._pintar = actualizarOferta;
-    pintarBorrador(); actualizarOferta();
-
-    return [
-        campo({ clave, nombre: 'puesto', etiqueta: 'Puesto o actividad', placeholder: 'Ej. ' + ej.puesto }),
-        campo({ clave, nombre: 'organizacion', etiqueta: 'Organización o lugar', opcional: true, placeholder: 'Ej. ' + ej.org }),
-        detPeriodo, bloqueDescripcion,
-    ];
-}

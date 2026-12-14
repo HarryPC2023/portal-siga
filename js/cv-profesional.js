@@ -15,24 +15,25 @@ import { crearHub, calcularHub } from './cv-hub.js?v=6';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
-import { pasoExperiencia, pasoProyectos, reconciliarLista } from './cv-listas.js?v=4';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=3';
+import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=4';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=4';
-import { pantallaUnion } from './cv-pantalla-union.js?v=7';
-import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=3';
-import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=1';
-import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=8';
-import { pantallaPerfil } from './cv-pantalla-perfil.js?v=3';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=3';
+import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=5';
+import { pantallaUnion } from './cv-pantalla-union.js?v=8';
+import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=4';
+import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=2';
+import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=1';
+import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
+import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=4';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
-const TIPO_DE_PASO = { experiencia: 'experiencia' };
+const TIPO_DE_PASO = {};
 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
@@ -83,7 +84,7 @@ function dibujarPaso() {
         return;
     }
     $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, experiencia: pasoExperiencia, revision: pasoRevision }[p.id]();
+    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, revision: pasoRevision }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.
@@ -196,7 +197,8 @@ function conciliar() {
     if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos(raizPaso());
     else if (id === 'proyectos') conciliarProyectos();
     else if (id === 'certificaciones') conciliarCertificaciones();
-    else if (TIPO_DE_PASO[id]) { reconciliarLista(TIPO_DE_PASO[id]); if (id === 'experiencia') sincronizarCampos($('#dpPanel')); }
+    else if (id === 'experiencia') conciliarExperiencia();
+    else if (TIPO_DE_PASO[id]) reconciliarLista(TIPO_DE_PASO[id]);
     else if (id === 'habilidades') conciliarHabilidades();
     else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }
 }

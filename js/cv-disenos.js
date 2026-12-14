@@ -133,7 +133,7 @@ function datosHoja(cv) {
         formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, detalles: lineasFormacion(f) } : null,
         proyectos: (cv.proyectos || []).filter(proyectoEnCV).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
             .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
-        experiencias: (cv.experiencias || []).filter((e) => t(e.puesto) || t(e.queHiciste))
+        experiencias: (cv.experiencias || []).filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste)))
             .map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })),
         certificaciones: (cv.certificaciones || []).filter((c) => c.enCV !== false && (t(c.nombre) || t(c.institucion))),
         habilidades: {
