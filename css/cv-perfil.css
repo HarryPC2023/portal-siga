@@ -5,7 +5,7 @@
 .dpc .dpf-pantalla { --ink: #1B1F3B; --mut: #5A6082; --linea: #D9DEF3; --azul: #2F6BFF; --verde: #12A66B; --naranja: #E8590C; --rojo: #D62839; }
 .dpc .dpf-pantalla > .dpp-volver { display: block; width: fit-content; }
 .dpc .dpf-pantalla > .dpp-titulo { margin: 10px 0 6px; }
-.dpc .dpf-pantalla > .dpp-sub { margin: 0 0 18px; max-width: 62ch; }
+.dpc .dpf-pantalla > .dpp-sub { margin: 0 0 18px; }
 .dpc .dpf-ayuda { display: block; color: var(--mut); font-size: 13.5px; }
 .dpc .dpf-ayuda[hidden] { display: none; }
 

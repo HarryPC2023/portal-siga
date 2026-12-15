@@ -151,7 +151,7 @@ export const EJEMPLOS_EXPERIENCIA = [
             ['Auxiliar de producción textil', 'Taller de confección', 'Revisé telas y piezas y anoté las que tenían fallas.'],
             ['Auxiliar de control de calidad textil', 'Taller de mi familia', 'Medí prendas y registré las diferencias respecto del patrón.'],
             ['Venta de prendas', 'Feria de emprendedores', 'Atendí un puesto de ropa y llevé el control de las ventas.']]]]],
-    ['Otras universidades e institutos', [
+    ['Otras carreras', [
         ['Contabilidad', [
             ['Practicante contable', 'Estudio contable', 'Registré comprobantes de compras y ventas, y organicé la documentación contable y tributaria de cada cliente por mes.'],
             ['Asistente contable', 'Negocio familiar', 'Elaboré el registro mensual de ingresos y gastos en Excel y preparé reportes para revisar el cierre del mes.'],

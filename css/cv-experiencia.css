@@ -1,16 +1,15 @@
 /* css/cv-experiencia.css — Pantalla «Experiencia» del CV Profesional (js/cv-pantalla-experiencia.js): una postal editable con un panel de ayudas al costado.
    Identidad propia: papel crema, tinta azul, sello rojo; Space Grotesk (rótulos), Caudex (la carta) y Atkinson Hyperlegible (texto).
    Todo con prefijo dxp- y acotado a .dpc .dxp-pantalla para no tocar otras secciones. Siempre claro (no cambia con el modo oscuro). */
-.dpc .dxp-pantalla { color-scheme: light; --tinta:#14213D; --su:#4F586C; --crema:#F3EFE4; --rojo:#B3261E; --nar:#D97800; --ok:#0E9F6E; max-width: 1180px; margin: 0 auto; padding: 16px 14px 22px; background: var(--crema); color: var(--tinta); border-radius: 16px; font: 400 16px/1.55 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.dpc .dxp-pantalla { color-scheme: light; --tinta:#14213D; --su:#4F586C; --crema:#F3EFE4; --rojo:#B3261E; --nar:#D97800; --ok:#0E9F6E; color: var(--tinta); font: 400 16px/1.55 'Atkinson Hyperlegible', system-ui, sans-serif; }
 .dpc .dxp-pantalla *, .dpc .dxp-pantalla *::before, .dpc .dxp-pantalla *::after { box-sizing: border-box; }
-.dpc .dxp-pantalla > .dpp-volver { display: block; width: fit-content; margin-bottom: 12px; }
+.dpc .dxp-pantalla > .dpp-volver { display: block; width: fit-content; }
+.dpc .dxp-pantalla > .dpp-titulo { margin: 10px 0 6px; }
+.dpc .dxp-pantalla > .dpp-sub { margin: 0 0 18px; }
 .dpc .dxp-pantalla h1, .dpc .dxp-pantalla h3, .dpc .dxp-pantalla h4, .dpc .dxp-pantalla p { margin: 0; }
 .dpc .dxp-pantalla :where(button, select, input, textarea) { font: inherit; color: inherit; }
 .dpc .dxp-pantalla button { cursor: pointer; }
 .dpc .dxp-pantalla :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid #F2542D; outline-offset: 2px; }
-.dpc .dxp-cab { margin-bottom: 14px; }
-.dpc .dxp-tit { font: 700 clamp(26px, 4.5vw, 36px)/1.1 'Space Grotesk', sans-serif; color: var(--tinta); }
-.dpc .dxp-sub { margin-top: 6px; color: var(--su); }
 .dpc .dxp-peq { font-size: 13.5px; color: var(--su); margin-top: 8px; }
 .dpc .dxp-ml { display: block; font: 700 11px 'Space Grotesk', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--su); margin-bottom: 1px; }
 
@@ -21,7 +20,8 @@
 @media (max-width: 900px) { .dpc .dxp-lay { grid-template-columns: 1fr; } .dpc .dxp-der { position: static; max-height: none; } }
 
 /* lista de experiencias guardadas */
-.dpc .dxp-lista { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.dpc .dxp-lista { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; align-items: center; }
+.dpc .dxp-lista .dxp-ml { width: 100%; margin: 0; }
 .dpc .dxp-pill { border: 2px solid var(--tinta); background: #fff; border-radius: 9px; padding: 7px 12px; font-weight: 700; min-height: 42px; text-align: left; max-width: 100%; }
 .dpc .dxp-pill.on { background: var(--tinta); color: #fff; }
 
@@ -30,7 +30,7 @@
 .dpc .dxp-postal::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(135deg, #F2542D 0 14px, #fff 14px 20px, #2E86DE 20px 34px, #fff 34px 40px); }
 .dpc .dxp-pcab { padding: 26px 20px 12px; position: relative; border-bottom: 2px dashed #111; }
 .dpc .dxp-pcuerpo { padding: 12px 20px 16px; }
-.dpc .dxp-estampa { position: absolute; right: 14px; top: 22px; width: 92px; height: 84px; border: 3px double var(--rojo); color: var(--rojo); display: flex; align-items: center; justify-content: center; text-align: center; font: 700 12px 'Space Grotesk', sans-serif; letter-spacing: 1px; transform: rotate(4deg); background: rgba(255, 255, 255, .6); }
+.dpc .dxp-estampa { position: absolute; right: 14px; top: 22px; width: 92px; height: 84px; border: 3px double var(--rojo); color: var(--rojo); display: flex; align-items: center; justify-content: center; text-align: center; font: 700 11px 'Space Grotesk', sans-serif; letter-spacing: .3px; transform: rotate(4deg); background: rgba(255, 255, 255, .6); }
 .dpc .dxp-dir { padding-right: 120px; }
 @media (max-width: 560px) { .dpc .dxp-dir { padding-right: 0; padding-top: 78px; } }
 .dpc .dxp-cp { margin-top: 6px; min-width: 0; }
@@ -51,7 +51,8 @@
 .dpc .dxp-chk input { width: 18px; height: 18px; }
 
 /* botones bajo la postal */
-.dpc .dxp-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.dpc .dxp-barra { margin-top: 14px; }
+.dpc .dxp-acc { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dpc .dxp-b { border: 2px solid var(--tinta); background: #fff; border-radius: 9px; padding: 6px 12px; font-weight: 700; min-height: 40px; font-size: 14px; }
 .dpc .dxp-b:hover:not(:disabled) { background: #FFE48A; }
 .dpc .dxp-bp { background: var(--tinta); color: #fff; }
@@ -59,8 +60,10 @@
 .dpc .dxp-quita { border-color: #B3261E; color: #B3261E; }
 .dpc .dxp-b:disabled { opacity: .45; cursor: not-allowed; }
 .dpc .dxp-estado { font-size: 13px; color: #8A4D00; font-weight: 700; margin-top: 6px; min-height: 20px; }
-.dpc .dxp-selc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; color: var(--su); }
-.dpc .dxp-selc label { font-weight: 700; }
+/* tarjetas blancas: lo que no tiene color propio va dentro de una, para que nada quede suelto sobre el fondo */
+.dpc .dxp-tarjeta { background: #fff; border: 2px solid var(--tinta); border-radius: 12px; padding: 10px 14px; }
+.dpc .dxp-selc { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 16px; font-size: 14px; color: var(--su); background: #fff; border: 2px solid var(--tinta); border-radius: 12px; padding: 10px 14px; }
+.dpc .dxp-selc label { font-weight: 700; color: var(--tinta); }
 .dpc .dxp-carrera { max-width: 100%; }
 
 /* panel de ayudas */
@@ -78,7 +81,8 @@
 
 /* formas de contar y avisos permanentes */
 .dpc .dxp-pie { margin-top: 16px; }
-.dpc .dxp-pie h4 { margin-bottom: 6px; font: 700 16px 'Space Grotesk', sans-serif; }
+.dpc .dxp-pie .dxp-peq { margin-top: 8px; }
+.dpc .dxp-pie h4 { margin-bottom: 8px; font: 700 16px 'Space Grotesk', sans-serif; }
 .dpc .dxp-fg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 4px; }
 @media (max-width: 640px) { .dpc .dxp-fg { grid-template-columns: 1fr; } }
 .dpc .dxp-fc { border: 2px solid var(--c); border-radius: 10px; padding: 8px 10px; background: #fff; }

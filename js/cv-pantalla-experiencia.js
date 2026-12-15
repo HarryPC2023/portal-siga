@@ -8,7 +8,7 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
 import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=5';
-import { EJEMPLOS_EXPERIENCIA, EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=2';
+import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const incluida = (x) => x.enCV !== false;
@@ -318,22 +318,25 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
             d.tipo === 'aca' ? el('p', { class: 'dxp-nota', text: AVISO_ACADEMICA }) : null);
     }
 
+    // «Ver ejemplos de tu carrera»: arriba de todo, una sola lista de carreras en orden alfabético (sin separarlas por facultad: cada universidad las agrupa distinto).
     function selectorCarrera() {
+        const nombres = CARRERAS_EJEMPLOS.map((c) => c.nombre).sort((a, b) => a.localeCompare(b, 'es'));
         const sel = el('select', { class: 'dxp-sm dxp-carrera', id: 'dxp-carrera', 'aria-label': 'Ver ejemplos de tu carrera' },
-            el('option', { value: 'general', text: 'Otra carrera o instituto' }),
-            EJEMPLOS_EXPERIENCIA.map(([fac, cs]) => el('optgroup', { label: fac }, cs.map(([n]) => el('option', { value: n, text: n })))));
+            el('option', { value: 'general', text: 'Otra carrera (ejemplos generales)' }),
+            nombres.map((n) => el('option', { value: n, text: n })));
         sel.value = carrera || 'general';
         sel.addEventListener('change', () => {
             carrera = sel.value === 'general' ? '' : sel.value; elegirCarreraGuardada(sel.value); nEj = 0;
-            if (puedeEjemplo()) copiarEjemplo();    // si solo hay un ejemplo, se cambia por uno de la carrera elegida
+            if (cur && puedeEjemplo()) copiarEjemplo();    // si solo hay un ejemplo, se cambia por uno de la carrera elegida
             dibujar();
         });
-        return el('div', { class: 'dxp-selc' }, el('label', { for: 'dxp-carrera', text: 'Ver ejemplos de tu carrera' }), sel);
+        return el('div', { class: 'dxp-selc' }, el('label', { for: 'dxp-carrera', text: 'Ver ejemplos de tu carrera' }), sel,
+            el('span', { class: 'dxp-nota', text: 'Solo cambia los ejemplos de redacción. No se guarda nada en tu CV.' }));
     }
 
     function lista() {
         if (!items.length) return null;
-        return el('div', { class: 'dxp-lista', role: 'group', 'aria-label': 'Tus experiencias' }, items.map((x, i) => {
+        return el('div', { class: 'dxp-lista dxp-tarjeta', role: 'group', 'aria-label': 'Tus experiencias' }, el('span', { class: 'dxp-ml', text: 'Tus experiencias' }), items.map((x, i) => {
             const on = cur.id === x.id;
             return el('button', { type: 'button', class: 'dxp-pill' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: `${i + 1}. ${t(x.puesto) || 'Sin puesto'}${incluida(x) ? '' : ' (fuera)'}`,
                 onclick: () => { if (!on) ir(() => abrirGuardada(x)); } });
@@ -347,7 +350,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         bOtro = el('button', { type: 'button', class: 'dxp-b', text: 'Otro ejemplo', onclick: otroEjemplo });
         const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', disabled: cur.id === null, onclick: () => ir(abrirNueva) });
         nodoMsg = el('p', { class: 'dxp-estado', role: 'status' });
-        return el('div', {},
+        return el('div', { class: 'dxp-barra dxp-tarjeta' },
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
                 x ? el('button', { type: 'button', class: 'dxp-b', text: incluida(x) ? 'Dejar fuera del CV' : 'Volver a ponerla en el CV', onclick: alternarCV }) : null,
                 x ? el('button', { type: 'button', class: 'dxp-b dxp-quita', text: 'Quitar', onclick: quitar }) : null,
@@ -360,9 +363,10 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const enCV = items.filter(incluida);
         const letras = enCV.reduce((n, x) => n + t(x.queHiciste).length, 0);
         const largo = enCV.length > AVISO_LARGO_ITEMS || letras > AVISO_LARGO_LETRAS;
-        return el('div', { class: 'dxp-pie' }, el('h4', { text: 'Formas de contar tu aporte' }),
-            el('div', { class: 'dxp-fg' }, FORMAS.map(([a, b, c], i) => el('div', { class: 'dxp-fc', style: `--c:${c}` }, el('b', { text: a }), el('small', { text: b }), el('p', { text: `«${T.f[i]}»` })))),
-            el('p', { class: 'dxp-peq', text: 'No necesitas usar las tres formas ni completar todas las ayudas.' }),
+        return el('div', { class: 'dxp-pie' },
+            el('div', { class: 'dxp-tarjeta' }, el('h4', { text: 'Formas de contar tu aporte' }),
+                el('div', { class: 'dxp-fg' }, FORMAS.map(([a, b, c], i) => el('div', { class: 'dxp-fc', style: `--c:${c}` }, el('b', { text: a }), el('small', { text: b }), el('p', { text: `«${T.f[i]}»` })))),
+                el('p', { class: 'dxp-peq', text: 'No necesitas usar las tres formas ni completar todas las ayudas.' })),
             largo ? el('p', { class: 'dxp-largo', role: 'status', text: AVISO_LARGO }) : null,
             !items.length ? el('p', { class: 'dxp-vacio', text: VACIO }) : null,
             el('div', { class: 'dxp-perm' }, PERMANENTE.map((s) => el('p', { text: s }))));
@@ -371,7 +375,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     function dibujar() {
         zona.replaceChildren(
             el('div', { class: 'dxp-lay' },
-                el('div', { class: 'dxp-izq' }, lista(), postal(), botones(), selectorCarrera()),
+                el('div', { class: 'dxp-izq' }, lista(), postal(), botones()),
                 panel()),
             pie());
         refrescarBotones();
@@ -391,9 +395,9 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     if (sig && alAbrir) nav.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => ir(() => alAbrir(sig.id)) }));
     nav.append(botonBorrarPaso(paso, nav));
     raiz.append(volver,
-        el('header', { class: 'dxp-cab' }, el('h1', { class: 'dxp-tit', text: 'Experiencia' }),
-            el('p', { class: 'dxp-sub', text: 'Empleos, tutorías, voluntariados, organizaciones… Lo valioso es lo que hiciste allí.' })),
-        zona, nav);
+        el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }),
+        el('p', { class: 'dpp-sub', text: 'Empleos, tutorías, voluntariados, organizaciones… Lo valioso es lo que hiciste allí.' }),
+        selectorCarrera(), zona, nav);
     activa = { recargar };
     abrirInicial();
     return raiz;
