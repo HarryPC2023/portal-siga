@@ -22,8 +22,16 @@
 /* lista de experiencias guardadas */
 .dpc .dxp-lista { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; align-items: center; }
 .dpc .dxp-lista .dxp-ml { width: 100%; margin: 0; }
-.dpc .dxp-pill { border: 2px solid var(--tinta); background: #fff; border-radius: 9px; padding: 7px 12px; font-weight: 700; min-height: 42px; text-align: left; max-width: 100%; }
-.dpc .dxp-pill.on { background: var(--tinta); color: #fff; }
+.dpc .dxp-item { position: relative; display: flex; min-width: 0; max-width: 100%; flex: 1 1 230px; background: #fff; border: 2px solid var(--c); border-left-width: 7px; border-radius: 10px; }
+.dpc .dxp-item.on { background: color-mix(in srgb, var(--c) 13%, #fff); box-shadow: 0 0 0 2px var(--c); }
+.dpc .dxp-item.fuera { border-style: dashed; border-left-style: solid; }
+.dpc .dxp-pill { flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 8px 34px 8px 10px; display: block; min-height: 44px; }
+.dpc .dxp-pill b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.dpc .dxp-pill small { display: block; color: var(--su); font-size: 13px; overflow-wrap: anywhere; }
+.dpc .dxp-et { display: inline-block; margin-top: 3px; font: 700 11px 'Space Grotesk', sans-serif; letter-spacing: .4px; color: var(--c); }
+.dpc .dxp-item:hover:not(.on) { background: color-mix(in srgb, var(--c) 7%, #fff); }
+.dpc .dxp-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid transparent; background: transparent; color: var(--su); font: 700 18px/1 'Space Grotesk', sans-serif; padding: 0; display: flex; align-items: center; justify-content: center; }
+.dpc .dxp-x:hover { background: #FDECEE; border-color: #B3261E; color: #B3261E; }
 
 /* la postal */
 .dpc .dxp-postal { background: #FFFBEF; border: 2px solid #111; box-shadow: 5px 5px 0 #111; position: relative; }

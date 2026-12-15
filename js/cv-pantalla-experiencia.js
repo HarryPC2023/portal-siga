@@ -57,6 +57,7 @@ const TIPOS = [
       r: 'Piensa en las tareas que hacías y las personas con quienes trabajabas.', g: 'Algo que hiciste y que otra persona pudo aprovechar.',
       f: ['Realicé encargos pequeños y los entregué en el plazo acordado.', 'Ordené un archivo para que fuera fácil de consultar.', 'Apoyé en la preparación de materiales de un taller.'] },
 ];
+const PALETA = ['#0A8FA8', '#D97800', '#6600CC', '#0E9F6E', '#3C7CF8', '#E5192E', '#8A6D00'];   // un color por experiencia en la lista
 const ORDEN_TIPOS = ['trab', 'vol', 'tut', 'aca', 'rep', 'org', 'otra'];   // en la cuadrícula: de 2 en 2, y los tres largos al final
 const LARGOS = ['rep', 'org', 'otra'];
 const tipoDe = (k) => TIPOS.find((x) => x.k === k) || null;
@@ -191,9 +192,13 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         if (a !== null && b !== null && b < a) return 'La fecha de fin es anterior a la de inicio.';
         return '';
     }
-    function guardarActual() {
+    async function guardarActual() {
         if (!puedeGuardar()) { aviso(mensajeEstado()); return; }
         const p = problemaFechas(); if (p) { aviso(p); return; }
+        if (igualEjemplo()) {   // solo en este caso: el texto es el de un ejemplo, sin tocar
+            const ok = await confirmarModal({ titulo: '¿Guardar el ejemplo tal cual?', texto: 'Este texto es un ejemplo y no cuenta lo que tú hiciste. Si lo guardas, saldrá en tu CV. ¿Quieres guardarlo igual?', ok: 'Sí, guardarlo', cancelar: 'No, lo cambio' });
+            if (!ok) { const a = zona.querySelector('#dxp-puesto'); if (a) a.focus(); return; }
+        }
         const valor = compuesta();
         let x;
         if (cur.id === null) { x = D.nuevoElemento('experiencia', limpio({ ...valor, enCV: true })); items.push({ ...x }); }
@@ -210,15 +215,16 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         cur.base = instantanea(cur.datos); dibujar();
     }
     function alternarCV() { const x = items.find((y) => y.id === cur.id); if (!x) return; x.enCV = !incluida(x); guardar(x); refrescarEstado(); dibujar(); }
-    async function quitar() {
-        const x = items.find((y) => y.id === cur.id); if (!x) return;
+    async function quitar(x = items.find((y) => y.id === (cur && cur.id))) {
+        if (!x) return;
         const nombre = t(x.puesto) || 'esta experiencia';
         const ok = await confirmarModal({ titulo: '¿Quitar esta experiencia?', texto: `Se borra «${nombre}» de tu lista y de tu CV. Tendrás unos segundos para deshacer.`, ok: 'Sí, borrar' });
         if (!ok) return;
         const copia = limpio(x);
         D.quitarElemento('experiencia', x.id);
         items = items.filter((y) => y.id !== x.id);
-        renumerar(); refrescarEstado(); abrirInicial();
+        renumerar(); refrescarEstado();
+        if (cur && cur.id === x.id) abrirInicial(); else dibujar();
         toast({ id: 'borrado', texto: `Listo. Se quitó «${nombre}».`, boton: 'Deshacer', alBoton: () => {
             D.guardarElemento('experiencia', copia); items = ordenar(leer()); renumerar(); refrescarEstado(); abrirGuardada(items.find((y) => y.id === copia.id) || items[0]);
         } });
@@ -332,13 +338,22 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
             el('span', { class: 'dxp-nota', text: 'Solo cambia los ejemplos de redacción. No se guarda nada en tu CV.' }));
     }
 
+    const periodoItem = (x) => { const d = t(x.desde), h = t(x.hasta); return x.sigue ? (d ? `${d} – Actualidad` : 'Actualidad') : (d && h ? `${d} – ${h}` : d || h); };
+    function irAPostal() { const a = zona.querySelector('#dxp-puesto'); if (a) { a.scrollIntoView({ behavior: 'smooth', block: 'center' }); a.focus({ preventScroll: true }); } }
     function lista() {
         if (!items.length) return null;
-        return el('div', { class: 'dxp-lista dxp-tarjeta', role: 'group', 'aria-label': 'Tus experiencias' }, el('span', { class: 'dxp-ml', text: 'Tus experiencias' }), items.map((x, i) => {
-            const on = cur.id === x.id;
-            return el('button', { type: 'button', class: 'dxp-pill' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: `${i + 1}. ${t(x.puesto) || 'Sin puesto'}${incluida(x) ? '' : ' (fuera)'}`,
-                onclick: () => { if (!on) ir(() => abrirGuardada(x)); } });
-        }));
+        const tarjetas = items.map((x, i) => {
+            const on = cur.id === x.id, color = PALETA[i % PALETA.length];
+            const per = periodoItem(x);
+            return el('div', { class: 'dxp-item' + (on ? ' on' : '') + (incluida(x) ? '' : ' fuera'), style: `--c:${color}` },
+                el('button', { type: 'button', class: 'dxp-pill', 'aria-label': `Editar ${t(x.puesto) || 'experiencia'}`, 'aria-pressed': on ? 'true' : 'false',
+                    onclick: () => { if (on) irAPostal(); else ir(() => { abrirGuardada(x); irAPostal(); }); } },
+                    el('b', { text: `${i + 1}. ${t(x.puesto) || 'Sin puesto'}` }),
+                    el('small', { text: [t(x.organizacion), per].filter(Boolean).join(' · ') || 'Sin datos todavía' }),
+                    el('span', { class: 'dxp-et', text: on ? 'Editando' : (incluida(x) ? 'Tocar para editar' : 'Fuera del CV · tocar para editar') })),
+                el('button', { type: 'button', class: 'dxp-x', 'aria-label': `Quitar ${t(x.puesto) || 'experiencia'}`, title: 'Quitar', text: '×', onclick: () => quitar(x) }));
+        });
+        return el('div', { class: 'dxp-lista dxp-tarjeta', role: 'group', 'aria-label': 'Tus experiencias' }, el('span', { class: 'dxp-ml', text: 'Tus experiencias' }), tarjetas);
     }
 
     function botones() {
@@ -351,7 +366,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         return el('div', { class: 'dxp-barra dxp-tarjeta' },
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
                 x ? el('button', { type: 'button', class: 'dxp-b', text: incluida(x) ? 'Dejar fuera del CV' : 'Volver a ponerla en el CV', onclick: alternarCV }) : null,
-                x ? el('button', { type: 'button', class: 'dxp-b dxp-quita', text: 'Quitar', onclick: quitar }) : null,
+                x ? el('button', { type: 'button', class: 'dxp-b dxp-quita', text: 'Quitar', onclick: () => quitar(x) }) : null,
                 bOtro, nueva),
             nodoMsg);
     }
