@@ -1,7 +1,7 @@
 // js/cv-pantalla-experiencia.js — Pantalla propia de «Experiencia»: una postal que se edita en el sitio, con ayudas al costado.
 // Los datos siguen siendo los elementos «experiencia» de siempre: puesto · organizacion · desde · hasta · sigue · queHiciste (el «Texto para tu CV»),
 // más dos campos opcionales: tipo (el tipo de actividad, solo ajusta las ayudas) y enCV (false = fuera del CV impreso; sin la marca, va).
-// La postal siempre muestra un ejemplo (de la carrera o general): «Otro ejemplo» lo copia a los campos para cambiarlo. Un ejemplo sin cambios no se guarda.
+// La postal siempre muestra un ejemplo (de la carrera o general): «Otro ejemplo» lo copia a los campos para cambiarlo. Guardar siempre está disponible: lo que se guarda es responsabilidad de la persona.
 // Nada aquí inventa ni puntúa: las ayudas y los ejemplos son modelos de redacción que la persona completa con lo que de verdad hizo.
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
@@ -20,7 +20,6 @@ const CLAVE_CARRERA = 'siga.cv.experiencia.carrera';   // carrera elegida para v
 const PERMANENTE = ['No inventes cifras ni exageres tu participación. Describe únicamente responsabilidades y resultados que puedas explicar.', 'Pertenecer a un grupo no es experiencia por sí solo; cuenta lo que hiciste allí.'];
 const AVISO_ACADEMICA = 'Si fue una tarea de un curso, suele ir mejor en la sección Proyectos de este mismo CV.';
 const AVISO_LARGO = 'En una página suelen caber 3 o 4 experiencias. Elige las que mejor ayuden a entender lo que puedes aportar; las demás puedes dejarlas fuera del CV.';
-const AVISO_EJEMPLO = 'Este es un ejemplo: cámbialo por tus datos para poder guardar.';
 const VACIO = '¿Todavía no tienes experiencia? Está bien. Puedes comenzar destacando tu formación académica y los proyectos que has desarrollado. No necesitas inventar experiencias ni completar esta sección para tener un buen CV.';
 const FORMAS = [
     ['Con cifras', 'si puedes contarlo en números', '#D97800'],
@@ -160,11 +159,10 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     }
     const igualEjemplo = () => !!cur.ej && cur.datos.puesto === cur.ej.p && cur.datos.organizacion === cur.ej.o && cur.datos.queHiciste === cur.ej.t;
     const sinContenido = () => !(t(cur.datos.puesto) || t(cur.datos.organizacion) || t(cur.datos.queHiciste));
-    const puedeGuardar = () => !!(t(cur.datos.puesto) || t(cur.datos.queHiciste)) && !igualEjemplo();
+    const puedeGuardar = () => !!(t(cur.datos.puesto) || t(cur.datos.queHiciste));
     const puedeEjemplo = () => sinContenido() || igualEjemplo();
     const modificado = () => instantanea(cur.datos) !== cur.base;
     function mensajeEstado() {
-        if (igualEjemplo()) return AVISO_EJEMPLO;
         if (!(t(cur.datos.puesto) || t(cur.datos.queHiciste))) return 'Escribe el puesto o el texto para poder guardar.';
         return '';
     }
@@ -348,7 +346,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         bGuardar = el('button', { type: 'button', class: 'dxp-b dxp-bp', text: x ? 'Guardar cambios' : 'Añadir experiencia', onclick: guardarActual });
         bDeshacer = el('button', { type: 'button', class: 'dxp-b', text: 'Deshacer cambios', onclick: deshacer });
         bOtro = el('button', { type: 'button', class: 'dxp-b', text: 'Otro ejemplo', onclick: otroEjemplo });
-        const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', disabled: cur.id === null, onclick: () => ir(abrirNueva) });
+        const nueva = x ? el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(abrirNueva) }) : null;   // solo al editar una guardada: en una nueva, «Añadir experiencia» ya hace eso
         nodoMsg = el('p', { class: 'dxp-estado', role: 'status' });
         return el('div', { class: 'dxp-barra dxp-tarjeta' },
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
