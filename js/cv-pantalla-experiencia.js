@@ -287,19 +287,18 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
 
     function postal() {
         const d = cur.datos;
-        const ph = ejemploActual();
         estampa = el('div', { class: 'dxp-estampa', 'aria-hidden': 'true', text: textoEstampa() });
         const sigue = el('input', { type: 'checkbox', id: 'dxp-sigue' }); sigue.checked = !!d.sigue;
         sigue.addEventListener('change', () => { d.sigue = sigue.checked; if (d.sigue) d.hasta = { m: '', a: '', raw: '' }; dibujar(); });
-        const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: ph.t, 'aria-label': 'Texto para tu CV' });
+        const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: 'Aquí armas el texto que aparecerá en tu CV', 'aria-label': 'Texto para tu CV' });
         area.value = d.queHiciste;
         area.addEventListener('input', () => { d.queHiciste = area.value; refrescarBotones(); });
         const tipo = tipoDe(d.tipo) || GENERICO;
         return el('div', { class: 'dxp-postal' },
             el('div', { class: 'dxp-pcab' }, estampa,
                 el('div', { class: 'dxp-dir' },
-                    campoTexto('puesto', 'Puesto o rol', ph.p, 'dxp-grande'),
-                    campoTexto('organizacion', 'Organización o lugar', ph.o),
+                    campoTexto('puesto', 'Puesto o rol', 'Escribe tu puesto o rol', 'dxp-grande'),
+                    campoTexto('organizacion', 'Organización o lugar', 'Escribe dónde fue (opcional)'),
                     el('div', { class: 'dxp-fechas' }, campoFecha('desde', 'Desde', false), campoFecha('hasta', 'Hasta', !!d.sigue)),
                     el('label', { class: 'dxp-chk', for: 'dxp-sigue' }, sigue, ' Actualmente aquí'),
                     el('div', { class: 'dxp-tipo-n', text: tipo.n }))),
@@ -353,8 +352,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
                 el('button', { type: 'button', class: 'dxp-pill', 'aria-label': `Editar ${t(x.puesto) || 'experiencia'}`, 'aria-pressed': on ? 'true' : 'false',
                     onclick: () => { if (on) irAPostal(); else ir(() => { abrirGuardada(x); irAPostal(); }); } },
                     el('b', { text: `${i + 1}. ${t(x.puesto) || 'Sin puesto'}` }),
-                    el('small', { text: [t(x.organizacion), per].filter(Boolean).join(' · ') || 'Sin datos todavía' }),
-                    el('span', { class: 'dxp-et', text: on ? 'Editando' : (incluida(x) ? 'Tocar para editar' : 'Fuera del CV · tocar para editar') })),
+                    el('small', { text: [t(x.organizacion), per, incluida(x) ? '' : 'Fuera del CV', on ? 'Editando' : 'Toca para editar'].filter(Boolean).join(' · ') })),
                 el('button', { type: 'button', class: 'dxp-x', 'aria-label': `Quitar ${t(x.puesto) || 'experiencia'}`, title: 'Quitar', text: '×', onclick: () => quitar(x) }));
         });
         return el('div', { class: 'dxp-lista dxp-tarjeta', role: 'group', 'aria-label': 'Tus experiencias' }, el('span', { class: 'dxp-ml', text: 'Tus experiencias' }), tarjetas);
