@@ -170,8 +170,12 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
 
     // ── abrir una experiencia o una nueva ──
     function abrirGuardada(x) { cur = { id: x.id, datos: aDatos(x), base: '', ej: null }; cur.base = instantanea(cur.datos); dibujar(); }
-    function abrirNueva() { cur = { id: null, datos: vacioDatos(), base: '', ej: null }; copiarEjemplo(); cur.base = instantanea(cur.datos); dibujar(); }
-    function abrirInicial() { if (items.length) abrirGuardada(items[0]); else abrirNueva(); }
+    function abrirNueva(conEjemplo = false) {   // en blanco (la persona escribe lo suyo) o, la primera vez, con un ejemplo para ver cómo se llena
+        cur = { id: null, datos: vacioDatos(), base: '', ej: null, conEjemplo };
+        if (conEjemplo) copiarEjemplo();
+        cur.base = instantanea(cur.datos); dibujar();
+    }
+    function abrirInicial() { if (items.length) abrirGuardada(items[0]); else abrirNueva(true); }
     async function sinPerder() {   // true si se puede dejar lo que se está editando
         if (cur && modificado() && !igualEjemplo() && !sinContenido()) {
             return confirmarModal({ titulo: '¿Salir sin guardar?', texto: 'Lo que cambiaste en esta experiencia todavía no está guardado. Si sales, se pierde.', ok: 'Salir' });
@@ -210,7 +214,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         aviso('Guardado en tu CV.');
     }
     function deshacer() {
-        if (cur.id === null) { cur.datos = vacioDatos(); copiarEjemplo(); }
+        if (cur.id === null) { cur.datos = vacioDatos(); cur.ej = null; if (cur.conEjemplo) copiarEjemplo(); }
         else { const x = items.find((y) => y.id === cur.id); cur.datos = aDatos(x); cur.ej = null; }
         cur.base = instantanea(cur.datos); dibujar();
     }
@@ -361,7 +365,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         bGuardar = el('button', { type: 'button', class: 'dxp-b dxp-bp', text: x ? 'Guardar cambios' : 'Añadir experiencia', onclick: guardarActual });
         bDeshacer = el('button', { type: 'button', class: 'dxp-b', text: 'Deshacer cambios', onclick: deshacer });
         bOtro = el('button', { type: 'button', class: 'dxp-b', text: 'Otro ejemplo', onclick: otroEjemplo });
-        const nueva = x ? el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(abrirNueva) }) : null;   // solo al editar una guardada: en una nueva, «Añadir experiencia» ya hace eso
+        const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(() => abrirNueva(false)) });   // siempre visible: abre la postal en blanco
         nodoMsg = el('p', { class: 'dxp-estado', role: 'status' });
         return el('div', { class: 'dxp-barra dxp-tarjeta' },
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
