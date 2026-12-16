@@ -97,7 +97,6 @@ function el(tag, props = {}, ...hijos) {
     return n;
 }
 const icono = (k) => { const w = el('span', { class: 'hub-ic' }); w.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[k] + '</svg>'; return w; };
-const unir = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
 const CHIP = { listo: ['hub-chip hub-ok', 'Listo'], curso: ['hub-chip hub-curso', 'En curso'], nuevo: ['hub-chip hub-nuevo', 'Por empezar'] };
 
 export function crearHub({ alAbrir, alPrevia, pie }) {
@@ -127,16 +126,13 @@ export function crearHub({ alAbrir, alPrevia, pie }) {
         const cab = el('button', { type: 'button', class: 'hub-zona hub-cabh' + (vd ? ' hub-vacia' : ''), 'data-id': 'datos', style: '--c:' + d.color, 'aria-label': 'Datos básicos: ' + (h.estados.datos === 'listo' ? 'Listo' : h.estados.datos === 'curso' ? 'En curso' : 'Por empezar'), onclick: () => alAbrir('datos') },
             el('span', { class: 'hub-foto' }), el('span', { class: 'hub-cabtx' }, el('span', { class: 'hub-ln hub-g' }), el('span', { class: 'hub-ln' }), el('span', { class: 'hub-ln' })));
         const sello = el('button', { type: 'button', class: 'hub-sello ' + (h.base ? 'hub-si' : 'hub-off'), 'data-id': 'revision', onclick: () => alAbrir('revision') },
-            el('b', { text: 'REVISIÓN' }), el('span', { text: h.base ? 'Lista para revisar' : 'Aún no' }));
+            el('b', { text: 'REVISIÓN' }), el('span', { text: h.base ? 'Lista para revisar' : 'Revisar mi CV' }));
         return el('div', { class: 'hub-hw' }, el('div', { class: 'hub-a4' }, cab, ...h.ordenHoja.map((id) => zona(porId(id), h))), sello);
     }
 
     function pintar(cv) {
         const h = calcularHub(cv);
         ultimo = h;
-        const faltan = h.faltan.length
-            ? [`Te faltan ${h.faltan.length} recomendadas: `, el('b', { text: unir(h.faltan.map((x) => x.corto || x.nombre)) }), '.']
-            : ['Lo recomendado ya está listo. Ya puedes revisar tu CV.'];
         const izq = el('div', { class: 'hub-izq' },
             ...h.grupos.map(([titulo, ids]) => el('div', { class: 'hub-grupo' }, el('h3', { text: titulo }), el('div', { class: 'hub-gc' }, ...ids.map((id) => tarjeta(porId(id), h))))));
         const cuerpo = el('div', { class: 'hub-dividido' }, izq, el('div', { class: 'hub-der' }, hoja(h)));
@@ -148,9 +144,6 @@ export function crearHub({ alAbrir, alPrevia, pie }) {
             b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('mouseleave', off); b.addEventListener('blur', off);
         });
         raiz.replaceChildren(
-            el('div', { class: 'hub-barra' },
-                el('p', { class: 'hub-cuenta' }, el('b', { text: String(h.listas) }), ` de ${h.total} secciones listas`)),
-            el('p', { class: 'hub-faltan' }, ...faltan),
             cuerpo,
             pie || null);
     }

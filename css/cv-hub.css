@@ -8,16 +8,6 @@
 .hub :where(button) { font: inherit; color: inherit; cursor: pointer; }   /* :where no suma prioridad: cada botón conserva su propio color y grosor */
 .hub button:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
 
-/* ───── conteo y botones ───── */
-.hub-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 6px; }
-.hub-cuenta { margin: 0 auto 0 0; font-weight: 600; font-size: 17px; }
-.hub-cuenta b { font: 400 30px 'Russo One', sans-serif; color: #00A86B; margin-right: 4px; }
-.hub-btn { background: #fff; border: 2px solid #2F6BFF; border-radius: 8px; padding: 11px 18px; font-weight: 700; font-size: 16px; color: #1B3FA0; }
-.hub-btn:hover { background: #EEF3FF; }
-.hub-btn-2 { border-color: #00A86B; color: #046C47; }
-.hub-btn-2:hover { background: #E9F8F1; }
-.hub-faltan { margin: 0 0 20px; font-size: 15px; color: var(--hub-suave); }
-.hub-faltan b { color: var(--ink); font-weight: 700; }
 
 /* ───── tarjetas ───── */
 .hub-dividido { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
@@ -85,8 +75,6 @@
     .hub-cabtx .hub-ln.hub-g { height: 8px; }
 }
 @media (max-width: 560px) {
-    .hub-barra .hub-btn { flex: 1 1 100%; text-align: center; }
-    .hub-cuenta { flex: 1 1 100%; }
     .hub-gc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .hub-mini { padding: 8px; gap: 8px; align-items: flex-start; }
     .hub-ic { width: 30px; height: 30px; } .hub-ic svg { width: 17px; height: 17px; }

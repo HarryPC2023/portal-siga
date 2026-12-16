@@ -11,7 +11,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=6';
-import { crearHub, calcularHub } from './cv-hub.js?v=10';
+import { crearHub, calcularHub } from './cv-hub.js?v=11';
 import { infoOrden } from './cv-orden.js?v=2';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';

@@ -47,7 +47,6 @@ function tarjeta(parte, i, resumen) {
         el('h3', { text: parte.titulo }),
         el('p', { class: 'dpp-sub', text: parte.subtitulo }),
         el('p', { class: 'dpp-texto', text: parte.texto }),
-        activa && resumen && resumen.empezado ? el('p', { class: 'dpp-estado', text: `Tu avance: ${resumen.texto}` }) : null,
         pie);
 }
 

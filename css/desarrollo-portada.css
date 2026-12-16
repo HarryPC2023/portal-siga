@@ -55,7 +55,6 @@
 .dpp-card h3 { font: 400 26px/1.2 'Russo One', sans-serif; margin: 2px 0 0; color: var(--dpp-carbon); }
 .dpp-sub { color: var(--c); font-weight: 700; font-size: 17px; margin: 0; filter: brightness(.82); }
 .dpp-texto { margin: 0 0 8px; font-size: 18px; line-height: 1.55; color: var(--dpp-suave); flex: 1; }
-.dpp-estado { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--dpp-naranja-os); }
 .dpp-btn { align-self: flex-start; background: color-mix(in srgb, var(--c) 12%, #fff); color: color-mix(in srgb, var(--c) 70%, #000);
            font: 700 18px 'Figtree', sans-serif; padding: 12px 22px; border-radius: 8px; text-decoration: none; transition: background .15s ease; }
 .dpp-btn:hover { background: color-mix(in srgb, var(--c) 22%, #fff); }
@@ -84,8 +83,7 @@ html[data-tema="oscuro"] .dpp-lema { color: #5EEAD4; }
 .dpp .dpp-card h3 { font-size: 22px; }
 .dpp .dpp-sub { font-size: 15.5px; }
 .dpp .dpp-texto { font-size: 16px; }
-.dpp .dpp-estado { font-size: 15px; }
-.dpp .dpp-btn { font-size: 16px; padding: 11px 20px; }
+.dpp .dpp .dpp-btn { font-size: 16px; padding: 11px 20px; }
 
 /* ───── pantallas medianas y celular ───── */
 @media (max-width: 900px) {
