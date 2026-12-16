@@ -37,21 +37,22 @@
 
 /* ══════════ Profesional ══════════ */
 .dp-a4 .pf { position: relative; }
-.dp-a4 .pf-cab { min-height: 73.5mm; padding-bottom: 3mm; }
-.dp-a4 .pf-con-foto .pf-cab { min-height: 79.5mm; }
+.dp-a4 .pf-cab { min-height: 56mm; padding-bottom: 3mm; }
+.dp-a4 .pf-con-foto .pf-cab { min-height: 56mm; }
 /* La banda es un degradado de corte duro (no un elemento posicionado ni con clip-path): así no se pinta encima del nombre ni lo manda al final del PDF. */
-.dp-a4 .pf-banda { width: 210mm; height: 70mm; background: linear-gradient(176.118deg, var(--ac) 53.13mm, transparent 53.13mm); }
-.dp-a4 .pf-tit { margin: -70mm 0 0 16.5mm; padding-top: 9mm; width: 177mm; height: 58.5mm; color: #fff; }
+.dp-a4 .pf-banda { width: 210mm; height: 44mm; background: linear-gradient(176.118deg, var(--ac) 40mm, transparent 40mm); }
+/* El nombre y el subtítulo quedan centrados verticalmente en la parte de color (alto 40 mm), aunque el nombre ocupe dos líneas. */
+.dp-a4 .pf-tit { margin: -44mm 0 0 16.5mm; width: 177mm; height: 40mm; display: flex; flex-direction: column; justify-content: center; color: #fff; }
 .dp-a4 .pf-con-foto .pf-tit { width: 132mm; }
-.dp-a4 .pf-deco { position: absolute; left: 0; top: 0; width: 210mm; height: 80mm; pointer-events: none; }
+.dp-a4 .pf-deco { position: absolute; left: 0; top: 0; width: 210mm; height: 60mm; pointer-events: none; }
 .dp-a4 .pf-nombre { margin: 0; font-weight: 800; line-height: 1.1; color: #fff; }
 .dp-a4 .pf-nombre.cv-n1 { font-size: 26pt; }
 .dp-a4 .pf-nombre.cv-n2 { font-size: 22pt; }
 .dp-a4 .pf-nombre.cv-n3 { font-size: 18pt; }
 .dp-a4 .pf-nombre.cv-n4 { font-size: 15pt; }
 .dp-a4 .pf-sub { margin: 2.2mm 0 0; font-size: 10pt; text-transform: uppercase; color: #fff; }
-.dp-a4 .pf-foto { position: absolute; left: 160.1mm; top: 25.9mm; width: 32.2mm; height: 32.2mm; border-radius: 50%; }
-.dp-a4 .pf-contacto { margin: 0 0 0 16.5mm; width: 176mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 10pt; line-height: 1.5; color: #374151; }
+.dp-a4 .pf-foto { position: absolute; left: 160.1mm; top: 12.2mm; width: 32.2mm; height: 32.2mm; border-radius: 50%; }
+.dp-a4 .pf-contacto { margin: 4mm 0 0 16.5mm; width: 176mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 10pt; line-height: 1.5; color: #374151; }
 .dp-a4 .pf-con-foto .pf-contacto { width: 127.5mm; }
 .dp-a4 .pf-c { display: inline-flex; align-items: center; gap: 1.4mm; }
 .dp-a4 .pf-c .cv-ico { color: var(--ac); }

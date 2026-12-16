@@ -258,8 +258,8 @@ function htmlProfesional(cv, op) {
     if (!cuerpo.length) cuerpo.push(VACIO);
 
     const contacto = h.contacto.map((c) => `<span class="pf-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
-    const decor = '<svg class="pf-deco" viewBox="0 0 210 80" aria-hidden="true" focusable="false">'
-        + (conFoto ? '<circle cx="176.25" cy="42" r="18.75" fill="#fff"/><path d="M 176.25 18.75 A 23.25 23.25 0 1 1 153 42" style="fill:none;stroke:var(--ac);stroke-width:.95;stroke-linecap:round"/>' : '')
+    const decor = '<svg class="pf-deco" viewBox="0 0 210 60" aria-hidden="true" focusable="false">'
+        + (conFoto ? '<circle cx="176.25" cy="28.3" r="18.75" fill="#fff"/><path d="M 176.25 5.05 A 23.25 23.25 0 1 1 153 28.3" style="fill:none;stroke:var(--ac);stroke-width:.95;stroke-linecap:round"/>' : '')
         + '</svg>';
     // El nombre, el subtítulo y el contacto van en el flujo normal (no posicionados): así el nombre sale primero en el texto del PDF.
     // Solo lo decorativo (círculo y foto) se posiciona.
