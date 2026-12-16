@@ -4,6 +4,7 @@ import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
 import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=10';
 import { ajustarAUnaHoja, PARAMS_BASE } from './cv-ajuste.js?v=1';
+import { infoOrden } from './cv-orden.js?v=1';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 
 // ───────────── foto del CV: solo en este dispositivo ─────────────
@@ -72,7 +73,8 @@ export function cambiarAjuste(cambios) { D.guardarClave(CLAVE_AJUSTES, { ...ajus
 function opcionesHoja(conEjemplo) {
     const dis = disenoDe(ajustesCV());
     const foto = leerFoto();
-    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto, ejemplo: conEjemplo && !foto };
+    // orden: el sugerido según la experiencia registrada (js/cv-orden.js). Los diseños solo lo leen: no deciden nada.
+    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto, ejemplo: conEjemplo && !foto, orden: infoOrden(E.cv).orden };
 }
 function configurarHoja(a4, op, params) {
     a4.dataset.diseno = op.diseno;

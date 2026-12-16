@@ -23,8 +23,8 @@ export const PASOS = [
         consejo: 'Cuenta dónde estudias y suma solo los detalles que te favorezcan: todos son opcionales. Cada persona elige los suyos, sea cual sea su trayectoria.',
     },
     {
-        id: 'proyectos', titulo: 'Proyectos', etiquetaPaso: 'Recomendado para tu primer CV',
-        porQue: 'Aquí muestras lo que sabes hacer, aunque nunca hayas trabajado.',
+        id: 'proyectos', titulo: 'Proyectos', etiquetaPaso: 'Recomendado',
+        porQue: 'Aquí muestras lo que sabes hacer con trabajos concretos, vengan de un curso, de un proyecto personal o de un empleo.',
         consejo: 'Empieza describiendo tu participación con un verbo. El resultado no tiene que ser un número: un repositorio, una presentación, una demostración o un documento también sirven.',
     },
     {
@@ -272,7 +272,7 @@ export const PERFIL = {
     genericas: ['proactivo', 'proactiva', 'responsable', 'dinámico', 'dinámica', 'apasionado', 'apasionada', 'comprometido', 'comprometida'],
     avisoGenerica: 'Si usas palabras como «proactivo» o «responsable», pregúntate qué hiciste que lo demuestre.',
     maxCaracteres: 450,
-    avisoLargo: 'Para un primer CV suelen bastar de tres a cinco líneas. Si puedes, acórtalo un poco.',
+    avisoLargo: 'En un CV suelen bastar de tres a cinco líneas. Si puedes, acórtalo un poco.',
 };
 
 export const TIPOS_EXPERIENCIA = [

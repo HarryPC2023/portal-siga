@@ -111,7 +111,7 @@ function evaluarProyectos(lista = []) {
         return { estado: AMBAR, mensaje: 'Tienes proyectos guardados, pero ninguno va en tu CV. Marca los que quieras mostrar.' };
     }
     if (!reales.length) {
-        return { estado: GRIS, mensaje: 'Recomendado para tu primer CV. Aún no tienes proyectos: puedes empezar con un trabajo de un curso, aunque sea parcial.' };
+        return { estado: GRIS, mensaje: 'Aún no tienes proyectos: puedes empezar con un trabajo de un curso, aunque sea parcial.' };
     }
     const incompletos = reales.filter((p) => !proyectoCompleto(p));
     if (incompletos.length) {

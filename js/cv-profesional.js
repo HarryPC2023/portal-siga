@@ -10,13 +10,14 @@
 //  • El CV es una copia propia: el paso «Formación» copia datos de SIGA pero jamás escribe en el perfil académico.
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { evaluarCV } from './desarrollo-reglas.js?v=5';
-import { crearHub, calcularHub } from './cv-hub.js?v=6';
+import { evaluarCV } from './desarrollo-reglas.js?v=6';
+import { crearHub, calcularHub } from './cv-hub.js?v=7';
+import { infoOrden } from './cv-orden.js?v=1';
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=14';
+import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
 import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=6';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=7';
 import { pasoDatos } from './cv-secciones.js?v=5';
 import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=5';
 import { pantallaUnion } from './cv-pantalla-union.js?v=8';
@@ -25,12 +26,14 @@ import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla
 import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=11';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
 import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=6';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=7';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
 const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+// Proyectos y Experiencia cambian de etiqueta según la experiencia registrada (js/cv-orden.js); las demás usan la de C.PASOS.
+const etiquetaDePaso = (p) => infoOrden(E.cv).etiquetas[p.id] || p.etiquetaPaso;
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
 const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
 const TIPO_DE_PASO = {};
@@ -97,7 +100,7 @@ function dibujarPaso() {
             el('span', { text: `Sección ${E.paso + 1} de ${C.PASOS.length}` })),
         el('h2', { class: 'dp-paso-titulo' }, p.titulo),
         // replaceChildren es del navegador (no de el()): un null se escribiría como el texto «null», por eso se usa ...[].
-        ...(p.etiquetaPaso ? [el('span', { class: 'dpc-recomendado', text: p.etiquetaPaso })] : []),
+        ...(etiquetaDePaso(p) ? [el('span', { class: 'dpc-recomendado', text: etiquetaDePaso(p) })] : []),
         el('p', { class: 'dp-suave', text: p.porQue }),
         el('div', { class: 'dpc-listo', 'data-listo': '', hidden: true, role: 'status' }),
         cuerpo,

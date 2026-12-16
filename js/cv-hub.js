@@ -7,7 +7,8 @@
 //   listo = verde, o (Experiencia y Perfil) con algo escrito · curso = ámbar, o rojo con algo escrito · nuevo = vacío.
 //   Una sección opcional vacía nunca sale «En curso».
 // El sello de Revisión se enciende cuando lo recomendado está listo Y evaluarCV no marca rojo ni ámbar. Nunca bloquea nada: el PDF se saca siempre.
-import { evaluarCV } from './desarrollo-reglas.js?v=5';
+import { evaluarCV } from './desarrollo-reglas.js?v=6';
+import { infoOrden } from './cv-orden.js?v=1';
 
 const ICONOS = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -26,7 +27,7 @@ const ICONOS = {
 // la zona de Formación aparte (FORMACION_HOJA), porque en el CV impreso son dos partes distintas.
 export const SECCIONES = [
     { id: 'datos', nombre: 'Datos básicos y Formación académica', corto: 'Datos y formación', etiqueta: '', req: true, color: '#0284C7', ic: 'user', lineas: 3 },
-    { id: 'proyectos', nombre: 'Proyectos', etiqueta: 'Recomendado para tu primer CV', req: true, color: '#7A1CFF', ic: 'folder', lineas: 4 },
+    { id: 'proyectos', nombre: 'Proyectos', etiqueta: 'Recomendado', req: true, color: '#7A1CFF', ic: 'folder', lineas: 4 },
     { id: 'habilidades', nombre: 'Habilidades', etiqueta: 'Recomendado', req: true, color: '#00A86B', ic: 'bolt', lineas: 2 },
     { id: 'perfil', nombre: 'Perfil profesional', etiqueta: 'Recomendado', req: true, color: '#C026D3', ic: 'star', lineas: 3 },
     { id: 'certificaciones', nombre: 'Certificaciones', etiqueta: 'Opcional', req: false, color: '#00A99D', ic: 'badge', lineas: 2 },
@@ -35,8 +36,10 @@ export const SECCIONES = [
 const FORMACION_HOJA = { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 };
 const REVISION = { id: 'revision', nombre: 'Revisión', color: '#14213D', ic: 'check' };
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
-const GRUPOS = [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'filtros']]];
-const ORDEN_HOJA = ['perfil', 'formacion', 'proyectos', 'habilidades', 'certificaciones', 'experiencia'];
+// Proyectos y Experiencia intercambian lugar (y etiqueta) según los meses de experiencia registrados en el CV; la persona nunca ve el motivo en esta pantalla.
+const gruposDe = (o) => (o.experienciaPrimero
+    ? [['Lo esencial', ['datos', 'experiencia', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'proyectos']], ['Al final', ['revision', 'filtros']]]
+    : [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'filtros']]]);
 const porId = (id) => [...SECCIONES, FORMACION_HOJA, REVISION, FILTROS].find((s) => s.id === id);
 
 // ───────────── cálculo (sin DOM: se puede probar solo) ─────────────
@@ -62,14 +65,19 @@ export function calcularHub(cv, excluir) {
         experiencia: lista(c.experiencias).some((e) => txt(e.puesto) || txt(e.queHiciste)) ? 'listo' : 'nuevo',
         perfil: txt((c.perfil || {}).texto) ? 'listo' : 'nuevo',
     };
-    const faltan = SECCIONES.filter((s) => s.req && estados[s.id] !== 'listo');
+    // Etiquetas y orden según la experiencia registrada (js/cv-orden.js). Una sección «Opcional» no cuenta como pendiente.
+    const o = infoOrden(c);
+    const etiquetas = Object.fromEntries(SECCIONES.map((s) => [s.id, o.etiquetas[s.id] || s.etiqueta]));
+    const req = Object.fromEntries(SECCIONES.map((s) => [s.id, o.etiquetas[s.id] ? o.etiquetas[s.id] === 'Recomendado' : s.req]));
+    const faltan = SECCIONES.filter((s) => req[s.id] && estados[s.id] !== 'listo');
     const base = faltan.length === 0 && r.listo;
     const enCurso = SECCIONES.find((s) => s.id !== excluir && estados[s.id] === 'curso');
     const destino = enCurso || faltan.find((s) => s.id !== excluir) || REVISION;
     // Al abrir la tarjeta unida se va a la hoja que falta: Formación si Datos ya está lista, y Datos en cualquier otro caso.
     const abrirDatos = parteD === 'listo' && parteF !== 'listo' ? 'formacion' : 'datos';
     const destinoAbrir = destino.id === 'datos' ? abrirDatos : destino.id;
-    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos };
+    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos,
+        etiquetas, req, grupos: gruposDe(o), ordenHoja: o.orden.filter((id) => id !== 'idiomas') };
 }
 
 // ───────────── dibujo ─────────────
@@ -98,14 +106,14 @@ export function crearHub({ alAbrir, alPrevia }) {
         let chips;
         if (s.id === 'revision') chips = [el('span', { class: h.base ? 'hub-chip hub-ok' : 'hub-chip hub-tinta', text: h.base ? 'Lista para revisar' : 'Al final' })];
         else if (s.id === 'filtros') chips = [el('span', { class: 'hub-chip hub-nuevo', text: 'Guía' })];
-        else { const c = CHIP[h.estados[s.id]]; chips = [el('span', { class: c[0], text: c[1] }), s.etiqueta ? el('span', { class: 'hub-tag', text: s.etiqueta }) : null]; }
+        else { const c = CHIP[h.estados[s.id]]; chips = [el('span', { class: c[0], text: c[1] }), h.etiquetas[s.id] ? el('span', { class: 'hub-tag', text: h.etiquetas[s.id] }) : null]; }
         return el('button', { type: 'button', class: 'hub-mini' + (s.id === 'filtros' ? ' hub-guia' : ''), 'data-id': s.id, style: '--c:' + s.color, onclick: () => alAbrir(s.id === 'datos' ? h.abrirDatos : s.id) },
             icono(s.ic), el('span', { class: 'hub-tx' }, el('span', { class: 'hub-cn', text: s.nombre }), el('span', { class: 'hub-ch' }, chips)));
     }
 
     function zona(s, h) {
         const e = h.estados[s.id], vacia = e === 'nuevo';
-        const t = e === 'listo' ? 'Listo' : e === 'curso' ? 'En curso' : (s.req ? 'Por empezar' : 'Opcional');
+        const t = e === 'listo' ? 'Listo' : e === 'curso' ? 'En curso' : ((h.req[s.id] !== undefined ? h.req[s.id] : s.req) ? 'Por empezar' : 'Opcional');
         return el('button', { type: 'button', class: 'hub-zona' + (vacia ? ' hub-vacia' : ''), 'data-id': s.id, style: '--c:' + s.color, 'aria-label': s.nombre + ': ' + t, onclick: () => alAbrir(s.id) },
             el('span', { class: 'hub-zl' }, s.nombre, el('i', { text: t })),
             ...Array.from({ length: s.lineas }, () => el('span', { class: 'hub-ln' })));
@@ -117,7 +125,7 @@ export function crearHub({ alAbrir, alPrevia }) {
             el('span', { class: 'hub-foto' }), el('span', { class: 'hub-cabtx' }, el('span', { class: 'hub-ln hub-g' }), el('span', { class: 'hub-ln' }), el('span', { class: 'hub-ln' })));
         const sello = el('button', { type: 'button', class: 'hub-sello ' + (h.base ? 'hub-si' : 'hub-off'), 'data-id': 'revision', onclick: () => alAbrir('revision') },
             el('b', { text: 'REVISIÓN' }), el('span', { text: h.base ? 'Lista para revisar' : 'Aún no' }));
-        return el('div', { class: 'hub-hw' }, el('div', { class: 'hub-a4' }, cab, ...ORDEN_HOJA.map((id) => zona(porId(id), h))), sello);
+        return el('div', { class: 'hub-hw' }, el('div', { class: 'hub-a4' }, cab, ...h.ordenHoja.map((id) => zona(porId(id), h))), sello);
     }
 
     function pintar(cv) {
@@ -127,7 +135,7 @@ export function crearHub({ alAbrir, alPrevia }) {
             ? [`Te faltan ${h.faltan.length} recomendadas: `, el('b', { text: unir(h.faltan.map((x) => x.corto || x.nombre)) }), '.']
             : ['Lo recomendado ya está listo. Ya puedes revisar tu CV.'];
         const izq = el('div', { class: 'hub-izq' },
-            ...GRUPOS.map(([titulo, ids]) => el('div', { class: 'hub-grupo' }, el('h3', { text: titulo }), el('div', { class: 'hub-gc' }, ...ids.map((id) => tarjeta(porId(id), h))))));
+            ...h.grupos.map(([titulo, ids]) => el('div', { class: 'hub-grupo' }, el('h3', { text: titulo }), el('div', { class: 'hub-gc' }, ...ids.map((id) => tarjeta(porId(id), h))))));
         const cuerpo = el('div', { class: 'hub-dividido' }, izq, el('div', { class: 'hub-der' }, hoja(h)));
         // Al pasar el mouse por una tarjeta se ilumina su zona en la hoja (solo PC: en el celular no existe «pasar el mouse»).
         const zonas = () => [...cuerpo.querySelectorAll('.hub-der .hub-zona')];
