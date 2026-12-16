@@ -4,11 +4,12 @@
 // Todo lo que escribe el alumno pasa por esc() antes de entrar al HTML. Los estilos viven en css/cv-disenos.css.
 //
 // Dos cosas a tener presentes:
-//   · El orden del HTML es el orden de lectura (lo que leen los filtros automáticos): primero el nombre y el contenido principal,
-//     después el lateral. La posición en la hoja la decide el CSS, no el orden del HTML.
+//   · El orden del HTML es el orden de lectura (lo que leen los filtros automáticos): primero el nombre y el contacto,
+//     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
 //   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
 
-import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT } from './cv-documento.js?v=9';
+import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=10';
+import { figuraCifra } from './cv-cifras.js?v=1';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
 import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=5';
 
@@ -17,23 +18,23 @@ export const DISENOS = [
     {
         id: 'profesional', nombre: 'Profesional', colorBase: 'violeta', unaHoja: false,
         descripcion: 'Una columna, encabezado con corte y títulos con línea. Puede ocupar más de una hoja.',
-        nota: 'Una sola columna y texto limpio: es el diseño que mejor leen los filtros automáticos de las empresas.',
+        nota: 'La estructura más simple: una sola columna y texto limpio. Es la opción de menor riesgo para portales de empleo y la más fácil de leer para personas y para sistemas de selección.',
     },
     {
         id: 'moderno', nombre: 'Moderno', colorBase: 'petroleo', unaHoja: true,
-        descripcion: 'Dos columnas: banda de color arriba y un lateral con tus datos, habilidades e idiomas. Ocupa una hoja.',
-        nota: 'Usa dos columnas e íconos: se ve mejor en persona o por correo que en portales de postulación automática.',
+        descripcion: 'Banda de color arriba con tu nombre, tu foto y tus datos de contacto, títulos en píldoras y habilidades en etiquetas. Una sola columna. Ocupa una hoja.',
+        nota: 'Tiene una estructura visual más elaborada, con una sola secuencia de lectura. Superó nuestras pruebas de extracción de texto y de orden; algunos sistemas pueden interpretar de forma distinta los elementos gráficos.',
     },
     {
         id: 'creativo', nombre: 'Creativo', colorBase: 'terracota', unaHoja: true,
-        descripcion: 'Tarjetas de distintos tamaños, tu foto en un círculo, cifras y niveles con puntos y anillos. Ocupa una hoja.',
-        nota: 'Es el diseño más visual y el que peor leen los filtros automáticos: úsalo para enviar por correo o entregar en persona, no en portales de postulación.',
+        descripcion: 'Tarjetas de color una debajo de otra, tu foto en un círculo, cifras y niveles con puntos y anillos. Ocupa una hoja.',
+        nota: 'Es el que más recursos gráficos usa. Superó nuestras pruebas de extracción de texto y de orden; algunos sistemas pueden interpretar peor los gráficos y las estructuras complejas, así que cuida más los datos clave antes de enviarlo.',
     },
 ];
 
 // Textos de la pantalla de Revisión sobre foto y extensión.
 export const NOTA_FOTO = 'Tu foto se guarda solo en este dispositivo: no se sube a SIGA. Para verla en otro dispositivo, súbela allí también.';
-export const NOTA_FOTO_MONOGRAMA = 'Si no subes una foto, el diseño Creativo muestra tus iniciales dentro del círculo.';
+export const NOTA_FOTO_MONOGRAMA = 'Si no subes una foto, el diseño Creativo muestra un círculo de color con una silueta.';
 export const NOTA_FOTO_SILUETA = 'La silueta es solo un ejemplo para que veas cómo queda el diseño. Si no subes una foto, tu CV sale sin ella.';
 export const AVISO_UNA_HOJA = 'Este diseño está pensado para una sola página y tu contenido supera ese espacio. Puedes elegir el diseño Profesional para continuar con un formato que admite más contenido.';
 export const AVISO_FOTO_NO_GUARDADA = 'La foto se verá mientras tengas esta página abierta, pero tu navegador no permitió guardarla en este dispositivo.';
@@ -125,7 +126,7 @@ function datosHoja(cv) {
         ['mail', t(d.correo)], ['phone', t(d.telefono)], ['linkedin', t(d.linkedin)], ['github', t(d.github)], ['pin', t(d.distrito)],
     ].filter(([, x]) => x).map(([icono, texto]) => ({ icono, texto }));
 
-    return {
+    const r = {
         nombre: t(d.nombre) || 'Tu nombre',
         subtitulo: carrera ? (situacion ? `${situacion} de ${carrera}` : carrera) : '',
         contacto,
@@ -133,8 +134,8 @@ function datosHoja(cv) {
         formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, detalles: lineasFormacion(f) } : null,
         proyectos: (cv.proyectos || []).filter(proyectoEnCV).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
             .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
-        experiencias: (cv.experiencias || []).filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste)))
-            .map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })),
+        grupos: agruparPorOrganizacion((cv.experiencias || []).filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste))))
+            .map((g) => ({ organizacion: g.organizacion, cargos: g.cargos.map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })) })),
         certificaciones: (cv.certificaciones || []).filter((c) => c.enCV !== false && (t(c.nombre) || t(c.institucion))),
         habilidades: {
             tecnica: de('tecnica').map(conNivel),
@@ -146,6 +147,8 @@ function datosHoja(cv) {
             }),
         },
     };
+    r.experiencias = r.grupos.flatMap((g) => g.cargos.map((e) => ({ ...e, organizacion: g.organizacion || e.organizacion })));
+    return r;
 }
 
 const claseNombre = (n) => (n.length <= 16 ? 'cv-n1' : n.length <= 22 ? 'cv-n2' : n.length <= 30 ? 'cv-n3' : 'cv-n4');
@@ -171,7 +174,7 @@ function hrefContacto(c) {
 }
 const textoContacto = (c) => {
     const h = hrefContacto(c);
-    return h ? `<a href="${esc(h)}" rel="noopener noreferrer" target="_blank">${esc(c.texto)}</a>` : esc(c.texto);
+    return h ? `<a href="${esc(h)}" rel="noopener noreferrer" target="_blank">${(c.icono === 'linkedin' || c.icono === 'github') ? urlLegible(c.texto) : esc(c.texto)}</a>` : esc(c.texto);
 };
 const sub = (txt) => (txt ? `<p class="cv-p cv-suave">${txt}</p>` : '');
 
@@ -180,7 +183,7 @@ function itemsCertificaciones(lista) {
         const nombre = esc(t(c.nombre)) + (TIPO_CERT[t(c.tipo)] ? ` (${TIPO_CERT[t(c.tipo)]})` : '');
         const horas = /^\d+([.,]\d+)?$/.test(t(c.horas)) ? `${t(c.horas)} horas` : t(c.horas);
         const resto = [esc(t(c.institucion)), esc(t(c.anio)), esc(horas)].filter(Boolean).join(' · ');
-        const enlace = esEnlaceWeb(c.enlace) ? ` — <a href="${esc(t(c.enlace))}" rel="noopener noreferrer" target="_blank">${esc(t(c.enlace))}</a>` : '';
+        const enlace = esEnlaceWeb(c.enlace) ? ` — <a href="${esc(t(c.enlace))}" rel="noopener noreferrer" target="_blank">${urlLegible(c.enlace)}</a>` : '';
         return `<li>${[nombre, resto].filter(Boolean).join(' · ')}${enlace}</li>`;
     }).join('') + '</ul>';
 }
@@ -194,58 +197,73 @@ const hayFoto = (op) => esFotoValida(op.foto) || !!op.ejemplo;
 
 const VACIO = '<p class="cv-p cv-suave">Tu CV aparecerá aquí a medida que completes los pasos.</p>';
 
+// ───────────── orden de lectura compartido ─────────────
+// Los tres diseños leen las secciones en esta misma secuencia (después del nombre y el contacto, que van siempre primero).
+// Las secciones que no existen se omiten sin dejar títulos vacíos. El orden se puede cambiar con opciones.orden (lo usará el punto 2 del plan).
+export const ORDEN_SECCIONES = ['perfil', 'formacion', 'proyectos', 'experiencia', 'certificaciones', 'habilidades', 'idiomas'];
+const enOrden = (bloques, op) => {
+    const orden = Array.isArray(op && op.orden) && op.orden.length ? op.orden : ORDEN_SECCIONES;
+    return orden.map((k) => bloques[k] || '').filter(Boolean);
+};
+
 // ───────────── diseño Profesional: una columna ─────────────
 function htmlProfesional(cv, op) {
     const h = datosHoja(cv);
     const conFoto = hayFoto(op);
-    const cuerpo = [];
-    const sec = (titulo, contenido) => cuerpo.push(`<section class="pf-sec"><h2 class="pf-h2">${esc(titulo)}</h2>${contenido}</section>`);
-    const fila = (principal, fecha) => `<div class="pf-item"><div class="pf-fila"><div class="pf-main">${principal}</div>${fecha ? `<p class="pf-fecha">${esc(fecha)}</p>` : ''}</div></div>`;
+    const bloques = {};
+    const sec = (clave, titulo, contenido) => { bloques[clave] = `<section class="pf-sec"><h2 class="pf-h2">${esc(titulo)}</h2>${contenido}</section>`; };
+    // Cada fila se lee en este orden: título, segunda línea, fecha, detalle. La fecha va a la derecha por la rejilla del CSS, no por su lugar en el HTML.
+    const fila = (titulo, segunda, fecha, detalle) => `<div class="pf-item"><div class="pf-fila">${titulo ? `<div class="pf-t">${titulo}</div>` : ''}${segunda ? `<div class="pf-o">${segunda}</div>` : ''}${fecha ? `<p class="pf-fecha">${esc(fecha)}</p>` : ''}${detalle ? `<div class="pf-d">${detalle}</div>` : ''}</div></div>`;
+    const lista = (titulo, items) => `<div class="pf-hab-g"><p class="cv-p"><strong>${esc(titulo)}:</strong> ${items.map(esc).join(' · ')}</p></div>`;
 
-    if (h.perfil.length) sec('Perfil profesional', parrafos(h.perfil));
+    if (h.perfil.length) sec('perfil', 'Perfil profesional', parrafos(h.perfil));
     if (h.formacion) {
         const f = h.formacion;
-        const l1 = f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '';
         const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('Formación académica', fila(l1 + sub(esc(l2))
-            + f.detalles.map((x) => sub(esc(x))).join(''), f.periodo));
+        sec('formacion', 'Formación académica', fila(f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '', sub(esc(l2)), f.periodo,
+            f.detalles.map((x) => sub(esc(x))).join('')));
     }
     if (h.proyectos.length) {
-        sec('Proyectos', h.proyectos.map((p) => fila(
-            (p.nombre ? `<p class="cv-p"><strong>${esc(p.nombre)}</strong></p>` : '')
-            + queHiciste(p.queHiciste)
+        sec('proyectos', 'Proyectos', h.proyectos.map((p) => fila(p.nombre ? `<p class="cv-p"><strong>${esc(p.nombre)}</strong></p>` : '', '', p.fecha,
+            queHiciste(p.queHiciste)
             + (p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '')
-            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : ''), p.fecha)).join(''));
+            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : ''))).join(''));
     }
-    if (h.experiencias.length) {
-        sec('Experiencia', h.experiencias.map((e) => fila(
-            (e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '')
-            + (e.organizacion ? sub(esc(e.organizacion)) : '')
-            + queHiciste(e.queHiciste), e.fecha)).join(''));
+    if (h.grupos.length) {
+        sec('experiencia', 'Experiencia', h.grupos.map((gr) => {
+            if (gr.cargos.length === 1) {
+                const e = gr.cargos[0];
+                return fila(e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '', e.organizacion ? sub(esc(e.organizacion)) : '', e.fecha, queHiciste(e.queHiciste));
+            }
+            // Varios cargos en una misma organización: primero la organización y debajo cada cargo con su periodo y su texto.
+            return `<div class="pf-item pf-grupo"><p class="cv-p pf-org"><strong>${esc(gr.organizacion)}</strong></p>`
+                + gr.cargos.map((e) => fila(e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '', '', e.fecha, queHiciste(e.queHiciste))).join('') + '</div>';
+        }).join(''));
     }
-    if (h.certificaciones.length) sec('Certificaciones y formación complementaria', itemsCertificaciones(h.certificaciones));
+    if (h.certificaciones.length) sec('certificaciones', 'Certificaciones', itemsCertificaciones(h.certificaciones));
     const g = h.habilidades;
-    const grupos = [['Conocimientos', g.tecnica], ['Herramientas', g.herramienta], ['Idiomas', g.idioma], ['Habilidades personales', g.personal]].filter(([, l]) => l.length);
-    if (grupos.length) {
-        sec('Habilidades', '<div class="pf-hab">' + grupos.map(([titulo, l]) => `<div class="pf-hab-g"><p class="pf-sh">${esc(titulo)}</p><ul class="cv-ul">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') + '</div>');
-    }
+    const grupos = [['Conocimientos', g.tecnica], ['Herramientas', g.herramienta], ['Habilidades personales', g.personal]].filter(([, l]) => l.length);
+    if (grupos.length) sec('habilidades', 'Habilidades', '<div class="pf-hab">' + grupos.map(([titulo, l]) => lista(titulo, l)).join('') + '</div>');
+    if (g.idioma.length) sec('idiomas', 'Idiomas', '<div class="pf-hab">' + g.idioma.map((x) => `<p class="cv-p">${esc(x)}</p>`).join('') + '</div>');
+    const cuerpo = enOrden(bloques, op);
     if (!cuerpo.length) cuerpo.push(VACIO);
 
     const contacto = h.contacto.map((c) => `<span class="pf-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
-    return `<div class="pf${conFoto ? ' pf-con-foto' : ''}">`
-        + '<header class="pf-cab">'
-        + '<svg class="pf-banda" viewBox="0 0 210 70" aria-hidden="true" focusable="false">'
-        + '<polygon points="0,0 210,0 210,39 0,53.25" style="fill:var(--ac)"/>'
+    const decor = '<svg class="pf-deco" viewBox="0 0 210 80" aria-hidden="true" focusable="false">'
         + (conFoto ? '<circle cx="176.25" cy="42" r="18.75" fill="#fff"/><path d="M 176.25 18.75 A 23.25 23.25 0 1 1 153 42" style="fill:none;stroke:var(--ac);stroke-width:.95;stroke-linecap:round"/>' : '')
-        + '</svg>'
+        + '</svg>';
+    // El nombre, el subtítulo y el contacto van en el flujo normal (no posicionados): así el nombre sale primero en el texto del PDF.
+    // Solo lo decorativo (círculo y foto) se posiciona.
+    return `<div class="pf${conFoto ? ' pf-con-foto' : ''}">`
+        + '<header class="pf-cab"><div class="pf-banda"></div>'
         + `<div class="pf-tit"><h1 class="pf-nombre ${claseNombre(h.nombre)}">${esc(h.nombre)}</h1>${h.subtitulo ? `<p class="pf-sub">${esc(h.subtitulo)}</p>` : ''}</div>`
-        + htmlFoto(op, 'pf-foto')
         + (contacto ? `<p class="pf-contacto">${contacto}</p>` : '')
+        + (conFoto ? decor + htmlFoto(op, 'pf-foto') : '')
         + '</header>'
         + `<div class="pf-cuerpo">${cuerpo.join('')}</div></div>`;
 }
 
-// ───────────── diseño Moderno: banda arriba + lateral izquierdo ─────────────
+// ───────────── diseño Moderno: banda arriba y una sola columna ─────────────
 function nombreEnDos(nombre) {
     const p = nombre.split(/\s+/).filter(Boolean);
     if (p.length <= 1) return { a: nombre, b: '' };
@@ -259,64 +277,61 @@ function htmlModerno(cv, op) {
     const { a, b } = nombreEnDos(h.nombre);
     const g = h.habilidades;
 
-    const principal = [];
+    const bloques = {};
     const pastilla = (icono, titulo) => `<h2 class="md-h2"><span class="md-pil">${ico(icono)}<span>${esc(titulo)}</span></span></h2>`;
-    const sec = (icono, titulo, contenido) => principal.push(`<section class="md-sec">${pastilla(icono, titulo)}${contenido}</section>`);
-    const item = (fecha, cuerpoItem) => `<div class="md-item">${fecha ? `<span class="md-fecha">${esc(fecha)}</span>` : ''}${cuerpoItem}</div>`;
+    const sec = (clave, icono, titulo, contenido) => { bloques[clave] = `<section class="md-sec">${pastilla(icono, titulo)}${contenido}</section>`; };
+    // Orden de lectura de cada ítem: título, segunda línea, fecha, detalle.
+    const item = (titulo, segunda, fecha, detalle) => `<div class="md-item">${titulo}${segunda}${fecha ? `<span class="md-fecha">${esc(fecha)}</span>` : ''}${detalle}</div>`;
+    const negrita = (x) => (x ? `<p class="cv-p"><strong>${esc(x)}</strong></p>` : '');
 
-    if (h.perfil.length) principal.push(`<div class="md-perfil">${parrafos(h.perfil)}</div>`);
+    if (h.perfil.length) sec('perfil', 'user', 'Perfil profesional', `<div class="md-perfil">${parrafos(h.perfil)}</div>`);
     if (h.formacion) {
         const f = h.formacion;
-        const l1 = f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '';
         const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('school', 'Formación académica', item(f.periodo, l1 + sub(esc(l2))
-            + f.detalles.map((x) => sub(esc(x))).join('')));
+        sec('formacion', 'school', 'Formación académica', item(negrita(f.universidad), sub(esc(l2)), f.periodo, f.detalles.map((x) => sub(esc(x))).join('')));
     }
     if (h.proyectos.length) {
-        sec('folder', 'Proyectos', h.proyectos.map((p) => item(p.fecha,
-            (p.nombre ? `<p class="cv-p"><strong>${esc(p.nombre)}</strong></p>` : '')
-            + queHiciste(p.queHiciste)
+        sec('proyectos', 'folder', 'Proyectos', h.proyectos.map((p) => item(negrita(p.nombre), '', p.fecha,
+            queHiciste(p.queHiciste)
             + (p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '')
             + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : ''))).join(''));
     }
-    if (h.experiencias.length) {
-        sec('briefcase', 'Experiencia', h.experiencias.map((e) => item(e.fecha,
-            (e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '')
-            + (e.organizacion ? sub(esc(e.organizacion)) : '')
-            + queHiciste(e.queHiciste))).join(''));
+    if (h.grupos.length) {
+        sec('experiencia', 'briefcase', 'Experiencia', h.grupos.map((gr) => {
+            if (gr.cargos.length === 1) {
+                const e = gr.cargos[0];
+                return item(negrita(e.puesto), e.organizacion ? sub(esc(e.organizacion)) : '', e.fecha, queHiciste(e.queHiciste));
+            }
+            // Varios cargos en una misma organización: la organización una vez y debajo cada cargo con su periodo y su texto.
+            return `<div class="md-grupo">${negrita(gr.organizacion)}`
+                + gr.cargos.map((e) => item(negrita(e.puesto), '', e.fecha, queHiciste(e.queHiciste))).join('') + '</div>';
+        }).join(''));
     }
-    if (h.certificaciones.length) sec('certificate', 'Certificaciones y formación complementaria', itemsCertificaciones(h.certificaciones));
-    if (!principal.length) principal.push(VACIO);
+    if (h.certificaciones.length) sec('certificaciones', 'certificate', 'Certificaciones', itemsCertificaciones(h.certificaciones));
 
-    const chips = (l) => l.map((x) => `<span class="md-chip">${esc(x)}</span>`).join('');
-    const grupo = (titulo, l) => (l.length ? `<p class="md-sh">${esc(titulo)}</p><div class="md-chips">${chips(l)}</div>` : '');
+    const chips = (l) => l.map((x) => `<span class="md-chip">${esc(x)}</span>`).join(' ');   // con un espacio real entre etiquetas: el texto se lee como una sola línea
+    const grupo = (titulo, l) => (l.length ? `<p class="md-chips"><span class="md-sh">${esc(titulo)}:</span> ${chips(l)}</p>` : '');
     const habil = grupo('Conocimientos', g.tecnica) + grupo('Herramientas', g.herramienta) + grupo('Personales', g.personal);
+    if (habil) sec('habilidades', 'bolt', 'Habilidades', habil);
+    if (g.idioma.length) sec('idiomas', 'idioma', 'Idiomas', `<p class="md-chips">${chips(g.idioma)}</p>`);
 
-    const lateral = [];
-    if (h.contacto.length) lateral.push(`<section class="md-lsec"><h2 class="md-lt">Contacto</h2>${h.contacto.map((c) => `<p class="md-c">${ico(c.icono)}<span>${textoContacto(c)}</span></p>`).join('')}</section>`);
-    if (habil) lateral.push(`<section class="md-lsec"><h2 class="md-lt">Habilidades</h2>${habil}</section>`);
-    if (g.idioma.length) lateral.push(`<section class="md-lsec"><h2 class="md-lt">Idiomas</h2>${g.idioma.map((x) => `<p class="cv-p">${esc(x)}</p>`).join('')}</section>`);
+    const principal = enOrden(bloques, op);
+    if (!principal.length) principal.push(VACIO);
+    const contacto = h.contacto.length ? `<p class="md-contacto">${h.contacto.map((c) => `<span class="md-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('')}</p>` : '';
 
+    // Una sola columna de lectura: encabezado (nombre, subtítulo, contacto) y luego las secciones en el orden compartido.
+    // Lo único posicionado es la foto, que es decorativa. La franja de color de la izquierda es el fondo de la hoja.
     return `<div class="md${conFoto ? ' md-con-foto' : ''}">`
-        + '<div class="md-banda" aria-hidden="true"></div>'
-        + `<header class="md-cab"><h1 class="md-nombre ${claseNombre(h.nombre)}"><span class="md-a">${esc(a)}</span>${b ? ` <span class="md-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="md-sub">${esc(h.subtitulo)}</p>` : ''}</header>`
-        + htmlFoto(op, 'md-foto')
+        + `<header class="md-cab"><h1 class="md-nombre ${claseNombre(h.nombre)}"><span class="md-a">${esc(a)}</span>${b ? ` <span class="md-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="md-sub">${esc(h.subtitulo)}</p>` : ''}${contacto}</header>`
         + `<main class="md-pri">${principal.join('')}</main>`
-        + `<aside class="md-lat">${lateral.join('')}</aside></div>`;
+        + htmlFoto(op, 'md-foto')
+        + '</div>';
 }
 
 // ───────────── diseño Creativo: cabecera con círculo + tarjetas de distintos tamaños ─────────────
 const NIVEL_N = { 'básico': 1, 'intermedio': 2, 'avanzado': 3 };
 const nivelN = (h) => NIVEL_N[t(h.nivel).toLowerCase()] || 0;
 const plural = (n, uno, varios) => (n === 1 ? uno : varios);
-
-function iniciales(nombre) {
-    const p = nombre.split(/\s+/).filter(Boolean);
-    if (!p.length) return '';
-    const k = p.length >= 4 ? 2 : 1;
-    const a = p[0][0] || '', b = p.length > 1 ? (p[k][0] || '') : (p[0][1] || '');
-    return (a + b).toUpperCase();
-}
 
 function htmlCreativo(cv, op) {
     const h = datosHoja(cv);
@@ -326,8 +341,8 @@ function htmlCreativo(cv, op) {
     const g = h.habilidades;
 
     const tarjeta = (clase, icono, titulo, contenido) => `<section class="cr-card ${clase}"><h2 class="cr-ti"><span class="cr-md">${ico(icono)}</span>${esc(titulo)}</h2>${contenido}</section>`;
-    const chips = (l, k) => l.map((x) => `<span class="cr-chip ${k}">${esc(x)}</span>`).join('');
-    const rotulo = (txt) => `<p class="cr-sh">${esc(txt)}</p>`;
+    const chips = (l, k) => l.map((x) => `<span class="cr-chip ${k}">${esc(x)}</span>`).join(' ');
+    const rotulo = (txt) => `<span class="cr-sh">${esc(txt)}:</span> `;
     const lleno = (lista) => lista.length > 0;
 
     // Cifras: hasta cuatro, solo de lo que de verdad hay. Con menos de dos no se muestran.
@@ -339,16 +354,16 @@ function htmlCreativo(cv, op) {
         [idiomas.length, plural(idiomas.length, 'Idioma', 'Idiomas')],
     ].filter(([n]) => n > 0).slice(0, 4);
     const franja = cifras.length >= 2
-        ? `<div class="cr-cf" style="--n:${cifras.length}">${cifras.map(([n, et]) => `<div><b>${n}</b><span>${esc(et)}</span></div>`).join('')}</div>` : '';
+        ? `<div class="cr-cf" style="--n:${cifras.length}">${cifras.map(([n, et]) => `<div>${figuraCifra(n, et)}</div>`).join('')}</div>` : '';
 
     // Cabecera.
+    // Sin foto: un círculo de color con una silueta (sin letras). Va al final del HTML: es solo decoración.
     const foto = esFotoValida(op.foto)
         ? `<img class="cv-foto cr-foto" src="${op.foto}" alt="">`
-        : `<span class="cv-foto cr-foto cr-mono" aria-hidden="true">${esc(iniciales(h.nombre))}</span>`;
+        : `<span class="cv-foto cr-foto cr-mono" aria-hidden="true">${ico('user')}</span>`;
     const contacto = h.contacto.map((c) => `<span class="cr-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
     const cabecera = '<header class="cr-cab">'
         + `<div class="cr-tit"><h1 class="cr-nombre ${claseNombre(h.nombre)}"><span class="cr-a">${esc(a)}</span>${b ? ` <span class="cr-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="cr-sub">${esc(h.subtitulo)}</p>` : ''}</div>`
-        + foto
         + (contacto ? `<p class="cr-contacto">${contacto}</p>` : '')
         + '</header>';
 
@@ -359,55 +374,60 @@ function htmlCreativo(cv, op) {
         + sub(esc([f.carrera, f.situacion].filter(Boolean).join(' · ')))
         + (f.periodo ? `<span class="cr-yr">${esc(f.periodo)}</span>` : '')
         + f.detalles.map((x) => sub(esc(x))).join('')) : '';
-    const bloquePerfil = h.perfil.length ? tarjeta('cr-t', 'user', 'Perfil', parrafos(h.perfil)) : '';
-    const filaArriba = (bloquePerfil ? `<div class="${f ? 'cr-s4' : 'cr-s6'}">${bloquePerfil}</div>` : '')
-        + (bloqueFormacion ? `<div class="${bloquePerfil ? 'cr-s2' : 'cr-s6'}">${bloqueFormacion}</div>` : '');
+    const bloquePerfil = h.perfil.length ? tarjeta('cr-t', 'user', 'Perfil profesional', parrafos(h.perfil)) : '';
+    const envolver = (x) => (x ? `<div class="cr-s6">${x}</div>` : '');
 
-    // Proyectos: tarjetas con franja de color arriba, en dos columnas.
+    // Proyectos: tarjetas con franja de color arriba, una debajo de otra.
     const proyectos = h.proyectos.length
-        ? `<div class="cr-s6"><h2 class="cr-ti cr-ti-s"><span class="cr-md">${ico('folder')}</span>Proyectos destacados</h2><div class="cr-proys">`
+        ? `<div class="cr-s6"><h2 class="cr-ti cr-ti-s"><span class="cr-md">${ico('folder')}</span>Proyectos</h2><div class="cr-proys">`
         + h.proyectos.map((p, i) => '<article class="cr-pj"><div class="cr-bar' + (i % 2 ? ' cr-bar2' : '') + '"></div><div class="cr-in">'
             + `<div class="cr-tt">${p.nombre ? `<strong>${esc(p.nombre)}</strong>` : '<span></span>'}${p.fecha ? `<span class="cr-f">${esc(p.fecha)}</span>` : ''}</div>`
             + queHiciste(p.queHiciste)
             + (p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '')
-            + (p.herramientas ? `<div class="cr-chips"><span class="cr-vh">Herramientas: </span>${chips(p.herramientas.split(/\s*[,;·]\s*/).filter(Boolean), 'cr-k2')}</div>` : '')
+            + (p.herramientas ? `<div class="cr-chips"><span class="cr-hl">Herramientas:</span> ${chips(p.herramientas.split(/\s*[,;·]\s*/).filter(Boolean), 'cr-k2')}</div>` : '')
             + '</div></article>').join('')
         + '</div></div>' : '';
 
     // Columna izquierda: experiencia, idiomas. Columna derecha: habilidades, certificaciones.
-    const izq = [];
-    if (h.experiencias.length) {
-        izq.push(tarjeta('cr-o', 'briefcase', 'Experiencia', h.experiencias.map((e) => '<div class="cr-tl"><i></i>'
-            + (e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '')
-            + sub(esc([e.organizacion, e.fecha].filter(Boolean).join(' · ')))
-            + queHiciste(e.queHiciste) + '</div>').join('')));
+    const bl = {};
+    if (h.grupos.length) {
+        const rol = (e) => `<div class="cr-rol">${e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : ''}${e.fecha ? sub(esc(e.fecha)) : ''}${queHiciste(e.queHiciste)}</div>`;
+        bl.experiencia = (tarjeta('cr-o', 'briefcase', 'Experiencia', h.grupos.map((gr) => {
+            if (gr.cargos.length === 1) {
+                const e = gr.cargos[0];
+                return '<div class="cr-tl">' + (e.puesto ? `<p class="cv-p"><strong>${esc(e.puesto)}</strong></p>` : '')
+                    + sub(esc([e.organizacion, e.fecha].filter(Boolean).join(' · '))) + queHiciste(e.queHiciste) + '</div>';
+            }
+            // Varios cargos en una misma organización: la organización una vez y debajo cada cargo con su periodo y su texto.
+            return `<div class="cr-tl"><p class="cv-p"><strong>${esc(gr.organizacion)}</strong></p>${gr.cargos.map(rol).join('')}</div>`;
+        }).join('')));
     }
     if (idiomas.length) {
-        izq.push(tarjeta('cr-o', 'idioma', 'Idiomas', '<div class="cr-idiomas">' + idiomas.map((x) => {
+        bl.idiomas = (tarjeta('cr-o', 'idioma', 'Idiomas', '<div class="cr-idiomas">' + idiomas.map((x) => {
             const n = nivelN(x);
             const detalle = detalleIdioma(x);
             const anillo = n ? `<svg class="cr-anillo" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="16" class="cr-pista"/><circle cx="21" cy="21" r="16" class="cr-arco" stroke-dasharray="${(100.5 * n / 3).toFixed(1)} 100.5" transform="rotate(-90 21 21)"/></svg>` : '';
-            return `<div class="cr-idi">${anillo}<span><strong>${esc(t(x.nombre))}</strong>${t(x.nivel) ? `<br><span class="cv-suave">${esc(t(x.nivel))}</span>` : ''}${detalle ? `<br><span class="cv-suave cr-det">${esc(detalle)}</span>` : ''}</span></div>`;
+            return `<div class="cr-idi">${anillo}<span><strong>${esc(t(x.nombre))}</strong>${t(x.nivel) ? ` · <span class="cv-suave">${esc(t(x.nivel))}</span>` : ''}${detalle ? ` · <span class="cv-suave cr-det">${esc(detalle)}</span>` : ''}</span></div>`;
         }).join('') + '</div>'));
     }
-    const der = [];
     const herr = de('herramienta');
     if (lleno(g.tecnica) || lleno(herr) || lleno(g.personal)) {
-        der.push(tarjeta('cr-t', 'bolt', 'Habilidades',
-            (lleno(g.tecnica) ? rotulo('Conocimientos') + `<div class="cr-chips">${chips(g.tecnica, 'cr-k1')}</div>` : '')
-            + (lleno(herr) ? rotulo('Herramientas') + herr.map((x) => {
+        bl.habilidades = (tarjeta('cr-t', 'bolt', 'Habilidades',
+            (lleno(g.tecnica) ? `<div class="cr-chips">${rotulo('Conocimientos')}${chips(g.tecnica, 'cr-k1')}</div>` : '')
+            + (lleno(herr) ? `<p class="cr-sh">Herramientas:</p>` + herr.map((x) => {
                 const n = nivelN(x);
-                const pts = n ? `<span class="cr-pts" aria-hidden="true">${[1, 2, 3].map((k) => `<u${k > n ? ' class="of"' : ''}></u>`).join('')}</span><span class="cr-vh"> (${esc(t(x.nivel).toLowerCase())})</span>` : '';
-                return `<div class="cr-hr"><span>${esc(t(x.nombre))}</span>${pts}</div>`;
+                const nivel = n ? t(x.nivel).charAt(0).toUpperCase() + t(x.nivel).slice(1).toLowerCase() : '';
+                const pts = n ? `<span class="cr-pts" aria-hidden="true">${[1, 2, 3].map((k) => `<u${k > n ? ' class="of"' : ''}></u>`).join('')}</span>` : '';
+                // El nivel va escrito («Excel · Avanzado»); los puntos lo repiten, pero ya no son lo único que lo dice.
+                return `<div class="cr-hr"><span>${esc(t(x.nombre))}${nivel ? ` · ${esc(nivel)}` : ''}</span>${pts}</div>`;
             }).join('') : '')
-            + (lleno(g.personal) ? rotulo('Personales') + `<div class="cr-chips">${chips(g.personal, 'cr-k3')}</div>` : '')));
+            + (lleno(g.personal) ? `<div class="cr-chips">${rotulo('Personales')}${chips(g.personal, 'cr-k3')}</div>` : '')));
     }
-    if (h.certificaciones.length) der.push(tarjeta('cr-o', 'certificate', 'Certificaciones', itemsCertificaciones(h.certificaciones)));
-    const abajo = (izq.length ? `<div class="${der.length ? 'cr-s3' : 'cr-s6'} cr-col">${izq.join('')}</div>` : '')
-        + (der.length ? `<div class="${izq.length ? 'cr-s3' : 'cr-s6'} cr-col">${der.join('')}</div>` : '');
-
-    const cuerpo = filaArriba + proyectos + abajo;
-    return `<div class="cr">${cabecera}${franja}<div class="cr-g">${cuerpo || `<div class="cr-s6">${VACIO}</div>`}</div></div>`;
+    if (h.certificaciones.length) bl.certificaciones = (tarjeta('cr-o', 'certificate', 'Certificaciones', itemsCertificaciones(h.certificaciones)));
+    // Las tarjetas van una debajo de otra, en el orden compartido: así hay una sola secuencia de lectura.
+    const cuerpo = enOrden({ perfil: envolver(bloquePerfil), formacion: envolver(bloqueFormacion), proyectos, experiencia: envolver(bl.experiencia),
+        certificaciones: envolver(bl.certificaciones), habilidades: envolver(bl.habilidades), idiomas: envolver(bl.idiomas) }, op).join('');
+    return `<div class="cr">${cabecera}${franja}<div class="cr-g">${cuerpo || `<div class="cr-s6">${VACIO}</div>`}</div>${foto}</div>`;
 }
 
 // ───────────── entrada principal ─────────────
