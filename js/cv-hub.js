@@ -36,7 +36,7 @@ export const SECCIONES = [
 ];
 const FORMACION_HOJA = { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 };
 const REVISION = { id: 'revision', nombre: 'Revisión', color: '#14213D', ic: 'check' };
-const DISENO = { id: 'diseno', nombre: 'Diseño y descarga', color: '#E11D74', ic: 'down' };
+const DISENO = { id: 'diseno', nombre: 'Versión final', color: '#E11D74', ic: 'down' };
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
 // Proyectos y Experiencia intercambian lugar (y etiqueta) según los meses de experiencia registrados en el CV; la persona nunca ve el motivo en esta pantalla.
 const gruposDe = (o) => (o.experienciaPrimero
