@@ -64,13 +64,24 @@ export function botonBorrarPaso(p, nav) {
     return b;
 }
 
+// Lo que se borra al vaciar todo el CV y lo que dice la confirmación (la usan la zona de Revisión y el enlace de la pantalla principal).
+const BORRAR_TODO = {
+    ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, mensaje: 'Listo. Se borró todo tu CV.',
+    titulo: '¿Borrar todo tu CV?',
+    texto: 'Se vacían todos los pasos. Como el CV se guarda en tu cuenta, también se borra en tu celular y en tus otros dispositivos. Tu foto y tu perfil de SIGA no se modifican. Después tendrás unos segundos para deshacerlo.',
+};
+
+// Enlace discreto para la pantalla principal: la confirmación aparece justo debajo y dice qué se borra.
+export function enlaceBorrarTodo() {
+    const b = el('button', { type: 'button', class: 'hub-borrar', text: 'Borrar todo mi CV' });
+    const caja = el('div', { class: 'hub-borrar-caja' }, b);
+    b.addEventListener('click', () => confirmarBorrado(b, BORRAR_TODO));
+    return caja;
+}
+
 export function zonaBorrarTodo() {
     const b = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Borrar todo mi CV' });
-    b.addEventListener('click', () => confirmarBorrado(b, {
-        ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, mensaje: 'Listo. Se borró todo tu CV.',
-        titulo: '¿Borrar todo tu CV?',
-        texto: 'Se vacían todos los pasos. Como el CV se guarda en tu cuenta, también se borra en tu celular y en tus otros dispositivos. Tu foto y tu perfil de SIGA no se modifican. Después tendrás unos segundos para deshacerlo.',
-    }));
+    b.addEventListener('click', () => confirmarBorrado(b, BORRAR_TODO));
     return el('div', { class: 'dpc-zona-borrar' },
         el('strong', { text: '¿Quieres empezar de cero?' }),
         el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos: datos, formación, proyectos, habilidades, certificaciones, experiencia y perfil.' }), b);

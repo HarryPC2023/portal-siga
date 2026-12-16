@@ -20,6 +20,7 @@ const ICONOS = {
     bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
     check: '<path d="M4 12l5 5L20 6"/>',
     filter: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+    down: '<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>',
 };
 
 // Las 7 tarjetas con contenido, en el orden en que se muestran. req = recomendada.
@@ -35,12 +36,13 @@ export const SECCIONES = [
 ];
 const FORMACION_HOJA = { id: 'formacion', nombre: 'Formación académica', etiqueta: '', req: true, color: '#2F6BFF', ic: 'cap', lineas: 3 };
 const REVISION = { id: 'revision', nombre: 'Revisión', color: '#14213D', ic: 'check' };
+const DISENO = { id: 'diseno', nombre: 'Diseño y descarga', color: '#E11D74', ic: 'down' };
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
 // Proyectos y Experiencia intercambian lugar (y etiqueta) según los meses de experiencia registrados en el CV; la persona nunca ve el motivo en esta pantalla.
 const gruposDe = (o) => (o.experienciaPrimero
-    ? [['Lo esencial', ['datos', 'experiencia', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'proyectos']], ['Al final', ['revision', 'filtros']]]
-    : [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'filtros']]]);
-const porId = (id) => [...SECCIONES, FORMACION_HOJA, REVISION, FILTROS].find((s) => s.id === id);
+    ? [['Lo esencial', ['datos', 'experiencia', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'proyectos']], ['Al final', ['revision', 'diseno', 'filtros']]]
+    : [['Lo esencial', ['datos', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'diseno', 'filtros']]]);
+const porId = (id) => [...SECCIONES, FORMACION_HOJA, REVISION, DISENO, FILTROS].find((s) => s.id === id);
 
 // ───────────── cálculo (sin DOM: se puede probar solo) ─────────────
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -98,16 +100,17 @@ const icono = (k) => { const w = el('span', { class: 'hub-ic' }); w.innerHTML = 
 const unir = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
 const CHIP = { listo: ['hub-chip hub-ok', 'Listo'], curso: ['hub-chip hub-curso', 'En curso'], nuevo: ['hub-chip hub-nuevo', 'Por empezar'] };
 
-export function crearHub({ alAbrir, alPrevia }) {
+export function crearHub({ alAbrir, alPrevia, pie }) {
     const raiz = el('div', { class: 'hub-pantalla' });
     let ultimo = null;
 
     function tarjeta(s, h) {
         let chips;
         if (s.id === 'revision') chips = [el('span', { class: h.base ? 'hub-chip hub-ok' : 'hub-chip hub-tinta', text: h.base ? 'Lista para revisar' : 'Al final' })];
+        else if (s.id === 'diseno') chips = [el('span', { class: 'hub-chip hub-tinta', text: 'Tu PDF' })];
         else if (s.id === 'filtros') chips = [el('span', { class: 'hub-chip hub-nuevo', text: 'Guía' })];
         else { const c = CHIP[h.estados[s.id]]; chips = [el('span', { class: c[0], text: c[1] }), h.etiquetas[s.id] ? el('span', { class: 'hub-tag', text: h.etiquetas[s.id] }) : null]; }
-        return el('button', { type: 'button', class: 'hub-mini' + (s.id === 'filtros' ? ' hub-guia' : ''), 'data-id': s.id, style: '--c:' + s.color, onclick: () => alAbrir(s.id === 'datos' ? h.abrirDatos : s.id) },
+        return el('button', { type: 'button', class: 'hub-mini' + (s.id === 'filtros' ? ' hub-guia' : ''), 'data-id': s.id, style: '--c:' + s.color, onclick: () => (s.id === 'diseno' ? alPrevia() : alAbrir(s.id === 'datos' ? h.abrirDatos : s.id)) },
             icono(s.ic), el('span', { class: 'hub-tx' }, el('span', { class: 'hub-cn', text: s.nombre }), el('span', { class: 'hub-ch' }, chips)));
     }
 
@@ -146,10 +149,10 @@ export function crearHub({ alAbrir, alPrevia }) {
         });
         raiz.replaceChildren(
             el('div', { class: 'hub-barra' },
-                el('p', { class: 'hub-cuenta' }, el('b', { text: String(h.listas) }), ` de ${h.total} secciones listas`),
-                el('button', { type: 'button', class: 'hub-btn hub-btn-2', text: 'Ver mi CV / Descargar PDF', onclick: () => alPrevia() })),
+                el('p', { class: 'hub-cuenta' }, el('b', { text: String(h.listas) }), ` de ${h.total} secciones listas`)),
             el('p', { class: 'hub-faltan' }, ...faltan),
-            cuerpo);
+            cuerpo,
+            pie || null);
     }
 
     return { el: raiz, actualizar: pintar, estado: () => ultimo };

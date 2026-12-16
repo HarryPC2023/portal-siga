@@ -11,7 +11,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=6';
-import { crearHub, calcularHub } from './cv-hub.js?v=7';
+import { crearHub, calcularHub } from './cv-hub.js?v=8';
 import { infoOrden } from './cv-orden.js?v=1';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
@@ -19,7 +19,7 @@ import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from '
 import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=7';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { BORRABLE, botonBorrarPaso } from './cv-borrado.js?v=5';
+import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=6';
 import { pantallaUnion } from './cv-pantalla-union.js?v=8';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=4';
 import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=2';
@@ -233,7 +233,7 @@ function armar() {
             el('p', { class: 'dp-suave', 'data-nota-diseno': '' })),
         // Medición de la página (fuera de pantalla): cuánto ocupa el CV frente al alto útil de un A4.
         el('div', { id: 'dpMedida', class: 'dp-medida', 'aria-hidden': 'true' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' })), el('div', { id: 'dpSonda', class: 'dp-sonda' })));
-    E.hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia() });
+    E.hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia(), pie: enlaceBorrarTodo() });
     $('#dpHub').append(E.hub.el);
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => escalar()); $$('.dp-a4-wrap').forEach((w) => ro.observe(w)); }
     window.addEventListener('resize', escalar);
