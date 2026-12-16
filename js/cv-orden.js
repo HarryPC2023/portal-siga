@@ -84,3 +84,20 @@ export function infoOrden(cv, hoy = new Date()) {
         experienciaPrimero: conExperiencia,
     };
 }
+
+// ───────────── orden elegido por la persona ─────────────
+// El orden manual se guarda en los ajustes del CV (ajustes.orden) y manda sobre el sugerido. Solo vale si trae las siete secciones, cada una una vez:
+// cualquier otra cosa (lista incompleta, repetida o con claves ajenas) se ignora y se vuelve al orden sugerido.
+export const SECCIONES_ORDEN = ORDEN_BASE.slice();
+export function ordenManualDe(ajustes) {
+    const o = ajustes && ajustes.orden;
+    const valido = Array.isArray(o) && o.length === ORDEN_BASE.length && ORDEN_BASE.every((k) => o.includes(k));
+    return valido ? o.slice() : null;
+}
+
+// Lo que la hoja imprime: el orden manual si lo hay; si no, el sugerido. «sugerido» siempre se recalcula con los datos de hoy.
+export function ordenFinal(cv, ajustes, hoy = new Date()) {
+    const info = infoOrden(cv, hoy);
+    const manual = ordenManualDe(ajustes);
+    return { ...info, sugerido: info.orden, orden: manual || info.orden, manual: !!manual };
+}

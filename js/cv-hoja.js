@@ -2,9 +2,9 @@
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=10';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=11';
 import { ajustarAUnaHoja, PARAMS_BASE } from './cv-ajuste.js?v=1';
-import { infoOrden } from './cv-orden.js?v=1';
+import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 
 // ───────────── foto del CV: solo en este dispositivo ─────────────
@@ -13,7 +13,7 @@ import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 const CLAVE_FOTO = 'siga:cv:foto';
 let fotoMemoria = null;                                  // respaldo por si el navegador no deja guardar (modo privado, sin espacio)
 const FOTO_VALIDA = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-function leerFoto() {
+export function leerFoto() {
     if (fotoMemoria) return fotoMemoria;
     try { const v = localStorage.getItem(CLAVE_FOTO); return FOTO_VALIDA.test(v || '') ? v : null; } catch (e) { return null; }
 }
@@ -46,7 +46,7 @@ function prepararFoto(archivo) {
 }
 
 let entradaFoto = null;
-function elegirFoto() {
+export function elegirFoto() {
     if (!entradaFoto) {
         entradaFoto = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-hidden': 'true', tabindex: '-1' });
         entradaFoto.addEventListener('change', async () => {
@@ -63,23 +63,27 @@ function elegirFoto() {
     }
     entradaFoto.click();
 }
-function quitarFoto() { guardarFoto(null); E.alRefrescar(); }
+export function quitarFoto() { guardarFoto(null); E.alRefrescar(); }
 
 // ───────────── diseño, color y foto elegidos ─────────────
 export const ajustesCV = () => (E.cv && E.cv.ajustes) || {};
 export function cambiarAjuste(cambios) { D.guardarClave(CLAVE_AJUSTES, { ...ajustesCV(), ...cambios }); E.alRefrescar(); }
 
 // Opciones de la hoja. En pantalla, sin foto se muestra una silueta (conEjemplo); en el PDF no.
-function opcionesHoja(conEjemplo) {
+export function opcionesHoja(conEjemplo) {
     const dis = disenoDe(ajustesCV());
     const foto = leerFoto();
-    // orden: el sugerido según la experiencia registrada (js/cv-orden.js). Los diseños solo lo leen: no deciden nada.
-    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto, ejemplo: conEjemplo && !foto, orden: infoOrden(E.cv).orden };
+    // orden: el que la persona eligió (ajustes.orden) o, si no eligió, el sugerido según la experiencia registrada (js/cv-orden.js).
+    // Los diseños solo lo leen: no deciden nada. El Sencillo nunca lleva foto.
+    const conFoto = dis.conFoto !== false;
+    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto: conFoto ? foto : null, ejemplo: conFoto && conEjemplo && !foto, orden: ordenFinal(E.cv, ajustesCV()).orden };
 }
 function configurarHoja(a4, op, params) {
     a4.dataset.diseno = op.diseno;
     for (const [k, v] of Object.entries(variablesHoja(op.color, params))) a4.style.setProperty(k, v);
 }
+
+export const infoOrdenActual = () => ordenFinal(E.cv, ajustesCV());
 
 export function panelDiseno() {
     const dis = disenoDe(ajustesCV());
@@ -140,7 +144,7 @@ function medirAjuste() {
     configurarHoja(a4, op, PARAMS_BASE);
     dentro.innerHTML = htmlHoja(E.cv, op);
     // Alto útil: Moderno usa la hoja entera (297 mm); Creativo, un milímetro menos (evita una segunda hoja en blanco); Profesional deja 14 mm de margen abajo.
-    sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';
+    sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';   // Clásico y Sencillo: 14 mm de margen abajo
     ajusteActual = { ...ajustarAUnaHoja({ a4, dentro, disponible: sonda.offsetHeight }), diseno: op.diseno };
     // Mientras cabe en una hoja no se muestra nada (un % bajo desanima a quien recién empieza); solo se avisa si se pasa.
     const aviso = disenoDe(ajustesCV()).unaHoja ? AVISO_UNA_HOJA
@@ -169,8 +173,8 @@ export function imprimir() {
     document.title = nombreArchivoCV((E.cv.datos || {}).nombre);
     const op = opcionesHoja(false);                       // sin foto, la silueta NO sale en el PDF
     const interior = `<div class="dp-a4-in">${htmlHoja(E.cv, op)}</div>`;
-    // Profesional: una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
-    const cuerpo = op.diseno === 'profesional'
+    // Clásico y Sencillo: una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
+    const cuerpo = (op.diseno === 'profesional' || op.diseno === 'sencillo')
         ? `<table class="cv-tabla"><thead><tr><td><div class="cv-esp"></div></td></tr></thead><tbody><tr><td>${interior}</td></tr></tbody><tfoot><tr><td><div class="cv-esp"></div></td></tr></tfoot></table>`
         : interior;
     const hoja = el('div', { class: 'dp-a4 dp-impresion' });

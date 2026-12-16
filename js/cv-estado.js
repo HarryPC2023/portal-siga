@@ -6,6 +6,7 @@ export const E = {
     modo: 'hub',                   // 'hub' (Mis secciones) | 'constructor' | 'previa'
     hub: null,                     // pantalla principal (js/cv-hub.js)
     empujado: false,               // true si entramos a una sección o a la vista previa con pushState (el botón «atrás» vuelve al hub)
+    previaDesdeFinal: false,       // la vista previa se abrió desde «Versión final»
     previaDesdeHub: false,         // la vista previa se abrió desde «Mis secciones»
     sucios: new Set(),             // «clave|campo» con texto escrito que aún no se manda a guardar
     temporizadores: new Map(),     // clave → temporizador del autoguardado

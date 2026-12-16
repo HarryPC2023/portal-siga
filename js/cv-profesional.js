@@ -11,13 +11,14 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=6';
-import { crearHub, calcularHub } from './cv-hub.js?v=9';
-import { infoOrden } from './cv-orden.js?v=1';
+import { crearHub, calcularHub } from './cv-hub.js?v=10';
+import { infoOrden } from './cv-orden.js?v=2';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
 import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=7';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=8';
+import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=1';
 import { pasoDatos } from './cv-secciones.js?v=5';
 import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=6';
 import { pantallaUnion } from './cv-pantalla-union.js?v=8';
@@ -123,19 +124,36 @@ function irAPaso(i) {
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
+// «Versión final»: pantalla propia (diseño, color, foto, orden y PDF). Se entra desde la tarjeta del hub o con #version-final.
+function dibujarFinal() {
+    $('#dpPanel').replaceChildren();
+    $('#dpPantalla').replaceChildren(pantallaVersionFinal({ alHub: () => irAHub() }));
+    pintarHojas();
+}
+function abrirVersionFinal() {
+    flushTodo(); E.cv = D.leerCV();
+    if (E.modo === 'hub') { history.pushState(null, '', '#version-final'); E.empujado = true; }
+    else history.replaceState(null, '', '#version-final');
+    E.modo = 'final';
+    mostrarModo(); dibujarFinal();
+    const h = $('#dpPantalla .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
+}
+
 function abrirPrevia() {
     flushTodo(); E.cv = D.leerCV();
+    E.previaDesdeFinal = E.modo === 'final';
     E.previaDesdeHub = E.modo === 'hub';
     if (E.previaDesdeHub) { history.pushState(null, '', '#previa'); E.empujado = true; }
     else history.replaceState(null, '', '#previa');
     E.modo = 'previa';
-    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = E.previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
+    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = E.previaDesdeFinal ? '← Versión final' : E.previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
     mostrarModo(); pintarHojas();
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 function mostrarModo() {
-    const propia = tienePantalla();
+    const propia = tienePantalla() || E.modo === 'final';
     $('#dpHub').hidden = E.modo !== 'hub';
     $('#dpConstructor').hidden = E.modo !== 'constructor' || propia;
     $('#dpPantalla').hidden = !propia;
@@ -182,7 +200,8 @@ function alNavegar() {
     flushTodo(); E.cv = D.leerCV(); E.empujado = false;
     leerHash(); mostrarModo();
     if (E.modo === 'hub') { actualizarHub(); window.scrollTo({ top: 0 }); }
-    else if (E.modo === 'previa') { E.previaDesdeHub = false; pintarHojas(); }
+    else if (E.modo === 'previa') { E.previaDesdeHub = false; E.previaDesdeFinal = false; pintarHojas(); }
+    else if (E.modo === 'final') dibujarFinal();
     else dibujarPaso();
 }
 
@@ -190,12 +209,17 @@ function alNavegar() {
 function refrescarMemoria() {
     E.cv = D.leerCV();
     clearTimeout(refrescarMemoria.t);
-    refrescarMemoria.t = setTimeout(() => { $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); refrescarEstado(); pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r); }, 120);
+    refrescarMemoria.t = setTimeout(() => {
+        $$('[data-previa]').forEach((n) => n._pintar && n._pintar()); refrescarEstado();
+        const f = $('[data-versionfinal]'); if (f) pintarVersionFinal(f);          // los controles primero: pintarHojas() llena después el aviso de extensión
+        pintarHojas(); const r = $('[data-revision]'); if (r) pintarRevision(r);
+    }, 120);
 }
 E.alRefrescar = refrescarMemoria;   // gancho para los archivos que se separen del director (sin importar este archivo)
 
 // Llega algo de otro dispositivo: se actualiza lo que se ve SIN reconstruir el formulario.
 function conciliar() {
+    if (E.modo === 'final') { const f = $('[data-versionfinal]'); if (f) pintarVersionFinal(f); return; }
     const id = C.PASOS[E.paso].id;
     if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos(raizPaso());
     else if (id === 'proyectos') conciliarProyectos();
@@ -208,7 +232,8 @@ function conciliar() {
 E.alConciliar = conciliar;
 E.alDibujarPaso = dibujarPaso;
 E.alIrAPaso = irAPaso;
-E.alAbrirPrevia = abrirPrevia;   // gancho para los archivos que se separen del director
+E.alAbrirPrevia = abrirPrevia;
+E.alAbrirVersionFinal = abrirVersionFinal;   // gancho para los archivos que se separen del director
 
 // ───────────── arranque ─────────────
 function armar() {
@@ -225,7 +250,7 @@ function armar() {
                 el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Ver más grande', onclick: () => abrirPrevia() }))),
         el('div', { id: 'dpPrevia', class: 'dp-previa', hidden: true },
             el('div', { class: 'dp-previa-barra' },
-                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (E.previaDesdeHub ? irAHub() : irAPaso(E.paso)) }),
+                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (E.previaDesdeFinal ? abrirVersionFinal() : E.previaDesdeHub ? irAHub() : irAPaso(E.paso)) }),
                 el('span', { 'data-ajuste': '' }),
                 el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir })),
             el('div', { class: 'dp-a4-wrap dp-a4-grande' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' }))),
@@ -233,7 +258,7 @@ function armar() {
             el('p', { class: 'dp-suave', 'data-nota-diseno': '' })),
         // Medición de la página (fuera de pantalla): cuánto ocupa el CV frente al alto útil de un A4.
         el('div', { id: 'dpMedida', class: 'dp-medida', 'aria-hidden': 'true' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' })), el('div', { id: 'dpSonda', class: 'dp-sonda' })));
-    E.hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirPrevia(), pie: enlaceBorrarTodo() });
+    E.hub = crearHub({ alAbrir: abrirDesdeHub, alPrevia: () => abrirVersionFinal(), pie: enlaceBorrarTodo() });
     $('#dpHub').append(E.hub.el);
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => escalar()); $$('.dp-a4-wrap').forEach((w) => ro.observe(w)); }
     window.addEventListener('resize', escalar);
@@ -242,6 +267,7 @@ function armar() {
 function leerHash() {
     const h = location.hash.replace('#', '');
     if (h === 'previa') { E.modo = 'previa'; return; }
+    if (h === 'version-final') { E.modo = 'final'; return; }
     const i = C.PASOS.findIndex((p) => p.id === h);
     if (i >= 0) { E.paso = i; E.modo = 'constructor'; } else E.modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
 }
@@ -257,7 +283,8 @@ async function iniciar() {
         return;
     }
     E.cv = D.leerCV();
-    armar(); pintarHoja(); leerHash(); mostrarModo(); dibujarPaso();
+    armar(); pintarHoja(); leerHash(); mostrarModo();
+    if (E.modo === 'final') dibujarFinal(); else dibujarPaso();
     if (E.modo === 'previa') abrirPrevia();
 
     window.addEventListener('popstate', alNavegar);

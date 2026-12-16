@@ -1,4 +1,4 @@
-/* css/cv-disenos.css — Diseños de la hoja del CV: Profesional (una columna), Moderno (banda + lateral) y Creativo (tarjetas).
+/* css/cv-disenos.css — Diseños de la hoja del CV: Sencillo (solo texto), Clásico (una columna), Moderno (banda) y Creativo (tarjetas).
    La hoja es una A4 real (210 × 297 mm). Estas hojas llevan data-diseno y ponen su propio margen interno.
    Los colores salen de las variables --ac / --tint / --line; el espaciado, de --cv-fs / --cv-sec / --cv-lh / --cv-gp
    (las recorta el ajuste automático para que quepa en una página). El aire bajo los títulos es fijo. */
@@ -9,7 +9,7 @@
 /* Que los colores de fondo salgan también al imprimir, aunque la persona no active «Gráficos de fondo». */
 .dp-a4[data-diseno], .dp-a4[data-diseno] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* Los datos de contacto con enlace se ven igual que antes: sin subrayado ni color de enlace. */
-.dp-a4 .pf-c a, .dp-a4 .md-c a, .dp-a4 .cr-c a { color: inherit; text-decoration: none; }
+.dp-a4 .pf-c a, .dp-a4 .md-c a, .dp-a4 .cr-c a, .dp-a4 .sn-contacto a { color: inherit; text-decoration: none; }
 /* La hoja impresa vive fuera de .dp-wrap: sin esto se medía con otro modelo de cajas que la vista previa y el PDF salía más alto. */
 .dp-a4, .dp-a4 *, .dp-a4 *::before, .dp-a4 *::after { box-sizing: border-box; }
 .dp-a4[data-diseno] .dp-a4-in { position: relative; }
@@ -105,11 +105,11 @@
 /* ══════════ Creativo ══════════ */
 .dp-a4 .cr { position: relative; padding: 7mm 8.5mm 5mm; font-size: calc(var(--cv-fs, 11pt) - .4pt); line-height: calc(var(--cv-lh, 1.6) - .1); }
 
-/* Cabecera: tarjeta clara con un semidisco de color a la derecha y la foto (o las iniciales) dentro de un círculo.
+/* Cabecera: tarjeta clara con un panel curvo de color a la derecha (un círculo grande recortado por la tarjeta) y la foto (o las iniciales) completa dentro del panel.
    El contacto va en cápsulas, en una fila; si no caben, pasan a otra línea. Su ancho máximo las deja siempre fuera del semidisco. */
 .dp-a4 .cr-cab { overflow: hidden; display: flex; flex-direction: column; min-height: 50mm; padding: 5mm 7mm 3.9mm; border-radius: 7.2mm;
-    /* El semidisco y el puntito son fondos (no elementos posicionados): así el nombre, que va dentro, sale primero en el texto del PDF. */
-    background: radial-gradient(circle 1.8mm at 142.8mm 11.6mm, var(--c2) 98%, transparent 100%), radial-gradient(circle 30.2mm at 100% 21mm, var(--ac) 99.3%, transparent 100%), var(--tint); }
+    /* El panel curvo es un fondo (no un elemento posicionado): así el nombre, que va dentro, sale primero en el texto del PDF. */
+    background: radial-gradient(circle 46mm at 100% 25mm, var(--ac) 99.6%, transparent 100%), var(--tint); }
 .dp-a4 .cr-tit { flex: 1; min-height: 28mm; max-width: 120mm; padding-bottom: 3mm; }
 .dp-a4 .cr-nombre { margin: 0; line-height: 1.04; color: #1f2328; }
 .dp-a4 .cr-nombre.cv-n1 { font-size: 30pt; }
@@ -120,16 +120,11 @@
 .dp-a4 .cr-a { font-weight: 400; }
 .dp-a4 .cr-b { font-weight: 700; color: var(--ac); }
 .dp-a4 .cr-sub { margin: 2.3mm 0 0; font-size: 8.6pt; text-transform: uppercase; font-weight: 700; color: var(--ac-dk); }
-.dp-a4 .cr-foto { position: absolute; z-index: 2; right: 19.5mm; top: 11.6mm; width: 29.5mm; height: 29.5mm; box-sizing: border-box; border: 1.6mm solid #fff; border-radius: 50%; }
+.dp-a4 .cr-foto { position: absolute; z-index: 2; right: 17.75mm; top: 17.25mm; width: 29.5mm; height: 29.5mm; box-sizing: border-box; border: 1.6mm solid #fff; border-radius: 50%; }
 .dp-a4 .cr-mono { display: flex; align-items: center; justify-content: center; background: var(--tint2); color: var(--ac); }
 .dp-a4 .cr-mono .cv-ico { width: 14mm; height: 14mm; stroke-width: 1.6; }
-.dp-a4 .cr-contacto { margin: 0; max-width: 160mm; display: flex; flex-wrap: wrap; gap: 1.6mm 2mm; }
+.dp-a4 .cr-contacto { margin: 0; max-width: 124mm; display: flex; flex-wrap: wrap; gap: 1.6mm 2mm; }
 .dp-a4 .cr-c { display: inline-flex; align-items: center; gap: 1.5mm; padding: .9mm 2.8mm; border-radius: 99px; background: var(--tint2); color: var(--ac-dk); font-size: 9.2pt; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; }
-
-/* Franja «en cifras» */
-.dp-a4 .cr-cf { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 3mm; margin-top: calc(var(--cv-sec, 2) * 1.3mm); }
-.dp-a4 .cr-cf > div { display: flex; align-items: center; padding: 1.5mm 3.8mm; border: .3mm solid var(--line); border-radius: 5.2mm; }
-.dp-a4 .cr-fig { display: block; flex: none; }
 
 /* Tarjetas */
 .dp-a4 .cr-g { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--cv-gp, 1) * 2.6mm); margin-top: calc(var(--cv-gp, 1) * 2.6mm); }
@@ -160,6 +155,7 @@
 .dp-a4 .cr-chips { margin-top: 1.6mm; }
 .dp-a4 .cr-sh + .cr-chips { margin-top: 0; }
 .dp-a4 .cr-chips { line-height: 2.1; }
+.dp-a4 .cr-sep, .dp-a4 .md-sep { margin-right: 2.4mm; opacity: .7; }
 .dp-a4 .cr-chip { display: inline; margin-right: 2.4mm; border-radius: 99px; font-size: .96em; box-shadow: 0 0 0 .9mm var(--cr-halo, transparent); }
 .dp-a4 .cr-k1 { background: var(--tint2); color: var(--ac-dk); --cr-halo: var(--tint2); }
 .dp-a4 .cr-k2 { background: var(--c2-bg); color: var(--c2-tx); --cr-halo: var(--c2-bg); }
@@ -185,6 +181,22 @@
 .dp-a4 .cr-pista, .dp-a4 .cr-arco { fill: none; stroke-width: 5; }
 .dp-a4 .cr-pista { stroke: var(--tint2); }
 .dp-a4 .cr-arco { stroke: var(--ac); stroke-linecap: round; }
+
+/* ══════════ Sencillo ══════════ */
+/* Solo texto en una columna, una línea de color bajo cada título y nada más: sin foto, iconos ni formas. Puede pasar de una hoja. */
+.dp-a4 .sn { padding: 15mm 16.5mm 12mm; font-family: Arial, Helvetica, sans-serif; }
+.dp-a4 .sn-cab { padding-bottom: 3.2mm; border-bottom: 1.1mm solid var(--ac); margin-bottom: 1mm; }
+.dp-a4 .sn-nombre { margin: 0; font-size: 23pt; line-height: 1.1; color: #16213a; }
+.dp-a4 .sn-nombre.cv-n2 { font-size: 20pt; }
+.dp-a4 .sn-nombre.cv-n3 { font-size: 17pt; }
+.dp-a4 .sn-nombre.cv-n4 { font-size: 15pt; }
+.dp-a4 .sn-sub { margin: 1.4mm 0 0; font-size: 10.5pt; color: var(--ac-dk); font-weight: 700; }
+.dp-a4 .sn-contacto { margin: 1.6mm 0 0; font-size: 9.5pt; color: #4a5568; overflow-wrap: anywhere; }
+.dp-a4 .sn-h2 { margin: calc(var(--cv-sec, 2) * 2.4mm) 0 1.6mm; padding-bottom: .8mm; font-size: 10pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-dk); border-bottom: .3mm solid var(--ac); }
+.dp-a4 .sn-item { margin: 0 0 calc(var(--cv-gp, 1.6) * 1mm); }
+.dp-a4 .sn-item .sn-item { margin: 1.2mm 0 0 3mm; }
+.dp-a4 .sn-grupo > .cv-p:first-child { margin-bottom: .4mm; }
+
 /* ══════════ Impresión ══════════ */
 /* Profesional: una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen superior e inferior de 14 mm también
    en la segunda hoja. El encabezado de color sube sobre la cabecera vacía para llegar al borde de la primera hoja. */
@@ -194,8 +206,10 @@
 .cv-tabla tfoot { display: table-footer-group; }
 .cv-esp { height: 14mm; }
 .dp-impresion[data-diseno="profesional"] .pf-cab { margin-top: -14mm; }
+.dp-impresion[data-diseno="sencillo"] .sn { padding-top: 1.5mm; padding-bottom: 0; }
 @media print {
     .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item, .dp-a4[data-diseno] .cr-card, .dp-a4[data-diseno] .cr-pj { break-inside: avoid; }
-    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2 { break-after: avoid; }
+    .dp-a4[data-diseno] .sn-item { break-inside: avoid; }
+    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2 { break-after: avoid; }
     .dp-a4[data-diseno] .pf-hab, .dp-a4[data-diseno] .pf-hab-g, .dp-a4[data-diseno] .cv-ul li { break-inside: avoid; }
 }

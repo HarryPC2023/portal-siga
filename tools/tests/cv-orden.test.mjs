@@ -3,7 +3,7 @@
 // La fecha de «hoy» se pasa como parámetro para que el resultado no cambie con el calendario: HOY = 15 de diciembre de 2026.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mesDeFecha, experienciaCuenta, intervaloDe, mesesAcumulados, nivelDe, ordenSugerido, infoOrden, MESES_EXPERIENCIA_ANTES, MESES_CERTIFICACIONES_ANTES } from '../../js/cv-orden.js';
+import { mesDeFecha, experienciaCuenta, intervaloDe, mesesAcumulados, nivelDe, ordenSugerido, infoOrden, ordenManualDe, ordenFinal, SECCIONES_ORDEN, MESES_EXPERIENCIA_ANTES, MESES_CERTIFICACIONES_ANTES } from '../../js/cv-orden.js';
 
 const HOY = new Date(2026, 11, 15);
 const exp = (desde, hasta, extra = {}) => ({ puesto: 'Practicante', queHiciste: 'Apoyé en reportes.', desde, hasta, ...extra });
@@ -171,4 +171,40 @@ test('sinMedir avisa cuántas experiencias del CV no se pudieron medir, sin cont
     const r = mesesAcumulados([exp('2024', '2025'), exp('marzo de 2024', 'agosto de 2024'), exp('2020', '2021', { enCV: false })], HOY);
     assert.equal(r.meses, 6);
     assert.equal(r.sinMedir, 1);
+});
+
+// ───────────── orden elegido por la persona (ajustes.orden) ─────────────
+const MANUAL = ['perfil', 'idiomas', 'habilidades', 'certificaciones', 'experiencia', 'proyectos', 'formacion'];
+test('orden manual válido: es una lista con las siete secciones, cada una una vez', () => {
+    assert.deepEqual(ordenManualDe({ orden: MANUAL }), MANUAL);
+    assert.notEqual(ordenManualDe({ orden: MANUAL }), MANUAL);          // devuelve una copia
+    assert.equal(SECCIONES_ORDEN.length, 7);
+});
+test('orden manual inválido se ignora: incompleto, repetido, con claves ajenas, o no es lista', () => {
+    assert.equal(ordenManualDe({ orden: MANUAL.slice(1) }), null);
+    assert.equal(ordenManualDe({ orden: ['perfil', 'perfil', 'habilidades', 'certificaciones', 'experiencia', 'proyectos', 'formacion'] }), null);   // siete elementos, pero «idiomas» no está y «perfil» se repite
+    assert.equal(ordenManualDe({ orden: [...MANUAL.slice(1), 'otra'] }), null);
+    assert.equal(ordenManualDe({ orden: 'perfil' }), null);
+    assert.equal(ordenManualDe({ orden: null }), null);
+    assert.equal(ordenManualDe({}), null);
+    assert.equal(ordenManualDe(undefined), null);
+});
+test('el orden manual manda sobre el sugerido y «Volver al sugerido» (orden: null) lo recupera', () => {
+    const cv = { experiencias: [exp('enero de 2022', '', { sigue: true })] };
+    const auto = ordenFinal(cv, {}, HOY);
+    assert.equal(auto.manual, false);
+    assert.deepEqual(auto.orden, auto.sugerido);
+    const propio = ordenFinal(cv, { orden: MANUAL }, HOY);
+    assert.equal(propio.manual, true);
+    assert.deepEqual(propio.orden, MANUAL);
+    assert.deepEqual(propio.sugerido, auto.sugerido);                   // el sugerido sigue calculándose aparte
+    const vuelta = ordenFinal(cv, { orden: null }, HOY);
+    assert.equal(vuelta.manual, false);
+    assert.deepEqual(vuelta.orden, auto.sugerido);
+});
+test('con orden manual, el sugerido se actualiza si cambian los datos, pero el orden impreso no se mueve', () => {
+    const poca = ordenFinal({ experiencias: [exp('agosto de 2026', 'noviembre de 2026')] }, { orden: MANUAL }, HOY);
+    const mucha = ordenFinal({ experiencias: [exp('enero de 2022', '', { sigue: true })] }, { orden: MANUAL }, HOY);
+    assert.deepEqual(poca.orden, mucha.orden);
+    assert.notDeepEqual(poca.sugerido, mucha.sugerido);
 });

@@ -1,0 +1,46 @@
+/* css/cv-version-final.css — Pantalla «Versión final» (js/cv-version-final.js): mesa de trabajo con la hoja A4 a la izquierda y los controles a la derecha.
+   Identidad propia: tarjetas rectangulares con esquinas apenas redondeadas (6 px), sin marco heredado. En celular la hoja va arriba y los controles debajo. */
+.dpc .dvf-pantalla { --ink: #1B1F3B; --mut: #5A6082; --linea: #D9DEF3; --vio: #6D3FD0; --azul: #2F6BFF; --ok: #0E8A5F; }
+.dpc .dvf-pantalla > .dpp-volver { display: block; width: fit-content; }
+.dpc .dvf-titulo { margin: 10px 0 4px; }
+.dpc .dvf-sub { margin: 0 0 16px; color: var(--mut); font-size: 16px; }
+.dpc .dvf-mesa { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1100px; }
+.dpc .dvf-hoja { position: sticky; top: 12px; }
+.dpc .dvf-controles { display: grid; gap: 12px; }
+.dpc .dvf-bloque { background: #fff; border: 1.5px solid var(--linea); border-radius: 6px; padding: 12px 14px; }
+.dpc .dvf-h3 { margin: 0 0 8px; font: 700 12.5px 'Figtree', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.dpc .dvf-txt { margin: 8px 0 0; font-size: 14.5px; color: var(--ink); }
+.dpc .dvf-suave { color: var(--mut); font-size: 13.5px; }
+.dpc .dvf-ok { color: var(--ok); font-weight: 600; }
+.dpc .dvf-disenos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dpc .dvf-dis { background: #fff; border: 2px solid var(--linea); border-radius: 6px; padding: 9px 4px; font: 700 15px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
+.dpc .dvf-dis:hover { border-color: var(--vio); }
+.dpc .dvf-dis[aria-pressed="true"] { border-color: var(--vio); background: #F3EEFF; color: #3C1D8F; }
+.dpc .dvf-colores { display: flex; flex-wrap: wrap; gap: 10px; }
+.dpc .dvf-color { width: 34px; height: 34px; border-radius: 6px; border: 3px solid #fff; background: var(--c); box-shadow: 0 0 0 1.5px var(--linea); cursor: pointer; }
+.dpc .dvf-color[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.dpc .dvf-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.dpc .dvf-aviso { margin: 0; }
+.dpc .dvf-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ayudas plegables, independientes: violeta «Antes de guardar», azul «Comprueba cómo lo lee un programa» */
+.dpc .dvf-ayudas { display: grid; gap: 10px; }
+.dpc .dvf-det { border: 2px solid var(--vio); border-radius: 6px; background: #fff; }
+.dpc .dvf-det-lector { border-color: var(--azul); }
+.dpc .dvf-det > summary { cursor: pointer; padding: 9px 14px; font: 700 15px 'Figtree', sans-serif; color: var(--ink); }
+.dpc .dvf-det-c { padding: 0 14px 12px; }
+.dpc .dvf-bloque .dvf-det { margin-top: 10px; border-color: var(--linea); }
+.dpc .dvf-pasos { margin: 6px 0 0; padding-left: 22px; line-height: 1.55; font-size: 14.5px; }
+.dpc .dvf-orden { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; counter-reset: o; }
+.dpc .dvf-orden li { counter-increment: o; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px solid var(--linea); border-radius: 6px; padding: 5px 8px 5px 10px; font-size: 14.5px; }
+.dpc .dvf-orden li > span:first-child::before { content: counter(o) '. '; color: var(--mut); font-weight: 700; }
+.dpc .dvf-mov { display: flex; gap: 4px; }
+.dpc .dvf-flecha { width: 34px; height: 30px; border: 1.5px solid var(--linea); border-radius: 6px; background: #fff; font-size: 16px; cursor: pointer; color: var(--ink); }
+.dpc .dvf-flecha:disabled { opacity: .35; cursor: default; }
+.dpc .dvf-pantalla button:focus-visible, .dpc .dvf-pantalla summary:focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; }
+
+@media (max-width: 860px) {
+    .dpc .dvf-mesa { grid-template-columns: 1fr; }
+    .dpc .dvf-hoja { position: static; max-width: 430px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 480px) { .dpc .dvf-disenos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

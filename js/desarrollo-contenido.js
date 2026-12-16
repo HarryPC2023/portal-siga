@@ -406,8 +406,8 @@ export const AYUDA_PDF_PASOS = [
 export const SEMAFORO_TITULO = '¿Cómo funciona el semáforo?';
 export const PAGINAS_TITULO = '¿Cuántas páginas debe tener mi CV?';
 export const CONSEJO_PORTAFOLIO = '💡 Consejo: Si tienes proyectos, investigaciones o trabajos destacados, puedes complementarlos con un portafolio web.';
-export const CAMBIAR_A_PROFESIONAL = 'Cambiar a Profesional';
-export const AVISO_NO_CABE = 'Este diseño está pensado para una sola página y tu contenido supera ese espacio. Puedes elegir el diseño Profesional para continuar con un formato que admite más contenido.';
+export const CAMBIAR_A_PROFESIONAL = 'Cambiar a Clásico';
+export const AVISO_NO_CABE = 'Este diseño ocupa una sola hoja y tu contenido la supera un poco. Puedes acortar algún texto, quitar algo opcional o elegir otro diseño.';
 export const resumenSemaforo = (r) => {
     const n = (k, color) => (r[k] ? `${r[k]} ${r[k] === 1 ? 'sección' : 'secciones'} en ${color}` : '');
     const partes = [n('verde', 'verde'), n('ambar', 'ámbar'), n('rojo', 'rojo')].filter(Boolean);
@@ -469,3 +469,19 @@ export const PISTA_VERBO = {
     texto: 'Una descripción suele quedar más clara si empieza con lo que hiciste, por ejemplo «Elaboré…», «Analicé…» u «Organicé…». Puedes revisarla o dejarla como está.',
     boton: 'Entendido',
 };
+
+// ───────────── pantalla «Versión final» ─────────────
+export const VF_TITULO = 'Versión final';
+export const VF_SUB = 'Elige cómo se ve tu CV y guárdalo en PDF. Lo que cambies aquí no modifica lo que escribiste.';
+export const VF_ORDEN_AUTO = 'Por los meses de experiencia que registraste en tu CV, Experiencia aparece antes que Formación académica.';
+export const VF_ORDEN_AUTO_3 = 'Por los meses de experiencia que registraste en tu CV, Experiencia aparece antes que Formación académica y Certificaciones antes que Proyectos.';
+export const VF_ORDEN_MANUAL = 'Estás usando un orden propio.';
+export const VF_ORDEN_SIN_MEDIR = 'Algunas experiencias no se han considerado porque no tienen fechas que se puedan medir.';
+export const VF_COMPRUEBA_TITULO = 'Comprueba cómo lo lee un programa';
+export const VF_COMPRUEBA = [
+    'Abre tu PDF, copia todo el texto y pégalo en un bloc de notas (en el celular, en una nota).',
+    'Debe salir completo y en orden: primero tu nombre y luego cada sección con su contenido. Revisa también la ortografía.',
+    'Muchas empresas filtran los CV con programas que leen el texto del PDF. Si algo sale mezclado o falta, prueba con otro diseño.',
+];
+export const VF_AYUDA_PDF_TITULO = 'Antes de guardar';
+export const VF_SIN_FOTO = 'Este diseño no lleva foto.';
