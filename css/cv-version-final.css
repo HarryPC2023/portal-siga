@@ -2,7 +2,7 @@
    Identidad propia: tarjetas rectangulares con esquinas apenas redondeadas (6 px), sin marco heredado. En celular la hoja va arriba y los controles debajo. */
 .dpc .dvf-pantalla { --ink: #1B1F3B; --mut: #5A6082; --linea: #D9DEF3; --vio: #6D3FD0; --azul: #2F6BFF; --ok: #0E8A5F; }
 .dpc .dvf-pantalla > .dpp-volver { display: block; width: fit-content; }
-.dpc .dvf-titulo { margin: 10px 0 4px; }
+.dpc .dvf-titulo { margin: 10px 0 4px; color: #0284C7; }   /* el azul de la pestaña «Datos básicos» */
 .dpc .dvf-sub { margin: 0 0 16px; color: var(--mut); font-size: 16px; }
 .dpc .dvf-mesa { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1100px; }
 .dpc .dvf-hoja { position: sticky; top: 12px; }

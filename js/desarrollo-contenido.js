@@ -471,7 +471,7 @@ export const PISTA_VERBO = {
 };
 
 // ───────────── pantalla «Versión final» ─────────────
-export const VF_TITULO = 'Versión final';
+export const VF_TITULO = 'Versión Final';
 export const VF_SUB = 'Elige cómo se ve tu CV y guárdalo en PDF. Lo que cambies aquí no modifica lo que escribiste.';
 export const VF_ORDEN_AUTO = 'Por los meses de experiencia que registraste en tu CV, Experiencia aparece antes que Formación académica.';
 export const VF_ORDEN_AUTO_3 = 'Por los meses de experiencia que registraste en tu CV, Experiencia aparece antes que Formación académica y Certificaciones antes que Proyectos.';
