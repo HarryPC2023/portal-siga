@@ -14,7 +14,7 @@
 .dpc .dpu-pista { display: flex; width: 200%; align-items: flex-start; transition: transform .35s; }
 .dpc .dpu-pagina { width: 50%; min-width: 0; box-sizing: border-box; padding: 4px 18px 26px 4px; }
 .dpc .dpu-pantalla > .dpp-volver { display: block; width: fit-content; }
-.dpc .dpu-pantalla > .dpp-titulo { margin: 10px 0 6px; }
+.dpc .dpu-pantalla > .dpp-titulo { margin: 10px 0 6px; color: #0284C7; }   /* el azul de la pestaña «Datos básicos» */
 .dpc .dpu-pantalla > .dpp-sub { margin: 0 0 18px; }
 
 /* ───────────── Formación ───────────── */
