@@ -1,11 +1,20 @@
 /* css/cv-disenos.css — Diseños de la hoja del CV: Sencillo (solo texto), Clásico (una columna), Moderno (banda) y Creativo (tarjetas).
    La hoja es una A4 real (210 × 297 mm). Estas hojas llevan data-diseno y ponen su propio margen interno.
    Los colores salen de las variables --ac / --tint / --line; el espaciado, de --cv-fs / --cv-sec / --cv-lh / --cv-gp
-   (las recorta el ajuste automático para que quepa en una página). El aire bajo los títulos es fijo. */
+   (el ajuste automático solo compacta los espacios; la letra no se reduce). El aire bajo los títulos es fijo.
+   Tipografía común: Arial en los cuatro diseños (Georgia solo en el nombre de Moderno). Cuerpo 11 pt; ningún texto informativo baja de 10 pt. */
 
 .dp-a4[data-diseno] {
-    padding: 0; font-size: var(--cv-fs, 11pt); line-height: var(--cv-lh, 1.6); color: #1f2328;
+    padding: 0; font-family: Arial, Helvetica, sans-serif; font-size: var(--cv-fs, 11pt); line-height: var(--cv-lh, 1.6); color: #1f2328;
 }
+/* Vista previa: si el CV pasa de una hoja, la hoja crece (no se corta) y una línea punteada marca dónde empieza la siguiente. */
+.dp-a4[data-diseno]:not(.dp-impresion) { position: relative; height: auto; min-height: 297mm; overflow: visible; }
+.dp-a4-varias:not(.dp-impresion)::after {
+    content: 'Hoja 2 (aprox.) ↓'; position: absolute; left: 0; right: 0; top: var(--cv-corte, 283mm); z-index: 5; pointer-events: none;
+    border-top: .4mm dashed #8a94a8; padding: .8mm 4mm 0; text-align: right; font: 700 8pt Arial, Helvetica, sans-serif; color: #5b6478;
+}
+/* Aviso informativo de extensión (no es un error). */
+.dp-ajuste-info { background: #EEF3FB; color: #1f3358; border-color: #B7C6E2; }
 /* Que los colores de fondo salgan también al imprimir, aunque la persona no active «Gráficos de fondo». */
 .dp-a4[data-diseno], .dp-a4[data-diseno] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* Los datos de contacto con enlace se ven igual que antes: sin subrayado ni color de enlace. */
@@ -40,9 +49,9 @@
 .dp-a4 .pf-nombre.cv-n2 { font-size: 22pt; }
 .dp-a4 .pf-nombre.cv-n3 { font-size: 18pt; }
 .dp-a4 .pf-nombre.cv-n4 { font-size: 15pt; }
-.dp-a4 .pf-sub { margin: 2.2mm 0 0; font-size: 9pt; text-transform: uppercase; color: #fff; }
+.dp-a4 .pf-sub { margin: 2.2mm 0 0; font-size: 10pt; text-transform: uppercase; color: #fff; }
 .dp-a4 .pf-foto { position: absolute; left: 160.1mm; top: 25.9mm; width: 32.2mm; height: 32.2mm; border-radius: 50%; }
-.dp-a4 .pf-contacto { margin: 0 0 0 16.5mm; width: 176mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 9.5pt; line-height: 1.5; color: #374151; }
+.dp-a4 .pf-contacto { margin: 0 0 0 16.5mm; width: 176mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 10pt; line-height: 1.5; color: #374151; }
 .dp-a4 .pf-con-foto .pf-contacto { width: 127.5mm; }
 .dp-a4 .pf-c { display: inline-flex; align-items: center; gap: 1.4mm; }
 .dp-a4 .pf-c .cv-ico { color: var(--ac); }
@@ -80,16 +89,16 @@
 .dp-a4 .md-nombre.cv-n4 { font-size: 15pt; }
 .dp-a4 .md-a { font-style: italic; font-weight: 400; }
 .dp-a4 .md-b { font-weight: 700; }
-.dp-a4 .md-sub { margin: 2.6mm 0 0; font-size: 9pt; text-transform: uppercase; color: #fff; }
-.dp-a4 .md-contacto { margin: 4mm 0 0; display: flex; flex-wrap: wrap; gap: 1mm 5mm; font-size: 9.2pt; line-height: 1.4; color: #fff; }
+.dp-a4 .md-sub { margin: 2.6mm 0 0; font-size: 10pt; text-transform: uppercase; color: #fff; }
+.dp-a4 .md-contacto { margin: 4mm 0 0; display: flex; flex-wrap: wrap; gap: 1mm 5mm; font-size: 10pt; line-height: 1.4; color: #fff; }
 .dp-a4 .md-c { display: inline-flex; align-items: flex-start; gap: 1.5mm; min-width: 0; overflow-wrap: anywhere; }
 .dp-a4 .md-c .cv-ico { color: #fff; margin-top: .15em; }
 .dp-a4 .md-foto { position: absolute; right: 12mm; top: 8mm; width: 36mm; height: 36mm; box-sizing: border-box; border: 1.9mm solid #fff; border-radius: 50%; z-index: 2; }
 .dp-a4 .md-pri { padding: 7mm 14mm 5mm 20mm; min-width: 0; }
-.dp-a4 .md-sh { font-weight: 700; font-size: .88em; color: #4a5568; }
+.dp-a4 .md-sh { font-weight: 700; font-size: .92em; color: #4a5568; }
 /* Las etiquetas son texto en línea con un halo (box-shadow) en vez de cajas separadas: así sus palabras se leen seguidas en el PDF. */
 .dp-a4 .md-chips { line-height: 2.1; }
-.dp-a4 .md-chip { display: inline; background: #fff; border-radius: 99px; margin-right: 2.4mm; font-size: .9em; box-shadow: 0 0 0 .9mm #fff, 0 0 0 1.15mm var(--line); }
+.dp-a4 .md-chip { display: inline; background: #fff; border-radius: 99px; margin-right: 2.4mm; font-size: .92em; box-shadow: 0 0 0 .9mm #fff, 0 0 0 1.15mm var(--line); }
 
 .dp-a4 .md-perfil { background: var(--tint); border-radius: 1.5mm 5mm 5mm 5mm; padding: 3.5mm 5mm; font-size: 1.02em; line-height: 1.65; color: #374151; }
 .dp-a4 .md-perfil .cv-p + .cv-p { margin-top: .5em; }
@@ -99,11 +108,11 @@
 .dp-a4 .md-pil .cv-ico { font-size: 1.15em; }
 .dp-a4 .md-item { margin-top: calc(var(--cv-gp, 1) * 1em); }
 .dp-a4 .md-h2 + .md-item { margin-top: 0; }
-.dp-a4 .md-fecha { display: block; font-weight: 700; color: var(--ac); font-size: .9em; }
+.dp-a4 .md-fecha { display: block; font-weight: 700; color: var(--ac); font-size: .92em; }
 .dp-a4 .md-grupo .md-item { margin-top: .5em; padding-left: 4mm; }
 
 /* ══════════ Creativo ══════════ */
-.dp-a4 .cr { position: relative; padding: 7mm 8.5mm 5mm; font-size: calc(var(--cv-fs, 11pt) - .4pt); line-height: calc(var(--cv-lh, 1.6) - .1); }
+.dp-a4 .cr { position: relative; padding: 7mm 8.5mm 5mm; font-size: var(--cv-fs, 11pt); line-height: calc(var(--cv-lh, 1.6) - .1); }
 
 /* Cabecera: tarjeta clara con un panel curvo de color a la derecha (un círculo grande recortado por la tarjeta) y la foto (o las iniciales) completa dentro del panel.
    El contacto va en cápsulas, en una fila; si no caben, pasan a otra línea. Su ancho máximo las deja siempre fuera del semidisco. */
@@ -119,12 +128,12 @@
 .dp-a4 .cr-a, .dp-a4 .cr-b { display: block; }
 .dp-a4 .cr-a { font-weight: 400; }
 .dp-a4 .cr-b { font-weight: 700; color: var(--ac); }
-.dp-a4 .cr-sub { margin: 2.3mm 0 0; font-size: 8.6pt; text-transform: uppercase; font-weight: 700; color: var(--ac-dk); }
+.dp-a4 .cr-sub { margin: 2.3mm 0 0; font-size: 10pt; text-transform: uppercase; font-weight: 700; color: var(--ac-dk); }
 .dp-a4 .cr-foto { position: absolute; z-index: 2; right: 17.75mm; top: 17.25mm; width: 29.5mm; height: 29.5mm; box-sizing: border-box; border: 1.6mm solid #fff; border-radius: 50%; }
 .dp-a4 .cr-mono { display: flex; align-items: center; justify-content: center; background: var(--tint2); color: var(--ac); }
 .dp-a4 .cr-mono .cv-ico { width: 14mm; height: 14mm; stroke-width: 1.6; }
 .dp-a4 .cr-contacto { margin: 0; max-width: 124mm; display: flex; flex-wrap: wrap; gap: 1.6mm 2mm; }
-.dp-a4 .cr-c { display: inline-flex; align-items: center; gap: 1.5mm; padding: .9mm 2.8mm; border-radius: 99px; background: var(--tint2); color: var(--ac-dk); font-size: 9.2pt; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; }
+.dp-a4 .cr-c { display: inline-flex; align-items: center; gap: 1.5mm; padding: .9mm 2.8mm; border-radius: 99px; background: var(--tint2); color: var(--ac-dk); font-size: 10pt; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; }
 
 /* Tarjetas */
 .dp-a4 .cr-g { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--cv-gp, 1) * 2.6mm); margin-top: calc(var(--cv-gp, 1) * 2.6mm); }
@@ -176,7 +185,7 @@
 .dp-a4 .cr-hl { color: #4a5568; font-size: .95em; margin-right: 1mm; }
 .dp-a4 .cr-idiomas { display: flex; flex-wrap: wrap; gap: 2mm 6mm; }
 .dp-a4 .cr-idi { display: flex; align-items: center; gap: 2.6mm; font-size: .96em; line-height: 1.3; }
-.dp-a4 .cr-det { font-size: .9em; }
+.dp-a4 .cr-det { font-size: .92em; }
 .dp-a4 .cr-anillo { width: 11mm; height: 11mm; flex: none; }
 .dp-a4 .cr-pista, .dp-a4 .cr-arco { fill: none; stroke-width: 5; }
 .dp-a4 .cr-pista { stroke: var(--tint2); }
@@ -191,7 +200,7 @@
 .dp-a4 .sn-nombre.cv-n3 { font-size: 17pt; }
 .dp-a4 .sn-nombre.cv-n4 { font-size: 15pt; }
 .dp-a4 .sn-sub { margin: 1.4mm 0 0; font-size: 10.5pt; color: var(--ac-dk); font-weight: 700; }
-.dp-a4 .sn-contacto { margin: 1.6mm 0 0; font-size: 9.5pt; color: #4a5568; overflow-wrap: anywhere; }
+.dp-a4 .sn-contacto { margin: 1.6mm 0 0; font-size: 10pt; color: #4a5568; overflow-wrap: anywhere; }
 .dp-a4 .sn-h2 { margin: calc(var(--cv-sec, 2) * 2.4mm) 0 1.6mm; padding-bottom: .8mm; font-size: 10pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-dk); border-bottom: .3mm solid var(--ac); }
 .dp-a4 .sn-item { margin: 0 0 calc(var(--cv-gp, 1.6) * 1mm); }
 .dp-a4 .sn-item .sn-item { margin: 1.2mm 0 0 3mm; }
@@ -207,9 +216,18 @@
 .cv-esp { height: 14mm; }
 .dp-impresion[data-diseno="profesional"] .pf-cab { margin-top: -14mm; }
 .dp-impresion[data-diseno="sencillo"] .sn { padding-top: 1.5mm; padding-bottom: 0; }
+/* Moderno y Creativo con más de una hoja (si caben en una se imprimen como siempre, a hoja entera). Mismos márgenes por hoja que Clásico.
+   Moderno: la franja lateral pasa a ser un elemento fijo, que el navegador repite en cada hoja; el encabezado sube sobre la cabecera vacía. */
+.dp-varias[data-diseno="moderno"]::before { content: ''; position: fixed; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--tint); }
+.dp-varias[data-diseno="moderno"] .cv-tabla .md { background: none; min-height: 0; }
+.dp-varias[data-diseno="moderno"] .md-cab { margin-top: -14mm; position: relative; z-index: 1; }
+/* Creativo: 7 mm arriba y abajo en cada hoja (el relleno de la tarjeta general pasa a ser el margen de la tabla). */
+.dp-varias[data-diseno="creativo"] .cv-esp { height: 7mm; }
+.dp-varias[data-diseno="creativo"] .cr { padding-top: 0; padding-bottom: 0; }
+.dp-varias[data-diseno="creativo"] .cr-foto { top: 10.25mm; }
 @media print {
     .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item, .dp-a4[data-diseno] .cr-card, .dp-a4[data-diseno] .cr-pj { break-inside: avoid; }
     .dp-a4[data-diseno] .sn-item { break-inside: avoid; }
-    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2 { break-after: avoid; }
+    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2, .dp-a4[data-diseno] .cr-ti-s { break-after: avoid; }
     .dp-a4[data-diseno] .pf-hab, .dp-a4[data-diseno] .pf-hab-g, .dp-a4[data-diseno] .cv-ul li { break-inside: avoid; }
 }

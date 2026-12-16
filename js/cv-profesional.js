@@ -17,8 +17,8 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
 import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=8';
-import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=1';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=9';
+import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=2';
 import { pasoDatos } from './cv-secciones.js?v=5';
 import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=6';
 import { pantallaUnion } from './cv-pantalla-union.js?v=8';
@@ -27,7 +27,7 @@ import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla
 import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=11';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
 import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=7';
+import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=8';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };

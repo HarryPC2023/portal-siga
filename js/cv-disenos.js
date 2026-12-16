@@ -15,24 +15,24 @@ import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=5';
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
     {
-        id: 'sencillo', nombre: 'Sencillo', colorBase: 'violeta', unaHoja: false, conFoto: false,
-        descripcion: 'Solo texto y una línea de color en cada título. Sin foto ni iconos. Puede ocupar más de una hoja.',
+        id: 'sencillo', nombre: 'Sencillo', colorBase: 'violeta', conFoto: false,
+        descripcion: 'Solo texto y una línea de color en cada título. Sin foto ni iconos. Ocupa una hoja o dos, según tu contenido.',
         nota: 'Una sola columna, sin foto, sin iconos y sin formas de color. Superó nuestras pruebas de extracción de texto y de orden.',
     },
     {
         // El id sigue siendo «profesional»: así los CV ya guardados conservan su diseño. Solo cambió el nombre que se ve.
-        id: 'profesional', nombre: 'Clásico', colorBase: 'violeta', unaHoja: false, conFoto: true,
-        descripcion: 'Una columna, encabezado con corte y títulos con línea. Puede ocupar más de una hoja.',
+        id: 'profesional', nombre: 'Clásico', colorBase: 'violeta', conFoto: true,
+        descripcion: 'Una columna, encabezado con corte y títulos con línea. Ocupa una hoja o dos, según tu contenido.',
         nota: 'Una sola columna, con un encabezado de color que se dibuja sin texto. Superó nuestras pruebas de extracción de texto y de orden.',
     },
     {
-        id: 'moderno', nombre: 'Moderno', colorBase: 'petroleo', unaHoja: true, conFoto: true,
-        descripcion: 'Banda de color arriba con tu nombre, tu foto y tus datos de contacto, títulos en píldoras y habilidades en etiquetas. Una sola columna. Ocupa una hoja.',
+        id: 'moderno', nombre: 'Moderno', colorBase: 'petroleo', conFoto: true,
+        descripcion: 'Banda de color arriba con tu nombre, tu foto y tus datos de contacto, títulos en píldoras y habilidades en etiquetas. Una sola columna. Ocupa una hoja o dos, según tu contenido.',
         nota: 'Usa banda de color, iconos y etiquetas, que no se leen como texto. Superó nuestras pruebas de extracción de texto y de orden.',
     },
     {
-        id: 'creativo', nombre: 'Creativo', colorBase: 'terracota', unaHoja: true, conFoto: true,
-        descripcion: 'Tarjetas de color una debajo de otra, tu foto dentro de un círculo de color, y niveles con puntos y anillos. Ocupa una hoja.',
+        id: 'creativo', nombre: 'Creativo', colorBase: 'terracota', conFoto: true,
+        descripcion: 'Tarjetas de color una debajo de otra, tu foto dentro de un círculo de color, y niveles con puntos y anillos. Ocupa una hoja o dos, según tu contenido.',
         nota: 'Usa tarjetas, iconos y círculos de nivel, que no se leen como texto; cada nivel también va escrito. Superó nuestras pruebas de extracción de texto y de orden.',
     },
 ];
@@ -42,7 +42,10 @@ const DISENO_POR_DEFECTO = 'profesional';
 export const NOTA_FOTO = 'Tu foto se guarda solo en este dispositivo: no se sube a SIGA. Para verla en otro dispositivo, súbela allí también.';
 export const NOTA_FOTO_MONOGRAMA = 'Si no subes una foto, el diseño Creativo muestra un círculo de color con una silueta.';
 export const NOTA_FOTO_SILUETA = 'La silueta es solo un ejemplo para que veas cómo queda el diseño. Si no subes una foto, tu CV sale sin ella.';
-export const AVISO_UNA_HOJA = 'Este diseño ocupa una sola hoja y tu contenido la supera un poco. Puedes acortar algún texto, quitar algo opcional o elegir otro diseño.';
+// Extensión: no es un error ni una advertencia. El CV ocupa las hojas que pida su contenido; la letra no se reduce para que quepa en una.
+export const AVISO_HOJAS = 'Cada hoja mantiene letra y espacios cómodos de leer.';
+export const CONSEJO_IMPRIMIR = 'Al imprimir o guardar en PDF: tamaño A4, escala 100 % y sin encabezados ni pies de página.';
+export const AVISO_HOJA_VACIA = 'Tu última hoja tiene muy poco contenido. Si quieres, revisa los espacios o el contenido para aprovechar mejor la distribución.';
 export const AVISO_FOTO_NO_GUARDADA = 'La foto se verá mientras tengas esta página abierta, pero tu navegador no permitió guardarla en este dispositivo.';
 export const AVISO_FOTO_ERROR = 'No pudimos usar esa imagen. Prueba con otra foto (JPG, PNG o WebP).';
 

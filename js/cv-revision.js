@@ -3,9 +3,9 @@
 import { evaluarCV } from './desarrollo-reglas.js?v=6';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=16';
-import { disenoDe } from './cv-disenos.js?v=11';
+import { disenoDe } from './cv-disenos.js?v=12';
 import { el } from './cv-base.js?v=4';
-import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=8';
+import { ajusteActual, ajustesCV, cambiarAjuste, imprimir, panelDiseno } from './cv-hoja.js?v=9';
 import { zonaBorrarTodo } from './cv-borrado.js?v=5';
 
 // ───────────── revisión con semáforo ─────────────

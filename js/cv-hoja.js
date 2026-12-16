@@ -2,8 +2,8 @@
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_UNA_HOJA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=11';
-import { ajustarAUnaHoja, PARAMS_BASE } from './cv-ajuste.js?v=1';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=12';
+import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=2';
 import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 
@@ -120,6 +120,9 @@ export function pintarHojas() {
         if (a4.closest('#dpHojaImpresion') || a4.closest('#dpMedida')) continue;
         configurarHoja(a4, op, ajusteActual.params);
         $('.dp-a4-in', a4).innerHTML = html;
+        // Si el CV pasa de una hoja, la vista previa crece y una línea punteada marca dónde empieza la hoja siguiente.
+        a4.classList.toggle('dp-a4-varias', ajusteActual.hojas > 1);
+        a4.style.setProperty('--cv-corte', `${ajusteActual.corteMm}mm`);
     }
     $$('[data-nota-diseno]').forEach((n) => { n.textContent = disenoDe(ajustesCV()).nota; });
     escalar();
@@ -135,7 +138,9 @@ export function escalar() {
     }
 }
 
-export let ajusteActual = { pct: 0, cabe: true, params: { ...PARAMS_BASE }, diseno: 'profesional' };
+// Alto útil (mm) de la primera hoja y de las siguientes cuando el CV pasa de una hoja (cada hoja lleva su margen arriba y abajo).
+const HOJAS_MM = { profesional: [283, 269], sencillo: [283, 269], moderno: [283, 269], creativo: [290, 283] };
+export let ajusteActual = { pct: 0, cabe: true, params: { ...PARAMS_BASE }, diseno: 'profesional', hojas: 1, casiVacia: false, corteMm: 283 };
 function medirAjuste() {
     const medida = $('#dpMedida'); const sonda = $('#dpSonda');
     if (!medida || !sonda) return;
@@ -143,15 +148,28 @@ function medirAjuste() {
     const a4 = $('.dp-a4', medida); const dentro = $('.dp-a4-in', a4);
     configurarHoja(a4, op, PARAMS_BASE);
     dentro.innerHTML = htmlHoja(E.cv, op);
-    // Alto útil: Moderno usa la hoja entera (297 mm); Creativo, un milímetro menos (evita una segunda hoja en blanco); Profesional deja 14 mm de margen abajo.
-    sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';   // Clásico y Sencillo: 14 mm de margen abajo
-    ajusteActual = { ...ajustarAUnaHoja({ a4, dentro, disponible: sonda.offsetHeight }), diseno: op.diseno };
-    // Mientras cabe en una hoja no se muestra nada (un % bajo desanima a quien recién empieza); solo se avisa si se pasa.
-    const aviso = disenoDe(ajustesCV()).unaHoja ? AVISO_UNA_HOJA
-        : 'Tu CV supera una página. Revisa si puedes resumir algunas descripciones o eliminar información secundaria. Recuerda que dos páginas también son aceptables si el contenido lo justifica.';
+    // Alto útil para que entre en UNA hoja: Moderno usa la hoja entera (297 mm); Creativo, un milímetro menos (evita una segunda hoja en blanco);
+    // Clásico y Sencillo dejan 14 mm de margen abajo.
+    sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';
+    const res = ajustarAUnaHoja({ a4, dentro, disponible: sonda.offsetHeight });
+    // Si no entra en una hoja, se reparte en hojas (con el margen de cada una) para saber cuántas son y cuánto queda en la última.
+    let reparto = { hojas: 1, lineasUltima: 0, casiVacia: false };
+    const [mm1, mmN] = HOJAS_MM[op.diseno] || HOJAS_MM.profesional;
+    if (!res.cabe) {
+        sonda.style.height = '100mm';
+        const pxMm = sonda.offsetHeight / 100;
+        reparto = repartirEnHojas({ dentro, primera: mm1 * pxMm, siguiente: mmN * pxMm, resto: op.diseno === 'creativo' ? 5 * pxMm : 0 });
+    }
+    ajusteActual = { ...res, diseno: op.diseno, hojas: reparto.hojas, casiVacia: reparto.casiVacia, corteMm: mm1 };
+    // Mientras cabe en una hoja no se muestra nada. Si ocupa más, se informa sin juzgar: no es un error. Y solo si la última hoja casi no
+    // tiene texto se sugiere, sin cambiar nada solo, revisar la distribución.
     $$('[data-ajuste]').forEach((n) => {
-        n.className = ajusteActual.cabe ? '' : 'dp-ajuste dp-ajuste-largo';
-        n.replaceChildren(...(ajusteActual.cabe ? [] : [el('strong', { text: '💡 Revisa la extensión: ' }), aviso]));
+        const hojas = ajusteActual.hojas;
+        if (hojas <= 1) { n.className = ''; n.replaceChildren(); return; }
+        n.className = 'dp-ajuste dp-ajuste-info';
+        n.replaceChildren(
+            el('strong', { text: `Tu CV ocupa ${hojas} hojas. ` }),
+            ajusteActual.casiVacia ? AVISO_HOJA_VACIA : AVISO_HOJAS);
     });
 }
 
@@ -173,12 +191,16 @@ export function imprimir() {
     document.title = nombreArchivoCV((E.cv.datos || {}).nombre);
     const op = opcionesHoja(false);                       // sin foto, la silueta NO sale en el PDF
     const interior = `<div class="dp-a4-in">${htmlHoja(E.cv, op)}</div>`;
-    // Clásico y Sencillo: una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
-    const cuerpo = (op.diseno === 'profesional' || op.diseno === 'sencillo')
+    // Una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
+    // Clásico y Sencillo siempre la llevan. Moderno y Creativo, solo si pasan de una hoja: si caben en una, se imprimen como siempre (hoja entera).
+    const variasHojas = !ajusteActual.cabe;
+    const conMargenes = op.diseno === 'profesional' || op.diseno === 'sencillo' || variasHojas;
+    const cuerpo = conMargenes
         ? `<table class="cv-tabla"><thead><tr><td><div class="cv-esp"></div></td></tr></thead><tbody><tr><td>${interior}</td></tr></tbody><tfoot><tr><td><div class="cv-esp"></div></td></tr></tfoot></table>`
         : interior;
     const hoja = el('div', { class: 'dp-a4 dp-impresion' });
     configurarHoja(hoja, op, ajusteActual.params);
+    if (variasHojas) hoja.classList.add('dp-varias');
     hoja.innerHTML = cuerpo;
     $('#dpHojaImpresion').replaceChildren(hoja);
     window.print();

@@ -4,8 +4,8 @@
 import { E } from './cv-estado.js?v=2';
 import { $, el } from './cv-base.js?v=4';
 import * as C from './desarrollo-contenido.js?v=16';
-import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_FOTO_MONOGRAMA, NOTA_FOTO_SILUETA } from './cv-disenos.js?v=11';
-import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=8';
+import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_FOTO_MONOGRAMA, NOTA_FOTO_SILUETA, CONSEJO_IMPRIMIR } from './cv-disenos.js?v=12';
+import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=9';
 
 const NOMBRE_SECCION = {
     perfil: 'Perfil profesional', formacion: 'Formación académica', proyectos: 'Proyectos', experiencia: 'Experiencia',
@@ -100,6 +100,7 @@ export function pintarVersionFinal(raiz) {
         el('div', { class: 'dvf-acciones' },
             el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir }),
             el('button', { type: 'button', class: 'dp-btn', text: 'Ver mi CV más grande', onclick: () => E.alAbrirPrevia() })),
+        el('p', { class: 'dvf-txt dvf-suave', text: CONSEJO_IMPRIMIR }),
         bloqueAyudas());
 }
 
