@@ -109,7 +109,7 @@ function pintarChecklist() {
         const a = APRENDIZAJES[n];
         return el('div', { class: 'ef-item', style: cajaColor(a) }, el('i', {}, el('b', { text: String(n + 1) }), a.corto), el('span', { text: t }));
     });
-    return el('details', { class: 'ef-caja ef-repaso', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF' },
+    return el('details', { class: 'ef-caja ef-repaso', id: 'checklist', style: '--c:#65A30D;--f:#F7FEE7' },
         el('summary', { class: 'ef-h3', text: CHECKLIST.titulo }),
         el('p', { class: 'ef-p', text: CHECKLIST.intro }),
         el('div', { class: 'ef-items' }, items));
