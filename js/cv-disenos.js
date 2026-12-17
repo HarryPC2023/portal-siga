@@ -6,7 +6,7 @@
 // Dos cosas a tener presentes:
 //   · El orden del HTML es el orden de lectura (lo que leen los filtros automáticos): primero el nombre y el contacto,
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
-//   · La foto es opcional. Sin foto, la vista previa muestra una silueta de ejemplo (opciones.ejemplo) y el PDF no la incluye.
+//   · La foto es opcional. Sin foto, cada diseño muestra un adorno de color en su lugar (en pantalla y en el PDF: se ven igual).
 
 import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=10';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
@@ -27,12 +27,12 @@ export const DISENOS = [
     },
     {
         id: 'moderno', nombre: 'Moderno', colorBase: 'petroleo', conFoto: true,
-        descripcion: 'Banda de color arriba con tu nombre, tu foto y tus datos de contacto, títulos en píldoras y habilidades en etiquetas. Una sola columna. Ocupa una hoja o dos, según tu contenido.',
-        nota: 'Usa banda de color, iconos y etiquetas, que no se leen como texto. Superó nuestras pruebas de extracción de texto y de orden.',
+        descripcion: 'Cabecera de figuras de color con tu nombre y tus datos de contacto, tu foto a la derecha, títulos en píldoras y habilidades en etiquetas. Una sola columna. Ocupa una hoja o dos, según tu contenido.',
+        nota: 'Usa figuras de color, iconos y etiquetas, que no se leen como texto. Superó nuestras pruebas de extracción de texto y de orden.',
     },
     {
         id: 'creativo', nombre: 'Creativo', colorBase: 'terracota', conFoto: true,
-        descripcion: 'Tarjetas de color una debajo de otra, tu foto dentro de un círculo de color, y niveles con puntos y anillos. Ocupa una hoja o dos, según tu contenido.',
+        descripcion: 'Tarjetas de color una debajo de otra, tu foto sobre un panel de color, y niveles con puntos y anillos. Ocupa una hoja o dos, según tu contenido.',
         nota: 'Usa tarjetas, iconos y círculos de nivel, que no se leen como texto; cada nivel también va escrito. Superó nuestras pruebas de extracción de texto y de orden.',
     },
 ];
@@ -40,8 +40,7 @@ export const DISENOS = [
 // Textos de la pantalla de Revisión sobre foto y extensión.
 const DISENO_POR_DEFECTO = 'profesional';
 export const NOTA_FOTO = 'Tu foto se guarda solo en este dispositivo: no se sube a SIGA. Para verla en otro dispositivo, súbela allí también.';
-export const NOTA_FOTO_MONOGRAMA = 'Si no subes una foto, el diseño Creativo muestra un círculo de color con una silueta.';
-export const NOTA_FOTO_SILUETA = 'La silueta es solo un ejemplo para que veas cómo queda el diseño. Si no subes una foto, tu CV sale sin ella.';
+export const NOTA_SIN_FOTO = 'Sin foto, tu CV lleva este adorno de color. Si subes una, ocupa su lugar.';
 // Extensión: no es un error ni una advertencia. El CV ocupa las hojas que pida su contenido; la letra no se reduce para que quepa en una.
 export const AVISO_HOJAS = 'Cada hoja mantiene letra y espacios cómodos de leer.';
 export const CONSEJO_IMPRIMIR = 'Al imprimir o guardar en PDF: tamaño A4, escala 100 % y sin encabezados ni pies de página.';
@@ -112,9 +111,6 @@ const ICONOS = {
     idioma: '<path d="M4 5h7"/><path d="M9 3v2c0 4.4-2.2 8-5 8"/><path d="M5 9c0 2.1 3 3.9 6.7 4"/><path d="M12 20l4-9 4 9"/><path d="M19.1 18h-6.2"/>',
 };
 const ico = (nombre) => `<svg class="cv-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONOS[nombre] || ''}</svg>`;
-
-const SILUETA = '<svg class="cv-sil" viewBox="0 0 100 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-    + '<rect width="100" height="118" fill="#dfe4ec"/><circle cx="50" cy="46" r="19" fill="#9aa5b4"/><ellipse cx="50" cy="112" rx="38" ry="31" fill="#9aa5b4"/></svg>';
 
 // ───────────── datos de la hoja (los mismos para los cuatro diseños) ─────────────
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -199,10 +195,9 @@ function itemsCertificaciones(lista) {
 
 function htmlFoto(op, clase) {
     if (esFotoValida(op.foto)) return `<img class="cv-foto ${clase}" src="${op.foto}" alt="">`;
-    if (op.ejemplo) return `<span class="cv-foto cv-foto-ejemplo ${clase}">${SILUETA}</span>`;
     return '';
 }
-const hayFoto = (op) => esFotoValida(op.foto) || !!op.ejemplo;
+const hayFoto = (op) => esFotoValida(op.foto);
 
 const VACIO = '<p class="cv-p cv-suave">Tu CV aparecerá aquí a medida que completes los pasos.</p>';
 
@@ -258,27 +253,43 @@ function htmlProfesional(cv, op) {
     if (!cuerpo.length) cuerpo.push(VACIO);
 
     const contacto = h.contacto.map((c) => `<span class="pf-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
+    // Con foto: círculo blanco y el arco de color. Sin foto: el mismo arco (mismo tamaño) con anillos finos y más suaves en su lugar.
+    const arco = (r) => `M 176.25 ${(28.3 - r).toFixed(2)} A ${r} ${r} 0 1 1 ${(176.25 - r).toFixed(2)} 28.3`;
     const decor = '<svg class="pf-deco" viewBox="0 0 210 60" aria-hidden="true" focusable="false">'
-        + (conFoto ? '<circle cx="176.25" cy="28.3" r="18.75" fill="#fff"/><path d="M 176.25 5.05 A 23.25 23.25 0 1 1 153 28.3" style="fill:none;stroke:var(--ac);stroke-width:.95;stroke-linecap:round"/>' : '')
+        + (conFoto
+            ? `<circle cx="176.25" cy="28.3" r="18.75" fill="#fff"/><path d="${arco(23.25)}" style="fill:none;stroke:var(--ac);stroke-width:.95;stroke-linecap:round"/>`
+            : `<g fill="none" stroke-linecap="round"><path d="${arco(23.25)}" stroke="var(--ac)" stroke-width=".95"/><path d="${arco(17.5)}" stroke="var(--ac)" stroke-width=".55"/><path d="${arco(12)}" stroke="var(--ac)" stroke-width=".4"/>`
+              + '<circle cx="176.25" cy="28.3" r="17.5" stroke="#fff" stroke-width=".55" opacity=".55"/><circle cx="176.25" cy="28.3" r="12" stroke="#fff" stroke-width=".45" opacity=".55"/></g><circle cx="176.25" cy="28.3" r="3.2" fill="var(--ac)"/>')
         + '</svg>';
     // El nombre, el subtítulo y el contacto van en el flujo normal (no posicionados): así el nombre sale primero en el texto del PDF.
     // Solo lo decorativo (círculo y foto) se posiciona.
-    return `<div class="pf${conFoto ? ' pf-con-foto' : ''}">`
+    return '<div class="pf pf-con-foto">'
         + '<header class="pf-cab"><div class="pf-banda"></div>'
         + `<div class="pf-tit"><h1 class="pf-nombre ${claseNombre(h.nombre)}">${esc(h.nombre)}</h1>${h.subtitulo ? `<p class="pf-sub">${esc(h.subtitulo)}</p>` : ''}</div>`
         + (contacto ? `<p class="pf-contacto">${contacto}</p>` : '')
-        + (conFoto ? decor + htmlFoto(op, 'pf-foto') : '')
+        + decor + htmlFoto(op, 'pf-foto')
         + '</header>'
         + `<div class="pf-cuerpo">${cuerpo.join('')}</div></div>`;
 }
 
-// ───────────── diseño Moderno: banda arriba y una sola columna ─────────────
+// ───────────── diseño Moderno: cabecera de figuras de color y una sola columna ─────────────
 function nombreEnDos(nombre) {
     const p = nombre.split(/\s+/).filter(Boolean);
     if (p.length <= 1) return { a: nombre, b: '' };
     const k = p.length >= 4 ? 2 : 1;
     return { a: p.slice(0, k).join(' '), b: p.slice(k).join(' ') };
 }
+
+// Figuras de la cabecera del Moderno (decorativas: van al final de la cabecera, así el nombre sigue siendo lo primero que se lee).
+// Los tonos oscuros quedan a la izquierda, bajo el texto blanco; la figura clara solo está a la derecha, donde no hay texto.
+const FONDO_MODERNO = '<svg class="md-fondo" viewBox="0 0 210 54" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+    + '<defs><filter id="mdSombra" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>'
+    + '<polygon points="0,26 210,4.7 210,51.2 168.7,38.4 0,51" fill="var(--ac)"/>'
+    + '<polygon points="0,0 210,0 210,4.7 0,26" fill="var(--ac)"/><polygon points="0,0 210,0 210,4.7 0,26" fill="var(--ac-dk)" opacity=".6"/>'
+    + '<polygon points="110.5,14.8 168.7,38.4 0,51" fill="var(--ac-dk)" opacity=".2"/>'
+    + '<polygon points="168.7,39.6 210,52.4 207,54 167.4,41" fill="#000" opacity=".26" filter="url(#mdSombra)"/>'
+    + '<polygon points="110.5,14.8 210,4.7 210,51.2" fill="var(--ac)"/><polygon points="110.5,14.8 210,4.7 210,51.2" fill="#fff" opacity=".62"/>'
+    + '<g fill="none" stroke="#fff" stroke-width=".45" opacity=".5"><path d="M 110.5 14.8 L 168.7 38.4"/><path d="M 110.5 14.8 L 210 51.2"/></g></svg>';
 
 function htmlModerno(cv, op) {
     const h = datosHoja(cv);
@@ -331,7 +342,7 @@ function htmlModerno(cv, op) {
     // Una sola columna de lectura: encabezado (nombre, subtítulo, contacto) y luego las secciones en el orden compartido.
     // Lo único posicionado es la foto, que es decorativa. La franja de color de la izquierda es el fondo de la hoja.
     return `<div class="md${conFoto ? ' md-con-foto' : ''}">`
-        + `<header class="md-cab"><h1 class="md-nombre ${claseNombre(h.nombre)}"><span class="md-a">${esc(a)}</span>${b ? ` <span class="md-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="md-sub">${esc(h.subtitulo)}</p>` : ''}${contacto}</header>`
+        + `<header class="md-cab"><h1 class="md-nombre ${claseNombre(h.nombre)}"><span class="md-a">${esc(a)}</span>${b ? ` <span class="md-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="md-sub">${esc(h.subtitulo)}</p>` : ''}${contacto}${FONDO_MODERNO}</header>`
         + `<main class="md-pri">${principal.join('')}</main>`
         + htmlFoto(op, 'md-foto')
         + '</div>';
@@ -356,15 +367,16 @@ function htmlCreativo(cv, op) {
     const idiomas = de('idioma');
 
     // Cabecera.
-    // Sin foto: un círculo de color con una silueta (sin letras). Va al final del HTML: es solo decoración.
-    const foto = esFotoValida(op.foto)
-        ? `<img class="cv-foto cr-foto" src="${op.foto}" alt="">`
-        : `<span class="cv-foto cr-foto cr-mono" aria-hidden="true">${ico('user')}</span>`;
+    // Sin foto: anillos finos y puntos en blanco sobre el panel de color (decoración, va al final de la cabecera). Con foto: la foto ocupa su lugar.
+    const foto = esFotoValida(op.foto) ? `<img class="cv-foto cr-foto" src="${op.foto}" alt="">` : '';
+    const adorno = foto ? '' : '<svg class="cr-adorno" viewBox="133 0 60 44" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width=".5">'
+        + '<circle cx="193" cy="22" r="12" opacity=".55"/><circle cx="193" cy="22" r="22" opacity=".42"/><circle cx="193" cy="22" r="32" opacity=".3"/><circle cx="193" cy="22" r="42" opacity=".2"/></g>'
+        + '<circle cx="193" cy="22" r="6" fill="#fff" opacity=".35"/><g fill="#fff"><circle cx="171" cy="22" r="1.1" opacity=".7"/><circle cx="165" cy="12" r=".9" opacity=".55"/><circle cx="165" cy="32" r=".9" opacity=".55"/></g></svg>';
     const contacto = h.contacto.map((c) => `<span class="cr-c">${ico(c.icono)}<span>${textoContacto(c)}</span></span>`).join('');
     const cabecera = '<header class="cr-cab">'
         + `<div class="cr-tit"><h1 class="cr-nombre ${claseNombre(h.nombre)}"><span class="cr-a">${esc(a)}</span>${b ? ` <span class="cr-b">${esc(b)}</span>` : ''}</h1>${h.subtitulo ? `<p class="cr-sub">${esc(h.subtitulo)}</p>` : ''}</div>`
         + (contacto ? `<p class="cr-contacto">${contacto}</p>` : '')
-        + '</header>';
+        + adorno + '</header>';
 
     // Fila de arriba: perfil + formación.
     const f = h.formacion;
@@ -479,7 +491,7 @@ function htmlSencillo(cv, op) {
 }
 
 // ───────────── entrada principal ─────────────
-// opciones: { diseno: 'sencillo' | 'profesional' (Clásico) | 'moderno' | 'creativo', foto: 'data:image/jpeg;base64,…' | null, ejemplo: true | false }
+// opciones: { diseno: 'sencillo' | 'profesional' (Clásico) | 'moderno' | 'creativo', foto: 'data:image/jpeg;base64,…' | null }
 export function htmlHoja(cv = {}, opciones = {}) {
     if (opciones.diseno === 'moderno') return htmlModerno(cv, opciones);
     if (opciones.diseno === 'creativo') return htmlCreativo(cv, opciones);

@@ -2,7 +2,7 @@
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_FOTO_SILUETA, NOTA_FOTO_MONOGRAMA, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=12';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=13';
 import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=2';
 import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
@@ -69,14 +69,14 @@ export function quitarFoto() { guardarFoto(null); E.alRefrescar(); }
 export const ajustesCV = () => (E.cv && E.cv.ajustes) || {};
 export function cambiarAjuste(cambios) { D.guardarClave(CLAVE_AJUSTES, { ...ajustesCV(), ...cambios }); E.alRefrescar(); }
 
-// Opciones de la hoja. En pantalla, sin foto se muestra una silueta (conEjemplo); en el PDF no.
+// Opciones de la hoja. La vista previa y el PDF se arman igual: sin foto, cada diseño muestra su adorno de color.
 export function opcionesHoja(conEjemplo) {
     const dis = disenoDe(ajustesCV());
     const foto = leerFoto();
     // orden: el que la persona eligió (ajustes.orden) o, si no eligió, el sugerido según la experiencia registrada (js/cv-orden.js).
     // Los diseños solo lo leen: no deciden nada. El Sencillo nunca lleva foto.
     const conFoto = dis.conFoto !== false;
-    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto: conFoto ? foto : null, ejemplo: conFoto && conEjemplo && !foto, orden: ordenFinal(E.cv, ajustesCV()).orden };
+    return { diseno: dis.id, color: colorDe(ajustesCV(), dis), foto: conFoto ? foto : null, orden: ordenFinal(E.cv, ajustesCV()).orden };
 }
 function configurarHoja(a4, op, params) {
     a4.dataset.diseno = op.diseno;
@@ -107,7 +107,7 @@ export function panelDiseno() {
             el('div', { class: 'dpc-foto-acc' },
                 el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: foto ? 'Cambiar foto' : 'Subir foto', onclick: elegirFoto }),
                 foto ? el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Quitar foto', onclick: quitarFoto }) : null)),
-        el('p', { class: 'dp-suave', text: foto ? NOTA_FOTO : (dis.id === 'creativo' ? NOTA_FOTO_MONOGRAMA : NOTA_FOTO_SILUETA) }),
+        el('p', { class: 'dp-suave', text: foto ? NOTA_FOTO : NOTA_SIN_FOTO }),
         el('p', { class: 'dp-suave', text: dis.nota }));
 }
 
@@ -189,7 +189,7 @@ export function imprimir() {
     medirAjuste();                                        // con los datos recién leídos
     if (tituloOriginal === null) tituloOriginal = document.title;
     document.title = nombreArchivoCV((E.cv.datos || {}).nombre);
-    const op = opcionesHoja(false);                       // sin foto, la silueta NO sale en el PDF
+    const op = opcionesHoja(false);                       // igual que la vista previa
     const interior = `<div class="dp-a4-in">${htmlHoja(E.cv, op)}</div>`;
     // Una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
     // Clásico y Sencillo siempre la llevan. Moderno y Creativo, solo si pasan de una hoja: si caben en una, se imprimen como siempre (hoja entera).

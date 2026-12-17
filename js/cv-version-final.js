@@ -4,8 +4,8 @@
 import { E } from './cv-estado.js?v=2';
 import { $, el } from './cv-base.js?v=4';
 import * as C from './desarrollo-contenido.js?v=16';
-import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_FOTO_MONOGRAMA, NOTA_FOTO_SILUETA, CONSEJO_IMPRIMIR } from './cv-disenos.js?v=12';
-import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=9';
+import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_SIN_FOTO, CONSEJO_IMPRIMIR } from './cv-disenos.js?v=13';
+import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=10';
 
 const NOMBRE_SECCION = {
     perfil: 'Perfil profesional', formacion: 'Formación académica', proyectos: 'Proyectos', experiencia: 'Experiencia',
@@ -53,7 +53,7 @@ function bloqueFoto(dis) {
         el('div', { class: 'dvf-fila' },
             el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: foto ? 'Cambiar foto' : 'Subir foto', onclick: elegirFoto }),
             foto ? el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Quitar foto', onclick: quitarFoto }) : null),
-        el('p', { class: 'dvf-txt dvf-suave', text: foto ? NOTA_FOTO : (dis.id === 'creativo' ? NOTA_FOTO_MONOGRAMA : NOTA_FOTO_SILUETA) }));
+        el('p', { class: 'dvf-txt dvf-suave', text: foto ? NOTA_FOTO : NOTA_SIN_FOTO }));
 }
 
 // Orden: el mensaje dice de dónde sale el orden actual (nunca muestra meses ni niveles). «Cambiar el orden» abre una lista con ↑ y ↓.
