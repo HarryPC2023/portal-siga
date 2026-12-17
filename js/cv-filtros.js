@@ -4,7 +4,7 @@
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { crearEjercicio } from './cv-filtros-oferta.js?v=4';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=5';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 
@@ -185,12 +185,12 @@ async function iniciar() {
         return b;
     };
     $('#efIntro').replaceChildren(
-        el('h2', { class: 'ef-h3', text: I.titulo }), el('p', { class: 'ef-p', text: I.texto }),
+        el('summary', { class: 'ef-h3', text: I.titulo }), el('p', { class: 'ef-p', text: I.texto }),
         el('div', { class: 'ef-causas' }, I.puntos.map((t, k) => el('div', { class: 'ef-causa' }, el('span', { text: t }), el('div', { class: 'ef-mira' }, I.mapa[k].map(chip))))),
-        el('div', { class: 'ef-pie-intro' }, el('p', { class: 'ef-nota', text: I.nota }), el('div', { class: 'ef-mira' }, el('small', { text: 'En todos:' }), chip(I.siempre))));
+        el('div', { class: 'ef-pie-intro' }, el('p', { class: 'ef-nota', text: I.nota })));
     APRENDIZAJES.forEach((a, n) => {
         const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t' }, el('b', { text: a.corto }), el('small', { class: 'ef-ind-r', text: a.resumen })));
-        b.addEventListener('click', () => mostrar(n, window.matchMedia('(max-width: 900px)').matches));
+        b.addEventListener('click', () => mostrar(n, window.matchMedia('(max-width: 1100px)').matches));
         indice.push(b);
     });
     $('#efIndice').replaceChildren(...indice);

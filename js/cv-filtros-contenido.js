@@ -20,10 +20,10 @@ export const GUIA = {
             'Lo importante está escondido entre mucho texto.',
             'Usas el mismo CV para todas las ofertas.',
             'El formato dificulta la lectura.',
+            'El portal interpretó mal los datos de tu CV al completar el formulario.',
         ],
-        // A qué aprendizajes (posición 0 a 6) ayuda cada causa, en el mismo orden que «puntos». «siempre»: el que vale para todas.
-        mapa: [[1, 2], [0, 3], [0], [4]],
-        siempre: 5,
+        // A qué aprendizajes (posición 0 a 6) ayuda cada causa, en el mismo orden que «puntos».
+        mapa: [[1, 2, 5], [0, 3, 5], [0, 5], [4, 5], [6]],
         nota: 'Los siete aprendizajes de esta guía te ayudarán a mejorar los aspectos de tu CV que sí están bajo tu control. Los requisitos del puesto y las decisiones de selección no dependen de ti, y ninguna guía garantiza avanzar: aquí aprendes a presentar información real de forma clara y legible.',
     },
 };
