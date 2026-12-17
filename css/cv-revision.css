@@ -1,0 +1,29 @@
+/* css/cv-revision.css — Pantalla «Revisión» del CV Profesional (js/cv-revision.js): rompecabezas de siete piezas + detalle de la pieza elegida.
+   Fondos claros, esquinas de 6–8px, sin elementos fijos. Los colores de las piezas los pone el JS (un neón distinto por sección). */
+.dpc .drv-pantalla > .dpp-volver { display: block; width: fit-content; }
+.dpc .drv-pantalla > .dpp-titulo { margin: 10px 0 6px; color: #0E7C86; }
+.dpc .drv-sub { margin: 0 0 14px; max-width: 62ch; font: 500 16px/1.5 'Figtree', sans-serif; color: #33415C; }
+.dpc .drv-lienzo { max-width: 760px; margin: 0 auto 14px; }
+.dpc .drv-lienzo svg { display: block; width: 100%; height: auto; }
+.dpc .drv-pz { cursor: pointer; outline: none; }
+.dpc .drv-pz:hover path:first-of-type { filter: brightness(.97); }
+.dpc .drv-pz:focus-visible path:first-of-type { filter: brightness(.94); }
+.dpc .drv-pz:focus-visible { outline: 3px solid #0284C7; outline-offset: -6px; border-radius: 8px; }
+.dpc .drv-pn { font-family: 'Chakra Petch', sans-serif; font-weight: 700; fill: #14213D; pointer-events: none; }
+.dpc .drv-pe { font-family: 'Figtree', sans-serif; font-weight: 600; fill: #33415C; pointer-events: none; }
+.dpc .drv-pista { font-family: 'Figtree', sans-serif; font-weight: 600; fill: #5B6B8C; pointer-events: none; }
+.dpc .drv-det { max-width: 760px; margin: 0 auto 12px; padding: 14px 16px 16px; background: #fff; border: 2px solid #C9D6EE; border-radius: 8px; }
+.dpc .drv-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 5px; background: #EEF3FB; border: 1.5px solid #9FB1D9; border-radius: 6px; font: 700 13.5px 'Figtree', sans-serif; color: #14213D; }
+.dpc .drv-chip i { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; background: #14213D; border-radius: 5px; color: #fff; font: 700 13px/1 'Figtree', sans-serif; font-style: normal; }
+.dpc .drv-e-falta .drv-chip { background: #FFF3E0; border-color: #FF9500; }
+.dpc .drv-e-detalle .drv-chip { background: #E8F6FF; border-color: #00B8FF; }
+.dpc .drv-e-ok .drv-chip { background: #E8FBEF; border-color: #00D95F; }
+.dpc .drv-e-opc .drv-chip { background: #F4F1FF; border-color: #B14DFF; }
+.dpc .drv-det-t { margin: 10px 0 6px; font: 700 20px/1.25 'Chakra Petch', sans-serif; color: #14213D; }
+.dpc .drv-det-l { margin: 0 0 4px; padding-left: 20px; font: 500 16px/1.55 'Figtree', sans-serif; color: #1F2D4A; }
+.dpc .drv-det-l li + li { margin-top: 4px; }
+.dpc .drv-ir { margin-top: 10px; padding: 9px 16px; background: #fff; border: 2px solid #0284C7; border-radius: 8px; color: #075985; font: 700 15.5px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .drv-ir:hover { background: #E6F4FC; }
+.dpc .drv-plegable { max-width: 760px; margin: 0 auto 18px; padding: 10px 14px; background: #F7FAFF; border: 1.5px solid #C9D6EE; border-radius: 8px; }
+.dpc .drv-plegable summary { cursor: pointer; font: 700 15.5px 'Figtree', sans-serif; color: #14213D; }
+.dpc .drv-plegable p { margin: 8px 0 2px; font: 500 15.5px/1.55 'Figtree', sans-serif; color: #33415C; }

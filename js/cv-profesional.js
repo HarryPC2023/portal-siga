@@ -27,12 +27,13 @@ import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla
 import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=11';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
 import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
-import { ayudaPdf, pasoRevision, pintarRevision } from './cv-revision.js?v=8';
+import { pantallaRevision, pintarRevision } from './cv-revision.js?v=9';
+import { ayudaPdf } from './cv-ayuda-pdf.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil, revision: pantallaRevision };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 // Proyectos y Experiencia cambian de etiqueta según la experiencia registrada (js/cv-orden.js); las demás usan la de C.PASOS.
 const etiquetaDePaso = (p) => infoOrden(E.cv).etiquetas[p.id] || p.etiquetaPaso;
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
@@ -88,12 +89,12 @@ function dibujarPaso() {
         return;
     }
     $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos, revision: pasoRevision }[p.id]();
+    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos }[p.id]();
     const nav = el('div', { class: 'dp-nav' },
         el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
         // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.
-        p.id === 'revision' ? null : el('button', { type: 'button', class: 'dp-btn dp-btn-primario', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) abrirDesdeHub(d); } }),
-        el('button', { type: 'button', class: p.id === 'revision' ? 'dp-btn' : 'dp-btn dp-solo-cel', text: p.id === 'revision' ? 'Ver mi CV / Descargar PDF' : 'Ver vista previa', onclick: () => abrirPrevia() }));
+        el('button', { type: 'button', class: 'dp-btn dp-btn-primario', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) abrirDesdeHub(d); } }),
+        el('button', { type: 'button', class: 'dp-btn dp-solo-cel', text: 'Ver vista previa', onclick: () => abrirPrevia() }));
     if (BORRABLE[p.id]) nav.append(botonBorrarPaso(p, nav));
     $('#dpPanel').replaceChildren(
         el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
@@ -227,7 +228,7 @@ function conciliar() {
     else if (id === 'experiencia') conciliarExperiencia();
     else if (TIPO_DE_PASO[id]) reconciliarLista(TIPO_DE_PASO[id]);
     else if (id === 'habilidades') conciliarHabilidades();
-    else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }
+    else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }   // la pantalla nueva se repinta entera
 }
 E.alConciliar = conciliar;
 E.alDibujarPaso = dibujarPaso;

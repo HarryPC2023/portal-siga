@@ -49,7 +49,7 @@ export const PASOS = [
     },
     {
         id: 'revision', titulo: 'Revisión',
-        porQue: 'Mira qué le falta a tu CV. El semáforo orienta; tú decides qué hacer.',
+        porQue: 'Mira qué información falta en tu CV y algunos detalles que SIGA puede comprobar.',
         consejo: '',
     },
 ];
@@ -378,20 +378,16 @@ export const FORMACION = {
 };
 export const NIVELES = ['Básico', 'Intermedio', 'Avanzado'];
 
-// ───────────── semáforo ─────────────
-export const LEYENDA = [
-    { estado: 'rojo', nombre: 'Rojo', texto: 'Falta información importante' },
-    { estado: 'ambar', nombre: 'Ámbar', texto: 'Hay información, pero faltan campos de respaldo' },
-    { estado: 'verde', nombre: 'Verde', texto: 'Los campos requeridos están completos' },
-    { estado: 'gris', nombre: 'Gris', texto: 'Información opcional' },
-];
+// ───────────── Revisión ─────────────
+// Pantalla «Revisión» (js/cv-revision.js). No evalúa la calidad ni a la persona; señala lo que falta y detalles que SIGA puede comprobar.
+export const REV_TITULO = 'Revisión';
+export const REV_DESCRIPCION = 'Aquí SIGA te señala la información que falta y algunos detalles de tu CV que puede comprobar. No modifica lo que escribiste ni evalúa tu perfil.';
+export const REV_PLEGABLE_TITULO = 'Qué revisa SIGA y qué no';
+export const REV_PLEGABLE = 'SIGA comprueba que los datos de contacto y la formación estén completos, que las experiencias tengan mes y año, y que no haya incoherencias entre registros. No puede saber si lo que escribiste es cierto ni juzgar tu redacción. «Sin observaciones» significa solo que SIGA no encontró problemas en lo que puede comprobar.';
 
-export const AVISO_SEMAFORO_TITULO = 'Sobre la evaluación de tu CV';
-export const AVISO_SEMAFORO =
-    'El semáforo utiliza reglas automáticas fijas para comprobar que hayas completado los campos y proporcionado información de respaldo. ' +
-    'No verifica si tus logros o evidencias son reales, no evalúa la calidad de tu redacción ni determina tu preparación profesional ' +
-    'ni garantiza que una empresa te seleccione.';
-export const NOTA_DESCARGA = 'Puedes descargar tu CV aunque queden pasos en ámbar o rojo: el semáforo orienta, tú decides.';
+// Ayuda contextual de «Proyectos» sobre el portafolio (antes era un consejo de Revisión).
+export const PROY_PORTAFOLIO_TITULO = '¿Tienes trabajos que puedas mostrar?';
+export const PROY_PORTAFOLIO = 'Si tus proyectos, investigaciones o creaciones permiten demostrar tus habilidades, puedes complementarlos con un portafolio. Comparte únicamente trabajos que tengas autorización para publicar.';
 
 // ───────────── impresión ─────────────
 export const AYUDA_PDF_TITULO = '¿Cómo guardar mi CV en PDF?';
@@ -403,18 +399,6 @@ export const AYUDA_PDF_PASOS = [
     'Si aparece la opción «Encabezados y pies de página», desactívala (suele estar en «Más ajustes»).',
     'Guarda el documento.',
 ];
-export const SEMAFORO_TITULO = '¿Cómo funciona el semáforo?';
-export const PAGINAS_TITULO = '¿Cuántas páginas debe tener mi CV?';
-export const CONSEJO_PORTAFOLIO = '💡 Consejo: Si tienes proyectos, investigaciones o trabajos destacados, puedes complementarlos con un portafolio web.';
-export const CAMBIAR_A_PROFESIONAL = 'Cambiar a Clásico';
-export const AVISO_NO_CABE = 'Este diseño ocupa una sola hoja y tu contenido la supera un poco. Puedes acortar algún texto, quitar algo opcional o elegir otro diseño.';
-export const resumenSemaforo = (r) => {
-    const n = (k, color) => (r[k] ? `${r[k]} ${r[k] === 1 ? 'sección' : 'secciones'} en ${color}` : '');
-    const partes = [n('verde', 'verde'), n('ambar', 'ámbar'), n('rojo', 'rojo')].filter(Boolean);
-    if (!partes.length) return '';
-    const ult = partes.pop();
-    return 'Resumen: ' + (partes.length ? partes.join(', ') + ' y ' + ult : ult) + '.';
-};
 
 // ───────────── avisos ─────────────
 export const AVISO_CONFLICTO = 'Este dato se cambió desde otro dispositivo al mismo tiempo. Mostramos la versión más reciente.';
@@ -459,9 +443,6 @@ export const COMPLETADO = {
     habilidades: 'Habilidades registradas · Tu CV ya muestra lo que sabes usar',
     certificaciones: 'Formación complementaria registrada · Tu CV ya muestra lo que estudiaste además de tu carrera',
 };
-
-// Consejo sobre la extensión del CV: se muestra solo en el paso de Revisión.
-export const CONSEJO_PROFESIONAL = 'Para estudiantes y recién egresados, una página suele ser suficiente para mostrar la formación académica, los proyectos, las habilidades y lo más relevante. Un CV no destaca por tener más páginas, sino por presentar la información más relevante de forma clara y concisa. Si tienes más experiencia o contenido relevante, puedes pasar de una página, siempre que cada sección aporte valor. Antes que añadir información por llenar espacio, prioriza aquello que mejor represente tu perfil profesional.';
 
 // Aviso suave bajo la descripción de un proyecto o una experiencia cuando empieza con un sustantivo («Proyecto de…», «Participación en…»).
 // Solo orienta: se descarta con un clic, no impide guardar y el sistema nunca cambia el texto del estudiante.

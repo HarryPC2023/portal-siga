@@ -78,7 +78,7 @@ export function calcularHub(cv, excluir) {
     // Al abrir la tarjeta unida se va a la hoja que falta: Formación si Datos ya está lista, y Datos en cualquier otro caso.
     const abrirDatos = parteD === 'listo' && parteF !== 'listo' ? 'formacion' : 'datos';
     const destinoAbrir = destino.id === 'datos' ? abrirDatos : destino.id;
-    return { estados, listas: SECCIONES.filter((s) => estados[s.id] === 'listo').length, total: SECCIONES.length, faltan, base, destino, destinoAbrir, abrirDatos,
+    return { estados, faltan, base, destino, destinoAbrir, abrirDatos,
         etiquetas, req, grupos: gruposDe(o), ordenHoja: o.orden.filter((id) => id !== 'idiomas') };
 }
 

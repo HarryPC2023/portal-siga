@@ -339,8 +339,9 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     if (sig && alAbrir) nav.append(el('button', { type: 'button', class: 'dpp-btn', text: `Siguiente: ${sig.titulo} →`, onclick: () => { guardarTodo(); alAbrir(sig.id); } }));
     nav.append(botonBorrarPaso(paso, nav));
     const caja = el('section', { class: 'dpr-caja', 'aria-label': 'Mis proyectos' }, el('p', { class: 'dpr-rot', text: 'Mi CV' }), slots, aviso, deck);
+    const portafolio = el('details', { class: 'dpc-det dpr-portafolio' }, el('summary', { text: C.PROY_PORTAFOLIO_TITULO }), el('p', { class: 'dp-suave', text: C.PROY_PORTAFOLIO }));
     const raiz = el('div', { class: 'dpr-pantalla' }, volver,
-        el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }), el('p', { class: 'dpp-sub', text: paso.porQue }), caja, nav);
+        el('h2', { class: 'dpp-titulo dp-paso-titulo', text: paso.titulo }), el('p', { class: 'dpp-sub', text: paso.porQue }), caja, portafolio, nav);
     activa = { recargar };
     pintarTodo();
     return raiz;

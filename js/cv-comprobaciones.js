@@ -1,0 +1,121 @@
+// js/cv-comprobaciones.js — Lo que la pantalla «Revisión» le señala a la persona: información que falta y detalles que SIGA sí puede comprobar.
+//
+// Pieza PURA (sin pantalla, sin red): recibe el CV y la fecha de hoy y devuelve una entrada por sección con su estado y sus mensajes.
+// No evalúa la calidad de nada, no cuenta ni califica y no modifica lo escrito. Solo comprueba cosas verificables:
+//   · datos que faltan (contacto y formación) · formatos (correo, teléfono, enlaces) · fechas incoherentes entre sí · registros a medias.
+// SIGA no puede saber si lo escrito es cierto: «Sin observaciones» significa solo que no encontró problemas en lo que puede comprobar.
+//
+// Estados (los textos que se ven están en ETIQUETAS):
+//   falta   → falta información básica (solo Datos básicos y Formación académica)
+//   detalle → hay detalles por revisar
+//   ok      → sin observaciones
+//   opc     → opcional (una recomendación nunca impide «Sin observaciones» en lo demás)
+import { validarCorreo, validarTelefono, validarEnlace, esEnlaceWeb, proyectoEnCV, proyectoTieneContenido, proyectoCompleto, NOMBRES_SECCION } from './desarrollo-reglas.js?v=6';
+import { mesDeFecha } from './cv-orden.js?v=2';
+
+export const ETIQUETAS = { falta: 'Falta información básica', detalle: 'Hay detalles por revisar', ok: 'Sin observaciones', opc: 'Opcional' };
+// Orden de las piezas en pantalla.
+export const ORDEN_REVISION = ['datos', 'perfil', 'formacion', 'proyectos', 'experiencia', 'certificaciones', 'habilidades'];
+
+const t = (v) => (typeof v === 'string' ? v.trim() : '');
+const lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
+const unir = (l) => (l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
+const anioDe = (v) => { const m = String(v || '').match(/(?:19|20)\d{2}/); return m ? Number(m[0]) : null; };
+const nombreDe = (txt, vacio) => (t(txt) ? `«${t(txt)}»` : vacio);
+
+function datos(d = {}) {
+    const faltan = [];
+    if (!t(d.nombre)) faltan.push('tu nombre completo');
+    if (!t(d.correo)) faltan.push('tu correo');
+    if (!t(d.telefono)) faltan.push('un teléfono');
+    if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
+    const m = [];
+    if (!validarCorreo(d.correo)) m.push('Tu correo no parece una dirección válida.');
+    if (!validarTelefono(d.telefono)) m.push('Tu teléfono no parece tener el formato esperado.');
+    if (!validarEnlace(d.linkedin, 'linkedin.com')) m.push('El enlace de LinkedIn no parece tener el formato esperado.');
+    if (!validarEnlace(d.github, 'github.com')) m.push('El enlace de GitHub no parece tener el formato esperado.');
+    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Datos de contacto completos.'] };
+}
+
+function formacion(f = {}) {
+    const faltan = [];
+    if (!t(f.universidad)) faltan.push('tu universidad');
+    if (!t(f.carrera)) faltan.push('tu carrera');
+    if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
+    const i = /^\d{4}$/.test(t(f.ingreso)) ? Number(f.ingreso) : null, e = /^\d{4}$/.test(t(f.egreso)) ? Number(f.egreso) : null;
+    if (i !== null && e !== null && e < i) return { estado: 'detalle', mensajes: ['El año de egreso es anterior al de ingreso.'] };
+    return { estado: 'ok', mensajes: ['Formación académica registrada.'] };
+}
+
+function proyectos(lis) {
+    const conTexto = lis.filter(proyectoTieneContenido), reales = conTexto.filter(proyectoEnCV);
+    if (conTexto.length && !reales.length) return { estado: 'detalle', mensajes: ['Tienes proyectos guardados, pero ninguno va en tu CV.'] };
+    if (!reales.length) return { estado: 'opc', mensajes: ['Aún no tienes proyectos. Puedes empezar con un trabajo de un curso, aunque sea parcial.'] };
+    const m = [];
+    reales.filter((p) => !proyectoCompleto(p)).forEach((p) => {
+        const f = [];
+        if (!t(p.nombre)) f.push('el nombre');
+        if (!t(p.queHiciste)) f.push('la descripción');
+        if (!t(p.herramientas)) f.push('las herramientas o recursos que usaste');
+        m.push(`En ${nombreDe(p.nombre, 'un proyecto sin nombre')} faltan ${unir(f)}.`);
+    });
+    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: [reales.length === 1 ? 'Proyecto con nombre, descripción y herramientas.' : 'Proyectos con nombre, descripción y herramientas.'] };
+}
+
+function habilidades(lis) {
+    return lis.some((h) => t(h.nombre))
+        ? { estado: 'ok', mensajes: ['Conocimientos y herramientas registrados.'] }
+        : { estado: 'opc', mensajes: ['Puedes añadir conocimientos o herramientas concretas que hayas usado.'] };
+}
+
+function certificaciones(lis) {
+    const todas = lis.filter((c) => t(c.nombre) || t(c.institucion) || t(c.anio) || t(c.enlace));
+    const con = todas.filter((c) => c.enCV !== false);
+    if (!con.length) return { estado: 'opc', mensajes: [todas.length ? 'Tienes certificaciones guardadas, pero ninguna va en tu CV por ahora.' : 'No necesitas acumular certificados: suma una formación relacionada con lo que buscas.'] };
+    const m = [];
+    con.forEach((c) => {
+        const n = nombreDe(c.nombre, 'Una formación sin nombre');
+        if (!t(c.nombre)) { m.push('Una formación no tiene nombre.'); return; }
+        const f = [];
+        if (!t(c.institucion)) f.push('la institución que la dio');
+        if (!t(c.anio)) f.push('el año');
+        if (f.length) m.push(`${n} no tiene ${unir(f)}.`);
+        if (t(c.enlace) && !esEnlaceWeb(c.enlace)) m.push(`El enlace de ${n} debe empezar con http:// o https://.`);
+    });
+    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Formación complementaria registrada.'] };
+}
+
+function experiencia(lis, hoy) {
+    const con = lis.filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste)));
+    if (!con.length) return { estado: 'opc', mensajes: ['Si has participado en organizaciones, actividades o trabajos, puedes contarlo aquí.'] };
+    const actual = hoy.getFullYear() * 12 + hoy.getMonth(), anioActual = hoy.getFullYear();
+    const m = [];
+    con.forEach((e) => {
+        const n = nombreDe(e.puesto, 'Una experiencia sin puesto');
+        if (!t(e.puesto)) m.push('Una experiencia tiene descripción, pero no puesto.');
+        else if (!t(e.queHiciste)) m.push(`${n} tiene puesto, pero no lo que hiciste.`);
+        const ini = mesDeFecha(e.desde), fin = e.sigue ? null : mesDeFecha(e.hasta);
+        const ai = anioDe(e.desde), af = e.sigue ? null : anioDe(e.hasta);
+        if (!t(e.desde)) m.push(`${n} no tiene fecha de inicio.`);
+        else if (!e.sigue && !t(e.hasta)) m.push(`${n} no tiene fecha de fin. Si sigues ahí, marca «Actualmente aquí».`);
+        else if ((ini === null) || (!e.sigue && fin === null)) m.push(`${n} tiene solo el año en alguna fecha: se imprime igual, pero SIGA no puede medir su duración.`);
+        if (ini !== null && fin !== null ? fin < ini : (ai !== null && af !== null && af < ai)) m.push(`En ${n}, la fecha de fin es anterior a la de inicio.`);
+        else if (!e.sigue && (fin !== null ? fin > actual : af !== null && af > anioActual)) m.push(`${n} termina en una fecha futura. Si aún continúas, marca «Actualmente aquí».`);
+    });
+    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Experiencias con fechas completas y descripción.'] };
+}
+
+function perfil(p = {}) {
+    return t(p.texto) ? { estado: 'ok', mensajes: ['Perfil profesional registrado.'] } : { estado: 'opc', mensajes: ['Puedes añadir una presentación cuando quieras.'] };
+}
+
+// Devuelve las siete secciones en el orden de la pantalla: [{ id, nombre, estado, mensajes[] }].
+export function revisarCV(cv, hoy = new Date()) {
+    const c = cv || {};
+    const r = {
+        datos: datos(c.datos || {}), perfil: perfil(c.perfil || {}), formacion: formacion(c.formacion || {}),
+        proyectos: proyectos(lista(c.proyectos)), experiencia: experiencia(lista(c.experiencias), hoy),
+        certificaciones: certificaciones(lista(c.certificaciones)), habilidades: habilidades(lista(c.habilidades)),
+    };
+    return ORDEN_REVISION.map((id) => ({ id, nombre: NOMBRES_SECCION[id], ...r[id] }));
+}
