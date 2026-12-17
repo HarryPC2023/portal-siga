@@ -4,7 +4,7 @@
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { crearEjercicio } from './cv-filtros-oferta.js?v=4';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=3';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 
