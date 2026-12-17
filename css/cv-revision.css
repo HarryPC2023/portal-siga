@@ -2,7 +2,7 @@
    Fondos claros, esquinas de 6–8px, sin elementos fijos. Los colores de las piezas los pone el JS (un neón distinto por sección). */
 .dpc .drv-pantalla > .dpp-volver { display: block; width: fit-content; }
 .dpc .drv-pantalla > .dpp-titulo { margin: 10px 0 6px; color: #0E7C86; }
-.dpc .drv-sub { margin: 0 0 14px; max-width: 62ch; font: 500 16px/1.5 'Figtree', sans-serif; color: #33415C; }
+.dpc .drv-sub { margin: 0 0 14px; font: 500 16px/1.5 'Figtree', sans-serif; color: #33415C; }
 .dpc .drv-lienzo { max-width: 760px; margin: 0 auto 14px; }
 .dpc .drv-lienzo svg { display: block; width: 100%; height: auto; }
 .dpc .drv-pz { cursor: pointer; outline: none; }
