@@ -4,7 +4,7 @@
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { crearEjercicio } from './cv-filtros-oferta.js?v=4';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=4';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 
@@ -103,14 +103,14 @@ function pintarBloque(b, a) {
 }
 
 function pintarChecklist() {
-    // Informativo: sin casillas ni nada que guardar. Cada punto lleva el número y el color del aprendizaje al que pertenece.
+    // Informativo y plegado arriba de las pestañas: sin casillas ni nada que guardar. Cada punto lleva el número y el color de su aprendizaje.
     const items = CHECKLIST.items.map((t, i) => {
         const n = CHECKLIST.aprendizaje[i];
         const a = APRENDIZAJES[n];
         return el('div', { class: 'ef-item', style: cajaColor(a) }, el('i', {}, el('b', { text: String(n + 1) }), a.corto), el('span', { text: t }));
     });
-    return el('section', { class: 'ef-caja ef-repaso', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF', 'aria-labelledby': 'efCkT' },
-        el('h2', { class: 'ef-h3', id: 'efCkT', text: CHECKLIST.titulo }),
+    return el('details', { class: 'ef-caja ef-repaso', id: 'checklist', style: '--c:#8B5CF6;--f:#FAF7FF' },
+        el('summary', { class: 'ef-h3', text: CHECKLIST.titulo }),
         el('p', { class: 'ef-p', text: CHECKLIST.intro }),
         el('div', { class: 'ef-items' }, items));
 }
@@ -143,11 +143,14 @@ function bandas(bl, a) {
 }
 
 let actual = 0;
+const zona = () => $('#efArriba');
 const indice = [];
 
-function mostrar(i, bajar = true) {
+// abrir: en celular, la lista de tarjetas se reemplaza por el aprendizaje elegido (con botón para volver a los siete). En computador no cambia nada.
+function mostrar(i, bajar = true, abrir = true) {
     actual = Math.max(0, Math.min(APRENDIZAJES.length - 1, i));
     const a = APRENDIZAJES[actual];
+    zona().classList.toggle('ef-abierto', abrir);
     indice.forEach((b, n) => { b.classList.toggle('ef-on', n === actual); b.setAttribute('aria-pressed', String(n === actual)); });
     $('#efContenido').replaceChildren(
         el('article', { class: 'ef-caja ef-apr', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
@@ -160,9 +163,13 @@ function mostrar(i, bajar = true) {
 
 function desdeHash() {
     const h = location.hash.slice(1);
-    if (h === 'checklist') { const n = $('#checklist'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (h === 'checklist') {
+        mostrar(0, false, false);
+        const n = $('#checklist'); if (n) { n.open = true; n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        return;
+    }
     const i = APRENDIZAJES.findIndex((a) => 'a-' + a.id === h);
-    mostrar(i < 0 ? 0 : i, i >= 0);
+    mostrar(i < 0 ? 0 : i, i >= 0, i >= 0);
 }
 
 async function iniciar() {
@@ -182,12 +189,14 @@ async function iniciar() {
         el('div', { class: 'ef-causas' }, I.puntos.map((t, k) => el('div', { class: 'ef-causa' }, el('span', { text: t }), el('div', { class: 'ef-mira' }, I.mapa[k].map(chip))))),
         el('div', { class: 'ef-pie-intro' }, el('p', { class: 'ef-nota', text: I.nota }), el('div', { class: 'ef-mira' }, el('small', { text: 'En todos:' }), chip(I.siempre))));
     APRENDIZAJES.forEach((a, n) => {
-        const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t', text: a.corto }));
-        b.addEventListener('click', () => mostrar(n, false));
+        const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t' }, el('b', { text: a.corto }), el('small', { class: 'ef-ind-r', text: a.resumen })));
+        b.addEventListener('click', () => mostrar(n, window.matchMedia('(max-width: 900px)').matches));
         indice.push(b);
     });
     $('#efIndice').replaceChildren(...indice);
     $('#efChecklist').replaceChildren(pintarChecklist());
+    const atras = $('#efAtras'); atras.textContent = '‹ Los siete aprendizajes';
+    atras.addEventListener('click', () => { zona().classList.remove('ef-abierto'); zona().scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     window.addEventListener('hashchange', desdeHash);
     desdeHash();
 }

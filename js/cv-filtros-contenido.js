@@ -21,10 +21,10 @@ export const GUIA = {
             'Usas el mismo CV para todas las ofertas.',
             'El formato dificulta la lectura.',
         ],
-        // A qué aprendizajes (posición 0 a 5) ayuda cada causa, en el mismo orden que «puntos». «siempre»: el que vale para todas.
+        // A qué aprendizajes (posición 0 a 6) ayuda cada causa, en el mismo orden que «puntos». «siempre»: el que vale para todas.
         mapa: [[1, 2], [0, 3], [0], [4]],
         siempre: 5,
-        nota: 'Los seis aprendizajes de esta guía te ayudarán a mejorar los aspectos de tu CV que sí están bajo tu control. Los requisitos del puesto y las decisiones de selección no dependen de ti, y ninguna guía garantiza avanzar: aquí aprendes a presentar información real de forma clara y legible.',
+        nota: 'Los siete aprendizajes de esta guía te ayudarán a mejorar los aspectos de tu CV que sí están bajo tu control. Los requisitos del puesto y las decisiones de selección no dependen de ti, y ninguna guía garantiza avanzar: aquí aprendes a presentar información real de forma clara y legible.',
     },
 };
 
@@ -214,11 +214,27 @@ export const APRENDIZAJES = [
             { t: 'cierre', texto: 'lo que no puedas explicar en una entrevista, no lo escribas o declara su nivel real.' },
         ],
     },
+    {
+        id: 'enviar', color: '#DB2777', fondo: '#FDF2F8', titulo: 'Antes de enviar', corto: 'Antes de enviar',
+        resumen: 'Aprende a revisar los datos que un portal completó automáticamente antes de enviar tu postulación.',
+        bloques: [
+            { t: 'sec', texto: 'Por qué importa' },
+            { t: 'p', texto: 'Algunos portales de empleo leen tu CV y completan automáticamente campos como nombre, estudios y experiencia. A veces interpretan mal la información o la colocan en campos equivocados. Por eso, es importante revisar los datos del formulario antes de enviar tu postulación.' },
+            { t: 'sec', texto: 'Cómo se hace' },
+            { t: 'lista', ordenada: true, items: [
+                'Después de subir tu CV, revisa uno por uno los campos que el portal completó automáticamente. Corrige los datos incorrectos o incompletos, como fechas, nombres de instituciones y cargos.',
+                'Si tienes LinkedIn u otro perfil profesional público, comprueba que la información principal coincida con tu CV: cargos, fechas y estudios. Si alguno está desactualizado, actualízalo cuando corresponda.',
+                'Responde con sinceridad las preguntas sobre requisitos mínimos. Marca «Sí» solo cuando realmente cumplas el requisito y puedas respaldar tu respuesta.',
+                'Antes de enviar, confirma que adjuntaste la versión final de tu CV y no un borrador anterior.'] },
+            { t: 'err', etiqueta: 'Error frecuente:', texto: 'marcar «Sí» en un requisito mínimo sin cumplirlo, con la esperanza de avanzar en el proceso. Si te piden demostrarlo o explicarlo, no podrás respaldar tu respuesta.' },
+            { t: 'cierre', texto: 'antes de enviar, revisa lo que el portal escribió por ti.' },
+        ],
+    },
 ];
 
 export const CHECKLIST = {
     titulo: 'Antes de postular, repasa esto',
-    intro: 'Un repaso rápido, no una evaluación: no hay nada que marcar ni se guarda nada. Puedes usarlo sin haber leído los seis aprendizajes; el número te dice dónde profundizar.',
+    intro: 'Un repaso rápido, no una evaluación: no hay nada que marcar ni se guarda nada. Puedes usarlo sin haber leído los siete aprendizajes; el número te dice dónde profundizar.',
     items: [
         'Leí la oferta y sé qué pide.',
         'Puse primero lo más relacionado con ese puesto.',
@@ -228,7 +244,9 @@ export const CHECKLIST = {
         'El documento es simple, con texto real y títulos claros.',
         'Puedo explicar cada línea en una entrevista.',
         'Las fechas, cursos y cargos son correctos. Si tengo otros perfiles públicos, la información es coherente.',
+        'Si postulé en un portal de empleo, revisé los datos que se llenaron automáticamente al subir mi CV.',
+        'Postulé a ofertas cuyos requisitos mínimos cumplía y respondí con sinceridad las preguntas sobre ellos.',
     ],
-    // A qué aprendizaje (posición 0 a 5) pertenece cada punto, en el mismo orden que «items».
-    aprendizaje: [1, 0, 1, 2, 3, 4, 5, 5],
+    // A qué aprendizaje (posición 0 a 6) pertenece cada punto, en el mismo orden que «items».
+    aprendizaje: [1, 0, 1, 2, 3, 4, 5, 5, 6, 6],
 };
