@@ -49,6 +49,8 @@ function rompecabezas(secciones) {
     const C_ = columnas(), n = secciones.length, filas = Math.ceil((n + 1) / C_), W = C_ * S + 2 * M, H = filas * S + 2 * M, f = C_ === 2 ? 1.12 : 1;
     const svg = nodo('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Secciones de tu CV' });
     const defs = nodo('defs'); svg.append(defs);
+    // Fondo blanco del hueco de la cuadrícula donde va la pista, igual que el blanco del rompecabezas, para que no pase desapercibida.
+    svg.append(nodo('rect', { x: M + (n % C_) * S, y: M + Math.floor(n / C_) * S, width: S, height: S, fill: '#fff' }));
     secciones.forEach((s, k) => {
         const r = Math.floor(k / C_), c = k % C_, d = contorno(r, c, C_, n), neon = NEON[s.id], elegida = seleccion === s.id;
         const cp = nodo('clipPath', { id: `drv-cp${k}` }, null); cp.append(nodo('path', { d })); defs.append(cp);

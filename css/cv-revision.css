@@ -16,9 +16,13 @@
 .dpc .drv-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 5px; background: #EEF3FB; border: 1.5px solid #9FB1D9; border-radius: 6px; font: 700 13.5px 'Figtree', sans-serif; color: #14213D; }
 .dpc .drv-chip i { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; background: #14213D; border-radius: 5px; color: #fff; font: 700 13px/1 'Figtree', sans-serif; font-style: normal; }
 .dpc .drv-e-falta .drv-chip { background: #FFF3E0; border-color: #FF9500; }
+.dpc .drv-e-falta .drv-chip i { background: #FFC400; color: #14213D; }
 .dpc .drv-e-detalle .drv-chip { background: #E8F6FF; border-color: #00B8FF; }
+.dpc .drv-e-detalle .drv-chip i { background: #00B8FF; color: #14213D; }
 .dpc .drv-e-ok .drv-chip { background: #E8FBEF; border-color: #00D95F; }
+.dpc .drv-e-ok .drv-chip i { background: #00D95F; color: #14213D; }
 .dpc .drv-e-opc .drv-chip { background: #F4F1FF; border-color: #B14DFF; }
+.dpc .drv-e-opc .drv-chip i { background: #B14DFF; color: #fff; }
 .dpc .drv-det-t { margin: 10px 0 6px; font: 700 20px/1.25 'Chakra Petch', sans-serif; color: #14213D; }
 .dpc .drv-det-l { margin: 0 0 4px; padding-left: 20px; font: 500 16px/1.55 'Figtree', sans-serif; color: #1F2D4A; }
 .dpc .drv-det-l li + li { margin-top: 4px; }
@@ -26,4 +30,4 @@
 .dpc .drv-ir:hover { background: #E6F4FC; }
 .dpc .drv-plegable { max-width: 760px; margin: 0 auto 18px; padding: 10px 14px; background: #F7FAFF; border: 1.5px solid #C9D6EE; border-radius: 8px; }
 .dpc .drv-plegable summary { cursor: pointer; font: 700 15.5px 'Figtree', sans-serif; color: #14213D; }
-.dpc .drv-plegable p { margin: 8px 0 2px; font: 500 15.5px/1.55 'Figtree', sans-serif; color: #33415C; }
+.dpc .drv-plegable p { margin: 8px 0 2px; text-align: justify; font: 500 15.5px/1.55 'Figtree', sans-serif; color: #33415C; }
