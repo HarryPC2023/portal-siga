@@ -37,3 +37,7 @@
 .dpc .dfh-sug { border: 2px dashed #00A99D; background: #f0fdfa; border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .dpc .dfh-vacio { color: #64748b; margin: 0; }
 @media (max-width: 640px) { .dpc .dfh-hoja { padding: 12px; } .dpc .dfh-anio, .dpc .dfh-corto, .dpc .dfh-medio { flex: 1 1 120px; width: auto; } .dpc .dfh-dl-t { min-width: 100%; } }
+
+.dpc .dfh-previa { display: grid; gap: 2px; border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 14.5px; color: #14213D; }
+.dpc .dfh-previa-t { font-weight: 800; color: #64748b; font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+.dpc .dfh-previa-ej, .dpc .dfh-previa-ej strong { color: #94a3b8; font-style: italic; }

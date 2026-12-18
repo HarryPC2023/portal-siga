@@ -12,7 +12,7 @@ import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { $, D, el, flushTodo } from './cv-base.js?v=4';
 import { listaCarreras, resolverCarrera } from './cv-secciones.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
-import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
+import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;
 const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#94a3b8' };
@@ -48,9 +48,12 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     let temporizador = null;
     let sugerencia = null;                // datos del perfil de SIGA (solo si no se usaron)
     let sugerenciaUsada = false;
+    let borrador = null;                  // hoja en blanco que se ve cuando no hay estudios; solo se guarda cuando la persona escribe algo
+    let previas = [];                     // vistas «así saldrá en tu CV» de las hojas dibujadas
 
     const guardarYa = () => {
         clearTimeout(temporizador); temporizador = null;
+        if (borrador && estudioConDatos(borrador) && !S.estudios.includes(borrador)) { S.estudios = [...S.estudios, borrador]; borrador = null; }
         const actual = D.leerClave(c) || {};
         const nuevo = { estudios: S.estudios, ordenManual: S.ordenManual };
         if (JSON.stringify({ estudios: actual.estudios, ordenManual: actual.ordenManual === true }) === JSON.stringify({ estudios: nuevo.estudios, ordenManual: nuevo.ordenManual })) return;
@@ -75,7 +78,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         i.addEventListener('input', () => {
             e[k] = i.value;
             if (anio) i.classList.toggle('dfh-mal', !anioValido(i.value));
-            guardarPronto();
+            guardarPronto(); previas.forEach((v) => v());
         });
         i.addEventListener('blur', guardarYa);
         return i;
@@ -84,7 +87,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         const s = el('select', { class: 'dfh-sel', 'aria-label': aria || k },
             el('option', { value: '', text: vacio }), ...Object.entries(opciones).map(([v, t]) => el('option', { value: v, text: t })));
         s.value = e[k] || '';
-        s.addEventListener('change', () => { e[k] = s.value; guardarYa(); if (alCambiar) alCambiar(); });
+        s.addEventListener('change', () => { e[k] = s.value; guardarYa(); previas.forEach((v) => v()); if (alCambiar) alCambiar(); });
         return s;
     };
     const roman = (e) => selector(e, 'ciclo', Object.fromEntries(ROMANOS.map((r) => [r, r])), { vacio: 'Ciclo', aria: 'Ciclo actual' });
@@ -125,6 +128,23 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             (() => { const t = el('input', { type: 'text', class: 'dfh-in dfh-medio', placeholder: 'Título, ej.: Delegado de aula', 'aria-label': 'Título del detalle' }); t.value = o.titulo; t.addEventListener('input', () => { o.titulo = t.value; guardarPronto(); }); t.addEventListener('blur', guardarYa); return t; })(),
             (() => { const x = el('input', { type: 'text', class: 'dfh-in dfh-largo', placeholder: 'Texto del detalle', 'aria-label': 'Texto del detalle' }); x.value = o.texto; x.addEventListener('input', () => { o.texto = x.value; guardarPronto(); }); x.addEventListener('blur', guardarYa); return x; })(),
             filas.length > 1 ? el('button', { type: 'button', class: 'dfh-x', 'aria-label': 'Quitar este detalle', text: '×', onclick: () => { e.otros.splice(i, 1); guardarYa(); dibujar(); } }) : null)));
+    }
+
+    // «Así saldrá en tu CV»: en gris con un ejemplo mientras la hoja está vacía; con tu texto real en cuanto escribes.
+    function previa(e, ej) {
+        const caja = el('div', { class: 'dfh-previa', 'aria-live': 'polite' });
+        const pintar = () => {
+            const real = estudioConDatos(e);
+            const prog = real ? e.programa : ej.programa;
+            const l2 = real ? [e.institucion, situacionEstudio(e)].filter(Boolean).join(' · ') : `${ej.institucion} · En curso · VII ciclo`;
+            const per = real ? periodoEstudio(e) : '2023 – Actualidad';
+            const det = real ? lineasEstudio(e) : ['Tercio superior (hasta VI ciclo)', 'Promedio ponderado acumulado: 15.40', 'Cursos relevantes: Estadística, Gestión de proyectos, Costos'];
+            caja.className = 'dfh-previa' + (real ? '' : ' dfh-previa-ej');
+            caja.replaceChildren(el('small', { class: 'dfh-previa-t', text: real ? 'Así saldrá en tu CV' : 'Ejemplo de cómo saldrá en tu CV (se reemplaza con lo que escribas)' }),
+                ...[prog && el('strong', { text: prog }), l2 && el('span', { text: l2 }), per && el('span', { text: per }), ...det.map((x) => el('span', { text: x }))].filter(Boolean));
+        };
+        pintar(); previas.push(pintar);
+        return caja;
     }
 
     function hoja(e, i, lista) {
@@ -175,18 +195,22 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                         if (f.k === 'otro' && !e.otros.length) e.otros = [{ titulo: '', texto: '' }];
                         dibujar();
                         const nodo = $(`[data-id="${e.id}"] [data-ficha="${f.k}"] input, [data-id="${e.id}"] [data-ficha="${f.k}"] select`, raiz); if (nodo) nodo.focus();
-                    } }))) : null);
+                    } }))) : null,
+            previa(e, ej));
     }
 
     // ───────────── pantalla ─────────────
     const cuerpo = el('div', { class: 'dfh-cuerpo', 'data-pinta': '' });
     function dibujar() {
         const foco = document.activeElement && cuerpo.contains(document.activeElement) ? document.activeElement : null;
-        const lista = visibles();
+        previas = [];
+        if (S.estudios.length) borrador = null; else if (!borrador) borrador = estudioVacio(nuevoId());
+        const lista = S.estudios.length ? visibles() : [borrador];
+        const base = S.estudios.length ? (S.ordenManual ? lista : S.estudios) : [];
         const hojas = lista.map((e, i) => hoja(e, i, lista));
         const nuevo = el('button', { type: 'button', class: 'dfh-nuevo', text: '+ Añadir estudio', onclick: () => {
             const e = estudioVacio(nuevoId());
-            S.estudios = [...(S.ordenManual ? lista : S.estudios), e];
+            S.estudios = [...base, e];
             guardarYa(); dibujar();
             const n = $(`[data-id="${e.id}"] .dfh-programa`, raiz); if (n) n.focus();
         } });
@@ -198,9 +222,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             el('button', { type: 'button', class: 'dfh-link', text: 'Usar estos datos', onclick: () => {
                 sugerenciaUsada = true;
                 const e = estudioVacio(nuevoId()); e.institucion = sugerencia.universidad; e.programa = sugerencia.carrera; e.ini = sugerencia.ingreso;
-                S.estudios = [...(S.ordenManual ? lista : S.estudios), e]; guardarYa(); dibujar();
+                S.estudios = [...base, e]; guardarYa(); dibujar();
             } })) : null;
-        cuerpo.replaceChildren(...[sug, barra, ...hojas, !hojas.length ? el('p', { class: 'dfh-vacio', text: 'Aún no añadiste estudios. Todo es opcional: añade el primero cuando quieras.' }) : null, nuevo].filter(Boolean));
+        cuerpo.replaceChildren(...[sug, barra, ...hojas, S.estudios.length ? nuevo : null].filter(Boolean));
         if (foco && foco.dataset && foco.dataset.id) { /* el foco se pierde al repintar; las acciones enfocan lo que corresponde */ }
     }
     cuerpo._pintar = () => {
@@ -225,7 +249,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: p.titulo }),
         el('p', { class: 'dpp-sub', text: p.porQue }),
         el('div', { class: 'dpp-listo', 'data-listo': '', hidden: true, role: 'status' }),
-        el('p', { class: 'dfh-intro', text: 'Escribe directamente sobre la hoja. Cada estudio es independiente y todo es opcional; lo gris es solo un ejemplo y no se guarda.' }),
+        el('p', { class: 'dfh-intro', text: 'Escribe directamente sobre la hoja. Cada estudio es independiente y todo es opcional; lo gris es solo un ejemplo y no se guarda. Cuando necesites otro estudio, aparece el botón «Añadir estudio».' }),
         cuerpo, nav);
     dibujar();
     return raiz;
