@@ -60,7 +60,7 @@
   .dpc .dfh-insp-c span:not(.dfh-insp-tipo) { white-space: normal; }
   .dpc .dfh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .dpc .dfh-chips-t { flex: 0 0 100%; }
-  .dpc .dfh-hoja button.dfh-chip { width: auto; flex: 1 1 auto; text-align: center; white-space: nowrap; font-size: 13.5px; padding: 7px 10px; }
+  .dpc .dfh-hoja button.dfh-chip { width: auto; flex: 0 0 auto; text-align: left; white-space: nowrap; font-size: 13.5px; padding: 7px 14px; }
   .dpc .dfh-cab { flex-wrap: wrap; }
   .dpc .dfh-izq { flex-wrap: wrap; }
   .dpc .dfh-pill, .dpc .dfh-hoja button.dfh-quitar { white-space: nowrap; font-size: 13px; padding-left: 9px; padding-right: 9px; }
