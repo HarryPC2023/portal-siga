@@ -205,7 +205,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         return el('section', { class: 'dfh-insp', 'aria-label': 'Ejemplos' },
             el('h3', { text: 'Ejemplos' }),
             el('p', { class: 'dfh-insp-sub', text: 'Así se ven estudios de distintos tipos. Son solo para que te hagas una idea: no se guardan y no cambian tu CV.' }),
-            el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x) => el('article', { class: 'dfh-insp-c' },
+            el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x, i) => el('article', { class: 'dfh-insp-c', style: `--k:${['#7A1CFF', '#00A86B', '#D97800'][i % 3]}` },
                 el('span', { class: 'dfh-insp-tipo', text: x.tipo }), el('strong', { text: x.programa }), el('span', { text: x.linea }), el('span', { text: x.periodo }),
                 ...x.detalles.map((d) => el('span', { class: 'dfh-insp-d', text: d }))))));
     }
