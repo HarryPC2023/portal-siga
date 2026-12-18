@@ -3,7 +3,7 @@
    Los selectores llevan «.dfh-hoja» para ganarle a las reglas generales de inputs de cv-profesional-estilo.css. */
 .dpc .dfh-intro { margin: 0 0 14px; color: var(--dpc-suave, #475569); font-size: 15.5px; }
 .dpc .dfh-cuerpo { display: grid; gap: 14px; max-width: 1100px; }
-.dpc .dfh-hoja { --k: #94a3b8; background: #fff; border: 1px solid #cfd6e6; border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 18px 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .07); display: grid; gap: 8px; }
+.dpc .dfh-hoja { --k: #94a3b8; background: #fff; border: 1px solid #cfd6e6; border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 18px 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .07); display: grid; gap: 16px; }
 .dpc .dfh-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; }
 .dpc .dfh-izq { display: inline-flex; align-items: center; gap: 8px; }
 .dpc .dfh-pill { border: 2px solid var(--k); color: var(--k); border-radius: 999px; padding: 1px 12px; font: 800 14px 'Figtree', sans-serif; background: #fff; }
@@ -32,14 +32,14 @@
 .dpc .dfh-raya { color: #64748b; font-weight: 700; margin: 0 -6px; }
 .dpc .dfh-hoja .dfh-nota { display: none; }
 /* una fila por detalle, con borde de color a la izquierda */
-.dpc .dfh-hoja .dfh-dl { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 14px; border-left: 4px solid var(--k); padding: 3px 0 3px 12px; background: transparent; border-radius: 0; }
+.dpc .dfh-hoja .dfh-dl { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 14px; border-left: 4px solid var(--k); padding: 7px 0 7px 12px; background: transparent; border-radius: 0; }
 .dpc .dfh-dl-t { flex: 0 0 auto; min-width: 150px; font-weight: 800; font-size: 14.5px; color: var(--k); }
 .dpc .dfh-hoja .dfh-dl .dfh-fila { flex: 1 1 auto; flex-wrap: nowrap; }
 .dpc .dfh-hoja .dfh-dl > input.dfh-largo, .dpc .dfh-hoja .dfh-dl > .dfh-fila input.dfh-largo { flex: 1 1 200px; min-width: 120px; }
 .dpc .dfh-hoja button.dfh-x { flex: 0 0 auto; margin-left: auto; width: 26px; height: 26px; padding: 0; border: 1.5px solid #c0392b; border-radius: 7px; background: #fff; color: #c0392b; font-size: 16px; line-height: 1; cursor: pointer; box-shadow: none; }
-.dpc .dfh-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.dpc .dfh-chips-t { font-size: 14px; color: #64748b; }
-.dpc .dfh-hoja button.dfh-chip { border: 2px solid var(--k); color: #14213D; background: #fff; border-radius: 999px; padding: 4px 14px; font: 800 14px 'Figtree', sans-serif; cursor: pointer; box-shadow: none; }
+.dpc .dfh-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 4px; }
+.dpc .dfh-chips-t { grid-column: 1 / -1; font-size: 14px; color: #64748b; }
+.dpc .dfh-hoja button.dfh-chip { border: 2px solid var(--k); color: #14213D; background: #fff; border-radius: 999px; padding: 6px 12px; width: 100%; text-align: center; font: 800 14px 'Figtree', sans-serif; cursor: pointer; box-shadow: none; }
 .dpc .dfh-hoja button.dfh-chip:hover { background: color-mix(in srgb, var(--k) 10%, #fff); }
 .dpc .dfh-cuerpo button.dfh-nuevo { border: 2px dashed #0284C7; color: #075985; background: #fff; border-radius: 12px; padding: 12px; font: 800 16px 'Figtree', sans-serif; cursor: pointer; box-shadow: none; }
 .dpc .dfh-cuerpo button.dfh-nuevo:hover { background: #E6F4FC; }
@@ -50,12 +50,15 @@
 .dpc .dfh-insp { margin-top: 10px; display: grid; gap: 8px; }
 .dpc .dfh-insp h3 { margin: 0; font: 400 24px 'Russo One', sans-serif; color: #0A4E75; }
 .dpc .dfh-insp-sub { margin: 0; color: #64748b; font-size: 14.5px; }
-.dpc .dfh-insp-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.dpc .dfh-insp-g { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.dpc .dfh-insp-c span:not(.dfh-insp-tipo) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dpc .dfh-insp-c { background: #fff; border: 1px solid #cfd6e6; border-radius: 12px; padding: 14px 16px; display: grid; gap: 3px; font-size: 14.5px; color: #14213D; box-shadow: 0 2px 10px rgba(20, 33, 61, .06); align-content: start; }
 .dpc .dfh-insp-tipo { align-self: start; justify-self: start; background: #EEF2FF; color: #3730A3; border-radius: 999px; padding: 2px 10px; font: 800 12px 'Figtree', sans-serif; margin-bottom: 4px; }
 .dpc .dfh-insp-c strong { font-size: 16.5px; }
 .dpc .dfh-insp-d { color: #475569; }
 @media (max-width: 700px) {
+  .dpc .dfh-insp-c span:not(.dfh-insp-tipo) { white-space: normal; }
+  .dpc .dfh-chips { grid-template-columns: 1fr 1fr; }
   .dpc .dfh-hoja { padding: 10px 12px; }
   .dpc .dfh-hoja .dfh-dl { flex-wrap: wrap; }
   .dpc .dfh-hoja .dfh-dl .dfh-fila { flex-wrap: wrap; }

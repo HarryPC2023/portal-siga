@@ -15,7 +15,7 @@ import { botonBorrarPaso } from './cv-borrado.js?v=7';
 import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;
-const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#94a3b8' };
+const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#00A99D' };
 const AYUDA_SITUACION = { curso: 'Sigues estudiando.', egresado: 'Terminaste los cursos, aún sin grado.', bachiller: 'Ya tienes el grado de bachiller.', titulado: 'Ya tienes el título profesional.' };
 // Ejemplos en gris que se rotan por estudio. Solo orientan: nada de esto se guarda.
 const EJEMPLOS = [
@@ -33,12 +33,12 @@ const MUESTRAS = [
 ];
 // Ejemplos de inspiración (texto fijo, sin relación con los diseños de impresión): muestran qué tipo de estudios van en Formación académica.
 const INSPIRACION = [
-    { tipo: 'Instituto técnico, ya titulado', programa: 'Técnico en Diseño Gráfico', linea: 'Instituto de Educación Superior Tecnológico Horizonte · Titulado (2025)', periodo: '2022 – 2025',
-        detalles: ['Décimo superior (al egresar)', 'Reconocimiento académico: Mejor portafolio de la promoción (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
+    { tipo: 'Instituto técnico, ya titulado', programa: 'Técnico en Diseño Gráfico', linea: 'Instituto Tecnológico Horizonte · Titulado (2025)', periodo: '2022 – 2025',
+        detalles: ['Décimo superior (al egresar)', 'Reconocimiento académico: Mejor portafolio (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
     { tipo: 'Posgrado en curso', programa: 'Maestría en Gestión Pública', linea: 'Escuela de Posgrado Andes · En curso · II ciclo', periodo: '2025 – 2027 (previsto)',
-        detalles: ['Beca: Beca de posgrado por excelencia académica', 'Tesis o proyecto de grado (en desarrollo): Digitalización de trámites en gobiernos locales'] },
+        detalles: ['Beca: Posgrado por excelencia académica', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
     { tipo: 'Bachiller con intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
-        detalles: ['Quinto superior (al egresar)', 'Intercambio: Universidad de Chile, Chile (2022)', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Argumentación jurídica'] },
+        detalles: ['Quinto superior (al egresar)', 'Intercambio: Universidad de Chile, Chile (2022)', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
 ];
 const FICHAS = [
     { k: 'merito', t: 'Posición de mérito', color: '#00A86B' },
