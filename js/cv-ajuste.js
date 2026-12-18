@@ -40,8 +40,8 @@ export function ajustarAUnaHoja({ a4, dentro, disponible }) {
 }
 
 // Bloques que el navegador no parte entre dos hojas al imprimir (los mismos de @media print en cv-disenos.css).
-const BLOQUES = '.pf-item, .md-item, .cr-card, .cr-pj, .sn-item';
-const TITULOS = '.pf-h2, .md-h2, .sn-h2, .cr-ti-s';
+const BLOQUES = '.pf-item, .md-item, .sn-item';
+const TITULOS = '.pf-h2, .md-h2, .sn-h2';
 
 // Reparte el contenido ya medido en hojas, imitando cómo cortará el navegador: un bloque que no cabe pasa entero a la hoja siguiente
 // (con su título de sección). Devuelve cuántas hojas ocupa y cuántas líneas de texto quedan en la última.
@@ -63,7 +63,7 @@ export function repartirEnHojas({ dentro, primera, siguiente, resto = 0 }) {
         let corte = limite;
         if (cruza) {
             corte = cruza.top;
-            // el título de la sección viaja con su primer bloque (en Creativo, el título de Proyectos es hermano del contenedor de las tarjetas)
+            // el título de la sección viaja con su primer bloque
             const ant = cruza.n.previousElementSibling || (cruza.n.parentElement && cruza.n.parentElement.previousElementSibling);
             if (ant && ant.matches(TITULOS)) corte = Math.min(corte, ant.getBoundingClientRect().top - base);
         }

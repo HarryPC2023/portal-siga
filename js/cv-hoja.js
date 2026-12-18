@@ -2,8 +2,8 @@
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=13';
-import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=2';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=14';
+import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=3';
 import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';
 
@@ -139,7 +139,7 @@ export function escalar() {
 }
 
 // Alto útil (mm) de la primera hoja y de las siguientes cuando el CV pasa de una hoja (cada hoja lleva su margen arriba y abajo).
-const HOJAS_MM = { profesional: [283, 269], sencillo: [283, 269], moderno: [283, 269], creativo: [290, 283] };
+const HOJAS_MM = { profesional: [283, 269], sencillo: [283, 269], moderno: [283, 269] };
 export let ajusteActual = { pct: 0, cabe: true, params: { ...PARAMS_BASE }, diseno: 'profesional', hojas: 1, casiVacia: false, corteMm: 283 };
 function medirAjuste() {
     const medida = $('#dpMedida'); const sonda = $('#dpSonda');
@@ -148,9 +148,8 @@ function medirAjuste() {
     const a4 = $('.dp-a4', medida); const dentro = $('.dp-a4-in', a4);
     configurarHoja(a4, op, PARAMS_BASE);
     dentro.innerHTML = htmlHoja(E.cv, op);
-    // Alto útil para que entre en UNA hoja: Moderno usa la hoja entera (297 mm); Creativo, un milímetro menos (evita una segunda hoja en blanco);
-    // Clásico y Sencillo dejan 14 mm de margen abajo.
-    sonda.style.height = op.diseno === 'moderno' ? '297mm' : op.diseno === 'creativo' ? '296mm' : 'calc(297mm - 14mm)';
+    // Alto útil para que entre en UNA hoja: Moderno usa la hoja entera (297 mm); Clásico y Sencillo dejan 14 mm de margen abajo.
+    sonda.style.height = op.diseno === 'moderno' ? '297mm' : 'calc(297mm - 14mm)';
     const res = ajustarAUnaHoja({ a4, dentro, disponible: sonda.offsetHeight });
     // Si no entra en una hoja, se reparte en hojas (con el margen de cada una) para saber cuántas son y cuánto queda en la última.
     let reparto = { hojas: 1, lineasUltima: 0, casiVacia: false };
@@ -158,7 +157,7 @@ function medirAjuste() {
     if (!res.cabe) {
         sonda.style.height = '100mm';
         const pxMm = sonda.offsetHeight / 100;
-        reparto = repartirEnHojas({ dentro, primera: mm1 * pxMm, siguiente: mmN * pxMm, resto: op.diseno === 'creativo' ? 5 * pxMm : 0 });
+        reparto = repartirEnHojas({ dentro, primera: mm1 * pxMm, siguiente: mmN * pxMm });
     }
     ajusteActual = { ...res, diseno: op.diseno, hojas: reparto.hojas, casiVacia: reparto.casiVacia, corteMm: mm1 };
     // Mientras cabe en una hoja no se muestra nada. Si ocupa más, se informa sin juzgar: no es un error. Y solo si la última hoja casi no
@@ -192,7 +191,7 @@ export function imprimir() {
     const op = opcionesHoja(false);                       // igual que la vista previa
     const interior = `<div class="dp-a4-in">${htmlHoja(E.cv, op)}</div>`;
     // Una tabla con cabecera y pie vacíos que se repiten en cada hoja = margen arriba y abajo también en la segunda hoja.
-    // Clásico y Sencillo siempre la llevan. Moderno y Creativo, solo si pasan de una hoja: si caben en una, se imprimen como siempre (hoja entera).
+    // Clásico y Sencillo siempre la llevan. Moderno, solo si pasa de una hoja: si cabe en una, se imprime como siempre (hoja entera).
     const variasHojas = !ajusteActual.cabe;
     const conMargenes = op.diseno === 'profesional' || op.diseno === 'sencillo' || variasHojas;
     const cuerpo = conMargenes

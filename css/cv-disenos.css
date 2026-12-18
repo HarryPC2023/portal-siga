@@ -18,7 +18,7 @@
 /* Que los colores de fondo salgan también al imprimir, aunque la persona no active «Gráficos de fondo». */
 .dp-a4[data-diseno], .dp-a4[data-diseno] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* Los datos de contacto con enlace se ven igual que antes: sin subrayado ni color de enlace. */
-.dp-a4 .pf-c a, .dp-a4 .md-c a, .dp-a4 .cr-c a, .dp-a4 .sn-contacto a { color: inherit; text-decoration: none; }
+.dp-a4 .pf-c a, .dp-a4 .md-c a, .dp-a4 .sn-contacto a { color: inherit; text-decoration: none; }
 /* La hoja impresa vive fuera de .dp-wrap: sin esto se medía con otro modelo de cajas que la vista previa y el PDF salía más alto. */
 .dp-a4, .dp-a4 *, .dp-a4 *::before, .dp-a4 *::after { box-sizing: border-box; }
 .dp-a4[data-diseno] .dp-a4-in { position: relative; }
@@ -99,99 +99,41 @@
 .dp-a4 .md-foto { position: absolute; right: 11mm; top: 7mm; width: 34mm; height: 34mm; box-sizing: border-box; border: 1.5mm solid #fff; box-shadow: 0 0 0 .8mm var(--ac); border-radius: 50%; z-index: 2; }
 .dp-a4 .md-pri { padding: 7mm 14mm 5mm 20mm; min-width: 0; }
 .dp-a4 .md-sh { font-weight: 700; font-size: .92em; color: #4a5568; }
-/* Las etiquetas son texto en línea con un halo (box-shadow) en vez de cajas separadas: así sus palabras se leen seguidas en el PDF. */
-.dp-a4 .md-chips { line-height: 2.1; }
-.dp-a4 .md-chip { display: inline; background: #fff; border-radius: 99px; margin-right: 2.4mm; font-size: .92em; box-shadow: 0 0 0 .9mm #fff, 0 0 0 1.15mm var(--line); }
 
-.dp-a4 .md-perfil { background: var(--tint); border-radius: 1.5mm 5mm 5mm 5mm; padding: 3.5mm 5mm; font-size: 1.02em; line-height: 1.65; color: #374151; }
+.dp-a4 .md-perfil { font-size: 1.02em; line-height: 1.65; color: #374151; }
 .dp-a4 .md-perfil .cv-p + .cv-p { margin-top: .5em; }
-.dp-a4 .md-h2 { margin: calc(var(--cv-sec, 2) * 1em) 0 .8em; font-size: 1em; line-height: 1.3; }
+.dp-a4 .md-h2 { display: flex; align-items: center; gap: 2.4mm; margin: calc(var(--cv-sec, 2) * 1em) 0 .8em; font-size: 1em; line-height: 1.3; }
 .dp-a4 .md-pri > .md-sec:first-child .md-h2 { margin-top: 0; }
-.dp-a4 .md-pil { display: inline-flex; align-items: center; gap: 2mm; background: var(--tint); color: var(--ac); border-radius: 99px; padding: .7mm 4.5mm .7mm 3mm; font-weight: 800; font-size: .92em; text-transform: uppercase; }
-.dp-a4 .md-pil .cv-ico { font-size: 1.15em; }
 .dp-a4 .md-item { margin-top: calc(var(--cv-gp, 1) * 1em); }
 .dp-a4 .md-h2 + .md-item { margin-top: 0; }
 .dp-a4 .md-fecha { display: block; font-weight: 700; color: var(--ac); font-size: .92em; }
 .dp-a4 .md-grupo .md-item { margin-top: .5em; padding-left: 4mm; }
 
-/* ══════════ Creativo ══════════ */
-.dp-a4 .cr { position: relative; padding: 7mm 8.5mm 5mm; font-size: var(--cv-fs, 11pt); line-height: calc(var(--cv-lh, 1.6) - .1); }
-
-/* Cabecera: tarjeta clara con un panel curvo de color a la derecha (un círculo grande recortado por la tarjeta) y la foto (o las iniciales) completa dentro del panel.
-   El contacto va en cápsulas, en una fila; si no caben, pasan a otra línea. Su ancho máximo las deja siempre fuera del semidisco. */
-.dp-a4 .cr-cab { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 44mm; padding: 4.5mm 7mm 3.5mm; border-radius: 7.2mm;
-    /* El panel curvo es un fondo (no un elemento posicionado): así el nombre, que va dentro, sale primero en el texto del PDF. */
-    background: radial-gradient(circle 46mm at 100% 22mm, var(--ac) 99.6%, transparent 100%), var(--tint); }
-.dp-a4 .cr-tit { flex: 1; min-height: 22mm; max-width: 120mm; padding-bottom: 2mm; display: flex; flex-direction: column; justify-content: center; }
-.dp-a4 .cr-nombre { margin: 0; line-height: 1.04; color: #1f2328; }
-.dp-a4 .cr-nombre.cv-n1 { font-size: 30pt; }
-.dp-a4 .cr-nombre.cv-n2 { font-size: 25pt; }
-.dp-a4 .cr-nombre.cv-n3 { font-size: 21pt; }
-.dp-a4 .cr-nombre.cv-n4 { font-size: 18pt; }
-.dp-a4 .cr-a, .dp-a4 .cr-b { display: block; }
-.dp-a4 .cr-a { font-weight: 400; }
-.dp-a4 .cr-b { font-weight: 700; color: var(--ac); }
-.dp-a4 .cr-sub { margin: 2.3mm 0 0; font-size: 10pt; text-transform: uppercase; font-weight: 700; color: var(--ac-dk); }
-.dp-a4 .cr-foto { position: absolute; z-index: 2; right: 17.75mm; top: 14.25mm; width: 29.5mm; height: 29.5mm; box-sizing: border-box; border: 1.6mm solid #fff; border-radius: 50%; }
-.dp-a4 .cr-adorno { position: absolute; right: 0; top: 0; width: 60mm; height: 44mm; pointer-events: none; }
-.dp-a4 .cr-contacto { margin: 0; max-width: 136mm; display: flex; flex-wrap: wrap; gap: 1.6mm 2mm; }
-.dp-a4 .cr-c { display: inline-flex; align-items: center; gap: 1.5mm; padding: .9mm 2.8mm; border-radius: 99px; background: var(--tint2); color: var(--ac-dk); font-size: 10pt; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; }
-
-/* Tarjetas */
-.dp-a4 .cr-g { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--cv-gp, 1) * 2.6mm); margin-top: calc(var(--cv-gp, 1) * 2.6mm); }
-.dp-a4 .cr-s6 { grid-column: span 6; } .dp-a4 .cr-s6 { grid-column: span 6; }
-.dp-a4 .cr-s2, .dp-a4 .cr-s3, .dp-a4 .cr-s4, .dp-a4 .cr-s6 { min-width: 0; }
-.dp-a4 .cr-s2 > .cr-card, .dp-a4 .cr-s4 > .cr-card { height: 100%; box-sizing: border-box; }   /* perfil y formación miden lo mismo */
-.dp-a4 .cr-col { display: flex; flex-direction: column; gap: calc(var(--cv-gp, 1) * 2.6mm); }
-.dp-a4 .cr-card { padding: 2.9mm 4.9mm; border-radius: 5.2mm; break-inside: avoid; }
-.dp-a4 .cr-t { background: var(--tint); }
-.dp-a4 .cr-o { border: .3mm solid var(--line); }
-.dp-a4 .cr-ti { display: flex; align-items: center; gap: 2.4mm; margin: 0 0 2.4mm; font-size: .98em; font-weight: 700; color: var(--ac-dk); }
-.dp-a4 .cr-ti-s { margin: .5mm 0 2.4mm; }
-.dp-a4 .cr-md { width: 7.4mm; height: 7.4mm; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ac); color: #fff; }
-.dp-a4 .cr-md .cv-ico { width: 4.2mm; height: 4.2mm; }
-.dp-a4 .cr-yr { display: inline-block; margin: .8mm 0 1mm; padding: .2mm 2.8mm; border-radius: 99px; background: var(--ac); color: #fff; font-weight: 700; font-size: .95em; }
-
-/* Proyectos */
-.dp-a4 .cr-proys { display: grid; grid-template-columns: 1fr; gap: calc(var(--cv-gp, 1) * 2.6mm); }
-.dp-a4 .cr-proys > .cr-pj:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.dp-a4 .cr-pj { border: .3mm solid var(--line); border-radius: 5.2mm; overflow: hidden; break-inside: avoid; }
-.dp-a4 .cr-bar { height: 2mm; background: var(--ac); }
-.dp-a4 .cr-bar2 { background: var(--c2); }
-.dp-a4 .cr-in { padding: 2.4mm 4.9mm 1.2mm; }
-.dp-a4 .cr-tt { display: flex; justify-content: space-between; align-items: baseline; gap: 2.6mm; margin-bottom: .8mm; }
-.dp-a4 .cr-f { white-space: nowrap; color: #4a5568; font-size: .95em; }
-
-/* Etiquetas, niveles, línea de tiempo e idiomas */
-.dp-a4 .cr-chips { margin-top: 1.6mm; }
-.dp-a4 .cr-sh + .cr-chips { margin-top: 0; }
-.dp-a4 .cr-chips { line-height: 2.1; }
-.dp-a4 .cr-sep, .dp-a4 .md-sep { margin-right: 2.4mm; opacity: .7; }
-.dp-a4 .cr-chip { display: inline; margin-right: 2.4mm; border-radius: 99px; font-size: .96em; box-shadow: 0 0 0 .9mm var(--cr-halo, transparent); }
-.dp-a4 .cr-k1 { background: var(--tint2); color: var(--ac-dk); --cr-halo: var(--tint2); }
-.dp-a4 .cr-k2 { background: var(--c2-bg); color: var(--c2-tx); --cr-halo: var(--c2-bg); }
-.dp-a4 .cr-k3 { background: var(--c3-bg); color: var(--c3-tx); --cr-halo: var(--c3-bg); }
-.dp-a4 .cr-sh { margin: 1.2mm 0 .4mm; font-size: .95em; color: #4a5568; }
-.dp-a4 .cr-chips .cr-sh { margin: 0 1mm 0 0; }
-.dp-a4 .cr-sh:first-of-type { margin-top: 0; }
-.dp-a4 .cr-hr { display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: .6mm 0; border-bottom: .25mm dashed var(--line); }
-.dp-a4 .cr-hr:last-of-type { border-bottom: 0; }
-.dp-a4 .cr-pts { display: inline-flex; gap: 1mm; }
-.dp-a4 .cr-pts u { display: block; width: 2.6mm; height: 2.6mm; box-sizing: border-box; border-radius: 50%; background: var(--c2); text-decoration: none; }
-.dp-a4 .cr-pts u.of { background: transparent; border: .5mm solid var(--c2); }
-/* Línea de tiempo: el hilo y el punto son fondos del propio bloque (no elementos posicionados), para que su texto salga en orden en el PDF. */
-.dp-a4 .cr-tl { padding: 0 0 2mm 5.9mm;
-    background: radial-gradient(circle 1.6mm at 1.6mm 3.1mm, var(--ac) 98%, transparent 100%), linear-gradient(var(--line), var(--line)) 1.3mm 3.1mm / .6mm calc(100% - 3.1mm) no-repeat; }
-.dp-a4 .cr-tl:last-child { padding-bottom: 0; }
-.dp-a4 .cr-rol + .cr-rol { margin-top: 1.2mm; }
-.dp-a4 .cr-hl { color: #4a5568; font-size: .95em; margin-right: 1mm; }
-.dp-a4 .cr-idiomas { display: flex; flex-wrap: wrap; gap: 2mm 6mm; }
-.dp-a4 .cr-idi { display: flex; align-items: center; gap: 2.6mm; font-size: .96em; line-height: 1.3; }
-.dp-a4 .cr-det { font-size: .92em; }
-.dp-a4 .cr-anillo { width: 11mm; height: 11mm; flex: none; }
-.dp-a4 .cr-pista, .dp-a4 .cr-arco { fill: none; stroke-width: 5; }
-.dp-a4 .cr-pista { stroke: var(--tint2); }
-.dp-a4 .cr-arco { stroke: var(--ac); stroke-linecap: round; }
+/* Título de sección: icono en un circulito de color, el nombre y una línea fina que sigue hasta el borde (todo dibujo, salvo el nombre). */
+.dp-a4 .md-ic { width: 7.4mm; height: 7.4mm; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ac); color: #fff; }
+.dp-a4 .md-ic .cv-ico { width: 4.2mm; height: 4.2mm; }
+.dp-a4 .md-tt { font-weight: 800; font-size: .95em; text-transform: uppercase; color: var(--ac); }
+.dp-a4 .md-ln { flex: 1; height: .5mm; background: var(--line); margin-left: 1mm; }
+/* Todo el contenido de una sección empieza a la misma altura que las entradas con línea lateral (5,9 mm del borde). */
+.dp-a4 .md-sec > :not(.md-h2):not(.md-tl):not(.md-grupo) { padding-left: 5.9mm; }
+.dp-a4 .md-grupo > .cv-p { padding-left: 5.9mm; margin-bottom: 1.5mm; }
+.dp-a4 .md-sep { margin-right: 2.4mm; opacity: .7; }
+.dp-a4 .md-hl { margin-top: 1.6mm; line-height: 1.7; }
+.dp-a4 .md-sh-b { margin: 2mm 0 .4mm; }
+.dp-a4 .md-item.md-tl .md-hl, .dp-a4 .md-item.md-tl .md-sh-b { margin-top: 0; }
+/* Herramientas: nivel escrito y, al lado, puntos de nivel (dibujo). */
+.dp-a4 .md-hr { display: flex; align-items: center; justify-content: space-between; gap: 4mm; max-width: 95mm; padding: .6mm 0; border-bottom: .25mm dashed var(--line); }
+.dp-a4 .md-hr:last-of-type { border-bottom: 0; }
+.dp-a4 .md-pts { display: inline-flex; gap: 1mm; }
+.dp-a4 .md-pts u { display: block; width: 2.6mm; height: 2.6mm; box-sizing: border-box; border-radius: 50%; background: var(--ac); text-decoration: none; }
+.dp-a4 .md-pts u.of { background: transparent; border: .5mm solid var(--ac); }
+/* Idiomas: una sola fila de texto. */
+.dp-a4 .md-idiomas { margin: 0; line-height: 1.5; }
+/* Punto y línea lateral (dibujo de fondo, no texto): Experiencia y cada grupo de Habilidades. */
+.dp-a4 .md-item.md-tl, .dp-a4 .md-grupo .md-item.md-tl { margin-top: 0; padding: 0 0 3mm 5.9mm; background-repeat: no-repeat;
+  background-image: radial-gradient(circle 1.6mm at 1.6mm 3.1mm, var(--ac) 98%, transparent 100%), linear-gradient(var(--line), var(--line));
+  background-position: 0 0, 1.3mm 3.1mm; background-size: auto, .6mm calc(100% - 3.1mm); }
+.dp-a4 .md-item.md-tl:last-child { padding-bottom: 0; background-image: radial-gradient(circle 1.6mm at 1.6mm 3.1mm, var(--ac) 98%, transparent 100%); }
 
 /* ══════════ Sencillo ══════════ */
 /* Solo texto en una columna, una línea de color bajo cada título y nada más: sin foto, iconos ni formas. Puede pasar de una hoja. */
@@ -218,18 +160,14 @@
 .cv-esp { height: 14mm; }
 .dp-impresion[data-diseno="profesional"] .pf-cab { margin-top: -14mm; }
 .dp-impresion[data-diseno="sencillo"] .sn { padding-top: 1.5mm; padding-bottom: 0; }
-/* Moderno y Creativo con más de una hoja (si caben en una se imprimen como siempre, a hoja entera). Mismos márgenes por hoja que Clásico.
+/* Moderno con más de una hoja (si cabe en una se imprime como siempre, a hoja entera). Mismos márgenes por hoja que Clásico.
    Moderno: la franja lateral pasa a ser un elemento fijo, que el navegador repite en cada hoja; el encabezado sube sobre la cabecera vacía. */
 .dp-varias[data-diseno="moderno"]::before { content: ''; position: fixed; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--tint); }
 .dp-varias[data-diseno="moderno"] .cv-tabla .md { background: none; min-height: 0; }
 .dp-varias[data-diseno="moderno"] .md-cab { margin-top: -14mm; position: relative; z-index: 1; }
-/* Creativo: 7 mm arriba y abajo en cada hoja (el relleno de la tarjeta general pasa a ser el margen de la tabla). */
-.dp-varias[data-diseno="creativo"] .cv-esp { height: 7mm; }
-.dp-varias[data-diseno="creativo"] .cr { padding-top: 0; padding-bottom: 0; }
-.dp-varias[data-diseno="creativo"] .cr-foto { top: 7.25mm; }
 @media print {
-    .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item, .dp-a4[data-diseno] .cr-card, .dp-a4[data-diseno] .cr-pj { break-inside: avoid; }
+    .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item { break-inside: avoid; }
     .dp-a4[data-diseno] .sn-item { break-inside: avoid; }
-    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2, .dp-a4[data-diseno] .cr-ti-s { break-after: avoid; }
+    .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2 { break-after: avoid; }
     .dp-a4[data-diseno] .pf-hab, .dp-a4[data-diseno] .pf-hab-g, .dp-a4[data-diseno] .cv-ul li { break-inside: avoid; }
 }
