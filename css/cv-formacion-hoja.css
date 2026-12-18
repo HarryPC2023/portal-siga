@@ -59,11 +59,12 @@
 @media (max-width: 700px) {
   .dpc .dfh-insp-c span:not(.dfh-insp-tipo) { white-space: normal; }
   .dpc .dfh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dpc .dfh-hoja button.dfh-chip { width: auto; text-align: left; white-space: nowrap; font-size: 13.5px; padding: 6px 10px; }
+  .dpc .dfh-chips-t { flex: 0 0 100%; }
+  .dpc .dfh-hoja button.dfh-chip { width: auto; flex: 1 1 auto; text-align: center; white-space: nowrap; font-size: 13.5px; padding: 7px 10px; }
   .dpc .dfh-cab { flex-wrap: wrap; }
   .dpc .dfh-izq { flex-wrap: wrap; }
   .dpc .dfh-pill, .dpc .dfh-hoja button.dfh-quitar { white-space: nowrap; font-size: 13px; padding-left: 9px; padding-right: 9px; }
-  .dpc .dp-nav .dp-btn-borrar { margin-left: 0; }
+  .dpc .dpp-nav .dp-btn-borrar { margin-left: 0; }
   .dpc .dfh-insp-g { grid-template-columns: 1fr; }
   .dpc .dfh-hoja { padding: 10px 12px; }
   .dpc .dfh-hoja .dfh-dl { flex-wrap: wrap; }
