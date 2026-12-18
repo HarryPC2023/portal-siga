@@ -116,7 +116,7 @@ function carreraInicial() {
     const g = guardadaCarrera();
     if (g === 'general') return '';
     if (g && CARRERAS_EJEMPLOS.some((c) => c.nombre === g)) return g;
-    return (buscarCarrera(((estudiosDe(D.leerCV().formacion).find((x) => x.programa) || {}).programa) || {}).nombre || '';
+    return (buscarCarrera((estudiosDe(D.leerCV().formacion).find((x) => x.programa) || {}).programa) || {}).nombre || '';
 }
 
 // Pantalla abierta ahora mismo (para que el director la actualice cuando llega algo de otro dispositivo).
