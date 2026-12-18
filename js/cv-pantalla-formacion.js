@@ -202,9 +202,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
 
     // Tres ejemplos fijos al final: contenido distinto entre sí y ajeno a los diseños de impresión; solo inspiran, no se guardan.
     function inspiracion() {
-        return el('section', { class: 'dfh-insp', 'aria-label': 'Ejemplos para inspirarte' },
-            el('h3', { text: 'Ejemplos para inspirarte' }),
-            el('p', { class: 'dfh-insp-sub', text: 'Así se ven estudios de distintos tipos. Son solo ejemplos: no se guardan y no cambian tu CV.' }),
+        return el('section', { class: 'dfh-insp', 'aria-label': 'Ejemplos' },
+            el('h3', { text: 'Ejemplos' }),
+            el('p', { class: 'dfh-insp-sub', text: 'Así se ven estudios de distintos tipos. Son solo para que te hagas una idea: no se guardan y no cambian tu CV.' }),
             el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x) => el('article', { class: 'dfh-insp-c' },
                 el('span', { class: 'dfh-insp-tipo', text: x.tipo }), el('strong', { text: x.programa }), el('span', { text: x.linea }), el('span', { text: x.periodo }),
                 ...x.detalles.map((d) => el('span', { class: 'dfh-insp-d', text: d }))))));

@@ -22,7 +22,7 @@ import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?
 import { pasoDatos } from './cv-secciones.js?v=5';
 import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=7';
 import { pantallaDatos } from './cv-pantalla-datos.js?v=1';
-import { pantallaFormacion } from './cv-pantalla-formacion.js?v=6';
+import { pantallaFormacion } from './cv-pantalla-formacion.js?v=7';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=4';
 import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=2';
 import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=12';
