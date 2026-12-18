@@ -27,7 +27,7 @@ import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.j
 import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=2';
 import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=12';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
-import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
+import { pantallaPerfil } from './cv-pantalla-perfil.js?v=5';
 import { pantallaRevision, pintarRevision } from './cv-revision.js?v=10';
 import { ayudaPdf } from './cv-ayuda-pdf.js?v=1';
 

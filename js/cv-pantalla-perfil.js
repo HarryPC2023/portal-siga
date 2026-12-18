@@ -19,13 +19,13 @@ const POR = {
     b: 'Cierra con lo que buscas o con lo que aportas. Así quien lee sabe para qué puesto o práctica pensarte.',
 };
 
-// Ocho ejemplos, en este orden: primero cuatro de prácticas preprofesionales, luego dos de egresados y al final dos con experiencia.
+// Trece ejemplos, en este orden: cinco de prácticas preprofesionales, cinco de egresados (universidad, instituto) y al final tres con experiencia. Sin institución: esa va en Formación.
 // Son textos de muestra: cada parte (q, s, b) se pinta de su color. No se guardan ni se copian solos al perfil de nadie.
 const EJEMPLOS = [
-    { q: 'Estudiante de décimo ciclo de Ingeniería de Sistemas en la UNI, con formación en bases de datos y desarrollo de software.',
+    { q: 'Estudiante de décimo ciclo de Ingeniería de Sistemas, con formación en bases de datos y desarrollo de software.',
       s: 'Conocimientos en Python, SQL y desarrollo web con JavaScript, aplicados en dos proyectos propios: una aplicación web de inventario y un tablero de análisis de datos.',
       b: 'Busco prácticas preprofesionales en análisis de datos, donde aplicar Python y SQL y aprender del trabajo en equipo.' },
-    { q: 'Estudiante de noveno ciclo de Ingeniería Industrial en la UNI, con formación en gestión de operaciones y control de calidad.',
+    { q: 'Estudiante de noveno ciclo de Ingeniería Industrial, con formación en gestión de operaciones y control de calidad.',
       s: 'Conocimientos en Excel avanzado, AutoCAD y análisis de procesos, aplicados en un trabajo de mejora de la distribución de un taller.',
       b: 'Busco prácticas preprofesionales en producción o logística, donde aplicar herramientas de mejora continua y aprender del trabajo en planta.' },
     { q: 'Estudiante de octavo ciclo de Contabilidad, con formación en costos, tributación y estados financieros.',
@@ -34,18 +34,33 @@ const EJEMPLOS = [
     { q: 'Estudiante de décimo ciclo de Ingeniería Civil, con formación en estructuras y gestión de obras.',
       s: 'Manejo de AutoCAD, Revit y S10 para metrados y presupuestos, aplicado en el diseño de una vivienda unifamiliar como proyecto de curso.',
       b: 'Busco prácticas preprofesionales en supervisión o residencia de obra, donde aplicar lo aprendido y aprender del trabajo en campo.' },
+    { q: 'Cursando el octavo ciclo de Derecho, con formación en derecho civil, laboral y procesal.',
+      s: 'Conocimientos en redacción de escritos y búsqueda de jurisprudencia, aplicados en simulacros de audiencias del curso de litigación.',
+      b: 'Busco prácticas preprofesionales en un estudio jurídico, donde aplicar lo aprendido y conocer el trabajo diario con expedientes.' },
     { q: 'Bachiller en Ingeniería de Sistemas, recién egresado, con prácticas en el área de operaciones de una empresa de servicios.',
       s: 'Manejo de Python, SQL y Power BI, aplicados en la automatización de reportes semanales que antes se hacían a mano.',
       b: 'Busco mi primer puesto como analista de datos, donde aportar reportes claros y confiables a un equipo de análisis.' },
     { q: 'Egresada de Administración, con prácticas en atención al cliente y gestión de pedidos en una empresa comercial.',
       s: 'Manejo de Excel, Google Workspace y un CRM básico, aplicados en el seguimiento de una cartera de clientes y en el control de pedidos pendientes.',
       b: 'Busco mi primer puesto en ventas o servicio al cliente, donde aportar orden, buen trato y seguimiento constante.' },
+    { q: 'Egresada de Educación Primaria, con prácticas docentes en aulas de segundo y tercer grado.',
+      s: 'Manejo de planificación de sesiones, materiales didácticos y herramientas como Google Classroom, aplicados en la enseñanza de comprensión lectora.',
+      b: 'Busco mi primer puesto como docente de primaria, donde aportar sesiones ordenadas y buena comunicación con las familias.' },
+    { q: 'Técnico en Electrotecnia Industrial, con formación en instalaciones eléctricas, lectura de planos y seguridad en el trabajo.',
+      s: 'Conocimientos en montaje de tableros y circuitos de control, aplicados en los talleres de la carrera.',
+      b: 'Busco mi primer puesto como técnico electricista en una empresa industrial, donde aplicar lo aprendido y aprender del trabajo en planta.' },
+    { q: 'Técnica en Enfermería titulada, con prácticas clínicas en un centro de salud de primer nivel.',
+      s: 'Conocimientos de bioseguridad, toma de signos vitales y registro de atención, aplicados durante las prácticas.',
+      b: 'Busco mi primer puesto en una clínica o centro de salud, donde aportar cuidado ordenado y trabajo en equipo.' },
     { q: 'Ingeniera industrial con 3 años de experiencia en logística y control de inventarios en empresas de distribución.',
       s: 'Manejo de Excel avanzado, Power BI y mejora de procesos, aplicados en la reducción de mermas y en la organización del almacén.',
       b: 'Busco un puesto en planeamiento de la cadena de suministro, donde aportar análisis de datos y orden en la operación.' },
     { q: 'Contador público con 6 años de experiencia en auditoría financiera y en el cierre contable mensual de empresas medianas.',
       s: 'Experiencia en NIIF, conciliaciones bancarias y SAP, y en coordinar equipos de dos o tres personas durante los cierres.',
       b: 'Aporto rigor y orden al análisis de costos, y me interesa un puesto en control de gestión donde usar mi experiencia en auditoría.' },
+    { q: 'Diseñador gráfico con 2 años de experiencia en material para redes sociales y piezas impresas de pequeñas empresas.',
+      s: 'Manejo de Photoshop, Illustrator y Canva, aplicados en la renovación de la imagen de una marca de alimentos.',
+      b: 'Busco un puesto en un equipo de marketing, donde aportar piezas coherentes con la identidad de la marca.' },
 ];
 
 // El «check» de cada pregunta es una pista por palabras clave: puede equivocarse, por eso solo marca y nunca bloquea nada.
