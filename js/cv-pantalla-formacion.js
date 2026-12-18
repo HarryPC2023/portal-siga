@@ -101,7 +101,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         return i;
     };
     const selector = (e, k, opciones, { vacio = '', aria = '', alCambiar = null, gris = false } = {}) => {
-        const s = el('select', { class: 'dfh-sel' + (gris && !e[k] ? ' dfh-ph' : ''), 'aria-label': aria || k },
+        const s = el('select', { class: 'dfh-sel' + (!e[k] ? ' dfh-ph' : ''), 'aria-label': aria || k },
             el('option', { value: '', text: vacio }), ...Object.entries(opciones).map(([v, t]) => el('option', { value: v, text: t })));
         s.value = e[k] || '';
         s.addEventListener('change', () => { e[k] = s.value; s.classList.remove('dfh-ph'); guardarYa(); if (alCambiar) alCambiar(); });
@@ -175,9 +175,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                     entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de bachiller' })] : [];
         return el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
             el('div', { class: 'dfh-cab' },
-                el('span', { class: 'dfh-flechas' },
+                el('span', { class: 'dfh-izq' }, sit ? el('span', { class: 'dfh-pill', text: SITUACIONES[sit] }) : null, el('span', { class: 'dfh-flechas' },
                     el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Subir este estudio', text: '↑', disabled: i === 0, onclick: () => mover(-1) }),
-                    el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Bajar este estudio', text: '↓', disabled: i === lista.length - 1, onclick: () => mover(1) })),
+                    el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Bajar este estudio', text: '↓', disabled: i === lista.length - 1, onclick: () => mover(1) }))),
                 el('span', { class: 'dfh-der' }, quitarBtn, confirmar)),
             entrada(e, 'programa', { ph: muestra ? muestra.programa : `Programa o carrera · ${ej.programa}`, cls: 'dfh-programa', aria: 'Programa o carrera' }),
             el('div', { class: 'dfh-fila dfh-fila-inst' },
