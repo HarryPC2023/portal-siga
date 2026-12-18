@@ -8,9 +8,10 @@
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
 //   · La foto es opcional. Sin foto, cada diseño muestra un adorno de color en su lugar (en pantalla y en el PDF: se ven igual).
 
-import { esc, periodoFormacion, periodoDe, periodoProyecto, conEnlaces, lineasFormacion, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=10';
+import { esc, periodoDe, periodoProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=10';
+import { estudiosParaCV, subtituloEstudios } from './cv-estudios.js?v=1';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
-import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=5';
+import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=7';
 
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
@@ -108,9 +109,7 @@ const esFotoValida = (v) => typeof v === 'string' && /^data:image\/(jpeg|png|web
 
 function datosHoja(cv) {
     const d = cv.datos || {}, f = cv.formacion || {};
-    const { periodo, situacion } = periodoFormacion(f);
-    const carrera = t(f.carrera);
-    const hayFormacion = !!(t(f.universidad) || carrera || t(f.ingreso) || t(f.egreso) || f.egresado === true || lineasFormacion(f).length > 0);
+    const estudios = estudiosParaCV(f);
 
     const hab = (cv.habilidades || []).filter((h) => t(h.nombre));
     const de = (cat) => hab.filter((h) => h.categoria === cat);
@@ -122,10 +121,10 @@ function datosHoja(cv) {
 
     const r = {
         nombre: t(d.nombre) || 'Tu nombre',
-        subtitulo: carrera ? (situacion ? `${situacion} de ${carrera}` : carrera) : '',
+        subtitulo: subtituloEstudios(f),
         contacto,
         perfil: lineas((cv.perfil || {}).texto),
-        formacion: hayFormacion ? { universidad: t(f.universidad), carrera, situacion, periodo, detalles: lineasFormacion(f) } : null,
+        formacion: estudios.length ? estudios : null,
         proyectos: (cv.proyectos || []).filter(proyectoEnCV).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
             .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
         grupos: agruparPorOrganizacion((cv.experiencias || []).filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste))))
@@ -211,10 +210,8 @@ function htmlProfesional(cv, op) {
 
     if (h.perfil.length) sec('perfil', 'Perfil profesional', parrafos(h.perfil));
     if (h.formacion) {
-        const f = h.formacion;
-        const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('formacion', 'Formación académica', fila(f.universidad ? `<p class="cv-p"><strong>${esc(f.universidad)}</strong></p>` : '', sub(esc(l2)), f.periodo,
-            f.detalles.map((x) => sub(esc(x))).join('')));
+        sec('formacion', 'Formación académica', h.formacion.map((f) => fila(f.programa ? `<p class="cv-p"><strong>${esc(f.programa)}</strong></p>` : '', sub(esc(f.linea2)), f.periodo,
+            f.detalles.map((x) => sub(esc(x))).join(''))).join(''));
     }
     if (h.proyectos.length) {
         sec('proyectos', 'Proyectos', h.proyectos.map((p) => fila(p.nombre ? `<p class="cv-p"><strong>${esc(p.nombre)}</strong></p>` : '', '', p.fecha,
@@ -298,9 +295,7 @@ function htmlModerno(cv, op) {
 
     if (h.perfil.length) sec('perfil', 'user', 'Perfil profesional', `<div class="md-perfil">${parrafos(h.perfil)}</div>`);
     if (h.formacion) {
-        const f = h.formacion;
-        const l2 = [f.carrera, f.situacion].filter(Boolean).join(' · ');
-        sec('formacion', 'school', 'Formación académica', item(negrita(f.universidad), sub(esc(l2)), f.periodo, f.detalles.map((x) => sub(esc(x))).join('')));
+        sec('formacion', 'school', 'Formación académica', h.formacion.map((f) => item(negrita(f.programa), sub(esc(f.linea2)), f.periodo, f.detalles.map((x) => sub(esc(x))).join(''))).join(''));
     }
     if (h.proyectos.length) {
         sec('proyectos', 'folder', 'Proyectos', h.proyectos.map((p) => item(negrita(p.nombre), '', p.fecha,
@@ -371,10 +366,9 @@ function htmlSencillo(cv, op) {
 
     if (h.perfil.length) sec('perfil', 'Perfil profesional', parrafos(h.perfil));
     if (h.formacion) {
-        const f = h.formacion;
-        sec('formacion', 'Formación académica', item(
-            linea(negrita(f.universidad), esc([f.carrera, f.situacion].filter(Boolean).join(' · '))),
-            sub(esc(f.periodo || '')), f.detalles.map((x) => sub(esc(x))).join('')));
+        sec('formacion', 'Formación académica', h.formacion.map((f) => item(
+            linea(negrita(f.programa)), sub(esc(f.linea2)),
+            sub(esc(f.periodo || '')), f.detalles.map((x) => sub(esc(x))).join(''))).join(''));
     }
     if (h.proyectos.length) {
         sec('proyectos', 'Proyectos', h.proyectos.map((p) => item(

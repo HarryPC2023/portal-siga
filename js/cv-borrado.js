@@ -11,7 +11,7 @@ export const BORRABLE = {
     proyectos: { tipo: 'proyecto' }, habilidades: { tipo: 'habilidad' }, certificaciones: { tipo: 'certificacion' }, experiencia: { tipo: 'experiencia' },
 };
 // Formación no se borra del todo: queda vacía y marcada, para que SIGA no vuelva a prellenarla sola (el botón «Restablecer datos de SIGA» sigue ahí).
-const FORMACION_VACIA = { universidad: '', carrera: '', ingreso: '', cursos: [], promedio: '', sinSiga: true };
+const FORMACION_VACIA = { estudios: [], ordenManual: false, sinSiga: true };
 
 // Lo que hay guardado en esos pasos: [{ clave, valor }]
 function guardadoDe(ids, conAjustes) {

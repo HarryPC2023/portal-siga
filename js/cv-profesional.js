@@ -10,30 +10,31 @@
 //  • El CV es una copia propia: el paso «Formación» copia datos de SIGA pero jamás escribe en el perfil académico.
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { evaluarCV } from './desarrollo-reglas.js?v=6';
-import { crearHub, calcularHub } from './cv-hub.js?v=12';
+import { evaluarCV } from './desarrollo-reglas.js?v=7';
+import { crearHub, calcularHub } from './cv-hub.js?v=13';
 import { infoOrden } from './cv-orden.js?v=2';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=4';
 import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
-import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=11';
-import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=4';
+import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=12';
+import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=5';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=6';
-import { pantallaUnion } from './cv-pantalla-union.js?v=8';
+import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=7';
+import { pantallaDatos } from './cv-pantalla-datos.js?v=1';
+import { pantallaFormacion } from './cv-pantalla-formacion.js?v=1';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=4';
 import { pantallaCertificaciones, conciliarCertificaciones } from './cv-pantalla-certificaciones.js?v=2';
-import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=11';
+import { pantallaExperiencia, conciliarExperiencia } from './cv-pantalla-experiencia.js?v=12';
 import { pantallaHabilidades, conciliarHabilidades } from './cv-pantalla-habilidades.js?v=9';
 import { pantallaPerfil } from './cv-pantalla-perfil.js?v=4';
-import { pantallaRevision, pintarRevision } from './cv-revision.js?v=9';
+import { pantallaRevision, pintarRevision } from './cv-revision.js?v=10';
 import { ayudaPdf } from './cv-ayuda-pdf.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };
 // Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaUnion, formacion: pantallaUnion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil, revision: pantallaRevision };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
+const PANTALLAS = { datos: pantallaDatos, formacion: pantallaFormacion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil, revision: pantallaRevision };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
 // Proyectos y Experiencia cambian de etiqueta según la experiencia registrada (js/cv-orden.js); las demás usan la de C.PASOS.
 const etiquetaDePaso = (p) => infoOrden(E.cv).etiquetas[p.id] || p.etiquetaPaso;
 const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];

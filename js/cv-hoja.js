@@ -2,7 +2,7 @@
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=14';
+import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=15';
 import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=3';
 import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=4';

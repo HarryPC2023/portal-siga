@@ -10,13 +10,14 @@
 //   detalle → hay detalles por revisar
 //   ok      → sin observaciones
 //   opc     → opcional (una recomendación nunca impide «Sin observaciones» en lo demás)
-import { validarCorreo, validarTelefono, validarEnlace, esEnlaceWeb, proyectoEnCV, proyectoTieneContenido, proyectoCompleto, NOMBRES_SECCION } from './desarrollo-reglas.js?v=6';
+import { validarCorreo, validarTelefono, validarEnlace, esEnlaceWeb, proyectoEnCV, proyectoTieneContenido, proyectoCompleto, NOMBRES_SECCION } from './desarrollo-reglas.js?v=7';
 import { mesDeFecha } from './cv-orden.js?v=2';
 
 export const ETIQUETAS = { falta: 'Falta información básica', detalle: 'Hay detalles por revisar', ok: 'Sin observaciones', opc: 'Opcional' };
 // Orden de las piezas en pantalla.
 export const ORDEN_REVISION = ['datos', 'perfil', 'formacion', 'proyectos', 'experiencia', 'certificaciones', 'habilidades'];
 
+import { faltantesEstudios, incoherenciasEstudios, hayEstudios } from './cv-estudios.js?v=1';
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
 const unir = (l) => (l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
@@ -38,12 +39,11 @@ function datos(d = {}) {
 }
 
 function formacion(f = {}) {
-    const faltan = [];
-    if (!t(f.universidad)) faltan.push('tu universidad');
-    if (!t(f.carrera)) faltan.push('tu carrera');
+    const faltan = faltantesEstudios(f);
+    if (!hayEstudios(f)) return { estado: 'falta', mensajes: ['Faltan tu institución y tu programa o carrera.'] };
     if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
-    const i = /^\d{4}$/.test(t(f.ingreso)) ? Number(f.ingreso) : null, e = /^\d{4}$/.test(t(f.egreso)) ? Number(f.egreso) : null;
-    if (i !== null && e !== null && e < i) return { estado: 'detalle', mensajes: ['El año de egreso es anterior al de ingreso.'] };
+    const raros = incoherenciasEstudios(f);
+    if (raros.length) return { estado: 'detalle', mensajes: raros };
     return { estado: 'ok', mensajes: ['Formación académica registrada.'] };
 }
 

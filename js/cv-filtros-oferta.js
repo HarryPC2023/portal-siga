@@ -7,7 +7,7 @@
 //  • Todo el texto se pone como texto (nunca como HTML).
 import { SigaEstado } from './sync-estado.js?v=1';
 import { crearDesarrollo } from './desarrollo-estado.js?v=4';
-import { proyectoEnCV } from './desarrollo-reglas.js?v=5';
+import { proyectoEnCV } from './desarrollo-reglas.js?v=7';
 
 const D = crearDesarrollo(SigaEstado);
 

@@ -6,7 +6,7 @@
 import * as C from './desarrollo-contenido.js?v=14';
 import { CLAVE_PERFIL } from './desarrollo-estado.js?v=4';
 import { $, campo, el } from './cv-base.js?v=4';
-import { botonBorrarPaso } from './cv-borrado.js?v=5';
+import { botonBorrarPaso } from './cv-borrado.js?v=7';
 
 const MIN = 50, MAX = 80;                       // palabras recomendadas
 const KS = ['q', 's', 'b'];

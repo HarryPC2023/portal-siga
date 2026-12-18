@@ -7,8 +7,9 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
 import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=5';
+import { botonBorrarPaso } from './cv-borrado.js?v=7';
 import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
+import { estudiosDe } from './cv-estudios.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const incluida = (x) => x.enCV !== false;
@@ -115,7 +116,7 @@ function carreraInicial() {
     const g = guardadaCarrera();
     if (g === 'general') return '';
     if (g && CARRERAS_EJEMPLOS.some((c) => c.nombre === g)) return g;
-    return (buscarCarrera((D.leerCV().formacion || {}).carrera) || {}).nombre || '';
+    return (buscarCarrera(((estudiosDe(D.leerCV().formacion).find((x) => x.programa) || {}).programa) || {}).nombre || '';
 }
 
 // Pantalla abierta ahora mismo (para que el director la actualice cuando llega algo de otro dispositivo).

@@ -1,3 +1,4 @@
+import { faltantesEstudios, hayEstudios } from './cv-estudios.js?v=1';
 // js/desarrollo-reglas.js — Reglas del semáforo del CV Profesional.
 //
 // Archivo PURO: sin DOM, sin red, sin SigaEstado. Recibe los datos del CV y devuelve qué le falta.
@@ -92,15 +93,9 @@ function evaluarDatos(d = {}) {
 }
 
 function evaluarFormacion(f = {}) {
-    const faltan = [];
-    if (!txt(f.universidad)) faltan.push('tu universidad');
-    if (!txt(f.carrera)) faltan.push('tu carrera');
+    // Cada estudio con algo escrito necesita institución y programa; la situación y los años son opcionales (nunca un requisito).
+    const faltan = hayEstudios(f) ? faltantesEstudios(f) : ['tu institución', 'tu programa o carrera'];
     if (faltan.length) return { estado: ROJO, mensaje: `Falta ${unir(faltan)}.` };
-    // Verde siempre que estén universidad y carrera: el año de egreso es una oportunidad, nunca un requisito.
-    if (!txt(f.egreso)) {
-        const sugerencia = f.egresado === true ? 'Puedes añadir tu año de egreso.' : 'Puedes añadir tu año de egreso o el año previsto para completar tu formación.';
-        return { estado: VERDE, mensaje: `Formación académica registrada. ${sugerencia}` };
-    }
     return { estado: VERDE, mensaje: 'Formación académica registrada.' };
 }
 

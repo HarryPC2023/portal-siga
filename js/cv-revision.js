@@ -6,7 +6,7 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { el } from './cv-base.js?v=4';
-import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=1';
+import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=2';
 
 const NEON = { datos: '#FF9500', perfil: '#00B8FF', formacion: '#00D95F', proyectos: '#B14DFF', experiencia: '#FF4F7B', certificaciones: '#F5C400', habilidades: '#00C9B7' };
 const CORTO = { datos: 'Datos básicos', perfil: 'Perfil', formacion: 'Formación', proyectos: 'Proyectos', experiencia: 'Experiencia', certificaciones: 'Certificaciones', habilidades: 'Habilidades' };
