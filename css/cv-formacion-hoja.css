@@ -6,13 +6,13 @@
 .dpc .dfh-hoja { --k: #94a3b8; background: #fff; border: 1px solid #cfd6e6; border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 18px 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .07); display: grid; gap: 16px; }
 .dpc .dfh-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; }
 .dpc .dfh-izq { display: inline-flex; align-items: center; gap: 8px; }
-.dpc .dfh-pill { border: 2px solid var(--k); color: var(--k); border-radius: 999px; padding: 1px 12px; font: 800 14px 'Figtree', sans-serif; background: #fff; }
+.dpc .dfh-pill { border: 2px solid var(--k); color: var(--k); border-radius: 8px; padding: 1px 12px; font: 800 14px 'Figtree', sans-serif; background: #fff; }
 .dpc .dfh-der { display: inline-flex; align-items: center; gap: 8px; }
 .dpc .dfh-hoja .dfh-flechas { display: inline-flex; gap: 6px; }
 .dpc .dfh-hoja button.dfh-fl { width: 30px; height: 30px; padding: 0; border: 1.5px solid #2F6BFF; border-radius: 8px; background: #fff; font-size: 16px; line-height: 1; cursor: pointer; color: #2F6BFF; box-shadow: none; }
 .dpc .dfh-hoja button.dfh-fl:disabled { opacity: .35; cursor: default; }
 .dpc .dfh-hoja button.dfh-link { background: none; border: 0; color: #075985; font: 700 14px 'Figtree', sans-serif; cursor: pointer; text-decoration: underline; padding: 2px 6px; box-shadow: none; }
-.dpc .dfh-hoja button.dfh-quitar { border: 1.5px solid #c0392b; color: #c0392b; background: #fff; border-radius: 999px; padding: 3px 14px; font: 700 14px 'Figtree', sans-serif; cursor: pointer; text-decoration: none; box-shadow: none; }
+.dpc .dfh-hoja button.dfh-quitar { border: 1.5px solid #c0392b; color: #c0392b; background: #fff; border-radius: 8px; padding: 3px 14px; font: 700 14px 'Figtree', sans-serif; cursor: pointer; text-decoration: none; box-shadow: none; }
 .dpc .dfh-conf { font-size: 14px; }
 .dpc .dfh-conf[hidden], .dpc .dfh-hoja button[hidden] { display: none !important; }
 /* campos: sin caja, solo línea punteada abajo */

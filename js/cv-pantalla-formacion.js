@@ -234,7 +234,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 const e = estudioVacio(nuevoId()); e.institucion = sugerencia.universidad; e.programa = sugerencia.carrera; e.ini = sugerencia.ingreso;
                 S.estudios = [...base, e]; guardarYa(); dibujar();
             } })) : null;
-        cuerpo.replaceChildren(...[sug, barra, ...hojas, S.estudios.length ? nuevo : null, inspiracion()].filter(Boolean));
+        cuerpo.replaceChildren(...[sug, barra, ...hojas, nuevo, inspiracion()].filter(Boolean));
         if (foco && foco.dataset && foco.dataset.id) { /* el foco se pierde al repintar; las acciones enfocan lo que corresponde */ }
     }
     cuerpo._pintar = () => {
