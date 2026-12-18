@@ -23,6 +23,23 @@ const EJEMPLOS = [
     { programa: 'Técnico en Diseño Gráfico', institucion: 'Instituto de Educación Superior Tecnológico' },
     { programa: 'Maestría en Gestión Pública', institucion: 'Escuela de Posgrado' },
 ];
+// Las dos hojas de muestra que se ven con la pantalla vacía: todo es texto gris (placeholder), nada se guarda hasta que la persona escribe.
+const MUESTRAS = [
+    { programa: 'Administración de Empresas', institucion: 'Universidad Andina Santa Rosa', situacion: 'curso', ciclo: 'VII', ini: '2022', fin: 'Término previsto · 2026',
+        f: { meritoNivel: 'quinto', meritoHasta: 'VI ciclo', promedio: '15.2', recon: 'Primer puesto en el concurso de casos empresariales de la facultad', reconAnio: '2025', cursos: 'Contabilidad de Costos, Finanzas Corporativas, Marketing Estratégico' },
+        abiertas: ['merito', 'promedio', 'recon', 'cursos'] },
+    { programa: 'Educación secundaria', institucion: 'Institución Educativa Santa María', situacion: '', ciclo: '', ini: '2016', fin: '2020',
+        f: { recon: 'Primer puesto de la promoción', reconAnio: '2020' }, abiertas: ['recon'] },
+];
+// Ejemplos de inspiración (texto fijo, sin relación con los diseños de impresión): muestran qué tipo de estudios van en Formación académica.
+const INSPIRACION = [
+    { tipo: 'Instituto técnico, ya titulado', programa: 'Técnico en Diseño Gráfico', linea: 'Instituto de Educación Superior Tecnológico Horizonte · Titulado (2025)', periodo: '2022 – 2025',
+        detalles: ['Décimo superior (al egresar)', 'Reconocimiento académico: Mejor portafolio de la promoción (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
+    { tipo: 'Posgrado en curso', programa: 'Maestría en Gestión Pública', linea: 'Escuela de Posgrado Andes · En curso · II ciclo', periodo: '2025 – 2027 (previsto)',
+        detalles: ['Beca: Beca de posgrado por excelencia académica', 'Tesis o proyecto de grado (en desarrollo): Digitalización de trámites en gobiernos locales'] },
+    { tipo: 'Bachiller con intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
+        detalles: ['Quinto superior (al egresar)', 'Intercambio: Universidad de Chile, Chile (2022)', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Argumentación jurídica'] },
+];
 const FICHAS = [
     { k: 'merito', t: 'Posición de mérito', color: '#00A86B' },
     { k: 'promedio', t: 'Promedio ponderado', color: '#2F6BFF' },
@@ -48,12 +65,12 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     let temporizador = null;
     let sugerencia = null;                // datos del perfil de SIGA (solo si no se usaron)
     let sugerenciaUsada = false;
-    let borrador = null;                  // hoja en blanco que se ve cuando no hay estudios; solo se guarda cuando la persona escribe algo
-    let previas = [];                     // vistas «así saldrá en tu CV» de las hojas dibujadas
+    let borradores = [];                  // hojas de muestra de la pantalla vacía; solo se guardan si la persona escribe algo en ellas
 
     const guardarYa = () => {
         clearTimeout(temporizador); temporizador = null;
-        if (borrador && estudioConDatos(borrador) && !S.estudios.includes(borrador)) { S.estudios = [...S.estudios, borrador]; borrador = null; }
+        const conDatos = borradores.filter((b) => estudioConDatos(b) && !S.estudios.includes(b));
+        if (conDatos.length) S.estudios = [...S.estudios, ...conDatos];
         const actual = D.leerClave(c) || {};
         const nuevo = { estudios: S.estudios, ordenManual: S.ordenManual };
         if (JSON.stringify({ estudios: actual.estudios, ordenManual: actual.ordenManual === true }) === JSON.stringify({ estudios: nuevo.estudios, ordenManual: nuevo.ordenManual })) return;
@@ -78,19 +95,19 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         i.addEventListener('input', () => {
             e[k] = i.value;
             if (anio) i.classList.toggle('dfh-mal', !anioValido(i.value));
-            guardarPronto(); previas.forEach((v) => v());
+            guardarPronto();
         });
         i.addEventListener('blur', guardarYa);
         return i;
     };
-    const selector = (e, k, opciones, { vacio = '', aria = '', alCambiar = null } = {}) => {
-        const s = el('select', { class: 'dfh-sel', 'aria-label': aria || k },
+    const selector = (e, k, opciones, { vacio = '', aria = '', alCambiar = null, gris = false } = {}) => {
+        const s = el('select', { class: 'dfh-sel' + (gris && !e[k] ? ' dfh-ph' : ''), 'aria-label': aria || k },
             el('option', { value: '', text: vacio }), ...Object.entries(opciones).map(([v, t]) => el('option', { value: v, text: t })));
         s.value = e[k] || '';
-        s.addEventListener('change', () => { e[k] = s.value; guardarYa(); previas.forEach((v) => v()); if (alCambiar) alCambiar(); });
+        s.addEventListener('change', () => { e[k] = s.value; s.classList.remove('dfh-ph'); guardarYa(); if (alCambiar) alCambiar(); });
         return s;
     };
-    const roman = (e) => selector(e, 'ciclo', Object.fromEntries(ROMANOS.map((r) => [r, r])), { vacio: 'Ciclo', aria: 'Ciclo actual' });
+    const roman = (e, ej) => selector(e, 'ciclo', Object.fromEntries(ROMANOS.map((r) => [r, r])), { vacio: ej && ej.ciclo ? ej.ciclo + ' ciclo' : 'Ciclo', aria: 'Ciclo actual', gris: !!(ej && ej.ciclo) });
 
     function detalle(e, f, quitar, ...contenido) {
         return el('div', { class: 'dfh-dl', style: `--k:${f.color}`, 'data-ficha': f.k },
@@ -99,17 +116,18 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     }
     const limpiar = (e, k) => CAMPOS_DE[k].forEach((x) => { e[x] = x === 'otros' ? [] : ''; });
 
-    function lineaDetalle(e, f) {
-        const cursando = e.situacion === 'curso';
+    function lineaDetalle(e, f, ej) {
+        const cursando = e.situacion === 'curso' || (!e.situacion && !!(ej && ej.situacion === 'curso'));
+        const X = (k, def) => (ej && ej.f && ej.f[k]) || def;
         const q = () => { limpiar(e, f.k); abiertasDe(e.id).delete(f.k); };
-        if (f.k === 'merito') return detalle(e, f, q, selector(e, 'meritoNivel', MERITOS, { vacio: 'Elige…', aria: 'Posición de mérito' }),
-            cursando ? entrada(e, 'meritoHasta', { ph: 'hasta el ciclo…', cls: 'dfh-corto', aria: 'Hasta qué ciclo' }) : null,
+        if (f.k === 'merito') return detalle(e, f, q, selector(e, 'meritoNivel', MERITOS, { vacio: ej && ej.f && ej.f.meritoNivel ? MERITOS[ej.f.meritoNivel] : 'Elige…', aria: 'Posición de mérito', gris: !!(ej && ej.f && ej.f.meritoNivel) }),
+            cursando ? entrada(e, 'meritoHasta', { ph: X('meritoHasta', 'hasta el ciclo…'), cls: 'dfh-corto', aria: 'Hasta qué ciclo' }) : null,
             el('small', { class: 'dfh-nota', text: cursando ? 'Indica hasta qué ciclo; debe coincidir con tu constancia.' : 'Saldrá «(al egresar)». Debe coincidir con tu constancia.' }));
-        if (f.k === 'promedio') return detalle(e, f, q, entrada(e, 'promedio', { ph: 'Ej.: 15.40', cls: 'dfh-corto', inputmode: 'decimal', aria: 'Promedio ponderado' }),
+        if (f.k === 'promedio') return detalle(e, f, q, entrada(e, 'promedio', { ph: X('promedio', 'Ej.: 15.40'), cls: 'dfh-corto', inputmode: 'decimal', aria: 'Promedio ponderado' }),
             cursando ? entrada(e, 'promedioHasta', { ph: 'último periodo cerrado', cls: 'dfh-medio', aria: 'Periodo del promedio' }) : null,
             el('small', { class: 'dfh-nota', text: cursando ? 'Ponderado acumulado.' : 'Tu promedio ponderado final.' }));
-        if (f.k === 'recon') return detalle(e, f, q, entrada(e, 'recon', { ph: 'Ej.: Primer puesto de la promoción', cls: 'dfh-largo', aria: 'Reconocimiento académico' }),
-            entrada(e, 'reconAnio', { ph: 'Año', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del reconocimiento' }));
+        if (f.k === 'recon') return detalle(e, f, q, entrada(e, 'recon', { ph: X('recon', 'Ej.: Primer puesto de la promoción'), cls: 'dfh-largo', aria: 'Reconocimiento académico' }),
+            entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del reconocimiento' }));
         if (f.k === 'beca') {
             const fila = (kt, kx, ph) => el('span', { class: 'dfh-fila' }, selector(e, kt, { beca: 'Beca', intercambio: 'Intercambio' }, { vacio: 'Tipo', aria: 'Tipo' }), entrada(e, kx, { ph, cls: 'dfh-largo', aria: 'Beca o intercambio' }));
             const dos = !!(e.beca2 || e.beca2Tipo || abiertasDe(e.id).has('beca2'));
@@ -119,7 +137,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         }
         if (f.k === 'tesis') return detalle(e, f, q, entrada(e, 'tesis', { ph: 'Título de tu tesis o proyecto de grado', cls: 'dfh-largo', aria: 'Tesis o proyecto de grado' }),
             selector(e, 'tesisEstado', { desarrollo: 'En desarrollo', sustentada: 'Sustentada' }, { vacio: 'Estado', aria: 'Estado de la tesis' }));
-        if (f.k === 'cursos') return detalle(e, f, q, entrada(e, 'cursos', { ph: 'Ej.: Estadística, Gestión de proyectos, Costos', cls: 'dfh-largo', aria: 'Cursos relevantes' }),
+        if (f.k === 'cursos') return detalle(e, f, q, entrada(e, 'cursos', { ph: X('cursos', 'Ej.: Estadística, Gestión de proyectos, Costos'), cls: 'dfh-largo', aria: 'Cursos relevantes' }),
             el('small', { class: 'dfh-nota', text: 'Solo cursos de tu carrera, separados por comas (3 o 4 se leen mejor). Un curso suelto va en Certificaciones.' }));
         // otro detalle: una fila por detalle
         const filas = e.otros.length ? e.otros : [{ titulo: '', texto: '' }];
@@ -130,27 +148,11 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             filas.length > 1 ? el('button', { type: 'button', class: 'dfh-x', 'aria-label': 'Quitar este detalle', text: '×', onclick: () => { e.otros.splice(i, 1); guardarYa(); dibujar(); } }) : null)));
     }
 
-    // «Así saldrá en tu CV»: en gris con un ejemplo mientras la hoja está vacía; con tu texto real en cuanto escribes.
-    function previa(e, ej) {
-        const caja = el('div', { class: 'dfh-previa', 'aria-live': 'polite' });
-        const pintar = () => {
-            const real = estudioConDatos(e);
-            const prog = real ? e.programa : ej.programa;
-            const l2 = real ? [e.institucion, situacionEstudio(e)].filter(Boolean).join(' · ') : `${ej.institucion} · En curso · VII ciclo`;
-            const per = real ? periodoEstudio(e) : '2023 – Actualidad';
-            const det = real ? lineasEstudio(e) : ['Tercio superior (hasta VI ciclo)', 'Promedio ponderado acumulado: 15.40', 'Cursos relevantes: Estadística, Gestión de proyectos, Costos'];
-            caja.className = 'dfh-previa' + (real ? '' : ' dfh-previa-ej');
-            caja.replaceChildren(el('small', { class: 'dfh-previa-t', text: real ? 'Así saldrá en tu CV' : 'Ejemplo de cómo saldrá en tu CV (se reemplaza con lo que escribas)' }),
-                ...[prog && el('strong', { text: prog }), l2 && el('span', { text: l2 }), per && el('span', { text: per }), ...det.map((x) => el('span', { text: x }))].filter(Boolean));
-        };
-        pintar(); previas.push(pintar);
-        return caja;
-    }
-
-    function hoja(e, i, lista) {
-        const ej = EJEMPLOS[i % EJEMPLOS.length];
+    function hoja(e, i, lista, muestra) {
+        const ej = muestra || EJEMPLOS[i % EJEMPLOS.length];
         const cambioSituacion = () => { dibujar(); };
         const enAbiertas = abiertasDe(e.id);
+        if (muestra && !enAbiertas._m) { muestra.abiertas.forEach((k) => enAbiertas.add(k)); enAbiertas._m = true; }
         const mostradas = FICHAS.filter((f) => tieneFicha(e, f.k) || enAbiertas.has(f.k));
         const faltan = FICHAS.filter((f) => !mostradas.includes(f));
         const confirmar = el('span', { class: 'dfh-conf', hidden: true },
@@ -166,8 +168,8 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             [orden[i], orden[j]] = [orden[j], orden[i]];
             S.estudios = orden; S.ordenManual = true; guardarYa(); dibujar();
         };
-        const sit = e.situacion;
-        const extraSituacion = sit === 'curso' ? [roman(e)]
+        const sit = e.situacion || (muestra && !estudioConDatos(e) ? muestra.situacion : '');
+        const extraSituacion = sit === 'curso' ? [roman(e, muestra && !e.situacion ? muestra : null)]
             : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del grado de bachiller' })]
                 : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del título' }),
                     entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de bachiller' })] : [];
@@ -177,16 +179,16 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                     el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Subir este estudio', text: '↑', disabled: i === 0, onclick: () => mover(-1) }),
                     el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Bajar este estudio', text: '↓', disabled: i === lista.length - 1, onclick: () => mover(1) })),
                 el('span', { class: 'dfh-der' }, quitarBtn, confirmar)),
-            entrada(e, 'programa', { ph: `Programa o carrera · ${ej.programa}`, cls: 'dfh-programa', aria: 'Programa o carrera' }),
+            entrada(e, 'programa', { ph: muestra ? muestra.programa : `Programa o carrera · ${ej.programa}`, cls: 'dfh-programa', aria: 'Programa o carrera' }),
             el('div', { class: 'dfh-fila dfh-fila-inst' },
-                (() => { const t = entrada(e, 'institucion', { ph: `Institución · ${ej.institucion}`, cls: 'dfh-inst', aria: 'Institución' }); return t; })(),
-                selector(e, 'situacion', SITUACIONES, { vacio: 'Situación (opcional)', aria: 'Situación', alCambiar: cambioSituacion }), ...extraSituacion),
+                (() => { const t = entrada(e, 'institucion', { ph: muestra ? muestra.institucion : `Institución · ${ej.institucion}`, cls: 'dfh-inst', aria: 'Institución' }); return t; })(),
+                selector(e, 'situacion', SITUACIONES, { vacio: muestra && muestra.situacion ? SITUACIONES[muestra.situacion] : 'Situación (opcional)', aria: 'Situación', alCambiar: cambioSituacion, gris: !!(muestra && muestra.situacion) }), ...extraSituacion),
             sit ? el('small', { class: 'dfh-nota', text: AYUDA_SITUACION[sit] }) : null,
             el('div', { class: 'dfh-fila' },
-                entrada(e, 'ini', { ph: 'Año de inicio', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de inicio' }),
+                entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de inicio' }),
                 el('span', { class: 'dfh-raya', 'aria-hidden': 'true', text: '–' }),
-                entrada(e, 'fin', { ph: sit === 'curso' ? 'Término previsto' : 'Año de término', cls: 'dfh-anio dfh-anio-fin', maxlength: 4, inputmode: 'numeric', anio: true, aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
-            ...mostradas.map((f) => lineaDetalle(e, f)),
+                entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', maxlength: 4, inputmode: 'numeric', anio: true, aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
+            ...mostradas.map((f) => lineaDetalle(e, f, muestra)),
             faltan.length ? el('div', { class: 'dfh-chips' }, el('span', { class: 'dfh-chips-t', text: 'Añadir detalle:' }),
                 ...faltan.map((f) => el('button', { type: 'button', class: 'dfh-chip', style: `--k:${f.color}`, text: '+ ' + f.t,
                     onclick: () => {
@@ -195,19 +197,27 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                         if (f.k === 'otro' && !e.otros.length) e.otros = [{ titulo: '', texto: '' }];
                         dibujar();
                         const nodo = $(`[data-id="${e.id}"] [data-ficha="${f.k}"] input, [data-id="${e.id}"] [data-ficha="${f.k}"] select`, raiz); if (nodo) nodo.focus();
-                    } }))) : null,
-            previa(e, ej));
+                    } }))) : null);
+    }
+
+    // Tres ejemplos fijos al final: contenido distinto entre sí y ajeno a los diseños de impresión; solo inspiran, no se guardan.
+    function inspiracion() {
+        return el('section', { class: 'dfh-insp', 'aria-label': 'Ejemplos para inspirarte' },
+            el('h3', { text: 'Ejemplos para inspirarte' }),
+            el('p', { class: 'dfh-insp-sub', text: 'Así se ven estudios de distintos tipos. Son solo ejemplos: no se guardan y no cambian tu CV.' }),
+            el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x) => el('article', { class: 'dfh-insp-c' },
+                el('span', { class: 'dfh-insp-tipo', text: x.tipo }), el('strong', { text: x.programa }), el('span', { text: x.linea }), el('span', { text: x.periodo }),
+                ...x.detalles.map((d) => el('span', { class: 'dfh-insp-d', text: d }))))));
     }
 
     // ───────────── pantalla ─────────────
     const cuerpo = el('div', { class: 'dfh-cuerpo', 'data-pinta': '' });
     function dibujar() {
         const foco = document.activeElement && cuerpo.contains(document.activeElement) ? document.activeElement : null;
-        previas = [];
-        if (S.estudios.length) borrador = null; else if (!borrador) borrador = estudioVacio(nuevoId());
-        const lista = S.estudios.length ? visibles() : [borrador];
+        if (S.estudios.length) borradores = []; else if (!borradores.length) borradores = MUESTRAS.map(() => estudioVacio(nuevoId()));
+        const lista = S.estudios.length ? visibles() : borradores;
         const base = S.estudios.length ? (S.ordenManual ? lista : S.estudios) : [];
-        const hojas = lista.map((e, i) => hoja(e, i, lista));
+        const hojas = lista.map((e, i) => hoja(e, i, lista, S.estudios.length ? null : MUESTRAS[i]));
         const nuevo = el('button', { type: 'button', class: 'dfh-nuevo', text: '+ Añadir estudio', onclick: () => {
             const e = estudioVacio(nuevoId());
             S.estudios = [...base, e];
@@ -224,7 +234,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 const e = estudioVacio(nuevoId()); e.institucion = sugerencia.universidad; e.programa = sugerencia.carrera; e.ini = sugerencia.ingreso;
                 S.estudios = [...base, e]; guardarYa(); dibujar();
             } })) : null;
-        cuerpo.replaceChildren(...[sug, barra, ...hojas, S.estudios.length ? nuevo : null].filter(Boolean));
+        cuerpo.replaceChildren(...[sug, barra, ...hojas, S.estudios.length ? nuevo : null, inspiracion()].filter(Boolean));
         if (foco && foco.dataset && foco.dataset.id) { /* el foco se pierde al repintar; las acciones enfocan lo que corresponde */ }
     }
     cuerpo._pintar = () => {
@@ -249,7 +259,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         el('h2', { class: 'dpp-titulo dp-paso-titulo', text: p.titulo }),
         el('p', { class: 'dpp-sub', text: p.porQue }),
         el('div', { class: 'dpp-listo', 'data-listo': '', hidden: true, role: 'status' }),
-        el('p', { class: 'dfh-intro', text: 'Escribe directamente sobre la hoja. Cada estudio es independiente y todo es opcional; lo gris es solo un ejemplo y no se guarda. Cuando necesites otro estudio, aparece el botón «Añadir estudio».' }),
+        el('p', { class: 'dfh-intro', text: 'Escribe directamente sobre la hoja. Cada estudio es independiente y todo es opcional; lo gris es solo un ejemplo y no se guarda.' }),
         cuerpo, nav);
     dibujar();
     return raiz;
