@@ -108,6 +108,23 @@ const pasoInicial = (p) => (!textoFinal(p) ? 1 : !herrTodas(p).length ? 3 : 0);
 // Una línea tal como sale en el CV: nombre · periodo · individual / en equipo / equipo de 4.
 const cabecera = (p) => [tituloDe(p), periodoProyecto({ desde: p.desde, hasta: p.hasta, sigue: p.sigue, modalidad: p.mod, personas: p.pers })].filter(Boolean).join(' · ');
 
+// Ejemplos que se ven SOLO mientras la persona no tiene proyectos propios, para que sepa cómo se verá el suyo. Viven en el código: nunca se guardan,
+// no se sincronizan, no cuentan para el CV y desaparecen al crear el primer proyecto. Son de carreras distintas y de estados distintos (completo, listo sin resultado, con algo por completar).
+const EJEMPLOS = [
+    { id: 'ejemplo-1', nombre: 'Plan de negocio de una cafetería universitaria', modalidad: 'equipo', personas: '4', desde: 'marzo de 2025', hasta: 'julio de 2025',
+        queConsistio: 'Plan de negocio de una cafetería universitaria, con estudio de mercado y proyección financiera a 12 meses.',
+        aporte: 'Elaboré el estudio de mercado y la proyección de ingresos y costos en hojas de cálculo.',
+        herr: { sw: ['Excel'], eq: [], me: ['Encuestas', 'Análisis financiero'] }, resultado: 'Obtuvo la nota 18 y se presentó ante el jurado del curso.', enlace: '' },
+    { id: 'ejemplo-2', nombre: 'Control de costos de un pequeño taller', modalidad: 'solo', desde: 'abril de 2025', hasta: 'junio de 2025',
+        queConsistio: 'Control de costos de un pequeño taller, con hoja de cálculo para registrar compras, ventas y margen por producto.',
+        aporte: '', herr: { sw: ['Excel'], eq: [], me: ['Análisis de costos'] }, resultado: '', enlace: '' },
+    { id: 'ejemplo-3', nombre: 'Taller de manejo del estrés para estudiantes de primer ciclo', modalidad: 'equipo', personas: '3', desde: 'mayo de 2025', hasta: 'junio de 2025',
+        queConsistio: 'Taller grupal de cuatro sesiones para que estudiantes de primer ciclo aprendan técnicas de manejo del estrés.',
+        aporte: 'Diseñé las dinámicas de las sesiones y conduje dos de ellas.',
+        herr: { sw: [], eq: [], me: [] }, resultado: '', enlace: '' },
+];
+const modelosEjemplo = () => EJEMPLOS.map((x) => Object.assign(aModelo({ ...x, enCV: false }), { ejemplo: true }));
+
 // Pantalla abierta ahora mismo (para que el director la actualice cuando llega algo de otro dispositivo).
 let activa = null;
 export function conciliarProyectos() { if (activa) activa.recargar(); }
@@ -336,6 +353,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         pan.style.setProperty('--k', k); pan.style.setProperty('--g', k + '33'); pan.style.setProperty('--tint', TINT[nPaso]);
         syncsP = [];
         pan.replaceChildren(...[cabPaso(p, nPaso), RENDER[nPaso](p), nPaso === PASOS_P.length - 1 ? textoCV(p, syncsP) : null, navPasos(p)].filter(Boolean));
+        if (p.ejemplo) pan.querySelectorAll('input, textarea, select, button').forEach((b) => { if (!b.closest('.dpr-nav2')) b.disabled = true; });      // el ejemplo solo se mira
         if (anim) { pan.classList.remove('nuevo'); void pan.offsetWidth; pan.classList.add('nuevo'); }
         flecha();
         if (foco) {
@@ -374,24 +392,31 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 ? 'Con más de 4 proyectos el CV se alarga. Tú decides cuáles quedan.'
                 : `Para tus primeras prácticas o al egresar, 3 o 4 proyectos bastan: mejor pocos y que respalden lo que buscas. Hoy muestras ${n}. Los demás quedan guardados.`);
     }
+    const ejemplos = modelosEjemplo();
     function vistaLista() {
-        const items = lista.map((p, i) => {
+        const verEjemplos = lista.length === 0;
+        const items = (verEjemplos ? ejemplos : lista).map((p, i) => {
             const e = estadoDe(p);
             const ic = el('span', { class: 'dpr-bk-ic' }); ic.append(svgIcono(IC_ESTADO[e], '#fff', 24, 2.2));
-            return el('button', { type: 'button', class: 'dpr-bk', style: `--c:${PAL[i % PAL.length]}`, 'aria-label': `${tituloDe(p)}. ${ESTADOS[e]}. Abrir`, onclick: () => abrir(p) },
+            return el('button', { type: 'button', class: 'dpr-bk' + (p.ejemplo ? ' ej' : ''), style: `--c:${PAL[i % PAL.length]}`, 'aria-label': `${p.ejemplo ? 'Ejemplo: ' : ''}${tituloDe(p)}. ${ESTADOS[e]}. Abrir`, onclick: () => abrir(p) },
                 el('div', { class: 'dpr-bk-blk' }, el('b', { text: inicial(tituloDe(p)) })), ic,
-                el('div', { class: 'dpr-bk-card' }, el('h4', { text: tituloDe(p) })));
+                el('div', { class: 'dpr-bk-card' }, p.ejemplo ? el('span', { class: 'dpr-bk-ej', text: 'Ejemplo' }) : null, el('h4', { text: tituloDe(p) }),
+                    // «Falta: …» solo sale cuando algo obligatorio falta; si el proyecto está completo no aparece nada. Los puntos siguen el color de cada paso: llenos si lo completó, vacíos si no.
+                    e === 1 && faltan(p).length ? el('small', { class: 'dpr-bk-falta', text: 'Falta: ' + faltan(p).join(', ') }) : null,
+                    el('span', { class: 'dpr-pts', role: 'img', 'aria-label': 'Pasos completos: ' + PASOS_P.filter((_, k) => hechas(p)[k]).join(', ') || 'ninguno' },
+                        ...hechas(p).map((ok, k) => el('i', { class: ok ? 'on' : '', style: `--k:${COL[k]}`, title: PASOS_P[k] })))));
         });
         return el('div', { class: 'dpr-lista' },
+            verEjemplos ? el('p', { class: 'dpr-msg dpr-ejintro', text: 'Así se verán tus proyectos. Estos tres son ejemplos para mirar: desaparecen cuando crees el tuyo.' }) : null,
             el('div', { class: 'dpr-gB' }, ...items, el('button', { type: 'button', class: 'dpr-bk-new', text: '+ Nuevo proyecto', onclick: nuevo })),
-            el('p', { class: 'dpr-msg', text: textoAviso() }));
+            verEjemplos ? null : el('p', { class: 'dpr-msg', text: textoAviso() }));
     }
 
     // ── la tarjeta abierta: cabecera, engranajes, panel del paso, «Ver cómo sale en tu CV» y pie ──
     function vistaEditor(p) {
-        const e = estadoDe(p);
+        const e = estadoDe(p), ej = !!p.ejemplo;
         const nom = el('input', { class: 'dpr-in dpr-nom-in', type: 'text', placeholder: 'Nombre del proyecto', 'aria-label': 'Nombre del proyecto' });
-        nom.value = p.nombre; nom.addEventListener('input', () => { p.nombre = nom.value; cambio(p); });
+        nom.value = p.nombre; nom.disabled = ej; nom.addEventListener('input', () => { p.nombre = nom.value; cambio(p); });
         vigilarTexto(nom, { id: 'proyecto.nombre' });      // el nombre es como un cargo: se limpian espacios dobles; sin aviso de mayúsculas (los nombres llevan las suyas)
         pill = el('span', { class: 'dpr-sello e' + e, text: etiquetaEstado(p, e) });
         const sw = el('input', { type: 'checkbox' }); sw.checked = p.enCV;
@@ -404,10 +429,12 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         pan = el('div', { class: 'dpr-pn' });
         syncsD = [];
         const ver = el('details', { class: 'dpr-vercv' }, el('summary', { text: 'Ver cómo sale en tu CV' }), textoCV(p, syncsD));
-        return el('div', { class: 'dpr-ed' },
+        const aviso = ej ? el('div', { class: 'dpr-banner' }, el('span', { text: 'Esto es un ejemplo, solo para mirar: así se ve un proyecto ya armado. No se guarda ni sale en tu CV.' }),
+            el('button', { type: 'button', class: 'dpr-btn pri dpr-sm', text: 'Crear mi propio proyecto', onclick: nuevo })) : null;
+        return el('div', { class: 'dpr-ed' + (ej ? ' ej' : '') }, aviso,
             el('div', { class: 'dpr-ed-head' }, el('div', {}, volverArriba), nom,
-                el('div', { class: 'dpr-ed-info' }, pill, el('label', { class: 'dpr-sw' }, sw, 'Va en mi CV'), el('small', { class: 'dpr-ay', text: 'Todo se guarda solo mientras escribes.' }))),
-            gear.nodo, chips5, pan, ver, el('div', { class: 'dpr-pie' }, volverAbajo, borrar));
+                el('div', { class: 'dpr-ed-info' }, pill, ...(ej ? [] : [el('label', { class: 'dpr-sw' }, sw, 'Va en mi CV'), el('small', { class: 'dpr-ay', text: 'Todo se guarda solo mientras escribes.' })]))),
+            gear.nodo, chips5, pan, ver, el('div', { class: 'dpr-pie' }, volverAbajo, ej ? null : borrar));
     }
 
     const deck = el('div', { class: 'dpr-deck' });
@@ -418,12 +445,13 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         requestAnimationFrame(flecha);
     }
     function abrir(p) {
-        guardarTodo(); abierta = p; nPaso = pasoInicial(p); lote = 0; verbo = null;
+        guardarTodo(); abierta = p; nPaso = p.ejemplo ? 0 : pasoInicial(p); lote = 0; verbo = null;
         pintarTodo();
         deck.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     // Cerrar la tarjeta: todo ya se guardó solo. Si quedó totalmente vacía (alguien que solo entró a mirar), se descarta para no dejar proyectos en blanco.
     function cerrar(p) {
+        if (p.ejemplo) { abierta = null; pintarTodo(); return; }
         const vacio = !t(p.nombre) && !hechas(p).some(Boolean) && !t(p.manual);
         if (vacio) {
             clearTimeout(pendientes.get(p.id)); pendientes.delete(p.id);
@@ -466,7 +494,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         for (const x of remoto) { const l = locales.get(x.id); nueva.push(l && editando(x.id) ? l : aModelo(x)); }
         for (const p of lista) if (editando(p.id) && !remoto.some((x) => x.id === p.id) && p === abierta) nueva.push(p);
         lista = nueva;
-        if (abierta && !lista.includes(abierta)) abierta = null;
+        if (abierta && (abierta.ejemplo ? lista.length > 0 : !lista.includes(abierta))) abierta = null;
         if (abierta) refrescar(); else pintarTodo();
     }
 

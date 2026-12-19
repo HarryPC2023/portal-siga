@@ -53,7 +53,12 @@
 .dpc .dpr-bk-blk b { position: absolute; right: -4px; bottom: -20px; font: 800 88px/1 'Figtree', sans-serif; color: rgba(255, 255, 255, .4); }
 .dpc .dpr-bk-ic { position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: var(--c); border: 5px solid #fff; box-shadow: 0 6px 14px rgba(28, 37, 64, .22); display: grid; place-items: center; z-index: 2; }
 .dpc .dpr-bk-card { flex: 1; min-width: 0; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(28, 37, 64, .12); padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
-.dpc .dpr-bk-card h4 { margin: 0; font: 800 15px/1.3 'Figtree', sans-serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dpc .dpr-bk-card { gap: 5px; }
+.dpc .dpr-bk-card h4 { margin: 0; font: 700 14px/1.3 'Figtree', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dpc .dpr-bk-falta { font: 500 12.5px/1.3 'Figtree', sans-serif; color: var(--mut); }
+.dpc .dpr-pts { display: flex; gap: 6px; }
+.dpc .dpr-pts i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--k); background: #fff; box-sizing: border-box; }
+.dpc .dpr-pts i.on { background: var(--k); }
 .dpc .dpr-bk-new { border: 3px dashed #C6CDE6; border-radius: 20px; min-height: 88px; margin-left: 12px; background: transparent; font: 800 15px 'Figtree', sans-serif; color: var(--mut); cursor: pointer; }
 .dpc .dpr-bk-new:hover { border-color: var(--navy); color: var(--ink); background: #fff; }
 .dpc .dpr-ic { display: inline-grid; place-items: center; line-height: 0; }
@@ -161,3 +166,11 @@
     .dpc .dpr-pn { padding: 16px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .dpc .dpr-pn.nuevo, .dpc .dpr-bk { animation: none; transition: none; } }
+
+/* ejemplos (solo mientras no hay proyectos propios): tarjeta punteada con la etiqueta «Ejemplo»; al abrirlos todo queda en solo lectura */
+.dpc .dpr-ejintro { margin: 0 0 6px; color: var(--mut); }
+.dpc .dpr-bk.ej .dpr-bk-card { border: 2px dashed var(--linea); box-shadow: none; }
+.dpc .dpr-bk-ej { align-self: flex-start; font: 800 10.5px/1.6 'Figtree', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #7A3FD0; background: #F1E8FF; border-radius: 6px; padding: 0 7px; }
+.dpc .dpr-banner { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; border: 2px dashed var(--c2); border-radius: 12px; background: #F6F0FF; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+.dpc .dpr-ed.ej .dpr-pn input:disabled, .dpc .dpr-ed.ej .dpr-pn textarea:disabled, .dpc .dpr-ed.ej .dpr-pn select:disabled, .dpc .dpr-ed.ej .dpr-nom-in:disabled { color: #8A93AD; font-style: italic; background: #F8F9FC; }
+.dpc .dpr-ed.ej .dpr-pn button:disabled { opacity: .55; cursor: default; }
