@@ -161,10 +161,17 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         if (f.k === 'recon') return detalle(e, f, q, entrada(e, 'recon', { mayus: true, ph: X('recon', 'Ej.: Primer puesto de la promoción'), cls: 'dfh-largo', aria: 'Reconocimiento académico' }),
             entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del reconocimiento' }));
         if (f.k === 'beca') {
-            const fila = (kt, kx, ph) => el('span', { class: 'dfh-fila' }, selector(e, kt, { beca: 'Beca', intercambio: 'Intercambio' }, { vacio: 'Tipo', aria: 'Tipo' }), entrada(e, kx, { mayus: true, ph, cls: 'dfh-largo', aria: 'Beca o intercambio' }));
+            // El ejemplo gris cambia según el tipo: primero el nombre y luego el país.
+            const EJ = { beca: ['Ej.: Beca Excelencia Académica, Perú', 'Ej.: Beca Horizonte Global, España'], intercambio: ['Ej.: Universidad de Chile, Chile', 'Ej.: Universidad de Lisboa, Portugal'] };
+            const fila = (kt, kx, n) => {
+                const ejemplo = (tipo) => (EJ[tipo] || EJ.beca)[n];
+                const caja = entrada(e, kx, { mayus: true, ph: ejemplo(e[kt]), cls: 'dfh-largo', aria: 'Beca o intercambio' });
+                const tipo = selector(e, kt, { beca: 'Beca', intercambio: 'Intercambio' }, { vacio: 'Tipo', aria: 'Tipo', alCambiar: () => { caja.placeholder = ejemplo(e[kt]); } });
+                return el('span', { class: 'dfh-fila' }, tipo, caja);
+            };
             const dos = !!(e.beca2 || e.beca2Tipo || abiertasDe(e.id).has('beca2'));
-            return detalle(e, f, q, fila('becaTipo', 'beca', 'Ej.: Universidad de Chile, Chile (o el nombre de la beca)'),
-                dos ? fila('beca2Tipo', 'beca2', 'Otra beca o intercambio · ej.: Beca Excelencia, Perú')
+            return detalle(e, f, q, fila('becaTipo', 'beca', 0),
+                dos ? fila('beca2Tipo', 'beca2', 1)
                     : el('button', { type: 'button', class: 'dfh-link', text: '+ Añadir otra', onclick: () => { abiertasDe(e.id).add('beca2'); dibujar(); } }));
         }
         if (f.k === 'tesis') return detalle(e, f, q, entrada(e, 'tesis', { mayus: true, ph: 'Título de tu tesis o proyecto de grado', cls: 'dfh-largo', aria: 'Tesis o proyecto de grado' }),
