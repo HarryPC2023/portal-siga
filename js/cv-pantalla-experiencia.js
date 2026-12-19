@@ -7,7 +7,7 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
-import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
+import { leerFecha, escribirFecha, selectoresFecha } from './cv-fecha-mes-anio.js?v=1';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
 import { estudiosDe } from './cv-estudios.js?v=1';
@@ -74,21 +74,7 @@ function tipoDeEjemplo(puesto, org) {
 }
 
 // ───────────── fechas ─────────────
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const sinTildes = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const anioActual = () => new Date().getFullYear();
-// «marzo de 2024» → { m: '2', a: '2024' }. Un año suelto → { m: '', a }. Vacío → todo vacío. Cualquier otro texto se conserva en «raw» (no se pierde).
-function leerFecha(texto) {
-    const f = t(normalizarFecha(texto));
-    if (!f) return { m: '', a: '', raw: '' };
-    const s = sinTildes(f);
-    let r = s.match(/^([a-z]+) de ((?:19|20)\d{2})$/);
-    if (r) { const i = MESES.findIndex((n) => sinTildes(n) === r[1]); if (i >= 0) return { m: String(i), a: r[2], raw: '' }; if (r[1] === 'setiembre') return { m: '8', a: r[2], raw: '' }; }
-    r = s.match(/^((?:19|20)\d{2})$/);
-    if (r) return { m: '', a: r[1], raw: '' };
-    return { m: '', a: '', raw: f };
-}
-const escribirFecha = (f) => (f.raw ? t(f.raw) : f.a ? (f.m !== '' ? `${MESES[Number(f.m)]} de ${f.a}` : String(f.a)) : '');
+// Leer y escribir «marzo de 2024» y los desplegables de mes y año viven en cv-fecha-mes-anio.js (los comparte Proyectos).
 // «marzo de 2024» → 2024*12 + 2. Sin año reconocible → null (esa fecha no se puede ordenar).
 function puntoDeFecha(texto) {
     const f = leerFecha(texto);
@@ -254,36 +240,12 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         inp.addEventListener('input', () => { cur.datos[clave] = inp.value; refrescarBotones(); });
         return el('div', { class: 'dxp-cp' }, el('label', { class: 'dxp-ml', for: 'dxp-' + clave, text: etiqueta }), inp, vigilarTexto(inp, { id: 'experiencia.' + clave }));
     }
-    // Mes y año (desplegables). El año va del actual a 1980; «Otro año…» permite escribir cualquier año entre 1900 y 2099.
+    // Mes y año (desplegables, de cv-fecha-mes-anio.js). Un texto antiguo que no es mes y año se conserva y se puede cambiar.
     function campoFecha(clave, etiqueta, apagado) {
         const f = cur.datos[clave];
         const caja = el('div', { class: 'dxp-cp' }, el('span', { class: 'dxp-ml', text: etiqueta }));
-        if (f.raw) {   // un texto antiguo que no es mes y año: se conserva y se puede cambiar
-            const inp = el('input', { type: 'text', autocomplete: 'off', 'aria-label': etiqueta, value: f.raw, disabled: apagado });
-            inp.addEventListener('change', () => { Object.assign(f, leerFecha(inp.value)); dibujar(); });
-            caja.append(el('div', { class: 'dxp-fl' }, inp, el('button', { type: 'button', class: 'dxp-mini', text: 'Elegir mes y año', onclick: () => { Object.assign(f, { m: '', a: '', raw: '' }); dibujar(); } })));
-            return caja;
-        }
-        const mes = el('select', { class: 'dxp-sm', 'aria-label': 'Mes de ' + etiqueta.toLowerCase(), disabled: apagado },
-            el('option', { value: '', text: 'Mes' }), MESES.map((m, i) => el('option', { value: String(i), text: m[0].toUpperCase() + m.slice(1) })));
-        mes.value = f.m;
-        mes.addEventListener('change', () => { f.m = mes.value; refrescarBotones(); });
-        const dentro = (v) => Number(v) >= 1980 && Number(v) <= anioActual();
-        const anio = el('select', { class: 'dxp-sm', 'aria-label': 'Año de ' + etiqueta.toLowerCase(), disabled: apagado }, el('option', { value: '', text: 'Año' }));
-        if (f.a && !dentro(f.a)) anio.append(el('option', { value: f.a, text: f.a }));
-        for (let a = anioActual(); a >= 1980; a--) anio.append(el('option', { value: String(a), text: String(a) }));
-        anio.append(el('option', { value: '__otro', text: 'Otro año…' }));
-        anio.value = f.a || '';
-        const actualizarEstampa = () => { if (estampa) estampa.textContent = textoEstampa(); };
-        anio.addEventListener('change', () => {
-            if (anio.value === '__otro') {
-                const n = el('input', { type: 'number', class: 'dxp-sm dxp-anio', min: '1900', max: '2099', step: '1', inputmode: 'numeric', placeholder: '1900–2099', 'aria-label': 'Año de ' + etiqueta.toLowerCase() });
-                n.addEventListener('change', () => { const v = Number(n.value); if (v >= 1900 && v <= 2099 && Number.isInteger(v)) { f.a = String(v); actualizarEstampa(); refrescarBotones(); } else { n.value = ''; f.a = ''; aviso('Escribe un año entre 1900 y 2099.'); } });
-                anio.replaceWith(n); n.focus(); return;
-            }
-            f.a = anio.value; actualizarEstampa(); refrescarBotones();
-        });
-        caja.append(el('div', { class: 'dxp-fl' }, mes, anio));
+        const alCambiar = () => { if (estampa) estampa.textContent = textoEstampa(); refrescarBotones(); };
+        caja.append(el('div', { class: 'dxp-fl' }, ...selectoresFecha(f, { etiqueta, apagado, claseMes: 'dxp-sm', claseAnio: 'dxp-sm', claseNumero: 'dxp-sm dxp-anio', claseBoton: 'dxp-mini', alCambiar, alRepintar: dibujar, avisar: aviso })));
         return caja;
     }
 

@@ -85,25 +85,25 @@
 .dpc .dpr-pn::before { content: ''; position: absolute; top: -14px; left: var(--nx, 50%); width: 22px; height: 22px; background: #fff; border-left: 3px solid var(--k); border-top: 3px solid var(--k); transform: translateX(-50%) rotate(45deg); border-radius: 6px 0 0 0; }
 .dpc .dpr-pn.nuevo { animation: dpr-sube .45s cubic-bezier(.2, .8, .2, 1); }
 @keyframes dpr-sube { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.dpc .dpr-ph { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.dpc .dpr-ph { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
 .dpc .dpr-ph-b { width: 44px; height: 44px; border-radius: 50%; background: var(--k); display: grid; place-items: center; flex: none; box-shadow: 0 6px 14px rgba(28, 37, 64, .18); border: 3px solid #fff; outline: 2px solid var(--k); }
 .dpc .dpr-ph-t { flex: 1; min-width: 0; }
 .dpc .dpr-ph h3 { margin: 0; font: 800 20px/1.15 'Figtree', sans-serif; }
-.dpc .dpr-ph p { margin: 2px 0 0; color: var(--mut); font-size: 13px; }
+.dpc .dpr-ph p { margin: 4px 0 0; color: var(--mut); font-size: 13px; }
 .dpc .dpr-ph-m { margin-left: auto; }
 .dpc .dpr-nav2 { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.dpc .dpr-bl { display: flex; flex-direction: column; gap: 12px; }
+.dpc .dpr-bl { display: flex; flex-direction: column; gap: 18px; }
 .dpc .dpr-cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-items: start; }
 .dpc .dpr-cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px; align-items: start; }
 .dpc .dpr-colb { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .dpc .dpr-cols2 textarea.dpr-in { min-height: 190px; }
 
 /* Lo básico: dos columnas de cinco filas; las píldoras de la izquierda quedan a la altura de las de la derecha */
-.dpc .dpr-basico { padding-left: 70px; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 560px); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 18px 56px; justify-content: start; align-items: center; }     /* 70 px = el contenido empieza donde empieza el título «Lo básico» */
+.dpc .dpr-basico { padding-left: 56px; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 500px); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 18px 56px; justify-content: start; align-items: center; }     /* 56 px = 44 del círculo + 12 de espacio: el contenido empieza donde empieza el título «Lo básico» */
 .dpc .dpr-fecha { display: flex; align-items: center; gap: 8px; }
 .dpc .dpr-fecha b { width: 52px; flex: none; font: 700 14.5px 'Figtree', sans-serif; }
-.dpc .dpr-sel { width: 150px; flex: none; box-sizing: border-box; border: 2px solid var(--linea); border-radius: 10px; padding: 10px; font: 500 15px 'Figtree', sans-serif; color: var(--ink); background: #fff; cursor: pointer; }
-.dpc .dpr-sel.anio { width: 118px; }
+.dpc .dpr-sel { width: 130px; flex: none; box-sizing: border-box; border: 2px solid var(--linea); border-radius: 10px; padding: 10px; font: 500 15px 'Figtree', sans-serif; color: var(--ink); background: #fff; cursor: pointer; }
+.dpc .dpr-sel.anio { width: 100px; }
 .dpc .dpr-sel:disabled { background: #F1F3F9; color: #8A93AD; cursor: not-allowed; }
 .dpc .dpr-sel:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
 .dpc .dpr-fecha-raw { flex: 1; min-width: 0; }
@@ -118,7 +118,7 @@
 .dpc .dpr-pers.oculta { visibility: hidden; }
 .dpc .dpr-pers .dpr-in { font-weight: 400; }
 
-.dpc .dpr-ayuda { background: #FFF8E6; border: 1px solid #F0DFA8; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.dpc .dpr-ayuda { background: #FFF8E6; border: 1px solid #F0DFA8; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
 .dpc .dpr-ayuda h5 { margin: 0; font: 700 13.5px 'Figtree', sans-serif; }
 .dpc .dpr-tres { display: flex; gap: 8px; flex-wrap: wrap; }
 .dpc .dpr-tres span { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 4px 10px; font: 600 13px 'Figtree', sans-serif; }
