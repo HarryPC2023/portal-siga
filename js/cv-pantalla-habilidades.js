@@ -41,7 +41,7 @@ const firmaDe = (lista) => lista.map((h) => `${h.id}|${h.nombre}|${h.nivel || ''
 
 let catalogo = null;
 async function cargarCatalogo() {
-    if (!catalogo) catalogo = (await import('./cv-catalogo-areas.js?v=1')).CATALOGO_AREAS;      // solo se descarga al entrar a Habilidades
+    if (!catalogo) catalogo = (await import('./cv-catalogo-areas.js?v=2')).CATALOGO_AREAS;      // solo se descarga al entrar a Habilidades
     return catalogo;
 }
 const areaGuardada = () => { const a = (D.leerCV().ajustes || {}).areaIdeas; return catalogo && catalogo[a] ? a : AREA_POR_DEFECTO; };

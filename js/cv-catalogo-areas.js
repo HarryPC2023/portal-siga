@@ -33,6 +33,8 @@ export const CATALOGO_AREAS = {
             // nuevos
             'C++', 'Docker', 'Linux', 'PostgreSQL', 'MySQL', 'GitHub', 'Visual Studio Code', 'Postman', 'Jira', 'React', 'Node.js', 'Django', 'Simulink', 'Autodesk Inventor',
             'Fusion 360', 'Civil 3D', 'Cisco Packet Tracer', 'Wireshark', 'Unity',
+            // 19 dic 2026: lo que faltaba para quien programa
+            'HTML', 'CSS', 'Supabase', 'TypeScript', 'MongoDB', 'SQL Server', 'Bootstrap',
         ],
         equipos: [
             'Multímetro', 'Impresora 3D', 'Estación total', 'Microscopio', 'Cámara fotográfica', 'Arduino', 'Raspberry Pi', 'Osciloscopio', 'Balanza analítica', 'Nivel óptico',
