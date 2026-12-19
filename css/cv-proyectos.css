@@ -73,7 +73,8 @@
 .dpc .dpr-viz text { font-family: 'Figtree', 'Segoe UI', sans-serif; }
 .dpc .dpr-gr { cursor: pointer; }
 .dpc .dpr-gr.on { filter: drop-shadow(0 8px 10px rgba(28, 37, 64, .28)); }
-.dpc .dpr-gr:focus-visible { outline: none; }
+/* Sin el recuadro negro que el navegador dibuja alrededor del engranaje al tocarlo (es el anillo de foco de un elemento SVG); con teclado se sigue viendo el círculo punteado de abajo. */
+.dpc .dpr-gr, .dpc .dpr-gr:focus, .dpc .dpr-gr:focus-visible, .dpc .dpr-viz svg:focus, .dpc .dpr-viz svg *:focus { outline: none; -webkit-tap-highlight-color: transparent; }
 .dpc .dpr-gr:focus-visible circle { stroke-dasharray: 6 4; }
 .dpc .dpr-chips5 { display: none; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
 .dpc .dpr-chips5 button { border: 2px solid var(--k); background: #fff; border-radius: 999px; padding: 5px 12px; font: 700 13px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
