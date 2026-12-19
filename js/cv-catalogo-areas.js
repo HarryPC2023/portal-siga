@@ -262,7 +262,7 @@ export const CATALOGO_AREAS = {
             'Adobe Photoshop', 'Adobe Illustrator', 'Adobe InDesign', 'Adobe Premiere Pro', 'Adobe After Effects', 'Adobe Lightroom',
             'Adobe Audition', 'DaVinci Resolve', 'CapCut', 'Audacity', 'Figma', 'Canva',
             'Affinity', 'Blender', 'SolidWorks', 'Fusion 360', 'Rhinoceros', 'Procreate',
-            'WordPress', 'Google Analytics', 'Google Search Console', 'Google Ads', 'Meta Business Suite', 'Meta Ads Manager',
+            'WordPress', 'HTML', 'CSS', 'Google Analytics', 'Google Search Console', 'Google Ads', 'Meta Business Suite', 'Meta Ads Manager',
             'Metricool', 'Mailchimp', 'Looker Studio', 'Google Trends', 'Excel', 'PowerPoint',
         ],
         equipos: [

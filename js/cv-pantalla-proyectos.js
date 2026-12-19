@@ -26,7 +26,7 @@ const PASOS_P = ['Lo básico', 'En qué consistió', 'Tu aporte', 'Con qué', 'R
 // El catálogo por áreas (el mismo de Habilidades) solo se descarga al entrar a Proyectos.
 let catalogo = null;
 async function cargarCatalogo() {
-    if (!catalogo) catalogo = (await import('./cv-catalogo-areas.js?v=2')).CATALOGO_AREAS;
+    if (!catalogo) catalogo = (await import('./cv-catalogo-areas.js?v=3')).CATALOGO_AREAS;
     return catalogo;
 }
 const minuscula = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
