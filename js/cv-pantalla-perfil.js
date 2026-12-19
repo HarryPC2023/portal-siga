@@ -5,7 +5,7 @@
 // Las 50–80 palabras (3 a 5 líneas) son una recomendación de guías de CV, no una regla: pasarse solo muestra un aviso y nunca corta ni impide guardar.
 import * as C from './desarrollo-contenido.js?v=14';
 import { CLAVE_PERFIL } from './desarrollo-estado.js?v=4';
-import { $, campo, el } from './cv-base.js?v=4';
+import { $, campo, el } from './cv-base.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
 
 const MIN = 50, MAX = 80;                       // palabras recomendadas
@@ -79,7 +79,7 @@ function leer(v) {
 
 export function pantallaPerfil(paso, { alHub, alAbrir }) {
     // ── la hoja: el campo guardado es el de siempre (cv:perfil → texto); se reutiliza el autoguardado de campo() ──
-    const envoltorio = campo({ clave: CLAVE_PERFIL, nombre: 'texto', etiqueta: 'Tu presentación', area: true, placeholder: 'Empieza a escribir aquí…' });
+    const envoltorio = campo({ clave: CLAVE_PERFIL, nombre: 'texto', etiqueta: 'Tu presentación', area: true, forma: 'descripcion', placeholder: 'Empieza a escribir aquí…' });
     const area = $('textarea', envoltorio);
     area.classList.add('dpf-papel'); area.rows = 5; area.setAttribute('aria-label', 'Tu perfil profesional'); area.removeAttribute('id');
 

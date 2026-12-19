@@ -4,7 +4,7 @@ import { armarSemilla, abrirEnHistorias } from './entrevista-semilla.js?v=1';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { htmlItemPrevia } from './cv-documento.js?v=10';
-import { $, $$, D, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=4';
+import { $, $$, D, el, flush, limpiarSucios, marcarEstado, recolectar, sinTildes, sincronizarCampos, toast } from './cv-base.js?v=5';
 import { camposProyecto, leerItem } from './cv-campos.js?v=6';
 
 export const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', experiencia: 'experiencias', habilidad: 'habilidades' };

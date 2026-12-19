@@ -5,7 +5,8 @@
 //   queHiciste (texto final que se imprime) · herramientas / herr · evidencia (resultado + enlace) · enCV (va o no al CV) + las respuestas de cada paso.
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
-import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
+import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
+import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
@@ -111,6 +112,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const e = el(area ? 'textarea' : 'input', { class: 'dpr-in', placeholder: ph, 'aria-label': ph, rows: area ? 3 : null, type: area ? null : 'text' });
         e.value = p[clave] || '';
         e.addEventListener('input', () => { p[clave] = e.value; cambio(p); });
+        if (area) vigilarTexto(e, { id: 'proyecto.' + clave });      // solo en los cuadros de texto largo; la zona se coloca sola bajo el campo
         return e;
     };
     function opciones(items, get, set) {
@@ -208,9 +210,11 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             extra.hidden = !l.length;
         }
         ta.addEventListener('input', () => { p.manual = ta.value; sync(); cambio(p); });
+        // Solo vigila el texto cuando es el que la persona escribió o editó: el automático se arma solo y no se avisa.
+        const zonaTexto = vigilarTexto(ta, { id: 'proyecto.queHiciste', descripcion: true, responsable: true, activo: () => p.manual !== null });
         syncTexto = () => { if (p.manual !== null && document.activeElement === ta) { cab.textContent = cabecera(p); return; } sync(); };
         sync();
-        return el('div', { class: 'dpr-prev' }, el('small', { class: 'dpr-t', text: 'Así sale en tu CV' }), cab, ta, extra, nota, volver);
+        return el('div', { class: 'dpr-prev' }, el('small', { class: 'dpr-t', text: 'Así sale en tu CV' }), cab, ta, zonaTexto, extra, nota, volver);
     }
 
     // ── ranuras «Mi CV» ──

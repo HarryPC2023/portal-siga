@@ -3,7 +3,7 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { armarBorrador, gruposDesde, aplanarHerramientas, todasLasHerramientas, textoPeriodo, normalizarFecha } from './desarrollo-redaccion.js?v=5';
-import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=4';
+import { $, $$, D, ajustarCrecen, bloqueBorrador, botonCerrarGuia, campo, campoConLista, conPrefijo, confirmarModal, el, entradaCrece, flush, marcarEstado, ofertaAyuda } from './cv-base.js?v=5';
 
 export const leerItem = (clave) => D.leerClave(clave) || {};
 

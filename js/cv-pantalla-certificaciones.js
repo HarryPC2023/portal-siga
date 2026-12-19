@@ -5,7 +5,7 @@
 // Nada aquí evalúa ni puntúa las certificaciones de la persona, y SIGA no comprueba que un certificado sea auténtico.
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
-import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
+import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
 

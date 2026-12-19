@@ -8,7 +8,8 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
-import { D, el, sinTildes } from './cv-base.js?v=4';
+import { D, el, sinTildes } from './cv-base.js?v=5';
+import { mismoNombre, limpiarEspacios } from './cv-forma.js?v=1';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
 
 const GRUPOS = [
@@ -30,10 +31,12 @@ const AVISO_PCT = 'Evita porcentajes como «85 %»: dan una falsa sensación de 
 const PLACEHOLDER = 'Busca, elige de la lista o escribe la tuya';
 
 const t = (v) => String(v == null ? '' : v).trim();
-const igual = (a, b) => t(a).toLowerCase() === t(b).toLowerCase();
+const igual = (a, b) => mismoNombre(a, b);      // sin tildes ni mayúsculas: «Análisis» y «analisis» son la misma habilidad
 const todas = () => D.leerCV().habilidades.filter((h) => t(h.nombre));
 const delGrupo = (g) => todas().filter((h) => h.categoria === g.cat && (!g.grupo || (h.grupo || GRUPO_ANTIGUO[h.categoria]) === g.grupo));
 const yaExiste = (cat, nombre) => todas().some((h) => h.categoria === cat && igual(h.nombre, nombre));
+// Repetida: la misma habilidad ya aparece antes en tu lista (por ejemplo, en otro grupo). La primera nunca se marca.
+const esRepetida = (h) => { const prim = todas().find((x) => mismoNombre(x.nombre, h.nombre)); return !!prim && prim.id !== h.id; };
 const firmaDe = (lista) => lista.map((h) => `${h.id}|${h.nombre}|${h.nivel || ''}|${JSON.stringify(h.detalle || '')}`).join('~');
 
 let catalogo = null;
@@ -71,7 +74,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         return s;
     };
     const botonQuitar = (h, g) => el('button', { type: 'button', class: 'dph-x', 'aria-label': `Quitar ${h.nombre}`, text: '×',
-        onclick: () => { D.quitarElemento('habilidad', h.id); E.alRefrescar(); repintarGrupo(g); } });
+        onclick: () => { D.quitarElemento('habilidad', h.id); E.alRefrescar(); repintar(); } });
     const leyenda = (g) => el('p', { class: 'dph-ley', style: `--c:${g.col}` },
         LEYENDA.flatMap(([a, b], i) => [i ? ' · ' : '', el('b', { text: `${a}: ` }), b]), '. El nivel es opcional.');
     const nota = (g, texto) => el('p', { class: 'dph-nota', style: `--c:${g.col}`, text: texto });
@@ -82,7 +85,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     };
 
     function agregar(g, texto, msg, extra = {}) {
-        const nombre = t(texto);
+        const nombre = limpiarEspacios(t(texto));
         const fallo = (m) => { msg.textContent = m; return false; };
         if (!nombre) return fallo(g.k === 'i' ? 'Escribe un idioma antes de agregarlo.' : 'Escribe algo antes de agregarlo.');
         if (yaExiste(g.cat, nombre)) return fallo(g.k === 'p' ? 'Ya la agregaste.' : 'Ya lo agregaste.');
@@ -144,7 +147,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         function pintarElegidas() {
             const items = delGrupo(g);
             lab.replaceChildren(...contador(g, items.length));
-            const firma = firmaDe(items);
+            const firma = firmaDe(items) + '#' + items.map((x) => (esRepetida(x) ? 1 : 0)).join('');
             if (chosen.dataset.firma === firma) return;
             chosen.dataset.firma = firma;
             if (!items.length) { chosen.replaceChildren(el('p', { class: 'dph-vacio', text: 'Aún no elegiste nada aquí.' })); return; }
@@ -155,6 +158,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         function chipNormal(h) {
             return el('span', { class: 'dph-chip', title: descr(h.nombre) || null },
                 el('b', { text: h.nombre }),
+                esRepetida(h) ? el('small', { class: 'dph-rep', text: 'repetida' }) : null,
                 esPersonal ? null : selectNivel(h.nivel, { vacio: true, etiqueta: `Nivel de ${h.nombre}`,
                     alCambiar: (v) => { actualizar(h.id, v ? { nivel: v } : {}, v ? [] : ['nivel']); refirmar(); } }),
                 botonQuitar(h, g));

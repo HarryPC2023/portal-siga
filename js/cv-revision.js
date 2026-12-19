@@ -5,7 +5,7 @@
 // El director (cv-profesional.js) la dibuja en #dpPantalla; el PDF, el diseño y el borrado viven en «Versión final» y en «Mis secciones».
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
-import { el } from './cv-base.js?v=4';
+import { el } from './cv-base.js?v=5';
 import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=2';
 
 const NEON = { datos: '#FF9500', perfil: '#00B8FF', formacion: '#00D95F', proyectos: '#B14DFF', experiencia: '#FF4F7B', certificaciones: '#F5C400', habilidades: '#00C9B7' };

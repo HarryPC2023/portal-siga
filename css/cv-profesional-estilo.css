@@ -338,3 +338,17 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 .dpc .dpp-btn:hover { background: #E6F4FC; }
 @media (max-width: 960px) { .dpc .dpp-datos .dpc-datos { grid-template-columns: minmax(0, 1fr); } .dpc .dpp-datos .dpc-datos-campos { padding: 20px 18px 20px; grid-column: auto; grid-row: auto; } .dpc .dpp-lado, .dpc .dpp-datos .dpc-datos > .dpc-ayuda-enlace { grid-column: auto; grid-row: auto; } .dpc .dpp-datos .dpc-tc { max-width: none; } }
 @media (max-width: 620px) { .dpc .dpp-datos .dpc-datos-campos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Avisos de forma al escribir (js/cv-forma-aviso.js): una zona bajo el campo; solo ocupa espacio cuando hay un mensaje. */
+.dpc .dpc-forma:empty { display: none; }
+.dpc .dpc-forma { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dpc .dpc-aviso, .dpc .dpc-forma-ok { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; font: 500 15.5px/1.5 'Figtree', sans-serif; color: #14213D; text-align: left; }
+.dpc .dpc-aviso { background: #FFF6E0; border: 2px solid #F5A300; }
+.dpc .dpc-forma-ok { background: #fff; border: 2px solid #0A7A3E; }
+.dpc .dpc-forma p { margin: 0; }
+.dpc .dpc-forma-ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: #F5A300; color: #14213D; font: 700 15px/1 'Figtree', sans-serif; }
+.dpc .dpc-forma-ok .dpc-forma-ico { background: #0A7A3E; color: #fff; }
+.dpc .dpc-aviso-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dpc .dpc-aviso-b { padding: 7px 14px; background: #fff; border: 2px solid #0E7C86; border-radius: 8px; color: #14213D; font: 700 15px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpc-aviso-b.pri { background: #0E7C86; color: #fff; }
+.dpc .dpc-aviso-b:focus-visible { outline: 3px solid #0284C7; outline-offset: 2px; }

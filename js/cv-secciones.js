@@ -2,7 +2,7 @@
 
 import { CLAVE_DATOS } from './desarrollo-estado.js?v=4';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
-import { campo, el } from './cv-base.js?v=4';
+import { campo, el } from './cv-base.js?v=5';
 import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=2';
 import { tarjetaContacto } from './cv-datos-tarjeta.js?v=2';
 

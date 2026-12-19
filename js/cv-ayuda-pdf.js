@@ -1,7 +1,7 @@
 // js/cv-ayuda-pdf.js — Desplegable «Cómo guardar tu CV en PDF» de la vista previa. Antes vivía en cv-revision.js.
 // Recuerda si está abierto: la vista previa se repinta con cada cambio y no debe cerrarlo.
 import * as C from './desarrollo-contenido.js?v=15';
-import { el } from './cv-base.js?v=4';
+import { el } from './cv-base.js?v=5';
 
 let abierta = false;
 export function ayudaPdf() {

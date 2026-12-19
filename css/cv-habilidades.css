@@ -88,3 +88,7 @@
 .dpc .dph-nota { margin: 12px 0 0; font-size: 13.5px; color: var(--mut); border-left: 4px solid var(--c); padding-left: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .dpc .dph-car { scroll-behavior: auto; } }
+
+/* «repetida»: la misma habilidad ya está antes en tu lista (otro grupo). Se marca con ámbar y texto, no solo con color. */
+.dpc .dph-chip:has(.dph-rep) { background: #FFF6E0; border-color: #F5A300; }
+.dpc .dph-rep { padding: 1px 7px; border: 1.5px solid #B45F00; border-radius: 5px; color: #7A4000; font: 700 12px 'Figtree', sans-serif; }

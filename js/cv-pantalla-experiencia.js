@@ -5,7 +5,8 @@
 // Nada aquí inventa ni puntúa: las ayudas y los ejemplos son modelos de redacción que la persona completa con lo que de verdad hizo.
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
-import { D, el, confirmarModal, toast } from './cv-base.js?v=4';
+import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
+import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
 import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
@@ -251,7 +252,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const inp = el('input', { type: 'text', autocomplete: 'off', placeholder: ejemplo, class: clase, id: 'dxp-' + clave });
         inp.value = cur.datos[clave];
         inp.addEventListener('input', () => { cur.datos[clave] = inp.value; refrescarBotones(); });
-        return el('div', { class: 'dxp-cp' }, el('label', { class: 'dxp-ml', for: 'dxp-' + clave, text: etiqueta }), inp);
+        return el('div', { class: 'dxp-cp' }, el('label', { class: 'dxp-ml', for: 'dxp-' + clave, text: etiqueta }), inp, vigilarTexto(inp, { id: 'experiencia.' + clave }));
     }
     // Mes y año (desplegables). El año va del actual a 1980; «Otro año…» permite escribir cualquier año entre 1900 y 2099.
     function campoFecha(clave, etiqueta, apagado) {
@@ -294,6 +295,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: 'Aquí armas el texto que aparecerá en tu CV', 'aria-label': 'Texto para tu CV' });
         area.value = d.queHiciste;
         area.addEventListener('input', () => { d.queHiciste = area.value; refrescarBotones(); });
+        const zonaTexto = vigilarTexto(area, { id: 'experiencia.queHiciste', descripcion: true, responsable: true });
         const tipo = tipoDe(d.tipo) || GENERICO;
         return el('div', { class: 'dxp-postal' },
             el('div', { class: 'dxp-pcab' }, estampa,
@@ -303,7 +305,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
                     el('div', { class: 'dxp-fechas' }, campoFecha('desde', 'Desde', false), campoFecha('hasta', 'Hasta', !!d.sigue)),
                     el('label', { class: 'dxp-chk', for: 'dxp-sigue' }, sigue, ' Actualmente aquí'),
                     el('div', { class: 'dxp-tipo-n', text: tipo.n }))),
-            el('div', { class: 'dxp-pcuerpo' }, el('label', { class: 'dxp-ml', for: 'dxp-texto', text: 'Texto para tu CV' }), area));
+            el('div', { class: 'dxp-pcuerpo' }, el('label', { class: 'dxp-ml', for: 'dxp-texto', text: 'Texto para tu CV' }), area, zonaTexto));
     }
 
     function insertarVerbo(v) {

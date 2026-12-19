@@ -4,6 +4,7 @@ import { SigaEstado } from './sync-estado.js?v=1';
 import { crearDesarrollo } from './desarrollo-estado.js?v=4';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
+import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 
 export const D = crearDesarrollo(SigaEstado);
 // ───────────── utilidades de DOM ─────────────
@@ -71,7 +72,7 @@ function programar(clave) {
 
 export function flushTodo() { [...E.temporizadores.keys()].forEach(flush); }
 // ───────────── campos de formulario ─────────────
-export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcional = false, area = false, ayuda = '', extra = {}, validar = null, lista = null, normalizar = null, ayudaReemplazable = false }) {
+export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text', opcional = false, area = false, ayuda = '', extra = {}, validar = null, lista = null, normalizar = null, ayudaReemplazable = false, forma = null }) {
     const id = `f-${clave.replace(/\W/g, '_')}-${nombre}`;
     const valor = (D.leerClave(clave) || {})[nombre];
     // Con `lista`, el campo es un desplegable de opciones que además permite escribir cualquier otro texto.
@@ -84,6 +85,10 @@ export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text'
     input.dataset.campo = nombre;
     input.addEventListener('input', () => { E.sucios.add(`${clave}|${nombre}`); programar(clave); });
     input.addEventListener('blur', () => flush(clave));
+    // Avisos de forma (js/cv-forma-aviso.js): espacios dobles en todo campo de texto; en las descripciones, además, el aviso de mayúsculas.
+    // forma: null = solo espacios · 'descripcion' = + mayúsculas · 'descripcion-resp' = + «Responsable de» · false = nada.
+    const zonaForma = (forma !== false && !combo && !normalizar && (tipo === 'text' || area))
+        ? vigilarTexto(input, { id: `${clave}|${nombre}`, descripcion: forma === 'descripcion' || forma === 'descripcion-resp', responsable: forma === 'descripcion-resp' }) : null;
     // Validación opcional: solo AVISA junto al campo; nunca impide escribir ni guardar.
     // nivel 'aviso' y 'error' son los de siempre; 'suave' es un aviso amable de color ámbar (Datos básicos).
     const aviso = validar ? el('small', { role: 'status', hidden: true }) : null;
@@ -115,7 +120,8 @@ export function campo({ clave, nombre, etiqueta, placeholder = '', tipo = 'text'
         combo ? combo.caja : input,
         aviso,
         nota,
-        ayudaEl);
+        ayudaEl,
+        zonaForma);
 }
 
 function valorDe(clave, nombre) {
