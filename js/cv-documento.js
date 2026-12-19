@@ -99,7 +99,7 @@ export function periodoDe(p, sinFechaSigue = 'En desarrollo') {
 
 // Periodo del proyecto con el tamaño del equipo, si lo indicó: «2025 – actualidad · equipo de 4».
 export function periodoProyecto(p) {
-    const eq = p.modalidad === 'equipo' && t(p.personas) ? `equipo de ${t(p.personas)}` : '';
+    const eq = p.modalidad === 'equipo' ? (t(p.personas) ? `equipo de ${t(p.personas)}` : 'en equipo') : (p.modalidad === 'solo' ? 'individual' : '');
     return unir([periodoDe(p, ''), eq]) || periodoDe(p);
 }
 
