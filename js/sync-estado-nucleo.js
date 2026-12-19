@@ -227,13 +227,25 @@ export function crearEstado({ nube, almacen, uid, canal = null, tamPagina = 500,
                 escribirFilaEnCopia(op.modulo, op.clave, { valor: op.borrar ? null : op.valor, version: Number(res.version), borrado: !!op.borrar });
                 guardarOutbox(outbox().filter((o) => o.opId !== op.opId).map((o) => (o.modulo === op.modulo && o.clave === op.clave ? { ...o, versionBase: Number(res.version) } : o)));
             } else if (res.estado === 'conflicto') {
+                let nubeBorrada = false;
                 if (res.motivo === 'version') {
+                    nubeBorrada = !!res.borrado_nube;
                     escribirFilaEnCopia(op.modulo, op.clave, { valor: res.borrado_nube ? null : (res.valor_nube ?? null), version: Number(res.version_nube), borrado: !!res.borrado_nube });
                 } else {
                     const f = await nube.leerUno(op.modulo, op.clave);
+                    nubeBorrada = !!(f && f.borrado);
                     escribirFilaEnCopia(op.modulo, op.clave, f ? filaDe(f) : null);
                 }
                 quitar();
+                // Escribir de cero (versión base 0) sobre algo que la persona borró antes («Borrar todo»): es contenido NUEVO, no un cambio sobre lo borrado.
+                // Se reenvía sobre la fila borrada para que lo que escribe ahora no desaparezca. (Un dispositivo que SÍ conocía la fila, base > 0, sigue perdiendo contra el borrado.)
+                if (nubeBorrada && !op.borrar && op.versionBase === 0 && !bloqueado) {
+                    const misma = (o) => o.modulo === op.modulo && o.clave === op.clave;
+                    const ultima = outbox().filter(misma).pop();
+                    guardarOutbox(outbox().filter((o) => !misma(o)));
+                    encolar(op.modulo, op.clave, ultima ? ultima.valor : op.valor, false, op.conservar);
+                    continue;
+                }
                 for (const fn of oyentesConflicto.slice()) { try { fn({ modulo: op.modulo, clave: op.clave, motivo: res.motivo, conservar: op.conservar }); } catch (e) { console.error(e); } }
                 const despues = vista(op.modulo, op.clave);
                 if (antes.borrado !== despues.borrado || !igual(antes.valor, despues.valor)) { avisar(op.modulo, op.clave, 'nube'); decirAOtras(op.modulo, op.clave); }

@@ -10,7 +10,7 @@
 // Se sincroniza solo: al abrir, al volver a la pestaña, al reconectar, cada pocos minutos
 // y poco después de cada cambio. No usa Realtime.
 import { supabase } from './auth-siga.js?v=9';
-import { crearEstado } from './sync-estado-nucleo.js?v=1';
+import { crearEstado } from './sync-estado-nucleo.js?v=2';
 
 const CAMPOS = 'modulo,clave,valor,borrado,version,actualizado_en';
 const citar = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';   // valores seguros dentro de .or()
