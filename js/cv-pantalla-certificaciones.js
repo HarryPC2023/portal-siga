@@ -8,6 +8,7 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { limpiarEspacios } from './cv-forma.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const TIPOS = [['certificacion', 'Certificación'], ['curso', 'Curso'], ['diplomado', 'Diplomado'], ['programa', 'Programa']];
@@ -149,6 +150,17 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
             i.addEventListener('keydown', (ev) => {
                 if (ev.key === 'Enter') { ev.preventDefault(); enviar(); }
                 else if (ev.key === 'Escape' && alCancelar) alCancelar();
+            });
+            // Avisos de forma: espacios dobles se corrigen solos; el año se revisa al salir del campo (sin tocar lo que escribiste).
+            i.addEventListener('blur', () => {
+                if (k === 'n' || k === 'q') {
+                    const l = limpiarEspacios(i.value);
+                    if (l !== i.value) { i.value = l; datos[k] = l; mostrar('Quité espacios dobles.'); }
+                } else if (k === 'a') {
+                    const v = t(i.value);
+                    const ok = !v || /^en\s+curso$/i.test(v) || (/^\d{4}$/.test(v) && +v >= 1980 && +v <= new Date().getFullYear() + 1);
+                    mostrar(ok ? '' : 'Escribe el año con 4 cifras (por ejemplo 2025) o «En curso». Si no lo recuerdas, déjalo vacío.', !ok);
+                }
             });
             campos[k] = i; return i;
         };
