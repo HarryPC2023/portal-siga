@@ -267,7 +267,8 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         cajaPasos = el('div', { class: 'dpr-pasos' });
         const sw = el('input', { type: 'checkbox' }); sw.checked = p.enCV;
         sw.addEventListener('change', () => { p.enCV = sw.checked; guardarYa(p); pintarSlots(); });
-        const borrar = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar dpr-borrar', text: 'Borrar proyecto', onclick: () => quitar(p) });
+        const borrar = el('button', { type: 'button', class: 'dpr-borrar', text: 'Borrar proyecto', onclick: () => quitar(p) });
+        const volverAbajo = el('button', { type: 'button', class: 'dpr-btn dpr-fin', text: 'Volver a mis proyectos', onclick: () => cerrar(p) });
         const caja = el('div', { class: 'dpr-carta abierta' + (animar ? ' gira' : '') },
             el('div', { class: 'dpr-ops' }, el('button', { type: 'button', class: 'dpr-btn', text: '← Volver a mis proyectos', onclick: () => cerrar(p) }), pill, el('label', { class: 'dpr-sw' }, sw, 'Va en mi CV')),
             el('small', { class: 'dpr-ay', text: 'Todo se guarda solo mientras escribes.' }), nom, cajaPasos, RENDER[nPaso](p),
@@ -275,7 +276,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 nPaso > 0 ? el('button', { type: 'button', class: 'dpr-btn', text: '‹ Atrás', onclick: () => { nPaso--; pintarMazo(); } }) : null,
                 nPaso < PASOS_P.length - 1 ? el('button', { type: 'button', class: 'dpr-btn pri', text: 'Siguiente ›', onclick: () => { nPaso++; pintarMazo(); } }) : null,
                 el('button', { type: 'button', class: 'dpr-btn', text: 'Volver a mis proyectos', onclick: () => cerrar(p) })),
-            textoCV(p), borrar);
+            textoCV(p), el('div', { class: 'dpr-pie' }, volverAbajo, borrar));
         animar = false;
         return caja;
     }

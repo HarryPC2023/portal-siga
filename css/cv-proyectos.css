@@ -70,7 +70,27 @@
 .dpc .dpr-prev > b { display: block; margin-bottom: 8px; font-size: 15px; }
 .dpc .dpr-extra { margin: 8px 0 0; font-size: 13.5px; color: #1c2540; line-height: 1.5; }
 .dpc .dpr-extra[hidden], .dpc .dpr-op[hidden], .dpc .dpr-btn[hidden], .dpc .dpr-fila[hidden] { display: none; }
-.dpc .dpr-borrar { align-self: flex-start; }
+/* pie de la carta abierta: «Volver» a la izquierda (violeta), «Borrar proyecto» pequeño y discreto a la derecha */
+.dpc .dpr-pie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 6px; }
+.dpc .dpr-btn.dpr-fin { border-color: var(--c2); }
+.dpc .dpr-btn.dpr-fin:hover { background: #F6F0FF; }
+.dpc .dpr-borrar { border: 1.5px solid #E5192E; background: #fff; color: #B3121F; border-radius: 8px; padding: 5px 11px; font: 700 12.5px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .dpr-borrar:hover { background: #FFF1F2; }
+.dpc .dpr-borrar:focus-visible { outline: 3px solid #E5192E; outline-offset: 2px; }
+
+/* más aire vertical en la carta abierta */
+.dpc .dpr-carta.abierta { padding: 20px; gap: 18px; }
+.dpc .dpr-carta.abierta .dpr-ops { gap: 10px 12px; }
+.dpc .dpr-carta.abierta .dpr-lab { margin: 24px 0 10px; }
+.dpc .dpr-carta.abierta .dpr-lab.dpr-sm { margin: 18px 0 8px; }
+.dpc .dpr-carta.abierta .dpr-ay { margin: 8px 0 2px; line-height: 1.55; }
+.dpc .dpr-carta.abierta .dpr-fila { margin-top: 14px; }
+.dpc .dpr-carta.abierta .dpr-chk { margin-top: 14px; }
+.dpc .dpr-carta.abierta .dpr-pista { margin-top: 14px; padding: 12px 14px; }
+.dpc .dpr-carta.abierta .dpr-extra { margin: 12px 0 0; }
+.dpc .dpr-carta.abierta .dpr-pasos { gap: 8px; }
+.dpc .dpr-carta.abierta .dpr-nav { gap: 12px; margin-top: 10px; }
+.dpc .dpr-carta.abierta .dpr-prev { padding: 16px 18px; }
 
 @media (max-width: 620px) {
     .dpc .dpr-caja { padding: 12px; }
