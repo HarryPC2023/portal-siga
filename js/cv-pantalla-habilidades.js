@@ -135,7 +135,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             if (!ideasBox) return;
             const qn = sinTildes(q.trim());
             const todasLibres = libres();
-            const lis = qn ? todasLibres.filter((x) => sinTildes(x).includes(qn)).slice(0, 24) : todasLibres.slice(0, MAX_VISIBLES);
+            const lis = qn ? todasLibres.filter((x) => sinTildes(x).includes(qn)).slice(0, 24) : todasLibres.slice(0, MAX_VISIBLES).sort((a, b) => a.localeCompare(b, 'es'));
             const sinCat = !catalogo && !esPersonal && !esIdioma;
             labIdeas.hidden = llena();
             ideasBox.hidden = llena();
@@ -327,7 +327,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
 
     cargarCatalogo().then((cat) => {
         areaClave = areaGuardada();
-        selArea.replaceChildren(...Object.entries(cat).map(([k, a]) => el('option', { value: k, text: a.nombre })));
+        selArea.replaceChildren(...Object.entries(cat).sort((x, y) => x[1].nombre.localeCompare(y[1].nombre, 'es')).map(([k, a]) => el('option', { value: k, text: a.nombre })));
         selArea.value = areaClave;
         repintar();
     }).catch(() => { areaNota.textContent = 'No se pudieron cargar las ideas por área. Aun así puedes escribir tus habilidades.'; });
