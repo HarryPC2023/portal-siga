@@ -55,6 +55,13 @@ const CAMPOS_DE = {
 };
 const tieneFicha = (e, k) => (k === 'otro' ? e.otros.some((o) => o.titulo || o.texto) : CAMPOS_DE[k].some((x) => !!e[x]));
 const anioValido = (v) => !String(v).trim() || /^\d{4}$/.test(String(v).trim());
+// Qué se deja escribir en cada tipo de campo: lo demás se descarta al teclear y se avisa (no se cuela texto donde va un número).
+const REGLAS = {
+    anio:    { quita: /\D/g, max: 4, ok: (v) => /^\d{4}$/.test(v), solo: 'Aquí van solo números: el año con 4 cifras (por ejemplo 2023).', mal: 'El año se escribe con 4 cifras, por ejemplo 2023.' },
+    periodo: { quita: /[^\d-]/g, max: 6, ok: (v) => /^\d{4}(-\d)?$/.test(v), solo: 'Aquí van solo números: el año (2023) o el periodo (2023-2).', mal: 'Escríbelo como año (2023) o periodo (2023-2). Si todavía estudias, elige «En curso» en Situación y deja el término vacío o con el año previsto.' },
+    nota:    { quita: /[^\d.,]/g, max: 5, ok: (v) => /^\d{1,2}([.,]\d{1,2})?$/.test(v) && parseFloat(v.replace(',', '.')) <= 20, solo: 'Aquí van solo números, por ejemplo 15.40.', mal: 'El promedio ponderado va de 0 a 20, por ejemplo 15.40.' },
+};
+const validoTipo = (tipo, v) => { const t = String(v).trim(); return !t || !REGLAS[tipo] || REGLAS[tipo].ok(t); };
 
 export function pantallaFormacion(p, { alHub, alAbrir }) {
     const raiz = el('div', { class: 'dpp-pantalla dfh-pantalla' });
@@ -90,18 +97,24 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     const abiertasDe = (id) => { if (!abiertas.has(id)) abiertas.set(id, new Set()); return abiertas.get(id); };
 
     // ───────────── piezas ─────────────
-    const entrada = (e, k, { ph = '', cls = '', maxlength, inputmode, aria, anio = false } = {}) => {
+    const entrada = (e, k, { ph = '', cls = '', maxlength, inputmode, aria, anio = false, tipo = anio ? 'anio' : '' } = {}) => {
         const i = el('input', { type: 'text', class: 'dfh-in ' + cls, placeholder: ph, autocomplete: 'off', 'aria-label': aria || ph || k });
         if (maxlength) i.maxLength = maxlength;
         if (inputmode) i.setAttribute('inputmode', inputmode);
+        const regla = REGLAS[tipo];
         i.value = e[k] || '';
         i.addEventListener('input', () => {
+            if (regla) {
+                const limpio = i.value.replace(regla.quita, '');
+                if (limpio !== i.value) toast({ id: 'dfh-aviso', texto: regla.solo });   // se quitó algo que no era número
+                i.value = limpio.slice(0, regla.max);
+            }
             e[k] = i.value;
-            if (anio) i.classList.toggle('dfh-mal', !anioValido(i.value));
+            if (regla) i.classList.toggle('dfh-mal', !validoTipo(tipo, i.value));
             guardarPronto();
         });
         i.addEventListener('blur', () => {
-            if (anio && !anioValido(i.value)) toast({ id: 'dfh-anio-mal', texto: 'Aquí va solo el año, con 4 cifras (por ejemplo 2023). Si todavía estudias, elige «En curso» en Situación y deja el término vacío o con el año previsto.' });
+            if (regla && !validoTipo(tipo, i.value)) toast({ id: 'dfh-aviso', texto: regla.mal });
             guardarYa();
         });
         return i;
@@ -127,13 +140,13 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         const X = (k, def) => (ej && ej.f && ej.f[k]) || def;
         const q = () => { limpiar(e, f.k); abiertasDe(e.id).delete(f.k); };
         if (f.k === 'merito') return detalle(e, f, q, selector(e, 'meritoNivel', MERITOS, { vacio: ej && ej.f && ej.f.meritoNivel ? MERITOS[ej.f.meritoNivel] : 'Elige…', aria: 'Posición de mérito', gris: !!(ej && ej.f && ej.f.meritoNivel) }),
-            cursando ? entrada(e, 'meritoHasta', { ph: X('meritoHasta', 'hasta el ciclo…'), cls: 'dfh-corto', aria: 'Hasta qué ciclo' }) : null,
-            el('small', { class: 'dfh-nota', text: cursando ? 'Indica hasta qué ciclo; debe coincidir con tu constancia.' : 'Saldrá «(al egresar)». Debe coincidir con tu constancia.' }));
-        if (f.k === 'promedio') return detalle(e, f, q, entrada(e, 'promedio', { ph: X('promedio', 'Ej.: 15.40'), cls: 'dfh-corto', inputmode: 'decimal', aria: 'Promedio ponderado' }),
-            cursando ? entrada(e, 'promedioHasta', { ph: 'último periodo cerrado', cls: 'dfh-medio', aria: 'Periodo del promedio' }) : null,
-            el('small', { class: 'dfh-nota', text: cursando ? 'Ponderado acumulado.' : 'Tu promedio ponderado final.' }));
+            cursando ? entrada(e, 'meritoHasta', { ph: 'Hasta: ej. 2026-1', cls: 'dfh-medio', inputmode: 'numeric', tipo: 'periodo', aria: 'Hasta qué periodo' }) : null,
+            el('small', { class: 'dfh-nota', text: cursando ? 'Escribe hasta qué periodo (por ejemplo 2026-1); debe coincidir con tu constancia.' : 'Saldrá «(al egresar)». Debe coincidir con tu constancia.' }));
+        if (f.k === 'promedio') return detalle(e, f, q, entrada(e, 'promedio', { ph: X('promedio', 'Ej.: 15.40'), cls: 'dfh-corto', inputmode: 'decimal', tipo: 'nota', aria: 'Promedio ponderado' }),
+            cursando ? entrada(e, 'promedioHasta', { ph: 'Hasta: ej. 2026-1', cls: 'dfh-medio', inputmode: 'numeric', tipo: 'periodo', aria: 'Hasta qué periodo' }) : null,
+            el('small', { class: 'dfh-nota', text: cursando ? 'Ponderado acumulado hasta el último periodo que ya cerraste (por ejemplo 2026-1).' : 'Tu promedio ponderado final.' }));
         if (f.k === 'recon') return detalle(e, f, q, entrada(e, 'recon', { ph: X('recon', 'Ej.: Primer puesto de la promoción'), cls: 'dfh-largo', aria: 'Reconocimiento académico' }),
-            entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del reconocimiento' }));
+            entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del reconocimiento' }));
         if (f.k === 'beca') {
             const fila = (kt, kx, ph) => el('span', { class: 'dfh-fila' }, selector(e, kt, { beca: 'Beca', intercambio: 'Intercambio' }, { vacio: 'Tipo', aria: 'Tipo' }), entrada(e, kx, { ph, cls: 'dfh-largo', aria: 'Beca o intercambio' }));
             const dos = !!(e.beca2 || e.beca2Tipo || abiertasDe(e.id).has('beca2'));
@@ -176,9 +189,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         };
         const sit = e.situacion || (muestra && !estudioConDatos(e) ? muestra.situacion : '');
         const extraSituacion = sit === 'curso' ? [roman(e, muestra && !e.situacion ? muestra : null)]
-            : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del grado de bachiller' })]
-                : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del título' }),
-                    entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año de bachiller' })] : [];
+            : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del grado de bachiller' })]
+                : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del título' }),
+                    entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', inputmode: 'numeric', tipo: 'anio', aria: 'Año de bachiller' })] : [];
         return el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
             el('div', { class: 'dfh-cab' },
                 el('span', { class: 'dfh-izq' }, sit ? el('span', { class: 'dfh-pill', text: SITUACIONES[sit] }) : null, el('span', { class: 'dfh-flechas' },
@@ -191,9 +204,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 selector(e, 'situacion', SITUACIONES, { vacio: muestra && muestra.situacion ? SITUACIONES[muestra.situacion] : 'Situación (opcional)', aria: 'Situación', alCambiar: cambioSituacion, gris: !!(muestra && muestra.situacion) }), ...extraSituacion),
             sit ? el('small', { class: 'dfh-nota', text: AYUDA_SITUACION[sit] }) : null,
             el('div', { class: 'dfh-fila' },
-                entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año de inicio' }),
+                entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'periodo', aria: 'Año o periodo de inicio' }),
                 el('span', { class: 'dfh-raya', 'aria-hidden': 'true', text: '–' }),
-                entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', maxlength: 12, inputmode: 'numeric', anio: true, aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
+                entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', inputmode: 'numeric', tipo: 'periodo', aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
             ...mostradas.map((f) => lineaDetalle(e, f, muestra)),
             faltan.length ? el('div', { class: 'dfh-chips' }, el('span', { class: 'dfh-chips-t', text: 'Añadir detalle:' }),
                 ...faltan.map((f) => el('button', { type: 'button', class: 'dfh-chip', style: `--k:${f.color}`, text: '+ ' + f.t,

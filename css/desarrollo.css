@@ -218,11 +218,11 @@
 .dp-sonda { height: 261mm; width: 1px; }
 
 /* ───────────── avisos y ventana de confirmación ───────────── */
-.dp-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
-.dp-toast { background: #1f2430; color: #fff; border-radius: 10px; padding: 10px 12px; font: 400 13px/1.45 'Poppins', sans-serif; display: flex; gap: 10px; align-items: center; }
+.dp-toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14vh; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: min(520px, calc(100vw - 32px)); }   /* centrado y un poco arriba del borde: visible, sin tapar lo que se escribe */
+.dp-toast { background: #FFF4D6; color: #4A3200; border: 2px solid #F5B83D; box-shadow: 0 8px 24px rgba(122, 82, 0, .18); border-radius: 12px; padding: 10px 14px; font: 400 13px/1.45 'Poppins', sans-serif; display: flex; gap: 10px; align-items: center; }
 .dp-toast span { flex: 1; }
-.dp-toast-btn { background: #fff; color: #1f2430; border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: 500 12px 'Poppins', sans-serif; }
-.dp-toast-x { background: none; border: 0; color: #cfd5e3; font-size: 18px; cursor: pointer; line-height: 1; }
+.dp-toast-btn { background: #F5B83D; color: #3D2900; border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: 500 12px 'Poppins', sans-serif; }
+.dp-toast-x { background: none; border: 0; color: #7A5200; font-size: 18px; cursor: pointer; line-height: 1; }
 
 .dp-modal-fondo { position: fixed; inset: 0; background: rgba(15, 18, 30, .5); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .dp-modal { background: #fff; color: #1f2430; border: 1.5px solid #6600CC; border-radius: 12px; padding: 20px 22px; max-width: 440px; width: 100%; font-family: 'Poppins', sans-serif; }
