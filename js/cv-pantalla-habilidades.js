@@ -13,7 +13,7 @@ import { mismoNombre, limpiarEspacios } from './cv-forma.js?v=1';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 
 const GRUPOS = [
-    { k: 'c', cat: 'tecnica', grupo: 'conocimientos', areaKey: 'conocimientos', nombre: 'Conocimientos', sub: 'Lo que sabes y entiendes', col: '#3C7CF8' },
+    { k: 'c', cat: 'tecnica', grupo: 'conocimientos', areaKey: 'conocimientos', nombre: 'Conocimientos', sub: 'Lo que sabes de tu carrera o área, aunque no uses una herramienta', col: '#3C7CF8' },
     { k: 's', cat: 'herramienta', grupo: 'software', areaKey: 'software', nombre: 'Software y tecnologías', sub: 'Programas, lenguajes y plataformas', col: '#12A66B' },
     { k: 'e', cat: 'herramienta', grupo: 'equipos', areaKey: 'equipos', nombre: 'Equipos', sub: 'Instrumentos y máquinas', col: '#0AA5C2' },
     { k: 'm', cat: 'tecnica', grupo: 'metodos', areaKey: 'metodos', nombre: 'Métodos y técnicas', sub: 'Cómo trabajas y analizas', col: '#D98A00' },
@@ -84,8 +84,18 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         return n ? [`${base} `, el('span', { class: 'dph-cnt', text: `· ${n}` })] : [base];
     };
 
+    // «css» → «CSS», «excel» → «Excel»: si lo escrito coincide con un nombre del catálogo (de cualquier área) se guarda con la forma del catálogo;
+    // si no, solo se pone la mayúscula inicial (sin tocar «iPhone», «eBay»…). Nada más se cambia solo.
+    function nombreCanonico(g, nombre) {
+        const clave = sinTildes(nombre.toLowerCase());
+        const lista = g.k === 'p' ? C.CATALOGO.per : g.k === 'i' ? IDIOMAS
+            : (catalogo ? Object.values(catalogo).flatMap((a) => (a && a[g.areaKey]) || []) : []);
+        const igual = lista.find((x) => sinTildes(x.toLowerCase()) === clave);
+        if (igual) return igual;
+        return /^[a-zñáéíóúü]/.test(nombre) && !/^[a-zñáéíóúü][A-Z]/.test(nombre) ? nombre.charAt(0).toUpperCase() + nombre.slice(1) : nombre;
+    }
     function agregar(g, texto, msg, extra = {}) {
-        const nombre = limpiarEspacios(t(texto));
+        const nombre = nombreCanonico(g, limpiarEspacios(t(texto)));
         const fallo = (m) => { msg.textContent = m; return false; };
         if (!nombre) return fallo(g.k === 'i' ? 'Escribe un idioma antes de agregarlo.' : 'Escribe algo antes de agregarlo.');
         if (yaExiste(g.cat, nombre)) return fallo(g.k === 'p' ? 'Ya la agregaste.' : 'Ya lo agregaste.');
