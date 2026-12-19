@@ -64,6 +64,8 @@ export function elegirFoto() {
     entradaFoto.click();
 }
 export function quitarFoto() { guardarFoto(null); E.alRefrescar(); }
+// Para «Borrar todo mi CV» y su «Deshacer»: quitan o devuelven la foto de este dispositivo sin tocar nada más.
+export function ponerFoto(url) { const ok = guardarFoto(url); E.alRefrescar(); return ok; }
 
 // ───────────── diseño, color y foto elegidos ─────────────
 export const ajustesCV = () => (E.cv && E.cv.ajustes) || {};

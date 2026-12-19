@@ -7,7 +7,7 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=7';
-import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { botonBorrarPaso } from './cv-borrado.js?v=8';
 import { limpiarEspacios } from './cv-forma.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');

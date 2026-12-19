@@ -352,3 +352,7 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 .dpc .dpc-aviso-b { padding: 7px 14px; background: #fff; border: 2px solid #0E7C86; border-radius: 8px; color: #14213D; font: 700 15px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .dpc-aviso-b.pri { background: #0E7C86; color: #fff; }
 .dpc .dpc-aviso-b:focus-visible { outline: 3px solid #0284C7; outline-offset: 2px; }
+
+/* Nota de privacidad en Datos básicos: informativa, sobria, con borde y texto (no solo color). */
+.dpc .dpp-privacidad { margin: 12px 0 0; padding: 10px 12px; border: 1.5px solid #0E7C86; border-radius: 10px; background: #EAF7F8; color: #0B4F56; font: 500 13.5px/1.5 'Figtree', sans-serif; }
+.dpc .dpp-privacidad strong { color: #0B4F56; }

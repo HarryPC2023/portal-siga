@@ -5,7 +5,7 @@ import { E } from './cv-estado.js?v=2';
 import { $, el } from './cv-base.js?v=5';
 import * as C from './desarrollo-contenido.js?v=16';
 import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_SIN_FOTO, CONSEJO_IMPRIMIR } from './cv-disenos.js?v=15';
-import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=12';
+import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=13';
 
 const NOMBRE_SECCION = {
     perfil: 'Perfil profesional', formacion: 'Formación académica', proyectos: 'Proyectos', experiencia: 'Experiencia',

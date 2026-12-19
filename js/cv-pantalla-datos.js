@@ -3,7 +3,7 @@
 import * as C from './desarrollo-contenido.js?v=15';
 import { el, flushTodo } from './cv-base.js?v=5';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { botonBorrarPaso } from './cv-borrado.js?v=8';
 
 export function pantallaDatos(p, { alHub, alAbrir }) {
     const caja = pasoDatos();
@@ -12,6 +12,10 @@ export function pantallaDatos(p, { alHub, alAbrir }) {
     lado.append(el('div', { class: 'dpp-consejo' },
         el('div', { class: 'dpp-consejo-cab' }, el('span', { class: 'dpp-consejo-ic', 'aria-hidden': 'true', text: '💡' }), el('strong', { text: 'Consejo' })),
         el('p', { text: p.consejo })));
+    // Aviso de privacidad: dice lo que de verdad pasa con lo escrito aquí (se guarda en la cuenta para verlo en otros dispositivos; la foto, no).
+    lado.append(el('p', { class: 'dpp-privacidad' },
+        el('strong', { text: '🔒 Tu privacidad. ' }),
+        'La información de tu CV se guarda en tu cuenta de SIGA y se sincroniza para que puedas continuar desde cualquier dispositivo. Tu CV no se publica ni se comparte con otras personas. Puedes eliminar todo lo que escribiste en tu CV cuando quieras con «Borrar todo». Tu foto permanece únicamente en el dispositivo donde la seleccionas.'));
     const ayuda = caja.querySelector('.dpc-ayuda-enlace');
     caja.append(lado);
     if (ayuda) caja.append(ayuda);

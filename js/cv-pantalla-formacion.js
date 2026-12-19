@@ -11,7 +11,7 @@ import * as C from './desarrollo-contenido.js?v=15';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { $, D, el, flushTodo } from './cv-base.js?v=5';
 import { listaCarreras, resolverCarrera } from './cv-secciones.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { botonBorrarPaso } from './cv-borrado.js?v=8';
 import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;

@@ -8,7 +8,7 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { botonBorrarPaso } from './cv-borrado.js?v=8';
 import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
 import { estudiosDe } from './cv-estudios.js?v=1';
 

@@ -4,6 +4,7 @@ import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './des
 import { E } from './cv-estado.js?v=2';
 import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=5';
 import { COLECCION } from './cv-listas.js?v=5';
+import { leerFoto, ponerFoto } from './cv-hoja.js?v=13';
 
 // ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────
 export const BORRABLE = {
@@ -25,30 +26,33 @@ function guardadoDe(ids, conAjustes) {
     return res;
 }
 
-function borrarPasos(ids, { nombre, mensaje, conAjustes }) {
+function borrarPasos(ids, { nombre, mensaje, conAjustes, conFoto }) {
     flushTodo();
     const snap = guardadoDe(ids, conAjustes);
-    if (!snap.some((x) => !esVacio({ ...x.valor, sinSiga: false }))) { toast({ id: 'borrado', texto: `No hay nada escrito en ${nombre}.` }); return; }
+    const foto = conFoto ? leerFoto() : null;          // «Borrar todo mi CV» también quita la foto de este dispositivo (y «Deshacer» la devuelve)
+    if (!foto && !snap.some((x) => !esVacio({ ...x.valor, sinSiga: false }))) { toast({ id: 'borrado', texto: `No hay nada escrito en ${nombre}.` }); return; }
     for (const { clave } of snap) {
         if (clave === CLAVE_FORMACION) D.guardarClave(clave, { ...FORMACION_VACIA });
         else D.borrarClave(clave);
     }
+    if (foto) ponerFoto(null);
     E.cv = D.leerCV(); E.alRefrescar(); E.alDibujarPaso();
     toast({ id: 'borrado', texto: mensaje || `Listo. Se borró lo de ${nombre}.`, boton: 'Deshacer', alBoton: () => {
         for (const { clave, valor } of snap) D.guardarClave(clave, valor);
+        if (foto) ponerFoto(foto);
         E.cv = D.leerCV(); E.alRefrescar(); E.alDibujarPaso();
     } });
 }
 
 // Pide confirmar ahí mismo (sin ventana emergente), justo debajo de `ancla`.
-function confirmarBorrado(ancla, { ids, nombre, titulo, texto, mensaje, conAjustes }) {
+function confirmarBorrado(ancla, { ids, nombre, titulo, texto, mensaje, conAjustes, conFoto }) {
     $$('.dpc-conf-borrar').forEach((n) => n.remove());
     const bNo = el('button', { type: 'button', class: 'dp-btn', text: 'Cancelar' });
     const bSi = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Sí, borrar' });
     const caja = el('div', { class: 'dpc-conf-borrar', role: 'alertdialog', 'aria-label': titulo },
         el('strong', { text: titulo }), el('p', { text: texto }), el('div', { class: 'dp-acciones' }, bSi, bNo));
     bNo.addEventListener('click', () => { caja.remove(); if (ancla.focus) ancla.focus(); });
-    bSi.addEventListener('click', () => { caja.remove(); borrarPasos(ids, { nombre, mensaje, conAjustes }); });
+    bSi.addEventListener('click', () => { caja.remove(); borrarPasos(ids, { nombre, mensaje, conAjustes, conFoto }); });
     ancla.after(caja);
     bNo.focus();
 }
@@ -66,9 +70,9 @@ export function botonBorrarPaso(p, nav) {
 
 // Lo que se borra al vaciar todo el CV y lo que dice la confirmación (la usan la zona de Revisión y el enlace de la pantalla principal).
 const BORRAR_TODO = {
-    ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, mensaje: 'Listo. Se borró todo tu CV.',
+    ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, conFoto: true, mensaje: 'Listo. Se borró todo tu CV.',
     titulo: '¿Borrar todo tu CV?',
-    texto: 'Se vacían todos los pasos. Como el CV se guarda en tu cuenta, también se borra en tu celular y en tus otros dispositivos. Tu foto y tu perfil de SIGA no se modifican. Después tendrás unos segundos para deshacerlo.',
+    texto: 'Se vacían todos los pasos y se quita tu foto. Lo escrito se borra de tu cuenta, así que desaparece también en tu celular y en tus otros dispositivos. La foto solo se guardaba en este dispositivo: si la subiste en otro, quítala allí. Tus archivos personales no se tocan. Después tendrás unos segundos para deshacerlo.',
 };
 
 // Enlace discreto para la pantalla principal: la confirmación aparece justo debajo y dice qué se borra.
@@ -84,7 +88,7 @@ export function zonaBorrarTodo() {
     b.addEventListener('click', () => confirmarBorrado(b, BORRAR_TODO));
     return el('div', { class: 'dpc-zona-borrar' },
         el('strong', { text: '¿Quieres empezar de cero?' }),
-        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos: datos, formación, proyectos, habilidades, certificaciones, experiencia y perfil.' }), b);
+        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos (datos, formación, proyectos, habilidades, certificaciones, experiencia y perfil) y también tu foto.' }), b);
 }
 
 

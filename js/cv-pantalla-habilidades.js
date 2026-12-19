@@ -10,7 +10,7 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=4';
 import { D, el, sinTildes } from './cv-base.js?v=5';
 import { mismoNombre, limpiarEspacios } from './cv-forma.js?v=1';
-import { botonBorrarPaso } from './cv-borrado.js?v=7';
+import { botonBorrarPaso } from './cv-borrado.js?v=8';
 
 const GRUPOS = [
     { k: 'c', cat: 'tecnica', grupo: 'conocimientos', areaKey: 'conocimientos', nombre: 'Conocimientos', sub: 'Lo que sabes y entiendes', col: '#3C7CF8' },
