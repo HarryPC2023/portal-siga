@@ -39,6 +39,8 @@ const INSPIRACION = [
         detalles: ['Beca: Posgrado por excelencia académica', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
     { tipo: 'Bachiller con intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
         detalles: ['Quinto superior (al egresar)', 'Intercambio: Universidad de Chile, Chile (2022)', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
+    { tipo: 'Egresado con tesis', programa: 'Administración de Empresas', linea: 'Universidad Nacional del Sur · Egresado (2025)', periodo: '2020 – 2025',
+        detalles: ['Promedio ponderado: 15.80', 'Reconocimiento académico: Mejor tesis de la promoción (2025)', 'Tesis o proyecto de grado: Mejora del flujo de caja en pymes locales'] },
 ];
 const FICHAS = [
     { k: 'merito', t: 'Posición de mérito', color: '#00A86B' },
@@ -58,7 +60,7 @@ const anioValido = (v) => !String(v).trim() || /^\d{4}$/.test(String(v).trim());
 // Qué se deja escribir en cada tipo de campo: lo demás se descarta al teclear y se avisa (no se cuela texto donde va un número).
 const REGLAS = {
     anio:    { quita: /\D/g, max: 4, ok: (v) => /^\d{4}$/.test(v), solo: 'Aquí van solo números: el año con 4 cifras (por ejemplo 2023).', mal: 'Escribe solo el año, con 4 cifras (por ejemplo 2023), sin el semestre. Si todavía estudias, elige «En curso» en Situación y deja el término vacío o con el año previsto.' },
-    periodo: { quita: /[^\d-]/g, max: 6, ok: (v) => /^\d{4}(-\d)?$/.test(v), solo: 'Aquí van solo números: el periodo se escribe como 2026-1.', mal: 'Escríbelo como periodo, por ejemplo 2026-1.' },
+    periodo: { quita: /[^\d-]/g, max: 6, ok: (v) => /^\d{4}(-\d)?$/.test(v), solo: 'Aquí van solo números: el periodo se escribe como 2026-1.', mal: 'Escríbelo con el año completo y el semestre, por ejemplo 2026-1 (no 26-1).' },
     nota:    { quita: /[^\d.,]/g, max: 5, ok: (v) => /^\d{1,2}([.,]\d{1,2})?$/.test(v) && parseFloat(v.replace(',', '.')) <= 20, solo: 'Aquí van solo números, por ejemplo 15.40.', mal: 'El promedio ponderado va de 0 a 20, por ejemplo 15.40.' },
 };
 const validoTipo = (tipo, v) => { const t = String(v).trim(); return !t || !REGLAS[tipo] || REGLAS[tipo].ok(t); };
@@ -114,6 +116,10 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             guardarPronto();
         });
         i.addEventListener('blur', () => {
+            if (tipo === 'periodo' && /^\d{2}-\d$/.test(i.value.trim())) {          // «24-1» → «2024-1»: mismo formato en todo el CV
+                i.value = '20' + i.value.trim(); e[k] = i.value; i.classList.remove('dfh-mal');
+                toast({ id: 'dfh-aviso', texto: `Lo completé con el año entero: ${i.value}. Así todo tu CV queda con el mismo formato.` });
+            }
             if (regla && !validoTipo(tipo, i.value)) toast({ id: 'dfh-aviso', texto: regla.mal });
             guardarYa();
         });
@@ -224,7 +230,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         return el('section', { class: 'dfh-insp', 'aria-label': 'Ejemplos' },
             el('h3', { text: 'Ejemplos' }),
             el('p', { class: 'dfh-insp-sub', text: 'Así se ven estudios de distintos tipos. Son solo para que te hagas una idea: no se guardan y no cambian tu CV.' }),
-            el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x, i) => el('article', { class: 'dfh-insp-c', style: `--k:${['#7A1CFF', '#00A86B', '#D97800'][i % 3]}` },
+            el('div', { class: 'dfh-insp-g' }, ...INSPIRACION.map((x, i) => el('article', { class: 'dfh-insp-c', style: `--k:${['#7A1CFF', '#00A86B', '#D97800', '#D6246E'][i % 4]}` },
                 el('span', { class: 'dfh-insp-tipo', text: x.tipo }), el('strong', { text: x.programa }), el('span', { text: x.linea }), el('span', { text: x.periodo }),
                 ...x.detalles.map((d) => el('span', { class: 'dfh-insp-d', text: d }))))));
     }
