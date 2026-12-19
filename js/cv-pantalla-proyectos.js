@@ -8,7 +8,7 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
-import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
+import { gruposDesde, aplanarHerramientas, normalizarFecha } from './desarrollo-redaccion.js?v=5';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
@@ -49,6 +49,23 @@ async function cargarCatalogo() {
 const minuscula = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const cuenta = (s) => t(s).split(/\s+/).filter(Boolean).length;
 const RECOMENDADO = 4;
+
+// ───────────── fechas con mes y año (las mismas que usa Experiencia; lo guardado sigue siendo texto: «marzo de 2025») ─────────────
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const sinTildes = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const anioActual = () => new Date().getFullYear();
+// «marzo de 2025» → { m: '2', a: '2025' }. Un año suelto → { m: '', a }. Vacío → todo vacío. Cualquier otro texto antiguo se conserva en «raw» (no se pierde).
+function leerFecha(texto) {
+    const f = t(normalizarFecha(texto));
+    if (!f) return { m: '', a: '', raw: '' };
+    const q = sinTildes(f);
+    let r = q.match(/^([a-z]+) de ((?:19|20)\d{2})$/);
+    if (r) { const i = MESES.findIndex((n) => sinTildes(n) === r[1]); if (i >= 0) return { m: String(i), a: r[2], raw: '' }; if (r[1] === 'setiembre') return { m: '8', a: r[2], raw: '' }; }
+    r = q.match(/^((?:19|20)\d{2})$/);
+    if (r) return { m: '', a: r[1], raw: '' };
+    return { m: '', a: '', raw: f };
+}
+const escribirFecha = (f) => (f.raw ? t(f.raw) : f.a ? (f.m !== '' ? `${MESES[Number(f.m)]} de ${f.a}` : String(f.a)) : '');
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const fin = (s) => { s = t(s); return s ? (/[.!?]$/.test(s) ? s : s + '.') : ''; };
@@ -168,6 +185,38 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     };
     const marca = (texto, clase) => el('span', { class: 'dpr-marca ' + (clase || 'cv'), text: texto || 'Sale en tu CV' });
     const opcional = () => marca('Opcional', 'op');
+    // Mes y año en desplegables. El año va del actual a 1980; «Otro año…» permite escribir cualquier año entre 1900 y 2099. Un texto antiguo que no sea mes y año se conserva y se puede reemplazar.
+    function campoFecha(p, clave, etiqueta, apagado, extra) {
+        const f = leerFecha(p[clave]);
+        const fila = el('div', { class: 'dpr-fecha' }, el('b', { text: etiqueta }));
+        const guardarFecha = () => { p[clave] = escribirFecha(f); cambio(p); };
+        if (f.raw) {
+            const inp = el('input', { type: 'text', class: 'dpr-in dpr-fecha-raw', autocomplete: 'off', 'aria-label': etiqueta, disabled: apagado });
+            inp.value = f.raw;
+            inp.addEventListener('change', () => { p[clave] = inp.value; cambio(p); pintarPanel(); });
+            fila.append(inp, el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Elegir mes y año', disabled: apagado, onclick: () => { p[clave] = ''; cambio(p); pintarPanel(); } }));
+        } else {
+            const mes = el('select', { class: 'dpr-sel', 'aria-label': 'Mes de ' + etiqueta.toLowerCase(), disabled: apagado },
+                el('option', { value: '', text: 'Mes' }), ...MESES.map((m, i) => el('option', { value: String(i), text: m[0].toUpperCase() + m.slice(1) })));
+            mes.value = f.m;
+            mes.addEventListener('change', () => { f.m = mes.value; guardarFecha(); });
+            const dentro = (v) => Number(v) >= 1980 && Number(v) <= anioActual();
+            const anio = el('select', { class: 'dpr-sel anio', 'aria-label': 'Año de ' + etiqueta.toLowerCase(), disabled: apagado }, el('option', { value: '', text: 'Año' }));
+            if (f.a && !dentro(f.a)) anio.append(el('option', { value: f.a, text: f.a }));
+            for (let a = anioActual(); a >= 1980; a--) anio.append(el('option', { value: String(a), text: String(a) }));
+            anio.append(el('option', { value: '__otro', text: 'Otro año…' }));
+            anio.value = f.a || '';
+            anio.addEventListener('change', () => {
+                if (anio.value !== '__otro') { f.a = anio.value; guardarFecha(); return; }
+                const n = el('input', { type: 'number', class: 'dpr-sel anio', min: '1900', max: '2099', step: '1', inputmode: 'numeric', placeholder: '1900–2099', 'aria-label': 'Año de ' + etiqueta.toLowerCase() });
+                n.addEventListener('change', () => { const v = Number(n.value); if (v >= 1900 && v <= 2099 && Number.isInteger(v)) { f.a = String(v); guardarFecha(); } else { n.value = ''; f.a = ''; guardarFecha(); toast({ id: 'anio-proyecto', texto: 'Escribe un año entre 1900 y 2099.' }); } });
+                anio.replaceWith(n); n.focus();
+            });
+            fila.append(mes, anio);
+        }
+        if (extra) fila.append(extra);
+        return fila;
+    }
     const otras = () => el('button', { type: 'button', class: 'dpr-otras', text: '↻ Otras ideas', onclick: () => { lote++; pintarPanel(); } });
     // «Ideas de:» — el área se guarda en cv:ajustes (areaIdeas), igual que en Habilidades, y solo cambia lo que se ofrece.
     function barraArea() {
@@ -189,9 +238,8 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     // ── los cinco pasos (dos columnas para que la tarjeta no se alargue) ──
     function pasoBasico(p) {
         const personas = el('label', { class: 'dpr-pers' + (p.mod === 'equipo' ? '' : ' oculta') }, el('span', { text: '¿Cuántas personas? (opcional) — sale como «equipo de 4»' }), entrada(p, 'pers', 'Ej. 4'));
-        const hasta = entrada(p, 'hasta', 'Hasta (ej. julio de 2025)'); hasta.disabled = p.sigue;
         const sigue = el('input', { type: 'checkbox' }); sigue.checked = p.sigue;
-        sigue.addEventListener('change', () => { p.sigue = sigue.checked; hasta.disabled = p.sigue; cambio(p); });
+        sigue.addEventListener('change', () => { p.sigue = sigue.checked; cambio(p); pintarPanel(); });
         const btns = {};
         const pintar = () => {
             Object.entries(btns).forEach(([id, b]) => { b.classList.toggle('on', p.mod === id); b.setAttribute('aria-pressed', p.mod === id ? 'true' : 'false'); });
@@ -207,9 +255,9 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             el('small', { class: 'dpr-ay', text: 'Si fue en equipo, tu aporte (paso 3) pasa a ser lo más importante.' }),
             btns.solo, btns.equipo, personas,
             el('p', { class: 'dpr-lab' }, 'Periodo ', marca(), opcional()),
-            el('small', { class: 'dpr-ay', text: 'Escríbelo como quieras, por ejemplo «marzo de 2025».' }),
-            entrada(p, 'desde', 'Desde (ej. marzo de 2025)'), hasta,
-            el('label', { class: 'dpr-chk' }, sigue, ' Sigue en desarrollo'));
+            el('small', { class: 'dpr-ay', text: 'Elige el mes y el año. Si solo recuerdas el año, deja el mes sin elegir.' }),
+            campoFecha(p, 'desde', 'Desde', false),
+            campoFecha(p, 'hasta', 'Hasta', p.sigue, el('label', { class: 'dpr-chk dpr-sigue' }, sigue, ' Sigue en desarrollo')));
     }
     function pasoQue(p) {
         const ay = AYUDA_AREAS[area];

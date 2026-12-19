@@ -98,7 +98,16 @@
 .dpc .dpr-cols2 textarea.dpr-in { min-height: 190px; }
 
 /* Lo básico: dos columnas de cinco filas; las píldoras de la izquierda quedan a la altura de las de la derecha */
-.dpc .dpr-basico { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 8px 56px; justify-content: start; align-items: center; }
+.dpc .dpr-basico { padding-left: 70px; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 560px); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 18px 56px; justify-content: start; align-items: center; }     /* 70 px = el contenido empieza donde empieza el título «Lo básico» */
+.dpc .dpr-fecha { display: flex; align-items: center; gap: 8px; }
+.dpc .dpr-fecha b { width: 52px; flex: none; font: 700 14.5px 'Figtree', sans-serif; }
+.dpc .dpr-sel { width: 150px; flex: none; box-sizing: border-box; border: 2px solid var(--linea); border-radius: 10px; padding: 10px; font: 500 15px 'Figtree', sans-serif; color: var(--ink); background: #fff; cursor: pointer; }
+.dpc .dpr-sel.anio { width: 118px; }
+.dpc .dpr-sel:disabled { background: #F1F3F9; color: #8A93AD; cursor: not-allowed; }
+.dpc .dpr-sel:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
+.dpc .dpr-fecha-raw { flex: 1; min-width: 0; }
+.dpc .dpr-sigue { margin-left: auto; white-space: nowrap; font-size: 15px; cursor: pointer; }
+.dpc .dpr-sigue input { width: 18px; height: 18px; }
 .dpc .dpr-basico .dpr-ay, .dpc .dpr-basico .dpr-lab { margin: 0; }
 .dpc .dpr-big { border: 2px solid var(--linea); background: #fff; border-radius: 10px; padding: 9px 12px; font: 700 14.5px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; text-align: center; }
 .dpc .dpr-big small { display: block; font: 500 12px 'Figtree', sans-serif; color: var(--mut); margin-top: 1px; }
@@ -156,7 +165,9 @@
     .dpc .dpr-cols2 { grid-template-columns: 1fr; }
     .dpc .dpr-cols3 { grid-template-columns: 1fr; }
     .dpc .dpr-ph-m { display: none; }
-    .dpc .dpr-basico { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }
+    .dpc .dpr-basico { padding-left: 0; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }
+    .dpc .dpr-fecha { flex-wrap: wrap; }
+    .dpc .dpr-sigue { margin-left: 0; }
     .dpc .dpr-pers.oculta { display: none; }
 }
 @media (max-width: 700px) {
