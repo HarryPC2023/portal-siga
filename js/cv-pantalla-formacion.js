@@ -107,9 +107,15 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         i.value = e[k] || '';
         i.addEventListener('input', () => {
             if (regla) {
-                const limpio = i.value.replace(regla.quita, '');
-                if (limpio !== i.value) toast({ id: 'dfh-aviso', texto: regla.solo });   // se quitó algo que no era número
+                let crudo = i.value;
+                if (tipo === 'periodo') crudo = crudo.replace(/(?<=\d)[./\s](?=\d)/g, '-');         // «23.1», «23/1» o «23 1» → «23-1»
+                const limpio = crudo.replace(regla.quita, '');
+                if (limpio !== crudo) toast({ id: 'dfh-aviso', texto: regla.solo });             // se quitó algo que no era número
                 i.value = limpio.slice(0, regla.max);
+                if (tipo === 'periodo' && /^\d{2}-\d$/.test(i.value) && Number(i.value.slice(0, 2)) <= 60) {   // «23-1» → «2023-1» al instante
+                    i.value = '20' + i.value;
+                    toast({ id: 'dfh-aviso', texto: `Lo completé con el año entero: ${i.value}. Así todo tu CV queda con el mismo formato.` });
+                }
             }
             e[k] = i.value;
             if (regla) i.classList.toggle('dfh-mal', !validoTipo(tipo, i.value));
@@ -122,6 +128,10 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 const marca = /^[a-zñáéíóúü][A-Z]/.test(sin);                          // «iPhone», «eBay»: se respetan
                 const ini = !marca && sin ? sin.charAt(0).toLocaleUpperCase('es') + sin.slice(1) : sin;
                 if (ini !== i.value) { i.value = ini; e[k] = ini; if (huboEspacios) toast({ id: 'dfh-aviso', texto: 'Quité espacios de más.' }); }
+            }
+            if (tipo === 'anio' && /^\d{2}$/.test(i.value.trim()) && Number(i.value) <= 60) {          // «23» → «2023»
+                i.value = '20' + i.value.trim(); e[k] = i.value; i.classList.remove('dfh-mal');
+                toast({ id: 'dfh-aviso', texto: `Lo completé con el año entero: ${i.value}.` });
             }
             if (tipo === 'periodo' && /^\d{2}-\d$/.test(i.value.trim())) {          // «24-1» → «2024-1»: mismo formato en todo el CV
                 i.value = '20' + i.value.trim(); e[k] = i.value; i.classList.remove('dfh-mal');
