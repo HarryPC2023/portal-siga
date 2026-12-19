@@ -398,13 +398,16 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const items = (verEjemplos ? ejemplos : lista).map((p, i) => {
             const e = estadoDe(p);
             const ic = el('span', { class: 'dpr-bk-ic' }); ic.append(svgIcono(IC_ESTADO[e], '#fff', 24, 2.2));
-            return el('button', { type: 'button', class: 'dpr-bk' + (p.ejemplo ? ' ej' : ''), style: `--c:${PAL[i % PAL.length]}`, 'aria-label': `${p.ejemplo ? 'Ejemplo: ' : ''}${tituloDe(p)}. ${ESTADOS[e]}. Abrir`, onclick: () => abrir(p) },
+            const tarjeta = el('button', { type: 'button', class: 'dpr-bk' + (p.ejemplo ? ' ej' : ''), style: `--c:${PAL[i % PAL.length]}`, 'aria-label': `${p.ejemplo ? 'Ejemplo: ' : ''}${tituloDe(p)}. ${ESTADOS[e]}. Abrir`, onclick: () => abrir(p) },
                 el('div', { class: 'dpr-bk-blk' }, el('b', { text: inicial(tituloDe(p)) })), ic,
                 el('div', { class: 'dpr-bk-card' }, p.ejemplo ? el('span', { class: 'dpr-bk-ej', text: 'Ejemplo' }) : null, el('h4', { text: tituloDe(p) }),
                     // «Falta: …» solo sale cuando algo obligatorio falta; si el proyecto está completo no aparece nada. Los puntos siguen el color de cada paso: llenos si lo completó, vacíos si no.
                     e === 1 && faltan(p).length ? el('small', { class: 'dpr-bk-falta', text: 'Falta: ' + faltan(p).join(', ') }) : null,
                     el('span', { class: 'dpr-pts', role: 'img', 'aria-label': 'Pasos completos: ' + PASOS_P.filter((_, k) => hechas(p)[k]).join(', ') || 'ninguno' },
                         ...hechas(p).map((ok, k) => el('i', { class: ok ? 'on' : '', style: `--k:${COL[k]}`, title: PASOS_P[k] })))));
+            // Los proyectos propios llevan una X chica para borrarlos sin abrirlos (pide confirmar y deja deshacer); los ejemplos no.
+            if (p.ejemplo) return tarjeta;
+            return el('div', { class: 'dpr-bkw' }, tarjeta, el('button', { type: 'button', class: 'dpr-bk-x', 'aria-label': `Borrar proyecto: ${tituloDe(p)}`, title: 'Borrar proyecto', text: '×', onclick: () => quitar(p) }));
         });
         return el('div', { class: 'dpr-lista' },
             verEjemplos ? el('p', { class: 'dpr-msg dpr-ejintro', text: 'Así se verán tus proyectos. Estos tres son ejemplos para mirar: desaparecen cuando crees el tuyo.' }) : null,

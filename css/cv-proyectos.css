@@ -46,15 +46,15 @@
 .dpc .dpr-sello.e2 { background: #D8F5E7; }
 
 /* ───── la lista: bloque con círculo, solo el nombre ───── */
-.dpc .dpr-gB { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px 30px; padding: 8px; }
-.dpc .dpr-bk { position: relative; display: flex; align-items: stretch; gap: 12px; min-height: 88px; margin-left: 12px; cursor: pointer; border: 0; background: none; padding: 0; text-align: left; font-family: inherit; color: var(--ink); transition: transform .25s; }
+.dpc .dpr-gB { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px 30px; padding: 8px; }
+.dpc .dpr-bk { position: relative; display: flex; width: 100%; align-items: stretch; gap: 12px; min-height: 88px; margin-left: 12px; cursor: pointer; border: 0; background: none; padding: 0; text-align: left; font-family: inherit; color: var(--ink); transition: transform .25s; }
 .dpc .dpr-bk:hover { transform: translateY(-3px); }
 .dpc .dpr-bk-blk { width: 88px; min-height: 88px; border-radius: 20px; background: var(--c); position: relative; overflow: hidden; flex: none; }
 .dpc .dpr-bk-blk b { position: absolute; right: -4px; bottom: -20px; font: 800 88px/1 'Figtree', sans-serif; color: rgba(255, 255, 255, .4); }
 .dpc .dpr-bk-ic { position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: var(--c); border: 5px solid #fff; box-shadow: 0 6px 14px rgba(28, 37, 64, .22); display: grid; place-items: center; z-index: 2; }
 .dpc .dpr-bk-card { flex: 1; min-width: 0; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(28, 37, 64, .12); padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
 .dpc .dpr-bk-card { gap: 5px; }
-.dpc .dpr-bk-card h4 { margin: 0; font: 700 14px/1.3 'Figtree', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dpc .dpr-bk-card h4 { margin: 0; font: 700 14px/1.3 'Figtree', sans-serif; overflow-wrap: anywhere; }
 .dpc .dpr-bk-falta { font: 500 12.5px/1.3 'Figtree', sans-serif; color: var(--mut); }
 .dpc .dpr-pts { display: flex; gap: 6px; }
 .dpc .dpr-pts i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--k); background: #fff; box-sizing: border-box; }
@@ -174,3 +174,10 @@
 .dpc .dpr-banner { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; border: 2px dashed var(--c2); border-radius: 12px; background: #F6F0FF; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
 .dpc .dpr-ed.ej .dpr-pn input:disabled, .dpc .dpr-ed.ej .dpr-pn textarea:disabled, .dpc .dpr-ed.ej .dpr-pn select:disabled, .dpc .dpr-ed.ej .dpr-nom-in:disabled { color: #8A93AD; font-style: italic; background: #F8F9FC; }
 .dpc .dpr-ed.ej .dpr-pn button:disabled { opacity: .55; cursor: default; }
+
+/* X chica para borrar un proyecto propio desde la lista */
+.dpc .dpr-bkw { position: relative; }
+.dpc .dpr-bk-x { position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent; color: var(--mut); font: 700 18px/1 'Figtree', sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0 0 2px; z-index: 3; }
+.dpc .dpr-bk-x:hover { background: #FDE3E6; color: #E5192E; }
+.dpc .dpr-bk-x:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
+.dpc .dpr-bkw .dpr-bk-card { padding-right: 34px; }
