@@ -32,15 +32,15 @@ const MUESTRAS = [
         f: { recon: 'Primer puesto de la promoción', reconAnio: '2020' }, abiertas: ['recon'] },
 ];
 // Ejemplos de inspiración (texto fijo, sin relación con los diseños de impresión): muestran qué tipo de estudios van en Formación académica.
-const INSPIRACION = [
+const INSPIRACION = [   // los detalles se escriben tal como salen en el CV (ver lineasEstudio en js/cv-estudios.js)
     { tipo: 'Instituto técnico, ya titulado', programa: 'Técnico en Diseño Gráfico', linea: 'Instituto Tecnológico Horizonte · Titulado (2025)', periodo: '2022 – 2025',
-        detalles: ['Décimo superior (al egresar)', 'Reconocimiento académico: Mejor portafolio (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
+        detalles: ['Décimo superior (al egresar)', 'Promedio ponderado final: 16.20', 'Reconocimiento académico: Mejor portafolio (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
     { tipo: 'Posgrado en curso', programa: 'Maestría en Gestión Pública', linea: 'Escuela de Posgrado Andes · En curso · II ciclo', periodo: '2025 – 2027 (previsto)',
-        detalles: ['Beca: Posgrado por excelencia académica', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
-    { tipo: 'Bachiller con intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
-        detalles: ['Quinto superior (al egresar)', 'Intercambio: Universidad de Chile, Chile (2022)', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
-    { tipo: 'Egresado con tesis', programa: 'Administración de Empresas', linea: 'Universidad Nacional del Sur · Egresado (2025)', periodo: '2020 – 2025',
-        detalles: ['Promedio ponderado: 15.80', 'Reconocimiento académico: Mejor tesis de la promoción (2025)', 'Tesis o proyecto de grado: Mejora del flujo de caja en pymes locales'] },
+        detalles: ['Tercio superior (hasta 2026-1)', 'Promedio ponderado acumulado: 17.10 (hasta 2026-1)', 'Beca: Beca Excelencia Académica, Perú', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
+    { tipo: 'Bachiller con beca e intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
+        detalles: ['Quinto superior (al egresar)', 'Promedio ponderado final: 14.80', 'Beca: Beca Horizonte Global, España', 'Intercambio: Universidad de Chile, Chile', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
+    { tipo: 'Egresado con tesis', programa: 'Administración de Empresas', linea: 'Universidad Nacional del Sur · Egresado', periodo: '2020 – 2025',
+        detalles: ['Promedio ponderado final: 15.80', 'Reconocimiento académico: Mejor tesis de la promoción (2025)', 'Tesis o proyecto de grado (sustentada): Mejora del flujo de caja en pymes locales', 'Cursos relevantes: Finanzas, Costos, Marketing'] },
 ];
 const FICHAS = [
     { k: 'merito', t: 'Posición de mérito', color: '#00A86B' },
