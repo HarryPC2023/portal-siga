@@ -5,13 +5,13 @@
 // Todo es opcional. Se guarda en cv:formacion como { estudios: [...], ordenManual } (ver js/cv-estudios.js, que también convierte lo guardado antes).
 // Los datos del perfil de SIGA se ofrecen solo como sugerencia («Usar estos datos»): nunca se copian solos.
 import { supabase } from './auth-siga.js?v=9';
-import { CLAVE_FORMACION } from './desarrollo-estado.js?v=4';
+import { CLAVE_FORMACION } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { $, D, el, flushTodo } from './cv-base.js?v=5';
 import { listaCarreras, resolverCarrera } from './cv-secciones.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=8';
+import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;

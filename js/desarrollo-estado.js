@@ -131,8 +131,14 @@ export function crearDesarrollo(estado) {
         return guardarClave(clave, ultimoEnviado.get(clave));
     }
 
+    // Tras «Borrar todo mi CV»: vacía los conflictos guardados de las claves del CV en la nube (ver sync-estado.js).
+    function limpiarConflictos() {
+        if (typeof estado.borrarConflictos !== 'function') return Promise.resolve(false);
+        return estado.borrarConflictos(MODULO, ['cv:', ...Object.values(TIPOS)]);
+    }
+
     return {
-        leerCV, leerClave, guardarClave, borrarClave, nuevoElemento, guardarElemento, quitarElemento,
+        limpiarConflictos, leerCV, leerClave, guardarClave, borrarClave, nuevoElemento, guardarElemento, quitarElemento,
         alCambiar, alConflicto, recuperarMia, claveDe,
         estadoSync: () => estado.estado(),
         sincronizar: () => estado.sincronizar(),

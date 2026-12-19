@@ -96,6 +96,17 @@ export const SigaEstado = {
     // Para el botón "Cerrar sesión": sube lo pendiente y, si todo llegó a la nube, borra lo local de este navegador.
     // Devuelve { ok:true } o { ok:false, pendientes:N } (en ese caso NO borra: la pantalla debe preguntar).
     async prepararSalida(opciones) { return actual ? actual.prepararSalida(opciones) : { ok: true, pendientes: 0 }; },
+    // «Borrar todo»: primero sube lo pendiente (para que el borrado llegue a la nube) y luego vacía los conflictos guardados de esas claves.
+    // Devuelve true si quedó hecho; false si no hubo red o falló (quien llama lo reintenta después).
+    async borrarConflictos(modulo, prefijos) {
+        if (!actual) return false;
+        try {
+            await actual.sincronizar();
+            if (actual.pendientes().length) return false;            // aún hay cambios sin subir: no se limpia todavía
+            const r = await supabase.rpc('estado_borrar_conflictos', { p_modulo: modulo, p_prefijos: prefijos });
+            return !r.error;
+        } catch (e) { return false; }
+    },
     // Borrado forzado (cuando el usuario confirma "Cerrar sesión igual").
     vaciarLocal() { if (actual) actual.vaciarLocal(); },
 };

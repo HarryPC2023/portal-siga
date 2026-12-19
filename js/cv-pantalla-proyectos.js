@@ -9,7 +9,7 @@ import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=7';
-import { botonBorrarPaso } from './cv-borrado.js?v=8';
+import { botonBorrarPaso } from './cv-borrado.js?v=9';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const CATS = [

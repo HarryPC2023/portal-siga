@@ -4,9 +4,9 @@
 // La pantalla no lee nada de otras secciones: ni formación, ni proyectos, ni habilidades.
 // Las 50–80 palabras (3 a 5 líneas) son una recomendación de guías de CV, no una regla: pasarse solo muestra un aviso y nunca corta ni impide guardar.
 import * as C from './desarrollo-contenido.js?v=14';
-import { CLAVE_PERFIL } from './desarrollo-estado.js?v=4';
+import { CLAVE_PERFIL } from './desarrollo-estado.js?v=5';
 import { $, campo, el } from './cv-base.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=8';
+import { botonBorrarPaso } from './cv-borrado.js?v=9';
 
 const MIN = 50, MAX = 80;                       // palabras recomendadas
 const KS = ['q', 's', 'b'];

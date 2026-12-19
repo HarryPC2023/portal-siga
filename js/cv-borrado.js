@@ -1,6 +1,6 @@
 // js/cv-borrado.js — Borrar todo en el CV Profesional: el botón de cada sección y la zona «Borrar todo mi CV» (con confirmación y «Deshacer»).
 
-import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=4';
+import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=5';
 import { COLECCION } from './cv-listas.js?v=5';
@@ -26,6 +26,22 @@ function guardadoDe(ids, conAjustes) {
     return res;
 }
 
+// Limpieza de lo que queda fuera de los pasos cuando se borra TODO el CV:
+//  · conflictos guardados en la nube (red de seguridad de 7 días): se vacían apenas el borrado llegó a la nube;
+//  · si no hubo red, queda una marca en este dispositivo y se reintenta al abrir el CV (reintentarLimpieza).
+//  · el recordatorio local de avisos («Está bien así») también se borra: no guarda texto, solo huellas, pero se va con el resto.
+const MARCA_LIMPIEZA = 'siga:cv:limpiar-conflictos';
+export function reintentarLimpieza() {
+    let hay = false;
+    try { hay = localStorage.getItem(MARCA_LIMPIEZA) === '1'; } catch (e) { return; }
+    if (!hay) return;
+    D.limpiarConflictos().then((ok) => { if (ok) { try { localStorage.removeItem(MARCA_LIMPIEZA); } catch (e) { /* ignorar */ } } });
+}
+function limpiezaTotal() {
+    try { localStorage.removeItem('siga:cv:forma-ok'); localStorage.setItem(MARCA_LIMPIEZA, '1'); } catch (e) { /* ignorar */ }
+    reintentarLimpieza();
+}
+
 function borrarPasos(ids, { nombre, mensaje, conAjustes, conFoto }) {
     flushTodo();
     const snap = guardadoDe(ids, conAjustes);
@@ -36,6 +52,7 @@ function borrarPasos(ids, { nombre, mensaje, conAjustes, conFoto }) {
         else D.borrarClave(clave);
     }
     if (foto) ponerFoto(null);
+    if (conFoto) limpiezaTotal();                       // solo en «Borrar todo mi CV» (conFoto marca el borrado total)
     E.cv = D.leerCV(); E.alRefrescar(); E.alDibujarPaso();
     toast({ id: 'borrado', texto: mensaje || `Listo. Se borró lo de ${nombre}.`, boton: 'Deshacer', alBoton: () => {
         for (const { clave, valor } of snap) D.guardarClave(clave, valor);

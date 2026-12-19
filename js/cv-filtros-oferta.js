@@ -6,7 +6,7 @@
 //  • El CV Profesional solo se LEE (nunca se escribe desde aquí). Si no hay CV Profesional, se puede pegar el texto.
 //  • Todo el texto se pone como texto (nunca como HTML).
 import { SigaEstado } from './sync-estado.js?v=1';
-import { crearDesarrollo } from './desarrollo-estado.js?v=4';
+import { crearDesarrollo } from './desarrollo-estado.js?v=5';
 import { proyectoEnCV } from './desarrollo-reglas.js?v=7';
 
 const D = crearDesarrollo(SigaEstado);

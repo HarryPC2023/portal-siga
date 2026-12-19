@@ -20,7 +20,7 @@ import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=13';
 import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=5';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo } from './cv-borrado.js?v=8';
+import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo, reintentarLimpieza } from './cv-borrado.js?v=9';
 import { pantallaDatos } from './cv-pantalla-datos.js?v=2';
 import { pantallaFormacion } from './cv-pantalla-formacion.js?v=9';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=5';
@@ -291,6 +291,7 @@ async function iniciar() {
 
     window.addEventListener('popstate', alNavegar);
     D.alCambiar(() => { E.cv = D.leerCV(); conciliar(); refrescarEstado(); pintarHojas(); });
+    reintentarLimpieza();           // si un «Borrar todo» anterior no pudo limpiar los conflictos de la nube (sin red), se completa ahora
     D.alConflicto((ev) => {
         toast({
             id: 'conflicto', texto: C.AVISO_CONFLICTO,

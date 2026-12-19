@@ -3,7 +3,7 @@
 import * as C from './desarrollo-contenido.js?v=15';
 import { el, flushTodo } from './cv-base.js?v=5';
 import { pasoDatos } from './cv-secciones.js?v=5';
-import { botonBorrarPaso } from './cv-borrado.js?v=8';
+import { botonBorrarPaso } from './cv-borrado.js?v=9';
 
 export function pantallaDatos(p, { alHub, alAbrir }) {
     const caja = pasoDatos();

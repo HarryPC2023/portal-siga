@@ -1,7 +1,7 @@
 // js/cv-base.js — Piezas comunes del CV Profesional: acceso a datos (D), DOM ($, $$, el), autoguardado, campos de formulario, avisos y modal.
 
 import { SigaEstado } from './sync-estado.js?v=1';
-import { crearDesarrollo } from './desarrollo-estado.js?v=4';
+import { crearDesarrollo } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';

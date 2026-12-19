@@ -4,7 +4,7 @@
 // el alumno ya guardó (SigaEstado, módulo «desarrollo»); si no carga, la portada se ve igual, sin avance.
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
-import { crearDesarrollo } from './desarrollo-estado.js?v=4';
+import { crearDesarrollo } from './desarrollo-estado.js?v=5';
 import { evaluarCV } from './desarrollo-reglas.js?v=7';
 import { LEMA, PARTES_HUB, NOTA_PRIVACIDAD } from './desarrollo-contenido.js?v=14';
 
