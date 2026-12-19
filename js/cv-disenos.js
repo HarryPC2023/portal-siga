@@ -8,7 +8,7 @@
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
 //   · La foto es opcional. Sin foto, cada diseño muestra un adorno de color en su lugar (en pantalla y en el PDF: se ven igual).
 
-import { esc, periodoDe, periodoProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=10';
+import { esc, periodoDe, periodoProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=11';
 import { estudiosParaCV, subtituloEstudios } from './cv-estudios.js?v=1';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
 import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=7';

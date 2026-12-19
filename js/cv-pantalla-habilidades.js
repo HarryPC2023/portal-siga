@@ -6,7 +6,7 @@
 // Lo guardado sigue siendo el elemento «habilidad» de siempre: Conocimientos y Métodos → categoria 'tecnica'; Software y Equipos → 'herramienta'.
 // Para saber en qué grupo va cada uno se añade el campo opcional «grupo»; lo que se guardó antes sin él se muestra en Conocimientos (técnicas) o Software (herramientas).
 import { E } from './cv-estado.js?v=2';
-import * as C from './desarrollo-contenido.js?v=14';
+import * as C from './desarrollo-contenido.js?v=17';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
 import { D, el, sinTildes } from './cv-base.js?v=5';
 import { mismoNombre, limpiarEspacios } from './cv-forma.js?v=1';
@@ -25,7 +25,7 @@ const AREA_POR_DEFECTO = 'ingenieria';
 const MAX_VISIBLES = 8;
 const PAD_CARRUSEL = 28;     // debe coincidir con el relleno lateral de .dph-car en css/cv-habilidades.css
 const IDIOMAS = ['Inglés', 'Español', 'Portugués', 'Francés', 'Alemán', 'Italiano', 'Chino mandarín', 'Japonés', 'Coreano', 'Ruso', 'Árabe', 'Quechua', 'Aimara', 'Neerlandés', 'Catalán', 'Hindi', 'Turco', 'Polaco', 'Sueco', 'Lengua de señas'];
-const LEYENDA = [['Básico', 'conozco los fundamentos'], ['Intermedio', 'lo he aplicado en trabajos o proyectos'], ['Avanzado', 'lo uso con soltura en situaciones complejas']];
+const LEYENDA = [['Básico', 'conozco los fundamentos'], ['Intermedio', 'lo he aplicado en trabajos o proyectos'], ['Avanzado', 'lo uso con soltura en situaciones complejas']];   // «Nativo» (solo idiomas) no necesita explicación
 const ACCESO = 'Marcar una herramienta o equipo significa que la conoces o la has usado. No implica certificación, autorización ni habilitación profesional para utilizarla en cualquier contexto.';
 const AVISO_PCT = 'Evita porcentajes como «85 %»: dan una falsa sensación de precisión. Elige un nivel o déjalo sin nivel.';
 const PLACEHOLDER = 'Busca, elige de la lista o escribe la tuya';
@@ -65,10 +65,10 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     let actual = 'c';
 
     // ── piezas comunes ──
-    const selectNivel = (valor, { vacio, etiqueta, alCambiar }) => {
+    const selectNivel = (valor, { vacio, etiqueta, alCambiar, idioma = false }) => {
         const s = el('select', { 'aria-label': etiqueta },
             vacio ? el('option', { value: '', text: 'Sin nivel' }) : null,
-            C.NIVELES.map((n) => el('option', { value: n, text: n })));
+            (idioma ? C.NIVELES_IDIOMA : C.NIVELES).map((n) => el('option', { value: n, text: n })));
         s.value = valor || '';
         s.addEventListener('change', () => alCambiar(s.value));
         return s;
@@ -173,14 +173,14 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
                 actualizar(h.id, hay ? { detalle: nuevo } : {}, hay ? [] : ['detalle']); refirmar();
             };
             const campos = C.DETALLE_IDIOMA.map(([k, etiqueta]) => {
-                const s = el('select', { id: `dph-det-${h.id}-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES.map((n) => el('option', { value: n, text: n })));
+                const s = el('select', { id: `dph-det-${h.id}-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES_IDIOMA.map((n) => el('option', { value: n, text: n })));
                 s.value = det[k] || '';
                 s.addEventListener('change', () => guardarDet(k, s.value));
                 return el('label', { for: s.id }, el('span', { text: etiqueta }), s);
             });
             return el('div', { class: 'dph-chipi' },
                 el('span', { class: 'dph-chip' }, el('b', { text: h.nombre }),
-                    selectNivel(h.nivel || 'Intermedio', { vacio: false, etiqueta: `Nivel general de ${h.nombre}`, alCambiar: (v) => { actualizar(h.id, { nivel: v }); refirmar(); } }),
+                    selectNivel(h.nivel || 'Intermedio', { idioma: true, vacio: false, etiqueta: `Nivel general de ${h.nombre}`, alCambiar: (v) => { actualizar(h.id, { nivel: v }); refirmar(); } }),
                     botonQuitar(h, g)),
                 el('details', { class: 'dph-det', open: Object.keys(det).length ? true : null }, el('summary', { text: 'Detallar por habilidad (opcional)' }), el('div', { class: 'dph-det4' }, campos)));
         }
@@ -199,8 +199,8 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             ideasBox = el('div', { class: 'dph-ideas' });
             let nivNuevo = null, detNuevo = null;
             if (esIdioma) {
-                nivNuevo = selectNivel('Intermedio', { vacio: false, etiqueta: 'Nivel general del idioma que vas a agregar', alCambiar: () => {} });
-                const dets = C.DETALLE_IDIOMA.map(([k, etiqueta]) => { const sl = el('select', { id: `dph-nuevo-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES.map((n) => el('option', { value: n, text: n }))); return { k, sl, etiqueta }; });
+                nivNuevo = selectNivel('Intermedio', { idioma: true, vacio: false, etiqueta: 'Nivel general del idioma que vas a agregar', alCambiar: () => {} });
+                const dets = C.DETALLE_IDIOMA.map(([k, etiqueta]) => { const sl = el('select', { id: `dph-nuevo-${k}` }, el('option', { value: '', text: 'Igual que el general' }), C.NIVELES_IDIOMA.map((n) => el('option', { value: n, text: n }))); return { k, sl, etiqueta }; });
                 detNuevo = el('details', { class: 'dph-det' }, el('summary', { text: 'Detallar por habilidad (opcional)' }),
                     el('div', { class: 'dph-det4' }, dets.map(({ sl, etiqueta }) => el('label', { for: sl.id }, el('span', { text: etiqueta }), sl))));
                 extraNuevo = () => { const d = {}; dets.forEach(({ k, sl }) => { if (sl.value) d[k] = sl.value; }); return { nivel: nivNuevo.value, ...(Object.keys(d).length ? { detalle: d } : {}) }; };

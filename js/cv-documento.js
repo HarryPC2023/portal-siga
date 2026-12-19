@@ -129,7 +129,8 @@ function htmlExperiencia(lista) {
 // Dirección que se ve: sin «https://» ni «www.» ni «/» final, y con puntos de corte tras cada «/» para que no se parta a media palabra.
 // El enlace conserva su dirección completa (href).
 export function urlLegible(url) {
-    const v = String(url || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+    let v = String(url || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+    try { v = decodeURI(v); } catch { /* si no se puede decodificar, se muestra tal cual */ }   // «m%C3%A9ndez» → «méndez» solo para leerlo; el enlace (href) no cambia
     return esc(v).replace(/\//g, '/<wbr>');
 }
 export function conEnlaces(crudo) {

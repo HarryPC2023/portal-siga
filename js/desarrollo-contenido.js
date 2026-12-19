@@ -377,6 +377,7 @@ export const FORMACION = {
     vistaAts: 'Así lo lee un programa (ATS)',
 };
 export const NIVELES = ['Básico', 'Intermedio', 'Avanzado'];
+export const NIVELES_IDIOMA = [...NIVELES, 'Nativo'];   // solo para idiomas: «Nativo» no aplica a un software
 
 // ───────────── Revisión ─────────────
 // Pantalla «Revisión» (js/cv-revision.js). No evalúa la calidad ni a la persona; señala lo que falta y detalles que SIGA puede comprobar.

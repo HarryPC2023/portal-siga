@@ -9,7 +9,7 @@ import { CLAVE_FORMACION } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
-import { $, D, el, flushTodo } from './cv-base.js?v=5';
+import { $, D, el, flushTodo, toast } from './cv-base.js?v=5';
 import { listaCarreras, resolverCarrera } from './cv-secciones.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
@@ -61,6 +61,8 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     // Copia de trabajo: lo guardado (con la migración de siempre) + lo que se va escribiendo.
     const leerGuardado = () => { const f = D.leerClave(c) || {}; return { estudios: estudiosDe(f), ordenManual: f.ordenManual === true }; };
     let S = leerGuardado();
+    const crudo = () => JSON.stringify(D.leerClave(c) || {});
+    let ultimoVisto = crudo();            // lo último guardado que esta pantalla ya conoce (lo leído o lo que ella misma escribió)
     const abiertas = new Map();           // id → Set de fichas abiertas sin contenido (solo pantalla)
     let temporizador = null;
     let sugerencia = null;                // datos del perfil de SIGA (solo si no se usaron)
@@ -75,6 +77,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         const nuevo = { estudios: S.estudios, ordenManual: S.ordenManual };
         if (JSON.stringify({ estudios: actual.estudios, ordenManual: actual.ordenManual === true }) === JSON.stringify({ estudios: nuevo.estudios, ordenManual: nuevo.ordenManual })) return;
         D.guardarClave(c, nuevo);
+        ultimoVisto = crudo();
         E.alRefrescar();
     };
     const guardarPronto = () => { clearTimeout(temporizador); temporizador = setTimeout(guardarYa, 350); };
@@ -97,7 +100,10 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             if (anio) i.classList.toggle('dfh-mal', !anioValido(i.value));
             guardarPronto();
         });
-        i.addEventListener('blur', guardarYa);
+        i.addEventListener('blur', () => {
+            if (anio && !anioValido(i.value)) toast({ id: 'dfh-anio-mal', texto: 'Aquí va solo el año, con 4 cifras (por ejemplo 2023). Si todavía estudias, elige «En curso» en Situación y deja el término vacío o con el año previsto.' });
+            guardarYa();
+        });
         return i;
     };
     const selector = (e, k, opciones, { vacio = '', aria = '', alCambiar = null, gris = false } = {}) => {
@@ -127,7 +133,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             cursando ? entrada(e, 'promedioHasta', { ph: 'último periodo cerrado', cls: 'dfh-medio', aria: 'Periodo del promedio' }) : null,
             el('small', { class: 'dfh-nota', text: cursando ? 'Ponderado acumulado.' : 'Tu promedio ponderado final.' }));
         if (f.k === 'recon') return detalle(e, f, q, entrada(e, 'recon', { ph: X('recon', 'Ej.: Primer puesto de la promoción'), cls: 'dfh-largo', aria: 'Reconocimiento académico' }),
-            entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del reconocimiento' }));
+            entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del reconocimiento' }));
         if (f.k === 'beca') {
             const fila = (kt, kx, ph) => el('span', { class: 'dfh-fila' }, selector(e, kt, { beca: 'Beca', intercambio: 'Intercambio' }, { vacio: 'Tipo', aria: 'Tipo' }), entrada(e, kx, { ph, cls: 'dfh-largo', aria: 'Beca o intercambio' }));
             const dos = !!(e.beca2 || e.beca2Tipo || abiertasDe(e.id).has('beca2'));
@@ -170,9 +176,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         };
         const sit = e.situacion || (muestra && !estudioConDatos(e) ? muestra.situacion : '');
         const extraSituacion = sit === 'curso' ? [roman(e, muestra && !e.situacion ? muestra : null)]
-            : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del grado de bachiller' })]
-                : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año del título' }),
-                    entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de bachiller' })] : [];
+            : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del grado de bachiller' })]
+                : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año del título' }),
+                    entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año de bachiller' })] : [];
         return el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
             el('div', { class: 'dfh-cab' },
                 el('span', { class: 'dfh-izq' }, sit ? el('span', { class: 'dfh-pill', text: SITUACIONES[sit] }) : null, el('span', { class: 'dfh-flechas' },
@@ -185,9 +191,9 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 selector(e, 'situacion', SITUACIONES, { vacio: muestra && muestra.situacion ? SITUACIONES[muestra.situacion] : 'Situación (opcional)', aria: 'Situación', alCambiar: cambioSituacion, gris: !!(muestra && muestra.situacion) }), ...extraSituacion),
             sit ? el('small', { class: 'dfh-nota', text: AYUDA_SITUACION[sit] }) : null,
             el('div', { class: 'dfh-fila' },
-                entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', maxlength: 4, inputmode: 'numeric', anio: true, aria: 'Año de inicio' }),
+                entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', maxlength: 12, inputmode: 'numeric', anio: true, aria: 'Año de inicio' }),
                 el('span', { class: 'dfh-raya', 'aria-hidden': 'true', text: '–' }),
-                entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', maxlength: 4, inputmode: 'numeric', anio: true, aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
+                entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', maxlength: 12, inputmode: 'numeric', anio: true, aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
             ...mostradas.map((f) => lineaDetalle(e, f, muestra)),
             faltan.length ? el('div', { class: 'dfh-chips' }, el('span', { class: 'dfh-chips-t', text: 'Añadir detalle:' }),
                 ...faltan.map((f) => el('button', { type: 'button', class: 'dfh-chip', style: `--k:${f.color}`, text: '+ ' + f.t,
@@ -217,7 +223,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
         if (S.estudios.length) borradores = []; else if (!borradores.length) borradores = MUESTRAS.map(() => estudioVacio(nuevoId()));
         const lista = S.estudios.length ? visibles() : borradores;
         const base = S.estudios.length ? (S.ordenManual ? lista : S.estudios) : [];
-        const hojas = lista.map((e, i) => hoja(e, i, lista, S.estudios.length ? null : MUESTRAS[i]));
+        const hojas = lista.map((e, i) => hoja(S.estudios.length ? (porId(e.id) || e) : e, i, lista, S.estudios.length ? null : MUESTRAS[i]));
         const nuevo = el('button', { type: 'button', class: 'dfh-nuevo', text: '+ Añadir estudio', onclick: () => {
             const e = estudioVacio(nuevoId());
             S.estudios = [...base, e];
@@ -240,6 +246,10 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     cuerpo._pintar = () => {
         // Llegó algo de otro dispositivo: se repinta solo si la persona no está escribiendo aquí.
         if (pendiente() || (document.activeElement && cuerpo.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName))) return;
+        // Si lo guardado es lo mismo que ya conocíamos, no hay nada nuevo de fuera: jamás se pisa lo que está en pantalla.
+        const ahora = crudo();
+        if (ahora === ultimoVisto) return;
+        ultimoVisto = ahora;
         const g = leerGuardado();
         if (JSON.stringify(g) !== JSON.stringify(S)) { S = g; dibujar(); }
     };
