@@ -58,17 +58,24 @@
 .dpc .dph-btn:hover { background: color-mix(in srgb, var(--c, #3C7CF8) 10%, #fff); }
 .dpc .dph-btn:focus-visible, .dpc .dph-tab:focus-visible, .dpc .dph-flecha:focus-visible, .dpc .dph-idea:focus-visible, .dpc .dph-x:focus-visible { outline: 3px solid #3C7CF8; outline-offset: 2px; }
 
-.dpc .dph-lab { margin: 14px 0 6px; font: 700 13.5px 'Figtree', sans-serif; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
+.dpc .dph-lab { margin: 22px 0 12px; font: 700 13.5px 'Figtree', sans-serif; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
 .dpc .dph-lab[hidden], .dpc .dph-ideas[hidden] { display: none; }
-.dpc .dph-lab-ideas { margin-top: 12px; }
+.dpc .dph-lab-ideas { margin-top: 20px; }
 .dpc .dph-cnt { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.dpc .dph-otras { margin-left: 8px; background: #fff; border: 2px solid var(--c); border-radius: 999px; padding: 2px 10px; cursor: pointer; font: 600 13px 'Figtree', sans-serif; color: var(--c); text-transform: none; letter-spacing: 0; }
+.dpc .dph-otras:hover { background: color-mix(in srgb, var(--c) 12%, #fff); }
+.dpc .dph-otras[hidden] { display: none; }
+.dpc .dph-otras-ic { display: inline-block; transition: transform .4s; }
+.dpc .dph-otras:active .dph-otras-ic { transform: rotate(180deg); }
+.dpc .dph-otras:focus-visible { outline: 3px solid #3C7CF8; outline-offset: 2px; }
 .dpc .dph-refill { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--c); }
 .dpc .dph-msg { min-height: 1.2em; margin: 6px 0 0; color: var(--rojo); font-size: 14px; }
 .dpc .dph-pct { margin: 8px 0 0; font-size: 14px; color: #7A4E00; background: #FFF6DD; border: 2px solid #E0A100; border-radius: 8px; padding: 6px 10px; }
 .dpc .dph-pct[hidden] { display: none; }
 .dpc .dph-vacio { margin: 0; color: var(--mut); font-size: 14.5px; }
 
-.dpc .dph-ideas, .dpc .dph-chosen { display: flex; flex-wrap: wrap; gap: 8px; }
+.dpc .dph-ideas, .dpc .dph-chosen { display: flex; flex-wrap: wrap; gap: 10px; }
+.dpc .dph-chosen { padding-bottom: 6px; }
 .dpc .dph-chosen.col { flex-direction: column; align-items: stretch; }
 .dpc .dph-idea { background: #fff; border: 2px solid var(--c); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 500 14.5px 'Figtree', sans-serif; color: var(--ink); }
 .dpc .dph-idea:hover { background: color-mix(in srgb, var(--c) 12%, #fff); }

@@ -1,6 +1,6 @@
 // js/cv-pantalla-habilidades.js — Pantalla propia de «Habilidades»: un carrusel de seis grupos de colores
 // (Conocimientos, Software y tecnologías, Equipos, Métodos y técnicas, Habilidades personales, Idiomas).
-// El director (cv-profesional.js) la dibuja en #dpPantalla. Cada grupo tiene un campo «escribe o elige» con su ▼, ideas que se renuevan al elegir
+// El director (cv-profesional.js) la dibuja en #dpPantalla. Cada grupo tiene un campo «escribe o elige» con su ▼, ideas con botón ↻ para ver otras
 // y, debajo, lo que elegiste con su nivel opcional. El área de las ideas se guarda en cv:ajustes (areaIdeas) y solo cambia lo que se ofrece:
 // escribir libre sigue permitido en cualquier grupo. Nada de esta pantalla lleva a otra sección.
 // Lo guardado sigue siendo el elemento «habilidad» de siempre: Conocimientos y Métodos → categoria 'tecnica'; Software y Equipos → 'herramienta'.
@@ -103,7 +103,8 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         const msg = el('p', { class: 'dph-msg', role: 'status' });
         const chosen = el('div', { class: 'dph-chosen' + (esIdioma ? ' col' : '') });
         const lab = el('p', { class: 'dph-lab' });
-        let extraNuevo = () => ({}), limpiarNuevo = () => {}, ideasBox = null, entrada = null, lista = null, pct = null, q = '', abierta = false, activaIdx = -1, visibles = [], labIdeas = null;
+        let extraNuevo = () => ({}), limpiarNuevo = () => {}, ideasBox = null, entrada = null, lista = null, pct = null, q = '', abierta = false, activaIdx = -1, visibles = [], labIdeas = null, lote = [], loteArea = null, btnOtras = null;
+        const vistos = new Set();
 
         // ideas ofrecidas (catálogo del área, o el general de personales) sin las ya elegidas
         const catalogoDe = () => (esPersonal ? C.CATALOGO.per : esIdioma ? IDIOMAS : ((catalogo && catalogo[areaClave] && catalogo[areaClave][g.areaKey]) || []));
@@ -131,11 +132,23 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             if (agregar(g, entrada.value, msg, extraNuevo())) { q = ''; entrada.value = ''; pct.hidden = true; cerrarLista(); limpiarNuevo(); repintarGrupo(g); } else { cerrarLista(); }
         }
 
+        // las ideas de abajo NO cambian solas al elegir una: solo desaparece la elegida; el botón ↻ trae otro grupo hasta recorrerlas todas
+        function siguienteLote() {
+            const l = libres();
+            let pool = l.filter((x) => !vistos.has(x));
+            if (!pool.length) { vistos.clear(); pool = l; }
+            lote = pool.slice(0, MAX_VISIBLES);
+            lote.forEach((x) => vistos.add(x));
+        }
         function pintarIdeas() {
             if (!ideasBox) return;
             const qn = sinTildes(q.trim());
             const todasLibres = libres();
-            const lis = qn ? todasLibres.filter((x) => sinTildes(x).includes(qn)).slice(0, 24) : todasLibres.slice(0, MAX_VISIBLES).sort((a, b) => a.localeCompare(b, 'es'));
+            if (loteArea !== areaClave) { vistos.clear(); lote = []; loteArea = areaClave; }
+            lote = lote.filter((x) => todasLibres.includes(x));
+            if (!lote.length && todasLibres.length) siguienteLote();
+            if (btnOtras) btnOtras.hidden = todasLibres.length <= MAX_VISIBLES;
+            const lis = qn ? todasLibres.filter((x) => sinTildes(x).includes(qn)).slice(0, 24) : [...lote].sort((a, b) => a.localeCompare(b, 'es'));
             const sinCat = !catalogo && !esPersonal && !esIdioma;
             labIdeas.hidden = llena();
             ideasBox.hidden = llena();
@@ -196,6 +209,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
             const flecha = el('button', { type: 'button', class: 'dph-flecha', 'aria-label': `Ver todas las ideas de ${g.nombre}`, tabindex: '-1', text: '▼' });
             pct = el('p', { class: 'dph-pct', hidden: true, text: AVISO_PCT });
             labIdeas = el('p', { class: 'dph-lab dph-lab-ideas' });
+            btnOtras = el('button', { type: 'button', class: 'dph-otras', title: 'Ver otras ideas', 'aria-label': 'Ver otras ideas', onclick: () => { siguienteLote(); pintarIdeas(); } }, el('span', { class: 'dph-otras-ic', 'aria-hidden': 'true', text: '↻' }), ' Otras ideas');
             ideasBox = el('div', { class: 'dph-ideas' });
             let nivNuevo = null, detNuevo = null;
             if (esIdioma) {
@@ -238,7 +252,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
         }
 
         const pintar = () => {
-            if (labIdeas) labIdeas.replaceChildren(esIdioma ? 'Idiomas frecuentes ' : esPersonal ? 'Ideas para todas las carreras' : `Ideas de ${(catalogo && catalogo[areaClave] && catalogo[areaClave].nombre) || '…'} `, el('span', { class: 'dph-refill', text: '· se renuevan al elegir' }));
+            if (labIdeas) labIdeas.replaceChildren(esIdioma ? 'Idiomas frecuentes ' : esPersonal ? 'Ideas para todas las carreras' : `Ideas de ${(catalogo && catalogo[areaClave] && catalogo[areaClave].nombre) || '…'} `, btnOtras);
             if (entrada) entrada.placeholder = llena() ? C.IDEAS.llenas : PLACEHOLDER;
             pintarIdeas(); pintarElegidas();
             if (abierta) pintarLista();
