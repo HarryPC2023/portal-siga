@@ -1,0 +1,4 @@
+-- estado_guardar: si la fila en la nube ya está borrada (la persona la borró), no se guarda copia de lo rechazado en estado_conflictos.
+-- Así, un dispositivo que sincroniza tarde después de «Borrar todo mi CV» no vuelve a introducir datos en el servidor.
+-- Único cambio respecto a la versión anterior: la condición «not (v_existe and v_fila.borrado)» en el paso 2 y «not v_fila.borrado» en el paso 4.
+-- (El cuerpo completo se aplicó desde el SQL Editor de Supabase el 18 dic 2026.)
