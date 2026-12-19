@@ -401,8 +401,8 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             const tarjeta = el('button', { type: 'button', class: 'dpr-bk' + (p.ejemplo ? ' ej' : ''), style: `--c:${PAL[i % PAL.length]}`, 'aria-label': `${p.ejemplo ? 'Ejemplo: ' : ''}${tituloDe(p)}. ${ESTADOS[e]}. Abrir`, onclick: () => abrir(p) },
                 el('div', { class: 'dpr-bk-blk' }, el('b', { text: inicial(tituloDe(p)) })), ic,
                 el('div', { class: 'dpr-bk-card' }, p.ejemplo ? el('span', { class: 'dpr-bk-ej', text: 'Ejemplo' }) : null, el('h4', { text: tituloDe(p) }),
-                    // «Falta: …» solo sale cuando algo obligatorio falta; si el proyecto está completo no aparece nada. Los puntos siguen el color de cada paso: llenos si lo completó, vacíos si no.
-                    e === 1 && faltan(p).length ? el('small', { class: 'dpr-bk-falta', text: 'Falta: ' + faltan(p).join(', ') }) : null,
+                    // «Falta: …» solo sale cuando algo obligatorio falta; si el proyecto está completo la línea queda vacía pero conserva su espacio, para que título y puntos queden alineados entre tarjetas. Los puntos siguen el color de cada paso: llenos si lo completó, vacíos si no.
+                    e === 1 && faltan(p).length ? el('small', { class: 'dpr-bk-falta', text: 'Falta: ' + faltan(p).join(', ') }) : el('small', { class: 'dpr-bk-falta', 'aria-hidden': 'true' }),
                     el('span', { class: 'dpr-pts', role: 'img', 'aria-label': 'Pasos completos: ' + PASOS_P.filter((_, k) => hechas(p)[k]).join(', ') || 'ninguno' },
                         ...hechas(p).map((ok, k) => el('i', { class: ok ? 'on' : '', style: `--k:${COL[k]}`, title: PASOS_P[k] })))));
             // Los proyectos propios llevan una X chica para borrarlos sin abrirlos (pide confirmar y deja deshacer); los ejemplos no.
