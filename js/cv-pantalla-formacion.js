@@ -33,14 +33,15 @@ const MUESTRAS = [
 ];
 // Ejemplos de inspiración (texto fijo, sin relación con los diseños de impresión): muestran qué tipo de estudios van en Formación académica.
 const INSPIRACION = [   // los detalles se escriben tal como salen en el CV (ver lineasEstudio en js/cv-estudios.js)
+    // Becas e intercambios REALES (verificados el 19 dic 2026: Pronabec, Fundación Carolina, Alianza del Pacífico, Erasmus+). Los estudiantes y centros de estudio son inventados.
     { tipo: 'Instituto técnico, ya titulado', programa: 'Técnico en Diseño Gráfico', linea: 'Instituto Tecnológico Horizonte · Titulado (2025)', periodo: '2022 – 2025',
-        detalles: ['Décimo superior (al egresar)', 'Promedio ponderado final: 16.20', 'Reconocimiento académico: Mejor portafolio (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
-    { tipo: 'Posgrado en curso', programa: 'Maestría en Gestión Pública', linea: 'Escuela de Posgrado Andes · En curso · II ciclo', periodo: '2025 – 2027 (previsto)',
-        detalles: ['Tercio superior (hasta 2026-1)', 'Promedio ponderado acumulado: 17.10 (hasta 2026-1)', 'Beca: Beca Excelencia Académica, Perú', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
-    { tipo: 'Bachiller con beca e intercambio', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
-        detalles: ['Quinto superior (al egresar)', 'Promedio ponderado final: 14.80', 'Beca: Beca Horizonte Global, España', 'Intercambio: Universidad de Chile, Chile', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
-    { tipo: 'Egresado con tesis', programa: 'Administración de Empresas', linea: 'Universidad Nacional del Sur · Egresado', periodo: '2020 – 2025',
-        detalles: ['Promedio ponderado final: 15.80', 'Reconocimiento académico: Mejor tesis de la promoción (2025)', 'Tesis o proyecto de grado (sustentada): Mejora del flujo de caja en pymes locales', 'Cursos relevantes: Finanzas, Costos, Marketing'] },
+        detalles: ['Décimo superior (al egresar)', 'Promedio ponderado final: 16.20', 'Beca: Beca 18 (Pronabec), Perú', 'Reconocimiento académico: Mejor portafolio (2025)', 'Cursos relevantes: Diseño editorial, Ilustración digital, Tipografía'] },
+    { tipo: 'Posgrado en curso', programa: 'Maestría en Gestión Pública', linea: 'Escuela de Posgrado Iberia · En curso · II ciclo', periodo: '2025 – 2027 (previsto)',
+        detalles: ['Tercio superior (hasta 2026-1)', 'Promedio ponderado acumulado: 17.10 (hasta 2026-1)', 'Beca: Beca de posgrado Fundación Carolina, España', 'Tesis o proyecto de grado (en desarrollo): Gobierno digital local'] },
+    { tipo: 'Bachiller con beca', programa: 'Derecho', linea: 'Universidad del Pacífico Sur · Bachiller (2024)', periodo: '2018 – 2023',
+        detalles: ['Quinto superior (al egresar)', 'Promedio ponderado final: 14.80', 'Beca: Beca Alianza del Pacífico (Pronabec), Chile', 'Cursos relevantes: Derecho Civil, Derecho Laboral, Oratoria'] },
+    { tipo: 'Egresado con intercambio y tesis', programa: 'Administración de Empresas', linea: 'Universidad Nacional del Sur · Egresado', periodo: '2020 – 2025',
+        detalles: ['Promedio ponderado final: 15.80', 'Intercambio: Erasmus+ (movilidad internacional de créditos), España', 'Reconocimiento académico: Mejor tesis de la promoción (2025)', 'Tesis o proyecto de grado (sustentada): Mejora del flujo de caja en pymes locales', 'Cursos relevantes: Finanzas, Costos, Marketing'] },
 ];
 const FICHAS = [
     { k: 'merito', t: 'Posición de mérito', color: '#00A86B' },
@@ -172,7 +173,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             entrada(e, 'reconAnio', { ph: X('reconAnio', 'Año'), cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del reconocimiento' }));
         if (f.k === 'beca') {
             // El ejemplo gris cambia según el tipo: primero el nombre y luego el país.
-            const EJ = { beca: ['Ej.: Beca Excelencia Académica, Perú', 'Ej.: Beca Horizonte Global, España'], intercambio: ['Ej.: Universidad de Chile, Chile', 'Ej.: Universidad de Lisboa, Portugal'] };
+            const EJ = { beca: ['Ej.: Beca 18 (Pronabec), Perú', 'Ej.: Beca de posgrado Fundación Carolina, España'], intercambio: ['Ej.: Erasmus+ (movilidad de créditos), España', 'Ej.: Alianza del Pacífico, México'] };
             const fila = (kt, kx, n) => {
                 const ejemplo = (tipo) => (EJ[tipo] || EJ.beca)[n];
                 const caja = entrada(e, kx, { mayus: true, ph: ejemplo(e[kt]), cls: 'dfh-largo', aria: 'Beca o intercambio' });
