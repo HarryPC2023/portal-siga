@@ -8,12 +8,12 @@
 
 .dpc .dph-area, .dpc .dph-tabs { max-width: 980px; }
 .dpc .dph-tabs { margin: 0 auto; }
-.dpc .dph-area { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: #fff; border: 2px solid #3C7CF8; border-radius: 12px; padding: 12px 14px; margin: 0 auto 16px; }
-.dpc .dph-area label { font: 700 15.5px 'Figtree', sans-serif; color: var(--ink); }
-.dpc .dph-area select { border: 2px solid #3C7CF8; border-radius: 8px; padding: 8px 10px; background: #fff; min-width: 240px; max-width: 100%; font: 500 15px 'Figtree', sans-serif; color: var(--ink); }
-.dpc .dph-area small { flex-basis: 100%; color: var(--mut); font-size: 13.5px; }
+.dpc .dph-area { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: none; border: 0; border-radius: 0; padding: 0 2px; margin: 0 auto 10px; }
+.dpc .dph-area label { font: 700 14.5px 'Figtree', sans-serif; color: var(--ink); }
+.dpc .dph-area select { border: 2px solid #3C7CF8; border-radius: 8px; padding: 6px 10px; background: #fff; min-width: 240px; max-width: 100%; font: 500 14.5px 'Figtree', sans-serif; color: var(--ink); }
+.dpc .dph-area small { flex: 1 1 260px; color: var(--mut); font-size: 12.5px; }
 
-.dpc .dph-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; }
+.dpc .dph-tabs { display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; }
 .dpc .dph-tab { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; background: #fff; border: 2px solid var(--c); border-radius: 8px; padding: 6px 11px; cursor: pointer; font: 600 14px 'Figtree', sans-serif; color: var(--ink); white-space: nowrap; }
 .dpc .dph-tab[aria-pressed="true"] { background: var(--c); color: #fff; }
 .dpc .dph-pt { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }

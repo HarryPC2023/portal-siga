@@ -284,7 +284,8 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
     // las flechas van a la mitad de la altura de la tarjeta activa (cada grupo tiene su propia altura)
     function centrarFlechas() {
         const sl = vistas.get(actual) && vistas.get(actual).slide; if (!sl) return;
-        const y = (sl.offsetTop + sl.offsetHeight / 2) + 'px';
+        const sh = sl.querySelector('.dph-sh');      // misma altura en todas las tarjetas (a la altura del encabezado): la flecha no cambia de lugar al pasar de una a otra
+        const y = (sl.offsetTop + (sh ? sh.offsetHeight / 2 : 40)) + 'px';
         flechaIzq.style.top = y; flechaDer.style.top = y;
         // si hay espacio libre a los lados del carrusel, las flechas se van ahí (fuera de la tarjeta); si no, se quedan sobre el borde
         if (!marco.isConnected) return;
