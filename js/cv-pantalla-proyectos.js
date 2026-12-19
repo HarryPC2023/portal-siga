@@ -327,6 +327,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         }
         const nom = el('input', { class: 'dpr-in', type: 'text', placeholder: 'Nombre del proyecto', 'aria-label': 'Nombre del proyecto' });
         nom.value = p.nombre; nom.addEventListener('input', () => { p.nombre = nom.value; cambio(p); });
+        vigilarTexto(nom, { id: 'proyecto.nombre' });      // el nombre es como un cargo: se limpian espacios dobles; sin aviso de mayúsculas (los nombres llevan las suyas)
         pill = el('span', { class: 'dpr-sello e' + e, text: etiquetaEstado(p, e) });
         cajaPasos = el('div', { class: 'dpr-pasos', role: 'group', 'aria-label': 'Pasos del proyecto' });
         marcaPaso = el('span', { class: 'dpr-marca' });
