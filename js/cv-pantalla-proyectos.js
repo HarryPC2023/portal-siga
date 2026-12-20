@@ -292,9 +292,10 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 fila('Cómo cerrar', 'Elige un cierre', '#E89200', cC)),
             el('div', { class: 'dpr-colb' }, ta, av));
     }
-    // «Con qué»: arriba, las ideas en tres columnas (siempre 6 por grupo, de 2 en 2, todas del mismo ancho); abajo, una tarjeta ancha y baja donde se escribe y se ven las elegidas.
+    // «Con qué»: tres tarjetas, una por grupo (franja de color, título, aclaración, 6 ideas, su propio cuadro para escribir y lo elegido dentro de la misma tarjeta).
+    const AYUDA_GRUPO = { sw: 'Programas, lenguajes y plataformas', eq: 'Instrumentos, máquinas y materiales', me: 'Formas de trabajar, investigar o resolver' };
     function pasoCon(p) {
-        const sugCols = el('div', { class: 'dpr-cols3' }), escCols = el('div', { class: 'dpr-cols3 dpr-escribe' });
+        const tarjetas = el('div', { class: 'dpr-tarj' });
         GR.forEach(([id, nom, ideas, clave]) => {
             const sug = el('div', { class: 'dpr-sug' }), tags = el('div', { class: 'dpr-tags' });
             const ent = el('input', { class: 'dpr-in', type: 'text', placeholder: 'Escribe y añade', 'aria-label': 'Añadir a ' + nom });
@@ -305,22 +306,28 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 p.herr[id] = [...p.herr[id], v]; ent.value = ''; pintar(); cambio(p);
             };
             const pintar = () => {
-                tags.replaceChildren(...p.herr[id].map((x, i) => el('span', { class: 'dpr-tag' }, x,
-                    el('button', { type: 'button', 'aria-label': 'Quitar ' + x, text: '×', onclick: () => { p.herr[id] = p.herr[id].filter((_, j) => j !== i); pintar(); cambio(p); } }))));
+                tags.replaceChildren(...(p.herr[id].length
+                    ? p.herr[id].map((x, i) => el('span', { class: 'dpr-tag' }, x,
+                        el('button', { type: 'button', 'aria-label': 'Quitar ' + x, text: '×', onclick: () => { p.herr[id] = p.herr[id].filter((_, j) => j !== i); pintar(); cambio(p); } })))
+                    : [el('span', { class: 'dpr-vacio', text: 'Lo que elijas aparece aquí.' })]));
                 sug.replaceChildren(...rotar(fuente().filter((x) => !p.herr[id].some((y) => y.toLowerCase() === x.toLowerCase())), lote, 6)
                     .map((x) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s', title: x, text: '+ ' + x, onclick: () => poner(x) })));
             };
             ent.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); poner(ent.value); } });
             pintar();
-            sugCols.append(el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm', text: nom }), sug));
-            escCols.append(el('div', { class: 'dpr-colb' }, el('div', { class: 'dpr-dos' }, ent, el('button', { type: 'button', class: 'dpr-btn', text: 'Añadir', onclick: () => poner(ent.value) })), tags));
+            tarjetas.append(el('div', { class: 'dpr-tc dpr-g-' + id },
+                el('p', { class: 'dpr-lab dpr-sm', text: nom }),
+                el('p', { class: 'dpr-ayg', text: AYUDA_GRUPO[id] }),
+                sug,
+                el('hr', { class: 'dpr-hr' }),
+                el('div', { class: 'dpr-dos' }, ent, el('button', { type: 'button', class: 'dpr-btn', text: 'Añadir', onclick: () => poner(ent.value) })),
+                tags));
         });
         return el('div', { class: 'dpr-bl' },
             el('p', { class: 'dpr-lab' }, '¿Con qué lo hiciste? ', marca()),
             el('small', { class: 'dpr-ay', text: 'Toca las que usaste. Es lo que más miran los reclutadores para saber qué sabes usar.' }),
             el('div', { class: 'dpr-areaw' }, barraArea()),
-            sugCols,
-            el('div', { class: 'dpr-cajaesc' }, el('small', { class: 'dpr-ay', text: 'Lo que usaste: escríbelo y pulsa «Añadir» (o Enter), o toca una idea de arriba.' }), escCols),
+            tarjetas,
             el('small', { class: 'dpr-ay', text: 'No necesitas completar los tres grupos. Escribe lo que quieras; lo sugerido es solo un atajo.' }));
     }
     function pasoRes(p) {
