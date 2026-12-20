@@ -228,18 +228,21 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         ta.addEventListener('input', () => frases.forEach((b) => { b.disabled = !!t(p.que); }));
         const ejemplos = rotar(ay.ej, lote, 3).map((x) => el('div', { class: 'dpr-ej' }, el('span', { text: x }),
             el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar como base', onclick: () => escribir(p, 'que', x, 'que') })));
-        return el('div', { class: 'dpr-bl' },
-            el('p', { class: 'dpr-lab' }, '¿En qué consistió tu proyecto? ', marca('Sale en tu CV · es la descripción')),
+        // Tres preguntas a todo lo ancho, el cuadro de escribir como protagonista (borde del color del paso), frases en cuadrícula pareja y ejemplos con franja de color. Sin relleno amarillo.
+        const PREGUNTAS = [['¿Qué es?', 'Di en una frase qué fue: una aplicación, un estudio, un taller, un plan.', '#00A86B'], ['¿Para quién es?', 'Quién lo usa o a quién ayuda: estudiantes, una empresa, un colegio.', '#3C7CF8'], ['¿Qué hace?', 'Qué resuelve o qué permite hacer, en pocas palabras.', '#E89200']];
+        return el('div', { class: 'dpr-bl dpr-que' },
+            el('div', { class: 'dpr-qhead' },
+                el('p', { class: 'dpr-lab' }, '¿En qué consistió tu proyecto? ', marca('Sale en tu CV · es la descripción')),
+                el('small', { class: 'dpr-ay', text: 'Piensa en tres cosas antes de escribir:' })),
+            el('div', { class: 'dpr-q3' }, ...PREGUNTAS.map(([titulo, texto, color]) => el('div', { class: 'dpr-q', style: `--c:${color}` }, el('b', { text: titulo }), el('span', { text: texto })))),
             el('div', { class: 'dpr-cols2' },
-                el('div', { class: 'dpr-ayuda' },
-                    el('h5', { text: 'Cómo empezar: piensa en tres cosas' }),
-                    el('div', { class: 'dpr-tres' }, el('span', {}, el('b', { text: '1' }), '¿Qué es?'), el('span', {}, el('b', { text: '2' }), '¿Para quién es?'), el('span', {}, el('b', { text: '3' }), '¿Qué hace?')),
+                el('div', { class: 'dpr-colb' }, ta, el('small', { class: 'dpr-ay', text: 'Solo qué fue el proyecto. Lo que hiciste tú va en «Tu aporte».' })),
+                el('div', { class: 'dpr-qcaja' },
+                    el('p', { class: 'dpr-lab dpr-sm', text: 'Toca una frase para empezar' + (t(p.que) ? ' (disponible cuando el cuadro está vacío):' : ':') }),
                     barraArea(),
-                    el('small', { class: 'dpr-ay', text: 'Toca una frase para empezar' + (t(p.que) ? ' (disponible cuando el cuadro está vacío):' : ':') }),
-                    chicos(...frases)),
-                el('div', { class: 'dpr-colb' }, ta, el('small', { class: 'dpr-ay', text: 'Solo qué fue el proyecto. Lo que hiciste tú va en «Tu aporte».' }))),
-            el('div', { class: 'dpr-ayuda' }, el('p', { class: 'dpr-ay dpr-ejt' }, el('b', { text: 'Ejemplos completos' }), ' para inspirarte:'),
-                el('div', { class: 'dpr-ejg' }, ...ejemplos)));
+                    el('div', { class: 'dpr-qfrases' }, ...frases))),
+            el('p', { class: 'dpr-lab' }, 'Ejemplos completos para inspirarte'),
+            el('div', { class: 'dpr-ejg' }, ...ejemplos));
     }
     function pasoAporte(p) {
         const V = AYUDA_AREAS[area].v, claves = Object.keys(V);
