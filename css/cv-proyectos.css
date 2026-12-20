@@ -176,10 +176,23 @@
 .dpc .dpr-que .dpr-ejg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .dpc .dpr-que .dpr-ej { border: 2px solid var(--linea); border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; gap: 10px; }
 
+/* «Tu aporte»: tres renglones (nombre y ayuda a la izquierda, ideas a la derecha), sin relleno amarillo. */
+.dpc .dpr-rens { border: 2px solid var(--linea); border-radius: 14px; overflow: hidden; background: #fff; }
+.dpc .dpr-rhead { padding: 12px 16px; background: var(--tint); border-bottom: 1px solid var(--linea); }
+.dpc .dpr-ren { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--linea); }
+.dpc .dpr-rhead + .dpr-ren { border-top: 0; }
+.dpc .dpr-ren-et { display: flex; gap: 10px; align-items: flex-start; }
+.dpc .dpr-ren-et i { flex: none; width: 6px; align-self: stretch; min-height: 36px; border-radius: 3px; background: var(--c); display: block; }
+.dpc .dpr-ren-et b { display: block; font: 800 15px 'Figtree', sans-serif; }
+.dpc .dpr-ren-et small { display: block; margin-top: 2px; font-size: 13px; color: var(--mut); }
+.dpc .dpr-vacio { font-style: italic; padding-top: 6px; }
+.dpc .dpr-aporte textarea.dpr-in { border-color: var(--k); box-shadow: 0 0 0 4px var(--glow2); min-height: 110px; }
+
 @media (max-width: 820px) {
     .dpc .dpr-cols2 { grid-template-columns: 1fr; }
     .dpc .dpr-cols3 { grid-template-columns: 1fr; }
     .dpc .dpr-q3, .dpc .dpr-que .dpr-ejg, .dpc .dpr-qfrases { grid-template-columns: 1fr; }
+    .dpc .dpr-ren { grid-template-columns: 1fr; gap: 8px; }
     .dpc .dpr-ph-m { display: none; }
     .dpc .dpr-basico { padding-left: 0; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }
     .dpc .dpr-fecha { flex-wrap: wrap; }

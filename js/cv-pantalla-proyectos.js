@@ -49,6 +49,8 @@ async function cargarCatalogo() {
 }
 const minuscula = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const cuenta = (s) => t(s).split(/\s+/).filter(Boolean).length;
+// Los «…» que dejan los chips de «Tu aporte» sirven para completar la frase; si quedan sin completar, no pasan al CV (la frase queda como se escribió).
+const sinPuntos = (s) => (typeof s === 'string' ? s.replace(/[ \t]*…[ \t]*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim() : '');
 const RECOMENDADO = 4;
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -72,7 +74,7 @@ function aModelo(x) {
     if (m.manual !== null && !m.que && !m.aporte) { m.que = m.manual; m.manual = null; }
     return m;
 }
-const textoAuto = (p) => [fin(cap(t(p.que))), fin(cap(t(p.aporte)))].filter(Boolean).join(' ');
+const textoAuto = (p) => [fin(cap(t(p.que))), fin(cap(t(sinPuntos(p.aporte))))].filter(Boolean).join(' ');
 const textoFinal = (p) => (p.manual !== null ? p.manual : textoAuto(p));
 const herrTodas = (p) => [...p.herr.sw, ...p.herr.eq, ...p.herr.me];
 const evidenciaDe = (p) => [t(p.res), t(p.enlace)].filter(Boolean).join(' · ');
@@ -81,13 +83,13 @@ function aGuardado(p) {
     const o = {
         ...p.raw, id: p.id,
         nombre: p.nombre, categoria: p.cat, modalidad: p.mod, personas: p.pers, desde: p.desde, hasta: p.hasta, sigue: p.sigue,
-        queConsistio: p.que, necesidad: p.nec, aporte: p.aporte, herr: p.herr, herramientas: aplanarHerramientas(p.herr),
+        queConsistio: p.que, necesidad: p.nec, aporte: sinPuntos(p.aporte), herr: p.herr, herramientas: aplanarHerramientas(p.herr),
         resultado: p.res, enlace: p.enlace, evidencia: evidenciaDe(p), enCV: p.enCV, queHiciste: textoFinal(p), origen: 'manual',
     };
     if (p.manual !== null) o.textoManual = p.manual; else delete o.textoManual;
     return o;
 }
-const hechas = (p) => [!!(p.mod || t(p.desde) || t(p.pers)), !!t(p.que), !!t(p.aporte), herrTodas(p).length > 0, !!(t(p.res) || t(p.enlace))];
+const hechas = (p) => [!!(p.mod || t(p.desde) || t(p.pers)), !!t(p.que), !!t(sinPuntos(p.aporte)), herrTodas(p).length > 0, !!(t(p.res) || t(p.enlace))];
 function estadoDe(p) {
     const g = aGuardado(p);
     if (!t(p.nombre) && !hechas(p).some(Boolean) && !t(p.manual)) return 0;
@@ -102,7 +104,7 @@ function estadoPaso(p, i) {
     if (i === 1) return textoFinal(p) ? listo : obligatorio;
     if (i === 3) return herrTodas(p).length ? listo : obligatorio;
     if (i === 0) return (p.mod || t(p.desde)) ? listo : ['op', 'Opcional'];
-    if (i === 2) return t(p.aporte) ? listo : p.mod === 'equipo' ? ['rec', '★ Recomendado'] : p.mod === 'solo' ? ['op', 'No hace falta'] : ['op', 'Opcional'];
+    if (i === 2) return t(sinPuntos(p.aporte)) ? listo : p.mod === 'equipo' ? ['rec', '★ Recomendado'] : p.mod === 'solo' ? ['op', 'No hace falta'] : ['op', 'Opcional'];
     return (t(p.res) || t(p.enlace)) ? listo : ['op', 'Opcional'];
 }
 const pasoInicial = (p) => (!textoFinal(p) ? 1 : !herrTodas(p).length ? 3 : 0);
@@ -180,7 +182,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     }
     const otras = () => el('button', { type: 'button', class: 'dpr-otras', text: '↻ Otras ideas', onclick: () => { lote++; pintarPanel(); } });
     // «Ideas de:» — el área se guarda en cv:ajustes (areaIdeas), igual que en Habilidades, y solo cambia lo que se ofrece.
-    function barraArea() {
+    function barraArea(sinOtras) {
         const sel = el('select', { class: 'dpr-in dpr-area', 'aria-label': 'Área de las ideas' },
             ...Object.entries(AYUDA_AREAS).sort((a, b) => a[1].n.localeCompare(b[1].n, 'es')).map(([k, a]) => el('option', { value: k, text: a.n })));
         sel.value = area;
@@ -190,7 +192,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             D.guardarClave(CLAVE_AJUSTES, { ...((aj && typeof aj === 'object') ? aj : {}), areaIdeas: area });
             E.alRefrescar(); pintarPanel();
         });
-        return el('div', { class: 'dpr-areabar' }, el('label', { text: 'Ideas de:' }), sel, otras());
+        return el('div', { class: 'dpr-areabar' }, el('label', { text: 'Ideas de:' }), sel, sinOtras ? null : otras());
     }
     const chicos = (...hijos) => el('div', { class: 'dpr-ops dpr-chicos' }, ...hijos);
     const ideaBtn = (texto, onclick, extra) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s' + (extra || ''), text: texto, onclick });
@@ -244,29 +246,51 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             el('p', { class: 'dpr-lab' }, 'Ejemplos completos para inspirarte'),
             el('div', { class: 'dpr-ejg' }, ...ejemplos));
     }
+    // «Tu aporte»: tres renglones (Cómo empezar · Qué parte · Cómo cerrar). Cada chip deja un «…» seleccionado para escribir encima; el verbo se reconoce también si lo escribes a mano.
     function pasoAporte(p) {
         const V = AYUDA_AREAS[area].v, claves = Object.keys(V);
-        if (verbo && !V[verbo]) verbo = null;
+        const verboDe = (txt) => { let r = null; String(txt || '').replace(/…/g, ' ').split(/[\s,.;:]+/).forEach((w) => { if (V[w]) r = w; }); return r; };
+        verbo = verboDe(p.aporte);
         const ta = entrada(p, 'aporte', 'Ej. ' + claves[0] + ' ' + V[claves[0]][0], true, { descripcion: true, responsable: true });
-        const av = el('div', { class: 'dpr-aviso', hidden: true, text: 'Cuenta qué parte hiciste: añade el «qué» (por ejemplo «el módulo de…») y, si puedes, «con qué» o «para qué».' });
-        const ver = () => { const n = cuenta(p.aporte); av.hidden = !(n > 0 && n < 4); };
-        ver(); ta.addEventListener('input', ver);
-        const verbos = claves.map((x) => ideaBtn(x, () => {
-            const a = t(p.aporte);
-            verbo = x; escribir(p, 'aporte', a ? a.replace(/[.]$/, '') + ' y ' + minuscula(x) + ' ' : x + ' ', 'aporte');
-        }, verbo === x ? ' on' : ''));
-        const ideas = verbo && V[verbo] ? V[verbo].map((x) => ideaBtn(x, () => escribir(p, 'aporte', p.aporte.replace(/\s*$/, ' ') + x.replace('…', ' '), 'aporte'))) : [];
-        const cierres = verbo ? CIERRES.map((x) => ideaBtn(x, () => escribir(p, 'aporte', p.aporte.replace(/\s*$/, ' ') + x.replace('…', ' '), 'aporte'))) : [];
-        return el('div', { class: 'dpr-bl' },
+        const av = el('div', { class: 'dpr-aviso', hidden: true });
+        const cA = el('div', { class: 'dpr-ops dpr-chicos' }), cB = el('div', { class: 'dpr-ops dpr-chicos' }), cC = el('div', { class: 'dpr-ops dpr-chicos' });
+        const verAviso = () => {
+            const v = p.aporte || '', n = cuenta(v.replace(/…/g, ' '));
+            if (v.includes('…')) av.textContent = '💡 Los puntos suspensivos («…») indican dónde debes completar la frase con tu propia información. Reemplázalos escribiendo lo que corresponda. Si no lo haces, los puntos suspensivos se eliminarán de tu CV y la frase podría quedar incompleta.';
+            else if (n > 0 && n < 4) av.textContent = 'Cuenta qué parte hiciste: añade el «qué» (por ejemplo «el módulo de…») y, si puedes, «con qué» o «para qué».';
+            else { av.hidden = true; return; }
+            av.hidden = false;
+        };
+        const quitaPendiente = () => (p.aporte || '').replace(/\s*…\s*$/, '').trim();
+        const poner = (valor) => {
+            ta.value = valor; p.aporte = valor; cambio(p); actualizar();
+            ta.focus({ preventScroll: true });
+            try { ta.setSelectionRange(valor.length - 1, valor.length); } catch (e) { /* campo sin cursor */ }
+        };
+        const ponerVerbo = (x) => { const a = quitaPendiente(); poner(a ? a.replace(/[.]$/, '') + ' y ' + minuscula(x) + ' …' : x + ' …'); };
+        const ponerIdea = (x) => { const a = quitaPendiente(); poner((a ? a + ' ' : '') + x.replace(/…$/, '').trim() + ' …'); };
+        function actualizar() {
+            verbo = verboDe(p.aporte);
+            cA.replaceChildren(...claves.map((x) => ideaBtn(x, () => ponerVerbo(x), verbo === x ? ' on' : '')));
+            cB.replaceChildren(...(verbo ? V[verbo].map((x) => ideaBtn(x, () => ponerIdea(x))) : [el('span', { class: 'dpr-ay dpr-vacio', text: 'Elige primero un verbo y aquí aparecen ideas para completar tu frase.' })]));
+            cC.replaceChildren(...CIERRES.map((x) => ideaBtn(x, () => ponerIdea(x))));
+            verAviso();
+        }
+        ta.addEventListener('input', actualizar);
+        actualizar();
+        const fila = (nombre, ayuda, color, cuerpo) => el('div', { class: 'dpr-ren', style: `--c:${color}` },
+            el('div', { class: 'dpr-ren-et' }, el('i'), el('div', {}, el('b', { text: nombre }), el('small', { text: ayuda }))), cuerpo);
+        return el('div', { class: 'dpr-bl dpr-aporte' },
             el('p', { class: 'dpr-lab' }, '¿Qué hiciste tú en el proyecto? ', marca()),
             el('small', { class: 'dpr-ay', text: p.mod === 'equipo'
                 ? 'En un proyecto de equipo, aquí muestras tu parte. Fórmula: verbo + qué parte + con qué o para qué.'
                 : (p.mod === 'solo' ? 'Como lo hiciste solo, no hace falta: todo fue tuyo. Si quieres, puedes destacar una parte especial.' : 'Si fue en equipo, aquí muestras tu parte. Fórmula: verbo + qué parte + con qué o para qué.') }),
-            el('div', { class: 'dpr-cols2' },
-                el('div', { class: 'dpr-ayuda' }, barraArea(),
-                    el('h5', { text: '1 · Elige cómo empezar tu frase' }), chicos(...verbos),
-                    ...(verbo ? [el('h5', { text: `2 · Completa con «${verbo}»…` }), chicos(...ideas), el('h5', { text: '3 · Cierra con…' }), chicos(...cierres)] : [])),
-                el('div', { class: 'dpr-colb' }, ta, av)));
+            el('div', { class: 'dpr-rens' },
+                el('div', { class: 'dpr-rhead' }, barraArea(true)),
+                fila('Cómo empezar', 'Elige un verbo', '#7A1CFF', cA),
+                fila('Qué parte', 'Elige una idea', '#3C7CF8', cB),
+                fila('Cómo cerrar', 'Elige un cierre', '#E89200', cC)),
+            el('div', { class: 'dpr-colb' }, ta, av));
     }
     // «Con qué»: arriba, las ideas en tres columnas (siempre 6 por grupo, de 2 en 2, todas del mismo ancho); abajo, una tarjeta ancha y baja donde se escribe y se ven las elegidas.
     function pasoCon(p) {
