@@ -129,6 +129,13 @@ export const CURSOS = [
                 periodo: '2026-2',
             },
             {
+                id: 'es-mcd-2026-1',
+                tipo: 'web',
+                evaluacion: 'ES',
+                titulo: 'ES — Modelado Conceptual de Datos',
+                periodo: '2026-1',
+            },
+            {
                 id: 'mono-mcd-2026-2',
                 tipo: 'web',
                 evaluacion: null,
