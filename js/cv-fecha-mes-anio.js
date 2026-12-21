@@ -1,7 +1,7 @@
 // js/cv-fecha-mes-anio.js — Fecha con mes y año en desplegables, compartida por Experiencia y Proyectos (un solo lugar para arreglarla).
 // Lo guardado sigue siendo texto: «marzo de 2025» o solo «2025». Un texto antiguo que no sea mes y año se conserva en «raw» y se puede reemplazar.
 // Cada pantalla pone sus propias clases de estilo y decide qué hacer cuando la fecha cambia; aquí no hay nada visual propio.
-import { leerFecha } from './cv-fecha-texto.js?v=1';
+import { leerFecha, MESES } from './cv-fecha-texto.js?v=1';
 import { el } from './cv-base.js?v=5';
 
 export { MESES, leerFecha, escribirFecha } from './cv-fecha-texto.js?v=1';

@@ -9,13 +9,14 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
-import { leerFecha, escribirFecha, selectoresFecha } from './cv-fecha-mes-anio.js?v=1';
+import { leerFecha, escribirFecha, selectoresFecha } from './cv-fecha-mes-anio.js?v=2';
 import { proyectoCompleto } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
 import { periodoProyecto } from './cv-documento.js?v=12';
 import { crearEngranajes } from './cv-engranajes-proyectos.js?v=1';
-import { AYUDA_AREAS, AREA_POR_DEFECTO, RES_INI, CIERRES, rotar } from './cv-ayuda-proyectos.js?v=1';
+import { AYUDA_AREAS, AREA_POR_DEFECTO, CIERRES, rotar } from './cv-ayuda-proyectos.js?v=1';
+import { GRUPOS_RES, TIPO_RES, plantillaDe, ejemploDe, nuevaLinea, textoDeTipos, limpiarTipos } from './cv-tipos-resultado.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const GR = [
@@ -65,6 +66,7 @@ function aModelo(x) {
         desde: x.desde || '', hasta: x.hasta || '', sigue: !!x.sigue,
         que: x.queConsistio || '', nec: x.necesidad || '', aporte: x.aporte || '', herr,
         res: x.resultado !== undefined ? x.resultado : (x.evidencia || ''), enlace: x.enlace || '',
+        resTipos: limpiarTipos(x.resTipos), resAuto: typeof x.resAuto === 'string' ? x.resAuto : '',
         enCV: x.enCV !== false,
         manual: typeof x.textoManual === 'string' ? x.textoManual : null,
     };
@@ -84,7 +86,7 @@ function aGuardado(p) {
         ...p.raw, id: p.id,
         nombre: p.nombre, categoria: p.cat, modalidad: p.mod, personas: p.pers, desde: p.desde, hasta: p.hasta, sigue: p.sigue,
         queConsistio: p.que, necesidad: p.nec, aporte: sinPuntos(p.aporte), herr: p.herr, herramientas: aplanarHerramientas(p.herr),
-        resultado: p.res, enlace: p.enlace, evidencia: evidenciaDe(p), enCV: p.enCV, queHiciste: textoFinal(p), origen: 'manual',
+        resultado: p.res, resTipos: p.resTipos.map((e) => ({ t: e.t, m: e.m, v: [...(e.v || [])] })), resAuto: p.resAuto, enlace: p.enlace, evidencia: evidenciaDe(p), enCV: p.enCV, queHiciste: textoFinal(p), origen: 'manual',
     };
     if (p.manual !== null) o.textoManual = p.manual; else delete o.textoManual;
     return o;
@@ -330,17 +332,70 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             tarjetas,
             el('small', { class: 'dpr-ay', text: 'No necesitas completar los tres grupos. Escribe lo que quieras; lo sugerido es solo un atajo.' }));
     }
+    // «Resultado»: tarjetas de tipo en 4 grupos de color (más «Otro resultado»). Cada tarjeta elegida abre una línea con huecos para escribir los datos;
+    // la frase del CV se arma sola y se escribe en el cuadro «Tu resultado», que se puede corregir a mano. Una línea con algún hueco vacío no pasa al CV.
     function pasoRes(p) {
-        const ta = entrada(p, 'res', 'Ej. Obtuvo la nota 18 y se presentó ante el jurado del curso', true);
-        const ini = rotar(RES_INI, lote, 4).map((x) => ideaBtn(x, () => escribir(p, 'res', (t(p.res) ? t(p.res) + ' ' : '') + x.replace(/…/g, ' ').replace(/\s+/g, ' '), 'res')));
-        return el('div', { class: 'dpr-bl' },
-            el('p', { class: 'dpr-lab' }, '¿Qué resultado tuvo? ', marca(), opcional()),
+        const ta = entrada(p, 'res', 'Ej. Recibió una calificación de 18 en Algoritmia', true);
+        const armado = () => textoDeTipos(p.resTipos);
+        const aviso = el('small', { class: 'dpr-ay', text: 'Editaste este texto a mano, por eso no cambia al usar las tarjetas.' });
+        const usar = el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar el texto armado con mis tarjetas',
+            onclick: () => { p.res = p.resAuto = armado(); ta.value = p.res; pie(); cambio(p); } });
+        const pie = () => { aviso.hidden = usar.hidden = !(armado() && p.res !== armado()); };
+        ta.addEventListener('input', pie);
+        const rejilla = el('div', { class: 'dpr-rgrid' }), lineas = el('div', { class: 'dpr-rlins' });
+
+        // Tras tocar una tarjeta o escribir un dato: el texto armado reemplaza al del cuadro solo si la persona no lo editó a mano.
+        const aplicar = () => {
+            const nuevo = armado();
+            if (!t(p.res) || p.res === p.resAuto) { p.res = nuevo; ta.value = nuevo; }
+            p.resAuto = nuevo; pie(); cambio(p);
+        };
+        const pintarTarjetas = () => rejilla.replaceChildren(...GRUPOS_RES.map((g) => el('div', { class: 'dpr-rg dpr-rg-' + g.id },
+            el('p', { class: 'dpr-rgh' }, el('i'), g.n, el('small', { text: '· ' + g.s })),
+            el('div', { class: 'dpr-tps' }, ...g.t.map((T) => {
+                const on = p.resTipos.some((x) => x.t === T.id);
+                return el('button', { type: 'button', class: 'dpr-tq' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => alternar(T) },
+                    el('span', { class: 'dpr-tqi', text: T.ic, 'aria-hidden': 'true' }), el('span', { class: 'dpr-tqt' }, T.n, el('small', { text: T.e })));
+            })))));
+        const alternar = (T) => {
+            const hay = p.resTipos.some((x) => x.t === T.id);
+            p.resTipos = hay ? p.resTipos.filter((x) => x.t !== T.id) : [...p.resTipos, nuevaLinea(T.id)];
+            pintarTarjetas(); pintarLineas(); aplicar();
+        };
+        const lineaEl = (e) => {
+            const T = TIPO_RES[e.t];
+            const r = el('div', { class: 'dpr-rl dpr-rg-' + T.g });
+            const cont = el('div', { class: 'dpr-rcont' }), ej = el('span', { class: 'dpr-rej' });
+            const arma = () => {
+                const f = plantillaDe(T, e.m); let k = 0;
+                cont.replaceChildren(...f.map((x) => {
+                    if (typeof x === 'string') return el('span', { text: x });
+                    const i = k++;
+                    const inp = el('input', { class: 'dpr-in dpr-rin' + (f.length === 1 ? ' solo' : ''), type: 'text', placeholder: x.p, 'aria-label': x.p });
+                    inp.value = e.v[i] || '';
+                    inp.addEventListener('input', () => { e.v[i] = inp.value; aplicar(); });
+                    return inp;
+                }));
+                ej.textContent = 'Ej.: ' + ejemploDe(T, e.m);
+            };
+            if (T.modos) r.append(el('div', { class: 'dpr-rmodo' }, ...T.modos.map((M, k) => el('button', { type: 'button', class: k === e.m ? 'on' : '', 'aria-pressed': k === e.m ? 'true' : 'false', text: M.n,
+                onclick: () => { e.m = k; e.v = []; pintarLineas(); aplicar(); } }))));
+            r.append(cont, el('button', { type: 'button', class: 'dpr-rx', 'aria-label': 'Quitar: ' + T.n, title: 'Quitar', text: '×', onclick: () => alternar(T) }), ej);
+            if (T.nota) r.append(el('span', { class: 'dpr-rnota', text: '💡 ' + T.nota }));
+            arma();
+            return r;
+        };
+        const pintarLineas = () => lineas.replaceChildren(...p.resTipos.map(lineaEl));
+        pintarTarjetas(); pintarLineas(); pie();
+
+        return el('div', { class: 'dpr-bl dpr-res' },
+            el('p', { class: 'dpr-lab' }, '¿Qué resultados tuvo tu proyecto? ', marca(), opcional()),
+            el('small', { class: 'dpr-ay', text: 'Selecciona uno o varios resultados que describan lo que ocurrió con tu proyecto. Si ninguno encaja, puedes escribir otro.' }),
+            rejilla, lineas,
             el('div', { class: 'dpr-cols2' },
-                el('div', { class: 'dpr-ayuda' }, el('h5', { text: 'Cuenta qué tan bien salió, no solo cuántos lo usan' }),
-                    el('small', { class: 'dpr-ay', text: 'Sirven una nota, una mejora medida (antes y después), que alguien lo validó, un reconocimiento o que quedó funcionando. Nunca inventes cifras. Toca para empezar:' }),
-                    chicos(...ini, otras())),
-                el('div', { class: 'dpr-colb' }, ta,
-                    el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()), entrada(p, 'enlace', 'Repositorio, demo, informe…'))));
+                el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm', text: 'Tu resultado (puedes cambiarlo a mano)' }), ta,
+                    el('small', { class: 'dpr-ay', text: 'Escribe solo datos reales. Nunca inventes cifras.' }), aviso, usar),
+                el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()), entrada(p, 'enlace', 'Repositorio, demo, informe…'))));
     }
     const RENDER = [pasoBasico, pasoQue, pasoAporte, pasoCon, pasoRes];
 
