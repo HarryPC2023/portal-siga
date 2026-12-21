@@ -245,6 +245,10 @@ function diaHoraExacto(iso) {
     return p ? `${diaExacto(iso)} · ${p.hour}:${p.minute}` : '';
 }
 
+// «Reciente» = de los últimos 7 días. El verde de «Último pedido» solo dura ese tiempo; después queda la fecha exacta.
+const DIAS_RECIENTE = 7;
+const reciente = (ms) => Date.now() - ms <= DIAS_RECIENTE * 86400000;
+
 // ───────────── «Nuevo desde tu última visita» (tabla asesorias_demanda_visto) ─────────────
 // Cada fila guarda cuándo abriste una evaluación por última vez. La fila especial '*' es la
 // línea base: «todo lo anterior a esta fecha ya está visto» (se crea sola la primera vez y
@@ -373,7 +377,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
             .sort((a, b) => (Date.parse(b.creado_en) || 0) - (Date.parse(a.creado_en) || 0))
             .map((r) => {
                 const av = leyoAvisos && f.aviso.origen && f.yaAvisados.includes(r.user_id) ? ' <span class="da-av">· avisado ✓</span>' : '';
-                const etqUlt = r === f.ultimoRow ? ' <span class="da-tag-ultimo">Último pedido</span>' : '';
+                const etqUlt = r === f.ultimoRow && reciente(f.ultimo) ? ' <span class="da-tag-ultimo">Último pedido</span>' : '';
                 const etqNue = r._nuevo ? ' <span class="da-tag-nuevo">Nuevo</span>' : '';
                 return `<li class="${r._nuevo ? 'da-li-nuevo' : ''}"><b>${esc(quien(mapa, r.user_id))}</b>${r.user_id === yo ? ' <em>(tú)</em>' : ''} <span>· ${esc(diaHoraExacto(r.creado_en))}</span>${etqUlt}${etqNue}${av}</li>`;
             })
@@ -431,6 +435,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
 
     cont.innerHTML = cursos.map(({ codigo, items, evUlt, nuevosC, ultimoC }) => {
         const nombre = nombreCurso(codigo);
+        const recC = reciente(ultimoC);
         const personas = new Set(items.flatMap(({ f }) => f.ids)).size;
         // Personas sin avisar en evaluaciones ya publicadas (cada persona cuenta una sola vez).
         const porAvisar = new Set(items.filter(({ f }) => f.aviso.publicada).flatMap(({ f }) => f.pendientes)).size;
@@ -441,13 +446,13 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
             <button type="button" class="da-curso-cab" aria-expanded="${abierto}">
                 <span class="da-curso-flecha" aria-hidden="true">▾</span>
                 <span class="da-curso-nombre">${esc(nombre)}</span>
-                <span class="da-tag-ultimo" title="El pedido más reciente de este curso">Último pedido · ${evUlt.evaluacion ? (evUlt.evaluacion === MONO ? 'Mono' : esc(evUlt.evaluacion)) : 'Sin eval.'} · ${esc(diaExacto(new Date(ultimoC).toISOString()))}</span>
+                <span class="da-tag-ultimo${recC ? '' : ' da-tag-viejo'}" title="El pedido más reciente de este curso${recC ? '' : ' (de hace más de 7 días)'}">Último pedido · ${evUlt.evaluacion ? (evUlt.evaluacion === MONO ? 'Mono' : esc(evUlt.evaluacion)) : 'Sin eval.'} · ${esc(diaExacto(new Date(ultimoC).toISOString()))}</span>
                 ${nuevosC ? `<span class="da-tag-nuevo da-tag-nuevo-curso" title="Pedidos que llegaron desde la última vez que abriste esa evaluación">${plural(nuevosC, 'nuevo', 'nuevos')}</span>` : ''}
                 ${porAvisar ? `<span class="da-tag-avisar" title="${plural(porAvisar, 'persona pidió', 'personas pidieron')} una asesoría que ya está publicada y aún no se les avisó">Por avisar ${porAvisar}</span>` : ''}
                 <span class="da-chips-ev">${chips}</span>
                 <span class="da-curso-total">${plural(personas, 'persona', 'personas')}</span>
             </button>
-            <div class="da-curso-cuerpo"${abierto ? '' : ' hidden'}>${items.map(({ f, i }) => filaHTML(f, i, evUlt === f)).join('')}</div>
+            <div class="da-curso-cuerpo"${abierto ? '' : ' hidden'}>${nuevosC ? `<div class="da-curso-acc"><button type="button" class="da-btn" data-visto-curso="${esc(codigo)}">Marcar este curso como visto</button></div>` : ''}${items.map(({ f, i }) => filaHTML(f, i, evUlt === f && reciente(f.ultimo))).join('')}</div>
         </div>`;
     }).join('') + '<p class="da-vacio" id="daConteoVacio" hidden>Ningún curso con pedidos coincide con estos filtros. Aquí solo aparecen los cursos que alguien pidió con «Lo necesito».</p>';
 
@@ -464,7 +469,9 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
         f.nuevos = 0;
         supabase.from(VISTO_TABLA)
             .upsert({ admin_id: yo, codigo_curso: f.codigo_curso, evaluacion: f.evaluacion || '', visto_en: new Date().toISOString() }, { onConflict: VISTO_CONFLICTO })
-            .then(({ error }) => { if (error) console.warn('Demanda: no se pudo guardar lo visto', error); });
+            .then(({ error }) => {
+                if (error) { console.warn('Demanda: no se pudo guardar lo visto', error); estado(`No se pudo guardar que viste esta evaluación: ${error.message}`); }
+            }, (e) => { console.warn('Demanda: falló al guardar lo visto', e); estado('No se pudo guardar que viste esta evaluación (revisa tu conexión).'); });
         fila.dataset.nuevos = '0';
         const chip = fila.querySelector('.da-tag-nuevo-ev');
         if (chip) chip.remove();
@@ -496,6 +503,15 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
     if (!leyoAvisos && filasPorAvisar.size) {
         estado('No pude leer los avisos ya enviados (tabla notificaciones), por eso «Por avisar» puede no desaparecer. Mira la consola con F12.');
     }
+    cont.querySelectorAll('[data-visto-curso]').forEach((b) => b.addEventListener('click', async () => {
+        const evs = filas.filter((f) => f.codigo_curso === b.dataset.vistoCurso);
+        b.disabled = true;
+        const ahora = new Date().toISOString();
+        const { error } = await supabase.from(VISTO_TABLA)
+            .upsert(evs.map((f) => ({ admin_id: yo, codigo_curso: f.codigo_curso, evaluacion: f.evaluacion || '', visto_en: ahora })), { onConflict: VISTO_CONFLICTO });
+        if (error) { b.disabled = false; estado(`No se pudo marcar el curso: ${error.message}`); return; }
+        await pintarConteo(filasAbiertas(), true);
+    }));
     cont.querySelectorAll('[data-avisar]').forEach((b) => b.addEventListener('click', () => avisarGrupo(filas[Number(b.dataset.avisar)], b)));
     cont.querySelectorAll('[data-eliminar]').forEach((b) => b.addEventListener('click', () => eliminarGrupo(filas[Number(b.dataset.eliminar)], b)));
     cont.querySelectorAll('.da-curso-cab').forEach((cab) => cab.addEventListener('click', () => {
@@ -1031,6 +1047,14 @@ function construirPestana() {
     $('daDemVisto').addEventListener('click', async () => {
         const yo = await miId();
         if (!yo) return;
+        const cajas = [...$('daConteo').querySelectorAll('.da-curso')].filter((c) => Number(c.dataset.nuevos) > 0);
+        const total = cajas.reduce((acc, c) => acc + Number(c.dataset.nuevos), 0);
+        if (!total) { estado('No hay nada nuevo por marcar.'); return; }
+        const ok = await confirmar(
+            `Se apagarán ${plural(total, 'pedido nuevo', 'pedidos nuevos')} de ${plural(cajas.length, 'curso', 'cursos')}. Los pedidos no se borran: solo dejan de salir como «Nuevo».`,
+            { titulo: '¿Marcar todo como visto?', textoBoton: 'Sí, marcar todo' },
+        );
+        if (!ok) return;
         const { error } = await supabase.from(VISTO_TABLA)
             .upsert({ admin_id: yo, codigo_curso: '*', evaluacion: '', visto_en: new Date().toISOString() }, { onConflict: VISTO_CONFLICTO });
         if (error) { estado(`No se pudo marcar: ${error.message}`); return; }
@@ -1191,7 +1215,7 @@ export function iniciarDemandaAsesorias(ayudantes = {}) {
     ayuda = { ...ayuda, ...ayudantes };
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'css/admin-asesorias.css?v=4';
+    css.href = 'css/admin-asesorias.css?v=5';
     document.head.appendChild(css);
     if (construirPestana()) refrescarGlobito();
     observarPropuestas();

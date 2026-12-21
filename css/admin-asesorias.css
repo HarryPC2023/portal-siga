@@ -820,3 +820,16 @@
     border-left: 3px solid #F26B00;
     border-radius: 6px;
 }
+
+/* Último pedido de hace más de 7 días: gris, solo con la fecha */
+.da-tag-ultimo.da-tag-viejo {
+    color: #5A5A5A;
+    background: #F1F1F1;
+    border-color: #D6D6D6;
+}
+
+.da-curso-acc {
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 0 4px;
+}
