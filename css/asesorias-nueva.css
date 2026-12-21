@@ -1390,3 +1390,11 @@ button.an-p-pedir.an-pedida:hover {
 .an-fila.an-sola .an-share svg { width: 40px; height: 44px; }
 .an-fila.an-sola .an-share h3 { font-size: 14px; margin-bottom: 2px; }
 .an-fila.an-sola .an-share p { font-size: 12px; }
+
+/* Sin «Continúa»: la invitación conserva su tamaño (2/3) en vez de estirarse */
+.an-fila.an-sola { grid-template-columns: 2fr 1fr; }
+.an-fila.an-sola .an-share { padding: 14px 18px; }
+.an-fila.an-sola .an-share svg { width: 44px; height: 48px; }
+.an-fila.an-sola .an-share h3 { font-size: 15px; }
+.an-fila.an-sola .an-share p { font-size: 12.5px; }
+@media (max-width: 760px) { .an-fila.an-sola { grid-template-columns: 1fr; } }

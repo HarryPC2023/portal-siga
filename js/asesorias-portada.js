@@ -11,7 +11,7 @@ import {
 import {
     esc, coincideCurso, estiloAttr, estiloCurso, botcitoSVG, cargarMisVotos, alternarVoto,
     claveVoto, leerUltimo, descartarUltimo, abrirFormCompartir, aviso,
-} from './asesorias-comun.js?v=4';
+} from './asesorias-comun.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 

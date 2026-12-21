@@ -230,7 +230,7 @@ const EXT_ARCHIVO = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'heic']
 
 export function abrirFormCompartir({ tab = 'subir', texto = '' } = {}) {
     cerrarVentana();
-    const opcionesCurso = [...CURSOS.map((c) => ({ value: c.codigo, label: c.nombre })), { value: 'otro', label: 'Otro curso…' }];
+    const opcionesCurso = [...CURSOS.map((c) => ({ value: c.codigo, label: c.nombre })).sort((a, b) => a.label.localeCompare(b.label, 'es')), { value: 'otro', label: 'Otro curso…' }];
 
     crearVentana(`
         <div class="an-mdl-h"><h2>Sube una evaluación</h2><button type="button" class="an-x" data-cerrar aria-label="Cerrar">✕</button></div>
@@ -311,10 +311,13 @@ export function abrirFormCompartir({ tab = 'subir', texto = '' } = {}) {
 
     // Evaluaciones: las del curso elegido (Física II lleva PC5); sin curso o con "otro", todas.
     const pintarEvals = () => {
+        const previa = $('anEvals').querySelector('.an-chip.on')?.dataset.ev;
         const cat = CURSOS.find((c) => c.codigo === $('anFcValor').value);
         const lista = cat ? evaluacionesDe(cat) : [...evaluacionesDe({ extras: ['PC5'] })];
         $('anEvals').innerHTML = [...lista, 'Otra'].map((e) =>
             `<button type="button" class="an-chip" data-ev="${esc(e)}" title="${esc(NOMBRE_EVALUACION[e] || 'Otra evaluación')}">${esc(e)}</button>`).join('');
+        // Conserva la evaluación ya elegida si el curso nuevo también la tiene
+        if (previa) $('anEvals').querySelector(`.an-chip[data-ev="${previa}"]`)?.classList.add('on');
     };
     $('anEvals').addEventListener('click', (e) => {
         const b = e.target.closest('.an-chip'); if (!b) return;
