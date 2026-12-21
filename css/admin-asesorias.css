@@ -653,9 +653,9 @@
     padding: 1px 8px;
     font-size: 0.7rem;
     font-weight: 600;
-    color: #B35900;
-    background: #FFF1E0;
-    border: 1px solid #FFDDB3;
+    color: #0B5CAD;
+    background: #E3F0FD;
+    border: 1px solid #B9D8F7;
     border-radius: 6px;
     white-space: nowrap;
 }
@@ -832,4 +832,33 @@
     display: flex;
     justify-content: flex-end;
     padding: 8px 0 4px;
+}
+
+/* Por avisar: azul propio, y botón rápido en la fila de la evaluación */
+.da-nombre .da-tag-avisar {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.da-avisar-rapido {
+    margin-left: 6px;
+    vertical-align: middle;
+    font: 600 0.72rem 'Poppins', sans-serif;
+    color: #fff;
+    background: #0B5CAD;
+    border: 1.5px solid #0B5CAD;
+    border-radius: 10px;
+    padding: 2px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.da-avisar-rapido:hover {
+    background: #fff;
+    color: #0B5CAD;
+}
+
+.da-avisar-rapido:disabled {
+    opacity: 0.6;
+    cursor: default;
 }

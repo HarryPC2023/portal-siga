@@ -393,11 +393,12 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
                 botonAvisar = `<button type="button" class="da-ok" data-avisar="${i}">Avisar que ya está${leyoAvisos ? ` (${f.pendientes.length})` : ''}</button>`;
             }
         }
+        const porAvisarEv = f.aviso.publicada && f.pendientes.length > 0;
         const acciones = `<li class="da-acc">${nota}<span class="da-acc-btns">${botonAvisar}<button type="button" class="da-del" data-eliminar="${i}">Eliminar</button></span></li>`;
 
         return `
         <div class="da-fila${esUltimaEval ? ' da-fila-ultima' : ''}" role="button" tabindex="0" aria-expanded="false" data-clave="${esc(f.clave)}" data-quienes="daQ${i}" data-nuevos="${f.nuevos}">
-            <div class="da-nombre">${etiqueta}${esUltimaEval ? ' <span class="da-tag-ultimo" title="Es la evaluación con el pedido más reciente de este curso">Último pedido</span>' : ''}${f.nuevos ? ` <span class="da-tag-nuevo da-tag-nuevo-ev">${plural(f.nuevos, 'nuevo', 'nuevos')}</span>` : ''} <small class="da-ultimo-fecha">Último: ${esc(diaExacto(f.ultimoRow.creado_en))}</small></div>
+            <div class="da-nombre">${etiqueta}${esUltimaEval ? ' <span class="da-tag-ultimo" title="Es la evaluación con el pedido más reciente de este curso">Último pedido</span>' : ''}${f.nuevos ? ` <span class="da-tag-nuevo da-tag-nuevo-ev">${plural(f.nuevos, 'nuevo', 'nuevos')}</span>` : ''}${porAvisarEv ? ` <span class="da-tag-avisar" title="Ya está publicada y falta avisar a ${plural(f.pendientes.length, 'persona', 'personas')}">Por avisar ${f.pendientes.length}</span> <button type="button" class="da-avisar-rapido" data-avisar-rapido="${i}">Avisar (${f.pendientes.length})</button>` : ''} <small class="da-ultimo-fecha">Último: ${esc(diaExacto(f.ultimoRow.creado_en))}</small></div>
             <div class="da-num">${f.ids.length} ${f.ids.length === 1 ? 'persona' : 'personas'} <span class="da-flecha">▾</span></div>
             <div class="da-barra"><i style="width:${Math.max(6, Math.round((100 * f.ids.length) / max))}%"></i></div>
         </div>
@@ -495,6 +496,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
         };
         fila.addEventListener('click', () => alternar(true));
         fila.addEventListener('keydown', (e) => {
+            if (e.target !== fila) return;
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(true); }
         });
         // Las filas con gente por avisar se abren solas, para que se vea el botón «Avisar que ya está».
@@ -511,6 +513,10 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
             .upsert(evs.map((f) => ({ admin_id: yo, codigo_curso: f.codigo_curso, evaluacion: f.evaluacion || '', visto_en: ahora })), { onConflict: VISTO_CONFLICTO });
         if (error) { b.disabled = false; estado(`No se pudo marcar el curso: ${error.message}`); return; }
         await pintarConteo(filasAbiertas(), true);
+    }));
+    cont.querySelectorAll('[data-avisar-rapido]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avisarGrupo(filas[Number(b.dataset.avisarRapido)], b);
     }));
     cont.querySelectorAll('[data-avisar]').forEach((b) => b.addEventListener('click', () => avisarGrupo(filas[Number(b.dataset.avisar)], b)));
     cont.querySelectorAll('[data-eliminar]').forEach((b) => b.addEventListener('click', () => eliminarGrupo(filas[Number(b.dataset.eliminar)], b)));
@@ -1004,7 +1010,7 @@ function construirPestana() {
             <button type="button" class="da-btn" id="daActualizar">Actualizar</button>
         </div>
         <div class="da-bloque"><h3>Lo que más piden</h3>
-            <p class="da-sub">Personas que tocaron "Lo necesito", agrupadas por curso, con lo más reciente primero (o de la A a la Z, tú eliges). Lo <b style="color:#0B6B33">verde</b> es el último pedido; lo <b style="color:#F26B00">naranja</b> es nuevo desde la última vez que abriste esa evaluación. Abre un curso para ver sus evaluaciones; toca una evaluación para ver quiénes son, avisarles cuando ya esté publicada o eliminar sus pedidos. Los cursos con pedidos por avisar se abren solos.</p>
+            <p class="da-sub">Personas que tocaron "Lo necesito", agrupadas por curso, con lo más reciente primero (o de la A a la Z, tú eliges). Lo <b style="color:#0B6B33">verde</b> es el último pedido; lo <b style="color:#F26B00">naranja</b> es nuevo desde la última vez que abriste esa evaluación; lo <b style="color:#0B5CAD">azul</b> es por avisar (ya está publicada y falta avisar). Abre un curso para ver sus evaluaciones; <b>toca cada evaluación</b> para ver quiénes son, marcarla como vista, avisarles o eliminar sus pedidos. Los cursos con pedidos por avisar se abren solos.</p>
             <div class="da-filtros">
                 <label class="da-buscar"><span aria-hidden="true">🔎</span><input type="search" id="daDemBuscar" placeholder="Buscar curso" autocomplete="off"></label>
                 <select id="daDemFiltro" aria-label="Filtrar pedidos" autocomplete="off">
@@ -1215,7 +1221,7 @@ export function iniciarDemandaAsesorias(ayudantes = {}) {
     ayuda = { ...ayuda, ...ayudantes };
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'css/admin-asesorias.css?v=5';
+    css.href = 'css/admin-asesorias.css?v=6';
     document.head.appendChild(css);
     if (construirPestana()) refrescarGlobito();
     observarPropuestas();
