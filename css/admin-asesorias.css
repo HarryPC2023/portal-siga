@@ -756,3 +756,67 @@
     background: #FFF1E0;
     border-color: #FFDDB3;
 }
+
+
+/* ---------- Demanda: «Último pedido» (verde) y «Nuevo» (naranja) ---------- */
+.da-tag-ultimo {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #0B6B33;
+    background: #E3F6EA;
+    border: 1px solid #8FD3A9;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.da-tag-nuevo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    background: #F26B00;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.da-tag-nuevo::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.da-quienes li span.da-tag-ultimo { color: #0B6B33; }
+.da-quienes li span.da-tag-nuevo { color: #fff; }
+
+.da-nombre .da-tag-ultimo,
+.da-nombre .da-tag-nuevo,
+.da-quienes .da-tag-ultimo,
+.da-quienes .da-tag-nuevo {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.da-ultimo-fecha {
+    margin-left: 8px;
+    font-size: 0.72rem;
+}
+
+.da-fila.da-fila-ultima {
+    padding-left: 10px;
+    box-shadow: inset 3px 0 0 #1FA85A;
+}
+
+.da-quienes li.da-li-nuevo {
+    margin: 2px 0;
+    padding: 4px 8px;
+    background: #FFF1E3;
+    border-left: 3px solid #F26B00;
+    border-radius: 6px;
+}
