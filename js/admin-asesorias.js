@@ -281,6 +281,9 @@ const demCursoAbierto = new Map();   // código de curso -> true / false
 let demBusqueda = '';
 let demFiltro = 'todos';       // 'todos' | 'avisar' | 'nuevos'
 let demOrden = 'reciente';    // 'reciente' | 'az'
+// Posición de cada curso y evaluación en el último orden calculado. Al avisar o eliminar, la lista se
+// repinta con ESTE orden (nada salta de lugar); el orden se recalcula al pulsar Actualizar o cambiar el desplegable.
+let demRangos = null;
 
 // Muestra u oculta cajas según el buscador y el filtro «Solo por avisar» (sin volver a pedir datos).
 function aplicarFiltroDemanda() {
@@ -299,7 +302,7 @@ function aplicarFiltroDemanda() {
     if (vacio) vacio.hidden = visibles > 0;
 }
 
-async function pintarConteo(abrir = new Set()) {
+async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
     const cont = $('daConteo');
     const { data, error } = await supabase
         .from('asesorias_demanda')
@@ -414,6 +417,17 @@ async function pintarConteo(abrir = new Set()) {
         return { codigo, items, evUlt, nuevosC: items0.reduce((acc, x) => acc + x.f.nuevos, 0), ultimoC: evUlt.ultimo };
     });
     if (demOrden === 'reciente') cursos.sort((a, b) => (b.nuevosC > 0) - (a.nuevosC > 0) || b.ultimoC - a.ultimoC);
+    const rango = (m, k) => (m.has(k) ? m.get(k) : 9999);
+    if (mantenerOrden && demRangos && demRangos.orden === demOrden) {
+        cursos.sort((a, b) => rango(demRangos.cursos, a.codigo) - rango(demRangos.cursos, b.codigo));
+        cursos.forEach((c) => c.items.sort((a, b) => rango(demRangos.evs, a.f.clave) - rango(demRangos.evs, b.f.clave)));
+    } else {
+        demRangos = {
+            orden: demOrden,
+            cursos: new Map(cursos.map((c, n) => [c.codigo, n])),
+            evs: new Map(cursos.flatMap((c) => c.items.map((x, n) => [x.f.clave, n]))),
+        };
+    }
 
     cont.innerHTML = cursos.map(({ codigo, items, evUlt, nuevosC, ultimoC }) => {
         const nombre = nombreCurso(codigo);
@@ -517,7 +531,7 @@ async function avisarGrupo(f, btn) {
     estado(fallidos
         ? `Avisé a ${enviados}; ${fallidos} no se pudo (mira la consola con F12).`
         : `Aviso enviado a ${enviados} ${enviados === 1 ? 'persona' : 'personas'}.`);
-    await pintarConteo(filasAbiertas());
+    await pintarConteo(filasAbiertas(), true);
 }
 
 // Borra TODOS los pedidos de esa fila. No se puede deshacer.
@@ -540,7 +554,7 @@ async function eliminarGrupo(f, btn) {
         return;
     }
     estado(`Se eliminaron ${data.length} ${data.length === 1 ? 'pedido' : 'pedidos'}.`);
-    await pintarConteo(filasAbiertas());
+    await pintarConteo(filasAbiertas(), true);
 }
 
 // ───────────── Bloques 2 y 3: pedidos y reportes ─────────────
