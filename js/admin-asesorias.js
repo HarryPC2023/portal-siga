@@ -245,6 +245,13 @@ function diaHoraExacto(iso) {
     return p ? `${diaExacto(iso)} · ${p.hour}:${p.minute}` : '';
 }
 
+// Orden de las evaluaciones dentro de un curso (siempre el mismo): PC1, PC2, EP, PC3, PC4, Monografía, EF, ES.
+const ORDEN_EV = ['PC1', 'PC2', 'EP', 'PC3', 'PC4', MONO, 'EF', 'ES'];
+const ordenEv = (ev) => {
+    const n = ORDEN_EV.indexOf(String(ev || '').toUpperCase() === String(MONO).toUpperCase() ? MONO : String(ev || '').toUpperCase());
+    return n === -1 ? 99 : n;
+};
+
 // «Reciente» = de los últimos 7 días. El verde de «Último pedido» solo dura ese tiempo; después queda la fecha exacta.
 const DIAS_RECIENTE = 7;
 const reciente = (ms) => Date.now() - ms <= DIAS_RECIENTE * 86400000;
@@ -332,7 +339,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
         // Orden alfabético por curso y, dentro del curso, por el orden de las evaluaciones (PC1, PC2, EP, PC3…).
         // La barra de cada fila sigue mostrando cuánta demanda tiene, comparada con la más pedida.
         .sort((a, b) => nombreCurso(a.codigo_curso).localeCompare(nombreCurso(b.codigo_curso), 'es', { sensitivity: 'base' })
-            || PEDIBLES.indexOf(String(a.evaluacion || '').toUpperCase()) - PEDIBLES.indexOf(String(b.evaluacion || '').toUpperCase()));
+            || ordenEv(a.evaluacion) - ordenEv(b.evaluacion));
 
     // Quiénes ya recibieron cada aviso (para "Avisados X de Y"). Tú puedes leer
     // todas las notificaciones (política notif_select); si no se pudiera, se oculta ese dato.
@@ -412,12 +419,10 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
         porCurso.get(f.codigo_curso).push({ f, i });
     });
     // Orden de lo que se muestra (los índices `i` no cambian: siguen apuntando a `filas`).
-    //  - «Más reciente primero»: lo que tiene nuevos va arriba y, dentro de eso, el pedido más reciente primero.
-    //  - «De la A a la Z»: cursos por nombre y evaluaciones PC1, PC2, EP, PC3… como siempre.
+    //  - Cursos: «Más reciente primero» (con nuevos arriba y, dentro, el pedido más reciente) o «De la A a la Z».
+    //  - Evaluaciones dentro de cada curso: siempre en orden académico (PC1, PC2, EP, PC3, PC4, Mono, EF, ES).
     const cursos = [...porCurso.entries()].map(([codigo, items0]) => {
-        const items = demOrden === 'reciente'
-            ? [...items0].sort((a, b) => (b.f.nuevos > 0) - (a.f.nuevos > 0) || b.f.ultimo - a.f.ultimo)
-            : items0;
+        const items = items0;   // evaluaciones siempre en orden académico (ya vienen ordenadas)
         const evUlt = items0.reduce((m, x) => (x.f.ultimo > m.f.ultimo ? x : m), items0[0]).f;
         return { codigo, items, evUlt, nuevosC: items0.reduce((acc, x) => acc + x.f.nuevos, 0), ultimoC: evUlt.ultimo };
     });
@@ -425,12 +430,10 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
     const rango = (m, k) => (m.has(k) ? m.get(k) : 9999);
     if (mantenerOrden && demRangos && demRangos.orden === demOrden) {
         cursos.sort((a, b) => rango(demRangos.cursos, a.codigo) - rango(demRangos.cursos, b.codigo));
-        cursos.forEach((c) => c.items.sort((a, b) => rango(demRangos.evs, a.f.clave) - rango(demRangos.evs, b.f.clave)));
     } else {
         demRangos = {
             orden: demOrden,
             cursos: new Map(cursos.map((c, n) => [c.codigo, n])),
-            evs: new Map(cursos.flatMap((c) => c.items.map((x, n) => [x.f.clave, n]))),
         };
     }
 
@@ -447,7 +450,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
             <button type="button" class="da-curso-cab" aria-expanded="${abierto}">
                 <span class="da-curso-flecha" aria-hidden="true">▾</span>
                 <span class="da-curso-nombre">${esc(nombre)}</span>
-                <span class="da-tag-ultimo${recC ? '' : ' da-tag-viejo'}" title="El pedido más reciente de este curso${recC ? '' : ' (de hace más de 7 días)'}">Último pedido · ${evUlt.evaluacion ? (evUlt.evaluacion === MONO ? 'Mono' : esc(evUlt.evaluacion)) : 'Sin eval.'} · ${esc(diaExacto(new Date(ultimoC).toISOString()))}</span>
+                ${recC ? `<span class="da-tag-ultimo" title="El pedido más reciente de este curso (últimos 7 días)">Último pedido · ${evUlt.evaluacion ? (evUlt.evaluacion === MONO ? 'Mono' : esc(evUlt.evaluacion)) : 'Sin eval.'} · ${esc(diaExacto(new Date(ultimoC).toISOString()))}</span>` : ''}
                 ${nuevosC ? `<span class="da-tag-nuevo da-tag-nuevo-curso" title="Pedidos que llegaron desde la última vez que abriste esa evaluación">${plural(nuevosC, 'nuevo', 'nuevos')}</span>` : ''}
                 ${porAvisar ? `<span class="da-tag-avisar" title="${plural(porAvisar, 'persona pidió', 'personas pidieron')} una asesoría que ya está publicada y aún no se les avisó">Por avisar ${porAvisar}</span>` : ''}
                 <span class="da-chips-ev">${chips}</span>
@@ -1221,7 +1224,7 @@ export function iniciarDemandaAsesorias(ayudantes = {}) {
     ayuda = { ...ayuda, ...ayudantes };
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'css/admin-asesorias.css?v=6';
+    css.href = 'css/admin-asesorias.css?v=7';
     document.head.appendChild(css);
     if (construirPestana()) refrescarGlobito();
     observarPropuestas();
