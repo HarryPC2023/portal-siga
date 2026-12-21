@@ -1326,3 +1326,18 @@ button.an-p-pedir.an-pedida:hover {
 }
 .an-otros-invita b { font-size: 14px; }
 .an-otros-invita p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+/* Invitaciones a subir una evaluación: con color, para que se noten */
+.an-otros-invita {
+  border: 0;
+  background: linear-gradient(135deg, #E4CAF6, #F5C7E6 55%, #FBD9C4);
+  box-shadow: 0 6px 18px rgba(102, 0, 204, 0.12);
+}
+.an-otros-invita b { color: var(--brand-morado); }
+.an-otros-invita p { color: #4a3a5e; }
+.an-curso.an-vacio {
+  border: 2px solid rgba(193, 63, 148, 0.35);
+  background: linear-gradient(160deg, #F3E8FC, #FBE3F1);
+}
+.an-curso.an-vacio h3 { color: var(--brand-morado); }
+.an-curso.an-vacio p { color: #4a3a5e; }

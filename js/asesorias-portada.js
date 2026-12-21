@@ -7,11 +7,11 @@ import {
     CURSOS, evaluacionesDe, NOMBRE_EVALUACION, tieneContenido, ciclosDisponibles, planDelCurso,
     estadoEvaluacion, recursosGenerales, cursoTieneNovedad, recursosNuevos,
     MONO, NOMBRE_MONO, ofreceMono, OTROS_CURSOS, rutaOtroCurso,
-} from './asesorias-cursos.js?v=2';
+} from './asesorias-cursos.js?v=3';
 import {
     esc, coincideCurso, estiloAttr, estiloCurso, botcitoSVG, cargarMisVotos, alternarVoto,
     claveVoto, leerUltimo, abrirFormCompartir, aviso,
-} from './asesorias-comun.js?v=2';
+} from './asesorias-comun.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,7 +51,7 @@ function pintarFila() {
         <div class="an-card an-share">
             ${botcitoSVG()}
             <div style="flex:1;min-width:180px"><h3>¿Tienes una evaluación que quieres ver resuelta?</h3>
-                <p>Súbela y revisaremos si podemos prepararla.</p></div>
+                <p>Súbela, aunque tu curso no esté en la lista, y revisaremos si podemos prepararla.</p></div>
             <button type="button" class="an-btn an-btn-blanco" id="anCompartir">Sube una evaluación</button>
         </div>`;
 
@@ -202,10 +202,10 @@ const DURACION_MS = 5000;
 
 const CONSEJOS = [
     'Toca una evaluación con color para ir directo a ella; si aún no tiene material, tócala para pedirla.',
-    '¿No ves tu curso? Pídelo y te avisamos cuando haya material.',
+    '¿No ves tu curso? Pídelo, o sube una evaluación de ese curso y revisaremos si podemos resolverla.',
     'Si te falta algo, toca «Lo necesito»: así sé qué preparar primero.',
     '¿Viste un error en una asesoría? Usa «Reportar un error».',
-    '¿Tienes una asesoría que ayudó a otros? Compártela, puede salir con tu nombre.',
+    '¿Tienes una evaluación que quieres ver resuelta? Súbela, aunque tu curso no esté en la lista.',
     'Lo último que abriste queda en «Continúa donde quedaste».',
 ];
 

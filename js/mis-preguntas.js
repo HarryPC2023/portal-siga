@@ -18,7 +18,7 @@
 //
 // ⚠️ Archivo NUEVO.
 import { supabase } from './auth-siga.js?v=9';
-import { CURSOS } from './asesorias-cursos.js?v=2';
+import { CURSOS } from './asesorias-cursos.js?v=3';
 
 const FIRMA = 'Harry · creador de SIGA';
 

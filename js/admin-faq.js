@@ -12,7 +12,7 @@
 //
 // ⚠️ Archivo NUEVO. No reemplaza ni renombra ningún otro.
 import { supabase } from './auth-siga.js?v=9';
-import { CURSOS, EVALUACIONES } from './asesorias-cursos.js?v=2';
+import { CURSOS, EVALUACIONES } from './asesorias-cursos.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 

@@ -9,12 +9,12 @@ import {
     CURSOS, evaluacionesDe, NOMBRE_EVALUACION, cursoPorSlug, estadoEvaluacion,
     recursosGenerales, tieneContenido, esNuevo, rutaRecurso, recursosOrdenados,
     MONO, NOMBRE_MONO, ofreceMono,
-} from './asesorias-cursos.js?v=2';
+} from './asesorias-cursos.js?v=3';
 import {
     PORTADA, esc, estiloAttr, estiloCurso, cargarMisVotos, alternarVoto, claveVoto,
     recordarUltimo, abrirReporte, aviso,
-} from './asesorias-comun.js?v=2';
-import { montarBotcito } from './asesorias-botcito.js?v=2';
+} from './asesorias-comun.js?v=3';
+import { montarBotcito } from './asesorias-botcito.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

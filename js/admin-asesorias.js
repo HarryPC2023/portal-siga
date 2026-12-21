@@ -25,7 +25,7 @@
 // asesorias_propuestas y notificaciones (avisos personales).
 // El SQL está en asesorias-admin.sql y notificaciones-personales.sql.
 import { supabase } from './auth-siga.js?v=9';
-import { CURSOS, evaluacionesDe, PEDIBLES, MONO, NOMBRE_MONO, NOMBRE_EVALUACION, estadoEvaluacion, rutaRecurso } from './asesorias-cursos.js?v=2';
+import { CURSOS, evaluacionesDe, PEDIBLES, MONO, NOMBRE_MONO, NOMBRE_EVALUACION, estadoEvaluacion, rutaRecurso } from './asesorias-cursos.js?v=3';
 
 const LS_VISTO = 'siga_admin_visto_demanda';
 const $ = (id) => document.getElementById(id);

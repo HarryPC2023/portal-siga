@@ -116,7 +116,7 @@ export const CURSOS = [
     { codigo: 'FB202', slug: 'quimica-ii', nombre: 'Química II', ciclo: 2, creditos: 4, plan: 'Ingeniería Industrial', recursos: [] },
 
     // ───────────── Ciclo 3 ─────────────
-    { codigo: 'BFI01', slug: 'fisica-i', nombre: 'Física I', ciclo: 3, creditos: 5, recursos: [] },
+    { codigo: 'BFI01', slug: 'fisica-i', nombre: 'Física I', ciclo: 3, creditos: 5, extras: ['PC5'], recursos: [] },
     { codigo: 'FB305', slug: 'estadistica-probabilidades', nombre: 'Estadística y Probabilidades', ciclo: 3, creditos: 3, recursos: [] },
 
     // ───────────── Ciclo 4 ─────────────
