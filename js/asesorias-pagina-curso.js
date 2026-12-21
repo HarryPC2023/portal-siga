@@ -13,8 +13,8 @@ import {
 import {
     PORTADA, esc, estiloAttr, estiloCurso, cargarMisVotos, alternarVoto, claveVoto,
     recordarUltimo, abrirReporte, aviso,
-} from './asesorias-comun.js?v=3';
-import { montarBotcito } from './asesorias-botcito.js?v=3';
+} from './asesorias-comun.js?v=4';
+import { montarBotcito } from './asesorias-botcito.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

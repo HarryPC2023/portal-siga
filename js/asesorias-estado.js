@@ -88,6 +88,13 @@ export function crearEstadoAsesorias({ cargarEstado, local }) {
             ultimo = { slug, id, t: Date.now() }; tocado.ultimo = true;
             guardar('ultimo', ultimo, JSON.stringify(ultimo));
         },
+        // La ✕ de «Continúa donde quedaste»: lo oculta hasta que se abra otra asesoría
+        // (recordarUltimo guarda un registro nuevo, sin `oculto`).
+        descartarUltimo() {
+            if (!ultimo) return;
+            ultimo = { ...ultimo, oculto: true }; tocado.ultimo = true;
+            guardar('ultimo', ultimo, JSON.stringify(ultimo));
+        },
         burbujaVista: () => burbuja,
         marcarBurbuja() { burbuja = true; tocado.burbuja = true; guardar('burbuja_vista', true, '1'); },
         leerVistas: () => [...vistas],
@@ -103,12 +110,13 @@ const real = typeof window === 'undefined' ? null : crearEstadoAsesorias({
     cargarEstado: async () => (await import('./sync-estado.js?v=1')).SigaEstado,
     local: window.localStorage,
 });
-const vacio = { listo: Promise.resolve(), leerUltimo: () => null, recordarUltimo() { }, burbujaVista: () => false, marcarBurbuja() { }, leerVistas: () => [], guardarVistas() { } };
+const vacio = { listo: Promise.resolve(), leerUltimo: () => null, recordarUltimo() { }, descartarUltimo() { }, burbujaVista: () => false, marcarBurbuja() { }, leerVistas: () => [], guardarVistas() { } };
 const inst = real || vacio;
 
 export const listoAsesorias = inst.listo;
 export const leerUltimo = inst.leerUltimo;
 export const recordarUltimo = inst.recordarUltimo;
+export const descartarUltimo = inst.descartarUltimo;
 export const burbujaVista = inst.burbujaVista;
 export const marcarBurbuja = inst.marcarBurbuja;
 export const leerVistas = inst.leerVistas;

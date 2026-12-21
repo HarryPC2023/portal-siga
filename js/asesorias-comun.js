@@ -117,7 +117,7 @@ export function aviso(texto, tipo = 'ok') {
 }
 
 // ───────────── Último recurso abierto ("Continúa donde quedaste") ─────────────
-export { recordarUltimo, leerUltimo } from './asesorias-estado.js?v=1';
+export { recordarUltimo, leerUltimo, descartarUltimo } from './asesorias-estado.js?v=2';
 
 // ───────────── "Lo necesito", pedidos y reportes (tabla asesorias_demanda) ─────────────
 const clave = (codigo, evaluacion) => `${codigo}|${evaluacion || ''}`;

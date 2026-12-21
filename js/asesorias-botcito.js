@@ -15,8 +15,8 @@
 //
 // ⚠️ Archivo NUEVO (no confundir con asesorias-cursos.js ni asesorias-comun.js).
 import { supabase } from './auth-siga.js?v=9';
-import { esc, normalizar, botcitoSVG } from './asesorias-comun.js?v=3';
-import { estadoEnvio, abrirFormPregunta } from './asesorias-pregunta-form.js?v=3';
+import { esc, normalizar, botcitoSVG } from './asesorias-comun.js?v=4';
+import { estadoEnvio, abrirFormPregunta } from './asesorias-pregunta-form.js?v=4';
 
 const ETIQUETAS = { concepto: 'Concepto', caso: 'Caso de ejemplo', metodo: 'Método' };
 

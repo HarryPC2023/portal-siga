@@ -10,8 +10,8 @@ import {
 } from './asesorias-cursos.js?v=3';
 import {
     esc, coincideCurso, estiloAttr, estiloCurso, botcitoSVG, cargarMisVotos, alternarVoto,
-    claveVoto, leerUltimo, abrirFormCompartir, aviso,
-} from './asesorias-comun.js?v=3';
+    claveVoto, leerUltimo, descartarUltimo, abrirFormCompartir, aviso,
+} from './asesorias-comun.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,14 +30,20 @@ async function saludar() {
     } catch (e) { /* se queda el saludo simple */ }
 }
 
-// ───────────── Fila superior: Continúa + Comparte ─────────────
+// ───────────── Fila superior: Sube una evaluación + Continúa ─────────────
+// «Continúa donde quedaste» solo se ve si abriste algo en los últimos 7 días y no lo cerraste con la ✕.
+// La ✕ lo oculta hasta que abras otra asesoría. Cuando no se ve, la invitación pasa a una franja delgada.
+const DIAS_CONTINUAR = 7;
+
 function pintarFila() {
     const ultimo = leerUltimo();
-    const curso = ultimo ? CURSOS.find((c) => c.slug === ultimo.slug) : null;
+    const vigente = ultimo && !ultimo.oculto && (Date.now() - Number(ultimo.t || 0)) < DIAS_CONTINUAR * 24 * 3600 * 1000;
+    const curso = vigente ? CURSOS.find((c) => c.slug === ultimo.slug) : null;
     const rec = curso ? curso.recursos.find((r) => r.id === ultimo.id && (r.estado || 'disponible') === 'disponible') : null;
 
     const continuar = (curso && rec) ? `
         <div class="an-card an-cont" style="${estiloAttr(curso)}">
+            <button type="button" class="an-cont-x" id="anContX" aria-label="Quitar «Continúa donde quedaste»" title="Quitar">✕</button>
             <div class="an-ic">${esc(estiloCurso(curso).glifo)}</div>
             <div style="flex:1;min-width:0">
                 <small>Continúa donde quedaste</small>
@@ -52,13 +58,16 @@ function pintarFila() {
             ${botcitoSVG()}
             <div style="flex:1;min-width:180px"><h3>¿Tienes una evaluación que quieres ver resuelta?</h3>
                 <p>Súbela, aunque tu curso no esté en la lista, y revisaremos si podemos prepararla.</p></div>
-            <button type="button" class="an-btn an-btn-blanco" id="anCompartir">Sube una evaluación</button>
+            <button type="button" class="an-btn" id="anCompartir">Sube una evaluación</button>
         </div>`;
 
     const fila = $('anFila');
     fila.classList.toggle('an-dos', Boolean(continuar));
-    fila.innerHTML = continuar + compartir;
+    fila.classList.toggle('an-sola', !continuar);
+    fila.innerHTML = compartir + continuar;
     $('anCompartir').addEventListener('click', () => abrirFormCompartir({ tab: 'subir' }));
+    const x = $('anContX');
+    if (x) x.addEventListener('click', () => { descartarUltimo(); pintarFila(); });
 }
 
 // ───────────── Filtros por ciclo ─────────────
@@ -261,7 +270,7 @@ async function anunciarNovedades(E) {
 
 async function saludarOAnunciar() {
     // Lo que recuerda Asesorías (continúa, bienvenida, novedades) vive en la cuenta: se espera a que cargue.
-    const E = await import('./asesorias-estado.js?v=1');
+    const E = await import('./asesorias-estado.js?v=2');
     await E.listoAsesorias;
     pintarFila(); // "Continúa donde quedaste", ya con lo de la cuenta
 
