@@ -1,14 +1,14 @@
 // js/asesorias-comun.js — Piezas compartidas de la sección Asesorías
 // (portada y página de curso): estilo de cada curso, "Lo necesito",
 // pedidos, reportes de error, último recurso abierto y el formulario
-// "Comparte con SIGA".
+// "Sube una evaluación".
 //
 // Tablas de Supabase que usa:
 //   - asesorias_propuestas  (ya existía: lo que la gente comparte)
 //   - asesorias_demanda     (nueva: "Lo necesito", pedidos de curso y
 //                            reportes de error; ver SQL de instalación)
 import { supabase, obtenerSesion } from './auth-siga.js?v=9';
-import { CURSOS } from './asesorias-cursos.js?v=1';
+import { CURSOS, evaluacionesDe, NOMBRE_EVALUACION } from './asesorias-cursos.js?v=2';
 import './asesorias-avance.js?v=1';
 
 // Página de la portada de Asesorías (desde el corte del 1 oct 2026 es asesorias.html).
@@ -220,23 +220,31 @@ export function cerrarVentana() {
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarVentana(); });
 
-// ───────────── Formulario "Comparte con SIGA" ─────────────
-const TIPOS_APORTE = ['Presentación', 'PDF', 'Página web', 'Resumen o guía', 'Plancha resuelta'];
+// ───────────── Formulario "Sube una evaluación" ─────────────
+// Lo que llega aquí es MATERIAL DE TRABAJO para Harry (preguntas de una evaluación), no una asesoría
+// ya hecha. Se guarda en asesorias_propuestas y se ve en Admin → Asesorías propuestas.
+const MAX_ARCHIVOS = 6;
+const MAX_ENVIOS_SEMANA = 3;
+const TIPO_APORTE_EVALUACION = 'Evaluación para resolver';
+const EXT_ARCHIVO = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'heic'];
 
-export function abrirFormCompartir({ tab = 'compartir', texto = '' } = {}) {
+export function abrirFormCompartir({ tab = 'subir', texto = '' } = {}) {
     cerrarVentana();
     const opcionesCurso = [...CURSOS.map((c) => ({ value: c.codigo, label: c.nombre })), { value: 'otro', label: 'Otro curso…' }];
 
     crearVentana(`
-        <div class="an-mdl-h"><h2>Comparte con SIGA</h2><button type="button" class="an-x" data-cerrar aria-label="Cerrar">✕</button></div>
+        <div class="an-mdl-h"><h2>Sube una evaluación</h2><button type="button" class="an-x" data-cerrar aria-label="Cerrar">✕</button></div>
         <div class="an-tabs">
-            <button type="button" class="an-tab" data-tab="compartir">Compartir una asesoría</button>
+            <button type="button" class="an-tab" data-tab="subir">Sube una evaluación</button>
             <button type="button" class="an-tab" data-tab="pedir">Pedir un curso</button>
         </div>
 
         <div id="anPanCompartir">
-            <div class="an-fld"><span class="an-lb">¿Qué compartes? (opcional)</span>
-                <div class="an-chs" id="anTipos">${TIPOS_APORTE.map((t) => `<button type="button" class="an-chip" data-tipo="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+            <div class="an-nota-previa">
+                <b>Antes de subir tu evaluación</b>
+                <p>Puedes compartir evaluaciones de cualquier curso, incluso si todavía no aparece en Asesorías.</p>
+                <p>Revisaremos cada evaluación considerando la información disponible, la metodología del profesor (si se conoce) y si es posible desarrollar una resolución adecuada.</p>
+                <p>El envío no garantiza su resolución ni su publicación.</p>
             </div>
             <div class="an-fld"><span class="an-lb">Curso</span>
                 <div class="campo-select-custom">
@@ -249,24 +257,30 @@ export function abrirFormCompartir({ tab = 'compartir', texto = '' } = {}) {
                 </div>
             </div>
             <div id="anOtroBox" hidden>
-                <div class="an-fld"><label for="anFcOtro">Nombre del curso</label><input id="anFcOtro" type="text" maxlength="80" placeholder="Ej. Física III"></div>
-                <div class="an-fld"><span class="an-lb">Ciclo (opcional)</span><div class="an-chs" id="anCiclos">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="an-chip" data-ciclo="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+                <div class="an-fld"><label for="anFcOtro">Nombre del curso</label><input id="anFcOtro" type="text" maxlength="80" placeholder="Ej. Ingeniería de Software"></div>
+                <div class="an-fld"><label for="anFcFac">Facultad (opcional)</label><input id="anFcFac" type="text" maxlength="60" placeholder="Ej. FIIS"></div>
             </div>
-            <div class="an-fld"><label for="anFcTit">Título</label><input id="anFcTit" type="text" maxlength="120" placeholder="Ej. PC2 resuelta paso a paso"></div>
-            <div class="an-fld"><span class="an-lb">Tu archivo o enlace</span>
-                <label class="an-drop" id="anDrop" for="anFcArch"><b>Arrastra tu archivo aquí o toca para elegirlo</b><small>PDF, PowerPoint, Word o Excel · máx. ${TAMANO_MAXIMO_MB} MB</small><span id="anFcNom"></span></label>
-                <input type="file" id="anFcArch" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" hidden>
-                <div class="an-o">o pega un enlace</div>
-                <input id="anFcLink" type="url" maxlength="300" placeholder="Drive, Canva, Notion, YouTube…">
+            <div class="an-fld"><span class="an-lb">Evaluación</span>
+                <div class="an-chs" id="anEvals"></div>
             </div>
-            <div class="an-fld"><label for="anFcDesc">¿Qué encontrará quien la abra? (opcional)</label><textarea id="anFcDesc" rows="2" maxlength="300" placeholder="Ej. Explico el paso a paso de cada ejercicio"></textarea></div>
-            <div class="an-fld"><span class="an-lb">¿Cómo quieres aparecer?</span>
-                <div class="an-chs" id="anAparece"><button type="button" class="an-chip on" data-nombre="1">Con mi nombre</button><button type="button" class="an-chip" data-nombre="0">Sin nombre</button></div>
+            <div class="an-fld"><label for="anFcPer">Ciclo académico (opcional)</label><input id="anFcPer" type="text" maxlength="12" placeholder="Ej. 2026-2"></div>
+            <div class="an-fld"><label for="anFcProf">Profesor (recomendado)</label><input id="anFcProf" type="text" maxlength="80" placeholder="Ej. Ing. Pérez"></div>
+            <div class="an-fld"><label for="anFcMet">¿Cómo lo resuelve tu profesor? (opcional)</label>
+                <textarea id="anFcMet" rows="3" maxlength="500" placeholder="Métodos, notación, libro que sigue o criterios que exige, si los conoces"></textarea></div>
+            <div class="an-fld"><span class="an-lb">Tu evaluación</span>
+                <label class="an-drop" id="anDrop" for="anFcArch"><b>Arrastra tus archivos aquí o toca para elegirlos</b><small>PDF, Word o fotos · hasta ${MAX_ARCHIVOS} archivos · máx. ${TAMANO_MAXIMO_MB} MB cada uno</small><span id="anFcNom"></span></label>
+                <input type="file" id="anFcArch" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.heic,image/*" multiple hidden>
+                <ul class="an-consejos">
+                    <li>Si envías fotografías, asegúrate de que todas las preguntas se vean completas y sean legibles.</li>
+                    <li>Si la evaluación tiene varias páginas, adjúntalas todas y en orden.</li>
+                    <li>Evita imágenes borrosas, oscuras o con partes cortadas.</li>
+                    <li>No hace falta tu nombre ni tu código: puedes taparlos.</li>
+                    <li>No resolvemos laboratorios ni informes.</li>
+                </ul>
             </div>
-            <label class="an-chk"><input type="checkbox" id="anFcOk"><span>Es un trabajo mío, o tengo permiso de su autor para compartirlo.</span></label>
+            <label class="an-chk"><input type="checkbox" id="anFcOk"><span>Autorizo a SIGA a usar este archivo solo para preparar la asesoría.</span></label>
             <div class="an-er" id="anFcEr"></div>
-            <button type="button" class="an-btn" id="anFcEnv" style="width:100%">Enviar para revisión</button>
-            <p class="an-nota">Harry la revisa antes de publicarla. Te avisaremos cuando esté en SIGA.</p>
+            <button type="button" class="an-btn" id="anFcEnv" style="width:100%">Enviar evaluación</button>
         </div>
 
         <div id="anPanPedir" hidden>
@@ -283,46 +297,69 @@ export function abrirFormCompartir({ tab = 'compartir', texto = '' } = {}) {
         </div>
     `);
 
-    // Pestañas
+    // Pestañas (acepta el nombre antiguo 'compartir' por si algún enlace aún lo usa)
     const pestanas = ventana.querySelectorAll('.an-tab');
     const cambiarTab = (t) => {
-        pestanas.forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-        $('anPanCompartir').hidden = t !== 'compartir';
-        $('anPanPedir').hidden = t !== 'pedir';
+        const quiere = t === 'compartir' ? 'subir' : t;
+        pestanas.forEach((b) => b.classList.toggle('on', b.dataset.tab === quiere));
+        $('anPanCompartir').hidden = quiere !== 'subir';
+        $('anPanPedir').hidden = quiere !== 'pedir';
     };
     pestanas.forEach((b) => b.addEventListener('click', () => cambiarTab(b.dataset.tab)));
     cambiarTab(tab);
     if (texto) $('anPedCurso').value = texto;
 
-    // Chips de selección única
-    const unico = (idContenedor, claseMarca = 'on', permitirQuitar = true) => {
-        const cont = $(idContenedor);
-        cont.querySelectorAll('.an-chip').forEach((b) => b.addEventListener('click', () => {
-            const ya = b.classList.contains(claseMarca);
-            cont.querySelectorAll('.an-chip').forEach((x) => x.classList.remove(claseMarca));
-            if (!(ya && permitirQuitar)) b.classList.add(claseMarca);
-        }));
+    // Evaluaciones: las del curso elegido (Física II lleva PC5); sin curso o con "otro", todas.
+    const pintarEvals = () => {
+        const cat = CURSOS.find((c) => c.codigo === $('anFcValor').value);
+        const lista = cat ? evaluacionesDe(cat) : [...evaluacionesDe({ extras: ['PC5'] })];
+        $('anEvals').innerHTML = [...lista, 'Otra'].map((e) =>
+            `<button type="button" class="an-chip" data-ev="${esc(e)}" title="${esc(NOMBRE_EVALUACION[e] || 'Otra evaluación')}">${esc(e)}</button>`).join('');
     };
-    unico('anTipos'); unico('anCiclos'); unico('anAparece', 'on', false);
+    $('anEvals').addEventListener('click', (e) => {
+        const b = e.target.closest('.an-chip'); if (!b) return;
+        const ya = b.classList.contains('on');
+        $('anEvals').querySelectorAll('.an-chip').forEach((x) => x.classList.remove('on'));
+        if (!ya) b.classList.add('on');
+    });
+    pintarEvals();
 
     // Selector de curso (componente compartido de SIGA, nunca un <select> nativo)
     if (typeof window.inicializarSelectPersonalizado === 'function') {
         window.inicializarSelectPersonalizado({
             triggerId: 'anFcTrigger', textoId: 'anFcTexto', listaId: 'anFcLista', valorId: 'anFcValor',
             opciones: opcionesCurso,
-            alElegir: () => { $('anOtroBox').hidden = $('anFcValor').value !== 'otro'; },
+            alElegir: () => { $('anOtroBox').hidden = $('anFcValor').value !== 'otro'; pintarEvals(); },
         });
     }
 
-    // Zona de archivo
+    // Zona de archivos (hasta 6)
     const arch = $('anFcArch'); const drop = $('anDrop');
-    arch.addEventListener('change', () => { $('anFcNom').textContent = arch.files[0] ? arch.files[0].name : ''; });
+    let elegidos = [];
+    const mostrarNombres = () => {
+        $('anFcNom').innerHTML = elegidos.length
+            ? elegidos.map((f, i) => `<span class="an-arch">${esc(f.name)} <button type="button" data-quitar="${i}" aria-label="Quitar ${esc(f.name)}">✕</button></span>`).join('')
+            : '';
+    };
+    const agregar = (lista) => {
+        const er = $('anFcEr'); er.textContent = '';
+        for (const f of lista) {
+            const ext = (f.name.split('.').pop() || '').toLowerCase();
+            if (!EXT_ARCHIVO.includes(ext) && !f.type.startsWith('image/')) { er.textContent = 'Solo se aceptan PDF, Word o fotos.'; continue; }
+            if (elegidos.length >= MAX_ARCHIVOS) { er.textContent = `Máximo ${MAX_ARCHIVOS} archivos por evaluación.`; break; }
+            elegidos.push(f);
+        }
+        mostrarNombres();
+    };
+    ventana.__archivos = () => elegidos;
+    arch.addEventListener('change', () => { agregar([...arch.files]); arch.value = ''; });
+    $('anFcNom').addEventListener('click', (e) => {
+        const q = e.target.closest('[data-quitar]'); if (!q) return;
+        e.preventDefault(); elegidos.splice(Number(q.dataset.quitar), 1); mostrarNombres();
+    });
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('sobre'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('sobre'));
-    drop.addEventListener('drop', (e) => {
-        e.preventDefault(); drop.classList.remove('sobre');
-        if (e.dataTransfer.files[0]) { arch.files = e.dataTransfer.files; $('anFcNom').textContent = e.dataTransfer.files[0].name; }
-    });
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('sobre'); agregar([...e.dataTransfer.files]); });
 
     $('anFcEnv').addEventListener('click', enviarCompartir);
     $('anPedEnv').addEventListener('click', enviarPedidoCurso);
@@ -358,55 +395,76 @@ async function enviarCompartir() {
     const otro = codigo === 'otro';
     const cat = CURSOS.find((c) => c.codigo === codigo);
     const nombreCurso = otro ? $('anFcOtro').value.trim() : (cat ? cat.nombre : '');
-    const titulo = $('anFcTit').value.trim();
-    const link = $('anFcLink').value.trim();
-    const archivo = $('anFcArch').files[0];
+    const chipEv = ventana.querySelector('#anEvals .an-chip.on');
+    const evaluacion = chipEv ? chipEv.dataset.ev : '';
+    const archivos = ventana.__archivos ? ventana.__archivos() : [];
 
-    if (!nombreCurso) { er.textContent = 'Indica a qué curso pertenece.'; return; }
-    if (!titulo) { er.textContent = 'Ponle un título a tu asesoría.'; return; }
-    if (!archivo && !link) { er.textContent = 'Sube un archivo o pega un enlace.'; return; }
-    if (archivo && archivo.size > TAMANO_MAXIMO_MB * 1024 * 1024) { er.textContent = `El archivo pesa más de ${TAMANO_MAXIMO_MB} MB. Sube algo más liviano o pega un enlace.`; return; }
-    if (!$('anFcOk').checked) { er.textContent = 'Confirma que es tu trabajo o que tienes permiso para compartirlo.'; return; }
+    if (!nombreCurso) { er.textContent = otro ? 'Escribe el nombre del curso.' : 'Elige el curso.'; return; }
+    if (!evaluacion) { er.textContent = 'Elige qué evaluación es.'; return; }
+    if (!archivos.length) { er.textContent = 'Sube al menos un archivo.'; return; }
+    const grande = archivos.find((f) => f.size > TAMANO_MAXIMO_MB * 1024 * 1024);
+    if (grande) { er.textContent = `«${grande.name}» pesa más de ${TAMANO_MAXIMO_MB} MB. Sube una versión más liviana.`; return; }
+    if (!$('anFcOk').checked) { er.textContent = 'Marca la autorización para poder enviarla.'; return; }
 
     const sesion = await obtenerSesion();
     if (!sesion) { er.textContent = 'Tu sesión expiró. Vuelve a iniciar sesión e inténtalo de nuevo.'; return; }
 
-    const btn = $('anFcEnv'); btn.disabled = true;
-    let urlFinal = link;
-    if (archivo) {
-        btn.textContent = 'Subiendo archivo…';
-        try { urlFinal = await subirArchivo(archivo, sesion.user.id); }
-        catch (err) {
-            console.error('Error al subir archivo:', err);
-            btn.disabled = false; btn.textContent = 'Enviar para revisión';
-            er.textContent = 'No se pudo subir el archivo. Intenta de nuevo.'; return;
+    // Límite semanal por persona (3 envíos cada 7 días). Si no se puede consultar, se deja pasar.
+    try {
+        const desde = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+        const { count } = await supabase.from('asesorias_propuestas')
+            .select('id', { count: 'exact', head: true })
+            .eq('autor_id', sesion.user.id).eq('tipo_aporte', TIPO_APORTE_EVALUACION).gte('created_at', desde);
+        if (typeof count === 'number' && count >= MAX_ENVIOS_SEMANA) {
+            er.textContent = `Ya enviaste ${MAX_ENVIOS_SEMANA} evaluaciones esta semana. Vuelve a intentarlo en unos días.`; return;
         }
+    } catch (_) { /* sin límite si la consulta falla */ }
+
+    const btn = $('anFcEnv'); btn.disabled = true;
+    const rutas = [];
+    try {
+        for (let i = 0; i < archivos.length; i += 1) {
+            btn.textContent = `Subiendo archivo ${i + 1} de ${archivos.length}…`;
+            rutas.push(await subirArchivo(archivos[i], sesion.user.id));
+        }
+    } catch (err) {
+        console.error('Error al subir archivo:', err);
+        // Se limpian los que ya subieron para no dejar archivos sueltos
+        if (rutas.length) supabase.storage.from(BUCKET_ASESORIAS).remove(rutas).catch(() => {});
+        btn.disabled = false; btn.textContent = 'Enviar evaluación';
+        er.textContent = 'No se pudo subir un archivo. Revisa que sea PDF, Word o foto, e intenta de nuevo.'; return;
     }
 
-    const chipTipo = ventana.querySelector('#anTipos .an-chip.on');
-    const chipCiclo = ventana.querySelector('#anCiclos .an-chip.on');
-    const mostrarNombre = ventana.querySelector('#anAparece .an-chip.on').dataset.nombre === '1';
-    const tipoAporte = chipTipo ? chipTipo.dataset.tipo : null;
-    const descripcion = $('anFcDesc').value.trim() || null;
-
-    const base = {
-        titulo, curso: nombreCurso,
-        ciclo: cat ? cat.ciclo : (chipCiclo ? Number(chipCiclo.dataset.ciclo) : null),
-        tipo_recurso: archivo ? 'pdf' : 'web',
-        url_recurso: urlFinal, descripcion,
-        autor_id: sesion.user.id, autor_email: sesion.user.email,
-    };
+    const periodo = $('anFcPer').value.trim();
+    const profesor = $('anFcProf').value.trim();
+    const metodologia = $('anFcMet').value.trim();
+    const facultad = otro ? $('anFcFac').value.trim() : '';
+    const descripcion = [
+        `Evaluación: ${evaluacion}`,
+        periodo && `Ciclo académico: ${periodo}`,
+        profesor && `Profesor: ${profesor}`,
+        facultad && `Facultad: ${facultad}`,
+        otro && 'Curso fuera del catálogo',
+        metodologia && `Metodología: ${metodologia}`,
+    ].filter(Boolean).join('\n');
 
     btn.textContent = 'Enviando…';
-    let { error } = await supabase.from('asesorias_propuestas').insert({
-        ...base, tipo_aporte: tipoAporte, mostrar_nombre: mostrarNombre, autoriza_publicar: true,
+    const { error } = await supabase.from('asesorias_propuestas').insert({
+        titulo: `${evaluacion} · ${nombreCurso}`, curso: nombreCurso,
+        ciclo: cat ? cat.ciclo : null,
+        tipo_recurso: 'pdf',
+        url_recurso: rutas.join('\n'),   // varias rutas, una por línea
+        descripcion,
+        autor_id: sesion.user.id, autor_email: sesion.user.email,
+        tipo_aporte: TIPO_APORTE_EVALUACION, mostrar_nombre: false, autoriza_publicar: true,
     });
-    if (error && /column|PGRST204|schema cache/i.test(`${error.code} ${error.message}`)) {
-        // Aún no se agregaron las columnas nuevas: se guarda igual, con los datos extra dentro de la descripción.
-        const extra = `[${tipoAporte || 'Sin tipo'} · ${mostrarNombre ? 'con nombre' : 'sin nombre'} · autoriza publicar]`;
-        ({ error } = await supabase.from('asesorias_propuestas').insert({ ...base, descripcion: descripcion ? `${descripcion} ${extra}` : extra }));
+    btn.disabled = false; btn.textContent = 'Enviar evaluación';
+    if (error) {
+        console.error('Error al enviar evaluación:', error);
+        supabase.storage.from(BUCKET_ASESORIAS).remove(rutas).catch(() => {});
+        er.textContent = 'No se pudo enviar. Intenta de nuevo en un momento.'; return;
     }
-    btn.disabled = false; btn.textContent = 'Enviar para revisión';
-    if (error) { console.error('Error al compartir asesoría:', error); er.textContent = 'No se pudo enviar. Intenta de nuevo en un momento.'; return; }
-    mostrarFinal('¡Gracias! Tu asesoría quedó registrada para revisión. Te avisaremos cuando esté publicada.');
+    // Un curso fuera del catálogo también cuenta como demanda (sale en Admin → Demanda).
+    if (otro) enviarPedido(`${nombreCurso} — evaluación ${evaluacion}`).catch?.(() => {});
+    mostrarFinal('¡Gracias por compartir tu evaluación! La recibimos correctamente. Revisaremos si es posible resolverla y publicarla, y te avisaremos si se publica.');
 }

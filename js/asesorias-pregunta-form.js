@@ -8,7 +8,7 @@
 //
 // ⚠️ Archivo NUEVO.
 import { supabase } from './auth-siga.js?v=9';
-import { esc, aviso, crearVentana, cerrarVentana } from './asesorias-comun.js?v=1';
+import { esc, aviso, crearVentana, cerrarVentana } from './asesorias-comun.js?v=2';
 
 const MAX = 300;
 const MIN = 10;

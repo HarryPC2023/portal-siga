@@ -4,14 +4,14 @@
 // concreta; los cursos sin material llevan a la lista de evaluaciones del curso).
 import { supabase, obtenerSesion } from './auth-siga.js?v=9';
 import {
-    CURSOS, EVALUACIONES, NOMBRE_EVALUACION, tieneContenido, ciclosDisponibles, planDelCurso,
+    CURSOS, evaluacionesDe, NOMBRE_EVALUACION, tieneContenido, ciclosDisponibles, planDelCurso,
     estadoEvaluacion, recursosGenerales, cursoTieneNovedad, recursosNuevos,
-    MONO, NOMBRE_MONO, ofreceMono,
-} from './asesorias-cursos.js?v=1';
+    MONO, NOMBRE_MONO, ofreceMono, OTROS_CURSOS, rutaOtroCurso,
+} from './asesorias-cursos.js?v=2';
 import {
     esc, coincideCurso, estiloAttr, estiloCurso, botcitoSVG, cargarMisVotos, alternarVoto,
     claveVoto, leerUltimo, abrirFormCompartir, aviso,
-} from './asesorias-comun.js?v=1';
+} from './asesorias-comun.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 
@@ -50,15 +50,15 @@ function pintarFila() {
     const compartir = `
         <div class="an-card an-share">
             ${botcitoSVG()}
-            <div style="flex:1;min-width:180px"><h3>¿Hiciste una asesoría que ayudó a otros?</h3>
-                <p>Compártela en SIGA y llega a más compañeros. Puede salir con tu nombre.</p></div>
-            <button type="button" class="an-btn an-btn-blanco" id="anCompartir">Comparte tu asesoría</button>
+            <div style="flex:1;min-width:180px"><h3>¿Tienes una evaluación que quieres ver resuelta?</h3>
+                <p>Súbela y revisaremos si podemos prepararla.</p></div>
+            <button type="button" class="an-btn an-btn-blanco" id="anCompartir">Sube una evaluación</button>
         </div>`;
 
     const fila = $('anFila');
     fila.classList.toggle('an-dos', Boolean(continuar));
     fila.innerHTML = continuar + compartir;
-    $('anCompartir').addEventListener('click', () => abrirFormCompartir({ tab: 'compartir' }));
+    $('anCompartir').addEventListener('click', () => abrirFormCompartir({ tab: 'subir' }));
 }
 
 // ───────────── Filtros por ciclo ─────────────
@@ -86,7 +86,7 @@ function tira(curso) {
     const con = tieneContenido(curso);
     const base = `asesorias-curso.html?c=${encodeURIComponent(curso.slug)}`;
     const enlace = (ev, on, etiqueta, nombre) => `<a class="an-p${on ? ' on' : ''}" href="${base}&ev=${ev}" title="${esc(nombre)}" aria-label="${esc(nombre)} de ${esc(curso.nombre)}">${etiqueta}</a>`;
-    const pills = EVALUACIONES.map((ev) => {
+    const pills = evaluacionesDe(curso).map((ev) => {
         const estado = estadoEvaluacion(curso, ev);
         const nombre = NOMBRE_EVALUACION[ev];
         if (estado === 'disponible') return enlace(ev, true, ev, nombre);
@@ -149,11 +149,33 @@ function pintarCursos() {
             <button type="button" class="an-btn an-btn-ghost" data-pedir="${esc(consulta)}" style="margin-left:8px">Pedirlo</button></div>`;
     } else {
         html += `<article class="an-curso an-vacio"><h3>¿Tu curso no está?</h3>
-            <p>Pídelo, o comparte una asesoría y ayuda a que aparezca.</p>
-            <button type="button" class="an-btn an-btn-ghost" data-pedir="">Comparte o pide un curso</button></article>`;
+            <p>Pídelo, o sube una evaluación para que la revisemos.</p>
+            <button type="button" class="an-btn an-btn-ghost" data-pedir="">Pedir un curso</button>
+            <button type="button" class="an-btn an-btn-ghost" data-subir>Sube una evaluación</button></article>`;
     }
     $('anGrid').innerHTML = html;
     marcarVotosEnGrid();
+}
+
+// ───────────── «Otros cursos» ─────────────
+// Evaluaciones resueltas de asignaturas que todavía no tienen sección propia. Se ve siempre:
+// invita a subir una evaluación aunque el curso no esté en el catálogo. Cada entrada de
+// OTROS_CURSOS (asesorias-cursos.js) es una ficha suelta.
+function pintarOtrosCursos() {
+    const cont = $('anOtros');
+    if (!cont) return;
+    const fichas = OTROS_CURSOS.map((o) => `
+        <a class="an-otro" href="${esc(rutaOtroCurso(o))}" target="_blank" rel="noopener">
+            <b>${esc(o.evaluacion)} · ${esc(o.curso)}</b>
+            <span>${esc([o.facultad, o.periodo].filter(Boolean).join(' · '))}</span>
+        </a>`).join('');
+    cont.innerHTML = `
+        <h2>Otros cursos</h2>
+        <p class="an-nota">Este espacio reúne evaluaciones resueltas de asignaturas que todavía no cuentan con una sección propia.</p>
+        ${fichas ? `<div class="an-otros-lista">${fichas}</div>` : ''}
+        <div class="an-otros-invita"><div><b>¿No encuentras tu curso?</b>
+            <p>Comparte una evaluación y revisaremos si podemos resolverla.</p></div>
+            <button type="button" class="an-btn" data-subir>📤 Sube una evaluación</button></div>`;
 }
 
 async function alternarPastilla(btn) {
@@ -278,6 +300,7 @@ iniciarBotcito();
 pintarFila();
 pintarFiltros();
 pintarCursos();
+pintarOtrosCursos();
 saludar();
 
 $('anBuscar').addEventListener('input', (e) => { consulta = e.target.value; pintarCursos(); });
@@ -286,7 +309,11 @@ $('anGrid').addEventListener('click', (e) => {
     const pv = e.target.closest('[data-pv]');
     if (pv) { alternarPastilla(pv); return; }
     const pedir = e.target.closest('[data-pedir]');
-    if (pedir) abrirFormCompartir({ tab: 'pedir', texto: pedir.dataset.pedir || '' });
+    if (pedir) { abrirFormCompartir({ tab: 'pedir', texto: pedir.dataset.pedir || '' }); return; }
+    if (e.target.closest('[data-subir]')) abrirFormCompartir({ tab: 'subir' });
+});
+$('anOtros').addEventListener('click', (e) => {
+    if (e.target.closest('[data-subir]')) abrirFormCompartir({ tab: 'subir' });
 });
 
 cargarMisVotos().then((set) => {

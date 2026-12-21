@@ -63,7 +63,24 @@ export const NOMBRE_EVALUACION = {
     PC4: 'Práctica calificada 4',
     EF: 'Examen final',
     ES: 'Examen sustitutorio',
+    PC5: 'Práctica calificada 5',
 };
+
+// Evaluaciones EXTRA que solo tienen algunos cursos. Se activan con `extras: ['PC5']` en el
+// curso del catálogo y se ubican después de la PC4. Para sumar otra, agrégala aquí con su
+// posición («despues») y su nombre en NOMBRE_EVALUACION.
+export const EXTRAS = { PC5: { despues: 'PC4' } };
+
+// Evaluaciones de UN curso, en orden: las comunes más sus extras (ej. Física II lleva PC5).
+export function evaluacionesDe(curso) {
+    const lista = [...EVALUACIONES];
+    (curso && curso.extras || []).forEach((ex) => {
+        const regla = EXTRAS[ex];
+        if (!regla || lista.includes(ex)) return;
+        lista.splice(lista.indexOf(regla.despues) + 1, 0, ex);
+    });
+    return lista;
+}
 
 // Monografía: es el material general del curso (no una evaluación, por eso no está en
 // EVALUACIONES), pero se puede pedir con «Lo necesito» igual que ellas, con este código.
@@ -72,7 +89,7 @@ export const MONO = 'MONO';
 export const NOMBRE_MONO = 'Monografía';
 
 // Todo lo que se puede pedir con «Lo necesito», en el orden en que se muestra (primero el material del curso).
-export const PEDIBLES = [MONO, ...EVALUACIONES];
+export const PEDIBLES = [MONO, ...EVALUACIONES.flatMap((e) => [e, ...Object.keys(EXTRAS).filter((x) => EXTRAS[x].despues === e)])];
 
 export const CURSOS = [
     // ───────────── Ciclo 1 ─────────────
@@ -104,7 +121,7 @@ export const CURSOS = [
 
     // ───────────── Ciclo 4 ─────────────
     {
-        codigo: 'FB401', slug: 'fisica-ii', nombre: 'Física II', ciclo: 4, creditos: 5,
+        codigo: 'FB401', slug: 'fisica-ii', nombre: 'Física II', ciclo: 4, creditos: 5, extras: ['PC5'],
         recursos: [
             {
                 id: 'pc4-fisica-ii-2026-2',
@@ -286,6 +303,18 @@ CURSOS.forEach((curso) => curso.recursos.forEach((r) => {
     const clave = claveCarpeta(curso, r);
     r.fecha = (clave && FECHAS[clave]) || null;
 }));
+
+// ───────────── Otros cursos ─────────────
+// Fichas sueltas de evaluaciones resueltas de cursos que todavía no tienen sección propia.
+// Para añadir una: crea la asesoría en  assets/asesorias/otros/<slug-del-curso>/<periodo>/<evaluacion>/index.html
+// y agrega aquí una línea, por ejemplo:
+//   { curso: 'Ingeniería de Software', slug: 'ingenieria-de-software', evaluacion: 'EF', periodo: '2026-2', facultad: 'FIIS' },
+// (`facultad` es opcional.) Si un curso junta varias evaluaciones y demanda, pásalo al catálogo (CURSOS).
+export const OTROS_CURSOS = [];
+
+export function rutaOtroCurso(o) {
+    return `assets/asesorias/otros/${o.slug}/${o.periodo}/${String(o.evaluacion).toLowerCase()}/index.html`;
+}
 
 // ───────────── Revisión del catálogo ─────────────
 // Solo avisa en la consola del navegador (F12); nunca rompe la página.

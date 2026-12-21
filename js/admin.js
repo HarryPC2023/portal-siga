@@ -5,9 +5,9 @@
 // cliente es solo para no dejar la pantalla mostrando "Cargando..."
 // eternamente a alguien más y redirigirlo de vuelta con claridad.
 import { supabase, requerirSesion, montarNavUsuario } from './auth-siga.js?v=9';
-import { iniciarDemandaAsesorias, avisarRespuestaIdea } from './admin-asesorias.js?v=9';
-import { iniciarFaqAsesorias } from './admin-faq.js?v=1';
-import { iniciarBandejaPreguntas } from './admin-bandeja.js?v=1';
+import { iniciarDemandaAsesorias, avisarRespuestaIdea } from './admin-asesorias.js?v=10';
+import { iniciarFaqAsesorias } from './admin-faq.js?v=2';
+import { iniciarBandejaPreguntas } from './admin-bandeja.js?v=2';
 import { iniciarProyectosAdmin } from './admin-proyectos.js?v=2';
 import { iniciarEntrevistaAdmin } from './admin-entrevista.js?v=1';
 import { iniciarMenuAdmin } from './admin-menu.js?v=3';
@@ -387,9 +387,9 @@ async function cargarAsesorias() {
             </div>
             <p class="admin-item-meta">${escapeHtml(a.curso)} · Ciclo ${escapeHtml(String(a.ciclo ?? ''))} · ${escapeHtml(a.tipo_recurso)} · ${formatearFecha(a.created_at)}</p>
             <p class="admin-item-meta">Enviado por: ${escapeHtml(a.autor_email)}</p>
-            ${a.descripcion ? `<p class="admin-item-texto">${escapeHtml(a.descripcion)}</p>` : ''}
+            ${a.descripcion ? `<p class="admin-item-texto" style="white-space:pre-line">${escapeHtml(a.descripcion)}</p>` : ''}
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                ${a.url_recurso ? `<button type="button" class="modulo-accion admin-btn-ver-archivo" data-ruta="${escapeHtml(a.url_recurso)}">Ver archivo →</button>` : ''}
+                ${rutasDe(a.url_recurso).map((r, i, todas) => `<button type="button" class="modulo-accion admin-btn-ver-archivo" data-ruta="${escapeHtml(r)}">${todas.length > 1 ? `Ver archivo ${i + 1} →` : 'Ver archivo →'}</button>`).join('')}
                 <button type="button" class="admin-btn-eliminar" data-id="${a.id}" data-ruta="${escapeHtml(a.url_recurso || '')}" aria-label="Eliminar propuesta" title="Eliminar">🗑</button>
             </div>
         </div>
@@ -401,6 +401,11 @@ async function cargarAsesorias() {
     cont.querySelectorAll('.admin-btn-eliminar').forEach((btn) => {
         btn.addEventListener('click', () => eliminarAsesoria(btn.dataset.id, btn.dataset.ruta, btn));
     });
+}
+
+// Una evaluación puede traer varios archivos: sus rutas van una por línea en url_recurso.
+function rutasDe(url) {
+    return String(url || '').split('\n').map((x) => x.trim()).filter(Boolean);
 }
 
 // El bucket "asesorias-adjuntos" es privado: si `urlRecurso` es un link
@@ -435,7 +440,8 @@ async function abrirAdjuntoAsesoria(urlRecurso, btn) {
 // Recuerda: usa el botón "Ver archivo" para revisarlo/descargarlo ANTES
 // de eliminar, porque esta acción no se puede deshacer.
 async function eliminarAsesoria(id, urlRecurso, btn) {
-    const tieneArchivoPropio = urlRecurso && !urlRecurso.startsWith('http');
+    const rutasPropias = rutasDe(urlRecurso).filter((r) => !r.startsWith('http'));
+    const tieneArchivoPropio = rutasPropias.length > 0;
     const mensaje = tieneArchivoPropio
         ? 'Se borrará esta propuesta junto con su archivo adjunto. Si no lo has descargado, ya no podrás recuperarlo.'
         : 'Esta propuesta se borrará de forma permanente y no podrás recuperarla.';
@@ -446,7 +452,7 @@ async function eliminarAsesoria(id, urlRecurso, btn) {
     btn.disabled = true;
 
     if (tieneArchivoPropio) {
-        const { error: errStorage } = await supabase.storage.from(BUCKET_ASESORIAS).remove([urlRecurso]);
+        const { error: errStorage } = await supabase.storage.from(BUCKET_ASESORIAS).remove(rutasPropias);
         if (errStorage) {
             // No detenemos el borrado de la fila por esto — solo avisamos
             // en consola. Es mejor que quede un archivo huérfano a que la

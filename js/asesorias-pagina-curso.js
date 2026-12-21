@@ -6,15 +6,15 @@
 // Se abre con asesorias-curso.html?c=<slug>  (y &abrir=<id> para abrir un recurso).
 import { abrirVisorPDF, abrirVisorWeb } from './asesorias-visor.js?v=2';
 import {
-    CURSOS, EVALUACIONES, NOMBRE_EVALUACION, cursoPorSlug, estadoEvaluacion,
+    CURSOS, evaluacionesDe, NOMBRE_EVALUACION, cursoPorSlug, estadoEvaluacion,
     recursosGenerales, tieneContenido, esNuevo, rutaRecurso, recursosOrdenados,
     MONO, NOMBRE_MONO, ofreceMono,
-} from './asesorias-cursos.js?v=1';
+} from './asesorias-cursos.js?v=2';
 import {
     PORTADA, esc, estiloAttr, estiloCurso, cargarMisVotos, alternarVoto, claveVoto,
     recordarUltimo, abrirReporte, aviso,
-} from './asesorias-comun.js?v=1';
-import { montarBotcito } from './asesorias-botcito.js?v=1';
+} from './asesorias-comun.js?v=2';
+import { montarBotcito } from './asesorias-botcito.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -109,7 +109,7 @@ function filaEvaluacion(ev) {
 function cabecera() {
     const e = estiloCurso(curso);
     const n = curso.recursos.filter(disponible).length;
-    const pct = Math.round((100 * n) / (1 + EVALUACIONES.length));
+    const pct = Math.round((100 * n) / (1 + evaluacionesDe(curso).length));
     const plan = curso.plan ? `<span>${esc(curso.plan)}</span>` : '';   // solo si el curso es de otro plan (Química II)
     return `
         <div class="an-migas"><a href="${PORTADA}">← Asesorías</a> / ${esc(curso.nombre)}</div>
@@ -135,7 +135,7 @@ function pintar() {
                     <p class="an-ruta-nota">Este curso aún no tiene material. Toca «Lo necesito» en lo que quieras: así sabemos qué preparar primero.</p>
                     ${bloqueMaterial()}
                     <div class="an-grp">Evaluaciones</div>
-                    ${EVALUACIONES.map(filaEvaluacion).join('')}
+                    ${evaluacionesDe(curso).map(filaEvaluacion).join('')}
                 </section>
             </div>`;
         return;
@@ -146,7 +146,7 @@ function pintar() {
                 <h2>Ruta de evaluaciones</h2>
                 ${bloqueMaterial()}
                 <div class="an-grp">Evaluaciones</div>
-                ${EVALUACIONES.map(filaEvaluacion).join('')}
+                ${evaluacionesDe(curso).map(filaEvaluacion).join('')}
             </section>
         </div>`;
 }
@@ -209,7 +209,7 @@ function conectar() {
 
 // Abre y resalta la evaluación (o el material general) que pidió el enlace: ?ev=PC1, ?ev=mono…
 function enfocarFila(ev) {
-    if (!tieneContenido(curso) || !['mono', ...EVALUACIONES].includes(ev)) return;
+    if (!tieneContenido(curso) || !['mono', ...evaluacionesDe(curso)].includes(ev)) return;
     const fila = raiz.querySelector(`.an-ev[data-fila="${ev}"]`);
     if (!fila) return;
     const top = fila.querySelector('.an-ev-top');

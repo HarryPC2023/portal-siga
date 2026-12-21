@@ -25,7 +25,7 @@
 // asesorias_propuestas y notificaciones (avisos personales).
 // El SQL está en asesorias-admin.sql y notificaciones-personales.sql.
 import { supabase } from './auth-siga.js?v=9';
-import { CURSOS, EVALUACIONES, PEDIBLES, MONO, NOMBRE_MONO, NOMBRE_EVALUACION, estadoEvaluacion, rutaRecurso } from './asesorias-cursos.js?v=1';
+import { CURSOS, evaluacionesDe, PEDIBLES, MONO, NOMBRE_MONO, NOMBRE_EVALUACION, estadoEvaluacion, rutaRecurso } from './asesorias-cursos.js?v=2';
 
 const LS_VISTO = 'siga_admin_visto_demanda';
 const $ = (id) => document.getElementById(id);
@@ -211,7 +211,7 @@ function infoAviso(codigo, evaluacion) {
     }
     // (La monografía NO entra en esta lista a propósito: tiene su propia fila de pedidos, y así
     // publicarla no vuelve a dejar "por avisar" a quienes votaron cuando no se podía elegir.)
-    const lista = EVALUACIONES.filter((e) => estadoEvaluacion(curso, e) === 'disponible');
+    const lista = evaluacionesDe(curso).filter((e) => estadoEvaluacion(curso, e) === 'disponible');
     if (!lista.length) return { publicada: false };
     return {
         publicada: true,
@@ -245,8 +245,8 @@ function diaHoraExacto(iso) {
     return p ? `${diaExacto(iso)} · ${p.hour}:${p.minute}` : '';
 }
 
-// Orden de las evaluaciones dentro de un curso (siempre el mismo): PC1, PC2, EP, PC3, PC4, Monografía, EF, ES.
-const ORDEN_EV = ['PC1', 'PC2', 'EP', 'PC3', 'PC4', MONO, 'EF', 'ES'];
+// Orden de las evaluaciones dentro de un curso (siempre el mismo): PC1, PC2, EP, PC3, PC4, PC5, Monografía, EF, ES.
+const ORDEN_EV = ['PC1', 'PC2', 'EP', 'PC3', 'PC4', 'PC5', MONO, 'EF', 'ES'];
 const ordenEv = (ev) => {
     const n = ORDEN_EV.indexOf(String(ev || '').toUpperCase() === String(MONO).toUpperCase() ? MONO : String(ev || '').toUpperCase());
     return n === -1 ? 99 : n;
@@ -420,7 +420,7 @@ async function pintarConteo(abrir = new Set(), mantenerOrden = false) {
     });
     // Orden de lo que se muestra (los índices `i` no cambian: siguen apuntando a `filas`).
     //  - Cursos: «Más reciente primero» (con nuevos arriba y, dentro, el pedido más reciente) o «De la A a la Z».
-    //  - Evaluaciones dentro de cada curso: siempre en orden académico (PC1, PC2, EP, PC3, PC4, Mono, EF, ES).
+    //  - Evaluaciones dentro de cada curso: siempre en orden académico (PC1, PC2, EP, PC3, PC4, PC5, Mono, EF, ES).
     const cursos = [...porCurso.entries()].map(([codigo, items0]) => {
         const items = items0;   // evaluaciones siempre en orden académico (ya vienen ordenadas)
         const evUlt = items0.reduce((m, x) => (x.f.ultimo > m.f.ultimo ? x : m), items0[0]).f;
