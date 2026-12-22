@@ -68,7 +68,7 @@
 .dpc .dpr-ed-head > div:first-child { display: block; }
 .dpc .dpr-nom-in { font-weight: 700; font-size: 17px; }
 .dpc .dpr-ed-info { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.dpc .dpr-viz { position: relative; width: 100%; max-width: 680px; margin: 0 auto; }
+.dpc .dpr-viz { position: relative; width: 100%; max-width: 724px; margin: 0 auto; }
 .dpc .dpr-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dpc .dpr-viz text { font-family: 'Figtree', 'Segoe UI', sans-serif; }
 .dpc .dpr-gr { cursor: pointer; }
