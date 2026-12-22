@@ -3,7 +3,7 @@
 // ciclos, modo enfoque con líneas de conexión y panel de detalle), pero
 // alimentado por el Avance Curricular del propio alumno (progreso-carrera.js),
 // así que funciona para cualquier facultad y carrera. Además del mapa de
-// obligatorios, muestra debajo los electivos y los electivos complementarios.
+// obligatorios, muestra debajo los electivos (complementarios incluidos).
 //
 // Es autocontenido: crea su propio DOM al abrirse por primera vez. Estilos en
 // css/progreso-carrera.css. Los datos se los da quien lo monta:
@@ -86,8 +86,15 @@ function htmlBloque(titulo, detalle, lista) {
         </div>`;
 }
 
+/* Igual que la ventana "Cursos electivos": los complementarios cuentan como electivos comunes. */
+function electivosJuntos(progreso) {
+    const lista = [...progreso.electivos, ...progreso.complementarios].sort((a, b) => a.codigo.localeCompare(b.codigo));
+    return { lista, aprobados: lista.filter((c) => c.estado === 'aprobado').length };
+}
+
 export function htmlEstadisticas(progreso) {
-    const { obligatorios, electivos, complementarios, porcentajeObligatorios } = progreso.resumen;
+    const { obligatorios, porcentajeObligatorios } = progreso.resumen;
+    const electivos = electivosJuntos(progreso);
     return `
         <div class="pc-stats">
             <div class="pc-stat">
@@ -95,7 +102,7 @@ export function htmlEstadisticas(progreso) {
                 <p class="pc-stat-valor">${obligatorios.creditosAprobados} <span class="pc-stat-de">/ ${obligatorios.creditosTotal} · ${porcentajeObligatorios}%</span></p>
             </div>
         </div>
-        <p class="pc-stats-extra">Electivos aprobados: ${electivos.cursosAprobados} de ${electivos.cursosTotal} · Complementarios aprobados: ${complementarios.cursosAprobados} de ${complementarios.cursosTotal}</p>`;
+        <p class="pc-stats-extra">Electivos aprobados: ${electivos.aprobados} de ${electivos.lista.length}</p>`;
 }
 
 export function htmlMapa(progreso) {
@@ -104,10 +111,9 @@ export function htmlMapa(progreso) {
             <div class="pc-ciclo-label">Ciclo ${ROMANOS[numero - 1] || numero}</div>
             <div class="pc-ciclo-cursos">${cursos.map(htmlChip).join('')}</div>
         </div>`).join('');
-    const { electivos, complementarios } = progreso.resumen;
+    const electivos = electivosJuntos(progreso);
     return ciclos
-        + htmlBloque('Electivos', `${electivos.cursosAprobados} de ${electivos.cursosTotal} aprobados`, progreso.electivos)
-        + htmlBloque('Electivos complementarios', `${complementarios.cursosAprobados} de ${complementarios.cursosTotal} aprobados`, progreso.complementarios);
+        + htmlBloque('Electivos', `${electivos.aprobados} de ${electivos.lista.length} aprobados`, electivos.lista);
 }
 
 const LEYENDA = `
@@ -126,7 +132,7 @@ export function htmlDetalle(progreso, codigo) {
 
     const donde = d.categoria === 'obligatorio'
         ? `Ciclo ${ROMANOS[d.ciclo - 1] || d.ciclo}`
-        : (d.categoria === 'electivo' ? 'Electivo' : 'Electivo complementario');
+        : 'Electivo';
 
     let notaHtml = '';
     if (d.estado === 'aprobado' && d.nota !== null) {
