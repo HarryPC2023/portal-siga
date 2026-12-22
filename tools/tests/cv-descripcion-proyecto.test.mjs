@@ -1,7 +1,7 @@
 // tools/tests/cv-descripcion-proyecto.test.mjs — La descripción que arman las preguntas de «Tu proyecto».
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { armaDescripcion, separarArticulo } from '../../js/cv-descripcion-proyecto.js';
+import { armaDescripcion, separarArticulo, separarConector, unaPalabra } from '../../js/cv-descripcion-proyecto.js';
 
 test('solo: verbo, qué es, para quién y qué hace', () => {
     assert.equal(armaDescripcion({ verbo: 'Desarrollé', art: 'una', cosa: 'plataforma web', quien: 'estudiantes de la UNI', con: 'que', que: 'reúne notas y horarios' }, 'solo'),
@@ -22,4 +22,16 @@ test('con solo el verbo todavía no hay descripción', () => {
 test('separar el artículo de lo que se escribe', () => {
     assert.deepEqual(separarArticulo('un manual'), { art: 'un', cosa: 'manual' });
     assert.deepEqual(separarArticulo('maqueta'), { art: '', cosa: 'maqueta' });
+});
+
+test('el conector escrito al inicio reemplaza al marcado y no se repite', () => {
+    assert.deepEqual(separarConector('que', 'para facilitar la organización'), { con: 'para', que: 'facilitar la organización' });
+    assert.deepEqual(separarConector('para', 'que los alumnos avancen'), { con: 'para', que: 'que los alumnos avancen' });
+    assert.deepEqual(separarConector('que', 'sobre todo reúne notas'), { con: 'que', que: 'sobre todo reúne notas' });
+    assert.equal(armaDescripcion({ art: 'una', cosa: 'plataforma web', con: 'que', que: 'para facilitar el estudio' }, 'solo'),
+        'Una plataforma web para facilitar el estudio.');
+});
+test('el verbo propio es una sola palabra', () => {
+    assert.equal(unaPalabra('Desarrolle una plataforma'), 'Desarrolle');
+    assert.equal(unaPalabra(''), '');
 });

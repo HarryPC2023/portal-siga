@@ -16,7 +16,7 @@ import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
 import { periodoProyecto, partesProyecto } from './cv-documento.js?v=12';
 import { crearEngranajes } from './cv-engranajes-proyectos.js?v=1';
 import { AYUDA_AREAS, AREA_POR_DEFECTO, VERBOS, CONECTORES, rotar } from './cv-ayuda-proyectos.js?v=1';
-import { armaDescripcion, separarArticulo } from './cv-descripcion-proyecto.js?v=1';
+import { armaDescripcion, separarArticulo, unaPalabra, separarConector } from './cv-descripcion-proyecto.js?v=1';
 import { GRUPOS_RES, TIPO_RES, nuevaLinea, faltaDato, fraseDeLinea, textoDeTipos, limpiarTipos } from './cv-tipos-resultado.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -144,7 +144,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     let abierta = null, nPaso = 0;
     let pill = null, pan = null, gear = null, chips5 = null, marcaPaso = null, vercv = null;
     let syncsD = [];      // funciones que repintan «Ver cómo sale en tu CV»
-    let foco = null, lote = 0, avisoModo = false;        // foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
+    let foco = null, lote = 0, avisoModo = false, otroDe = null;        // otroDe: proyecto con «Escribir otro verbo» abierto · foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
     let area = (() => { const a = (D.leerCV().ajustes || {}).areaIdeas; return AYUDA_AREAS[a] ? a : AREA_POR_DEFECTO; })();     // la misma área que en Habilidades
     const pendientes = new Map();      // id → temporizador de guardado
 
@@ -243,10 +243,14 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         vigilarTexto(ta, { id: 'proyecto.queHiciste', descripcion: true, responsable: true });
         const alResponder = () => { if (p.manual === null) ta.value = textoAuto(p); verNota(); cambio(p); };
 
-        const caja = (clave, ph, largo) => {
-            const e = el(largo ? 'textarea' : 'input', { class: 'dpr-in', placeholder: ph, 'aria-label': ph, rows: largo ? 3 : null, type: largo ? null : 'text', 'data-foco': clave });
+        // Cuadros de varias líneas que crecen con el texto, para no tener que desplazarse de lado.
+        const crecer = (e) => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + e.offsetHeight - e.clientHeight) + 'px'; };
+        const caja = (clave, ph, filas = 1) => {
+            const e = el('textarea', { class: 'dpr-in dpr-crece', placeholder: ph, 'aria-label': ph, rows: filas, 'data-foco': clave });
             e.value = g[clave];
-            e.addEventListener('input', () => { g[clave] = e.value; alResponder(); });
+            e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.preventDefault(); });
+            e.addEventListener('input', () => { g[clave] = e.value; crecer(e); alResponder(); });
+            requestAnimationFrame(() => { if (e.isConnected) crecer(e); });
             return e;
         };
         const elegir = (texto, on, onclick) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: texto, onclick });
@@ -259,10 +263,32 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const guia = [];
         if (!p.libre) {
             if (!equipo) {
-                const otro = caja('otro', 'Otro verbo: Propuse, Evalué, Organicé, Modelé…');
-                const verbos = VERBOS.map((v) => elegir(v, !t(g.otro) && g.verbo === v, () => tocar({ verbo: g.verbo === v && !t(g.otro) ? '' : v, otro: '' })));
-                otro.addEventListener('input', () => verbos.forEach((b) => { const on = !t(g.otro) && g.verbo === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }));
-                guia.push(pregunta('¿Cómo empieza?', '#7A1CFF', el('div', { class: 'dpr-ops' }, ...verbos), otro));
+                const abierto = !!t(g.otro) || otroDe === p;
+                const verbos = VERBOS.map((v) => elegir(v, !abierto && g.verbo === v, () => { otroDe = null; tocar({ verbo: g.verbo === v && !abierto ? '' : v, otro: '' }); }));
+                const bOtro = elegir('✏️ Escribir otro verbo', abierto, () => {
+                    otroDe = abierto ? null : p;
+                    if (!abierto) foco = 'otro';
+                    tocar({ verbo: '', otro: '' });
+                });
+                let otro = null, solo = null;
+                if (abierto) {
+                    otro = el('input', { class: 'dpr-in dpr-verbo', type: 'text', maxlength: 20, placeholder: 'Ej. Modelé', 'aria-label': 'Otro verbo, una sola palabra', 'data-foco': 'otro' });
+                    otro.value = unaPalabra(g.otro);
+                    solo = el('small', { class: 'dpr-ay', text: 'Solo una palabra.' });
+                    solo.hidden = true;
+                    let cerrada = false;      // tras un espacio no entra nada más, para que no se peguen las palabras
+                    otro.addEventListener('beforeinput', (ev) => {
+                        const entra = ev.inputType.startsWith('insert'), todo = otro.selectionEnd > otro.selectionStart;
+                        if (!entra || todo) { cerrada = false; solo.hidden = true; return; }
+                        if (cerrada || (ev.data === ' ' && otro.value)) { ev.preventDefault(); cerrada = true; solo.hidden = false; }
+                    });
+                    otro.addEventListener('input', () => {
+                        const una = unaPalabra(otro.value);      // lo pegado: se queda la primera palabra
+                        if (otro.value !== una) otro.value = una;
+                        g.otro = una; alResponder();
+                    });
+                }
+                guia.push(pregunta('¿Cómo empieza?', '#7A1CFF', el('div', { class: 'dpr-ops' }, ...verbos, bOtro, otro, solo)));
             }
             const cosa = el('input', { class: 'dpr-in', type: 'text', placeholder: 'O escríbelo: un manual, una maqueta…', 'aria-label': 'Qué es tu proyecto', 'data-foco': 'cosa' });
             cosa.value = equipo ? g.cosa : [g.art, g.cosa].filter(Boolean).join(' ');
@@ -270,10 +296,27 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             guia.push(pregunta(equipo ? '¿Qué es el proyecto?' : '¿Qué es?', '#00A86B', barraArea(true),
                 el('div', { class: 'dpr-ops' }, ...ay.cosas.map(([art, n, con]) => elegir(equipo ? cap(n) : `${art} ${n}`, g.cosa === n, () => tocar({ art, cosa: n, con })))), cosa));
             guia.push(pregunta('¿Para quién? (opcional)', '#3C7CF8', caja('quien', 'Ej. estudiantes universitarios, una bodega del barrio')));
-            const con = g.con || 'que';
-            guia.push(pregunta('¿Qué hace o qué busca?', '#E89200',
-                el('div', { class: 'dpr-ops' }, ...CONECTORES.map((x) => elegir(x + '…', con === x, () => tocar({ con: x })))), caja('que', `Ej. ${con} ${EJ_CON[con] || ''}`)));
-            if (equipo) guia.push(pregunta('¿Qué parte del proyecto estuvo a tu cargo?', '#7A1CFF', caja('parte', 'Ej. Diseñé la interfaz y desarrollé el módulo de registro.', true)));
+            // La palabra elegida queda fija al inicio del cuadro.
+            const sep = separarConector(g.con || 'que', g.que);
+            if (sep.que !== g.que) Object.assign(g, sep);
+            const pref = el('span', { class: 'dpr-pref-t' });
+            const chips = CONECTORES.map((x) => elegir(x + '…', false, () => { foco = 'que'; tocar({ con: x }); }));
+            const marcar = () => {
+                const con = g.con || 'que';
+                pref.textContent = con;
+                chips.forEach((b, i) => { const on = CONECTORES[i] === con; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+                que.placeholder = `Ej. ${EJ_CON[con] || ''}`;
+                que.setAttribute('aria-label', `Qué hace o qué busca. Empieza con «${con}»`);
+            };
+            const que = caja('que', '');
+            que.addEventListener('input', () => {
+                const s = separarConector(g.con || 'que', que.value);
+                if (s.que === que.value) return;
+                que.value = s.que; Object.assign(g, s); marcar(); crecer(que); alResponder();
+            });
+            marcar();
+            guia.push(pregunta('¿Qué hace o qué busca?', '#E89200', el('div', { class: 'dpr-ops' }, ...chips), el('label', { class: 'dpr-pref' }, pref, que)));
+            if (equipo) guia.push(pregunta('¿Qué parte del proyecto estuvo a tu cargo?', '#7A1CFF', caja('parte', 'Ej. Diseñé la interfaz y desarrollé el módulo de registro.', 3)));
         } else {
             const usar = (x) => { p.manual = x; cambio(p); pintarPanel(); };
             guia.push(el('p', { class: 'dpr-lab dpr-sm', text: 'Ejemplos completos para inspirarte' }), el('div', { class: 'dpr-areaw' }, barraArea()),
