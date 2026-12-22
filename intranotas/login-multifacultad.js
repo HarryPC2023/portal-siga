@@ -264,7 +264,7 @@ function detectarExtension() {
         };
         const oir = (e) => {
             if (e.source !== window || e.data?.type !== 'SIGA_EXT_PONG') return;
-            terminar(!!e.data.version && parseFloat(e.data.version) >= 1.2);
+            terminar(!!e.data.version && parseFloat(e.data.version) >= 1.3);
         };
         window.addEventListener('message', oir);
         const preguntar = () => window.postMessage({ type: 'SIGA_EXT_PING' }, window.location.origin);
@@ -280,7 +280,7 @@ async function pintarEstadoExtension() {
     caja.className = `banner-estado visible ${hay ? 'exito' : 'advertencia'}`;
     caja.textContent = hay
         ? '✓ Extensión instalada'
-        : 'No encontramos la extensión (versión 1.2.0). En chrome://extensions recárgala y luego recarga esta página.';
+        : 'No encontramos la extensión (versión 1.3.0). En chrome://extensions recárgala y luego recarga esta página.';
     return hay;
 }
 
