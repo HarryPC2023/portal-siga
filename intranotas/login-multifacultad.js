@@ -308,12 +308,6 @@ function periodoFuturo(periodoRaw) {
     return ordenPeriodo(anio, tipo) > ordenPeriodo(actual.anio, actual.tipo);
 }
 
-function textoProgreso(dato) {
-    if (dato.etapa === 'avance') return 'Leyendo tu avance curricular...';
-    return dato.periodo && !periodoFuturo(dato.periodo)
-        ? `Cargando ${periodoLindo(dato.periodo)}...`
-        : 'Terminando de cargar...';
-}
 
 /* Pide el historial completo a la extensión y va mostrando el avance.
    Nunca lanza: resuelve con { ok, motivo?, detalle?, ...datos }. */
@@ -336,7 +330,7 @@ function sincronizarConExtension(anioIngreso, omitir) {
             if (e.source !== window || !e.data) return;
             if (e.data.type === 'SIGA_EXT_PROGRESO') {
                 reiniciarEspera();
-                if (!syncCancelada) mostrarProgreso(textoProgreso(e.data));
+                if (!syncCancelada) mostrarProgreso('Cargando tus notas...');
             } else if (e.data.type === 'SIGA_EXT_HISTORIAL_RESULT') {
                 terminar(e.data);
             }
@@ -481,7 +475,7 @@ async function manejarSync(userId, anioIngreso) {
     }
     btnSync.textContent = 'Sincronizando...';
     btnCancelar.style.display = 'block';
-    mostrarProgreso('Conectando con tu sesión de INTRALU...');
+    mostrarProgreso('Cargando tus notas...');
 
     let omitir = [];
     try {
@@ -539,7 +533,7 @@ async function manejarSync(userId, anioIngreso) {
         for (let i = 0; i < periodosConCursos.length; i++) {
             const periodo = periodosConCursos[i];
             const datos = resultado.periodos[periodo];
-            mostrarProgreso(`Guardando ${periodoLindo(periodo)} en SIGA...`);
+            mostrarProgreso('Terminando de cargar...');
             await guardarResultadoSync(userId, periodo, datos.cursos || []);
             totalCursos += (datos.cursos || []).length;
             totalErrores += (datos.errores || []).length;
