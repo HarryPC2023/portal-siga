@@ -86,7 +86,7 @@
 .dpc .dpr-pn.nuevo { animation: dpr-sube .45s cubic-bezier(.2, .8, .2, 1); }
 @keyframes dpr-sube { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .dpc .dpr-ph { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
-.dpc .dpr-ph-b { width: 44px; height: 44px; border-radius: 50%; background: var(--k); display: grid; place-items: center; flex: none; box-shadow: 0 6px 14px rgba(28, 37, 64, .18); border: 3px solid #fff; outline: 2px solid var(--k); }
+.dpc .dpr-ph-b { width: 44px; height: 44px; border-radius: 50%; background: var(--k); display: grid; place-items: center; font-size: 22px; line-height: 1; flex: none; box-shadow: 0 6px 14px rgba(28, 37, 64, .18); border: 3px solid #fff; outline: 2px solid var(--k); }
 .dpc .dpr-ph-t { flex: 1; min-width: 0; }
 .dpc .dpr-ph h3 { margin: 0; font: 800 20px/1.15 'Figtree', sans-serif; }
 .dpc .dpr-ph p { margin: 4px 0 0; color: var(--mut); font-size: 13px; }
@@ -172,6 +172,11 @@
 .dpc .dpr-pref-t { flex: none; margin: 7px 0 0 8px; padding: 2px 9px; border-radius: 7px; background: var(--tint); color: var(--ink); font: 700 14.5px/1.5 'Figtree', sans-serif; }
 .dpc .dpr-q .dpr-pref textarea.dpr-in { flex: 1 1 auto; min-width: 0; border: 0; box-shadow: none; background: transparent; }
 .dpc .dpr-desc textarea.dpr-in { border-color: var(--k); box-shadow: 0 0 0 4px var(--glow2); min-height: 110px; }
+.dpc .dpr-par { display: flex; flex-direction: column; gap: 18px; }
+@media (min-width: 900px) {
+    .dpc .dpr-par { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+    .dpc .dpr-par > .dpr-desc { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; padding: 4px; }
+}
 .dpc .dpr-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .dpc .dpr-proy .dpr-ejg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .dpc .dpr-proy .dpr-ej { border: 2px solid var(--linea); border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; gap: 10px; }

@@ -28,8 +28,6 @@ function geometria(n) {
     }
     return { pos, W: 2 * pad + (n - 1) * dx, H: Y0 + GDY + GT + 32, base };
 }
-const icono = (ic, x, y, s, color) => `<g transform="translate(${x - s / 2} ${y - s / 2}) scale(${s / 24})" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic}</g>`;
-
 // opts: { nombres, nom2, colores, tintes, iconos, estado(i) → [clase, texto], activo() → n, alElegir(i) }
 export function crearEngranajes(opts) {
     const { nombres, nom2, colores, tintes, iconos, estado, activo, alElegir } = opts;
@@ -58,7 +56,7 @@ export function crearEngranajes(opts) {
             g += `<g class="dpr-gr${on ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${nombres[i]}: ${texto}" aria-current="${on ? 'step' : 'false'}" transform="translate(${x.toFixed(1)} ${y})">
               <g class="dpr-gz"><path d="${TRAZO}" fill="${listo ? colores[i] : tintes[i]}" stroke="${colores[i]}" stroke-width="${on ? 5 : 3}" stroke-linejoin="round"/></g>
               <circle r="49" fill="#fff" stroke="${colores[i]}" stroke-width="${on ? 5 : 3}"/>
-              ${icono(iconos[i], 0, -17, 24, colores[i])}
+              <text x="0" y="-9" text-anchor="middle" font-size="24">${iconos[i]}</text>
               ${nom2[i].map((w, k) => `<text x="0" y="${10 + k * 15 + (nom2[i].length === 1 ? 6 : 0)}" text-anchor="middle" font-size="13" font-weight="800" fill="#1c2540" class="dpr-nom">${w}</text>`).join('')}
             </g>
             <text x="${x.toFixed(1)}" y="${i % 2 ? y + GT + 22 : y - GT - 10}" text-anchor="middle" font-size="12.5" fill="${on ? colores[i] : '#566080'}" font-weight="${on ? 800 : 600}" class="dpr-nom">${texto}</text>`;

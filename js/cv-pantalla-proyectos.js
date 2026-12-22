@@ -27,7 +27,7 @@ const GR = [
 ];
 const ESTADOS = ['Por empezar', 'A medias', 'Listo para tu CV'];
 const PASOS_P = ['Lo básico', 'Tu proyecto', 'Resultado', 'Con qué'];
-const NOM2 = [['Lo básico'], ['Tu', 'proyecto'], ['Resultado'], ['Con qué']];
+const NOM2 = [['Lo básico'], ['Tu proyecto'], ['Resultado'], ['Con qué']];
 const SUB = ['Solo o en equipo, y el periodo', 'Qué fue y qué hiciste', 'Qué pasó con tu proyecto', 'Herramientas, tecnologías o recursos'];
 const COL = ['#3C7CF8', '#00A86B', '#E89200', '#7A1CFF'];
 const TINT = ['#EAF1FF', '#E3F7EC', '#FFF3DC', '#F1E8FF'];
@@ -35,11 +35,7 @@ const ULTIMO = PASOS_P.length - 1;
 // Ejemplo del cuadro «¿Qué hace o qué busca?» según el conector elegido.
 const EJ_CON = { que: 'reúne notas, horarios y asesorías en una sola cuenta', para: 'mejorar la atención en horas punta', sobre: 'el estrés académico en primer año', de: 'un centro comunal de dos niveles' };
 const PAL = ['#12A3A8', '#6B4CE6', '#E8A300', '#1FAA3C', '#E03C9C', '#E8512B'];     // colores de los bloques de la lista
-const IC = [
-    '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8 12h8M8 16h5"/>',
-    '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-    '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-    '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'];
+const IC = ['📋', '🧩', '🚩', '🛠️'];       // icono de cada paso
 const IC_ESTADO = ['<path d="M12 5v14M5 12h14"/>', '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'];     // por empezar · a medias (lápiz) · listo (✔)
 // Icono de SVG para la lista y la cabecera del paso: el marcado sale de constantes, nunca de lo que escribe la persona.
 const svgIcono = (marcado, color, s, ancho) => { const n = document.createElement('span'); n.className = 'dpr-ic'; n.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${marcado}</svg>`; return n; };
@@ -233,24 +229,27 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             return el('div', { class: 'dpr-bl' }, el('div', { class: 'dpr-aviso', text: 'Primero dinos cómo lo hiciste, para hacerte las preguntas correctas.' }), el('div', { class: 'dpr-modos' }, b.solo, b.equipo));
         }
         const equipo = p.mod === 'equipo', ay = AYUDA_AREAS[area], g = p.guia;
+        const crecer = (e) => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + e.offsetHeight - e.clientHeight) + 'px'; };
+        // La altura depende del ancho: se ajusta al aparecer en pantalla y cada vez que el cuadro cambia de ancho.
+        const seguirAncho = (e) => { let ancho = 0; new ResizeObserver(() => { if (e.clientWidth !== ancho) { ancho = e.clientWidth; crecer(e); } }).observe(e); };
         const ta = el('textarea', { class: 'dpr-in', rows: 4, 'data-foco': 'desc', 'aria-label': 'Tu descripción', placeholder: equipo ? 'Describe el proyecto y después la parte que estuvo a tu cargo.' : 'Cuenta qué hiciste, para quién y para qué.' });
         ta.value = p.manual !== null ? p.manual : textoAuto(p);
+        seguirAncho(ta);
         const nota = el('div', { class: 'dpr-aviso' }, el('span', { text: 'Tú cambiaste este texto, así que se respeta tal como está. ' }),
             el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar el texto armado con mis respuestas', onclick: () => { p.manual = null; cambio(p); pintarPanel(); } }));
         const verNota = () => { nota.hidden = p.libre || p.manual === null || !textoAuto(p) || t(p.manual) === textoAuto(p); };
-        ta.addEventListener('input', () => { p.manual = ta.value === textoAuto(p) ? null : ta.value; verNota(); cambio(p); });
-        ta.addEventListener('blur', () => { if (!p.libre && p.manual !== null && !t(p.manual)) { p.manual = null; ta.value = textoAuto(p); verNota(); cambio(p); } });
+        ta.addEventListener('input', () => { crecer(ta); p.manual = ta.value === textoAuto(p) ? null : ta.value; verNota(); cambio(p); });
+        ta.addEventListener('blur', () => { if (!p.libre && p.manual !== null && !t(p.manual)) { p.manual = null; ta.value = textoAuto(p); crecer(ta); verNota(); cambio(p); } });
         vigilarTexto(ta, { id: 'proyecto.queHiciste', descripcion: true, responsable: true });
-        const alResponder = () => { if (p.manual === null) ta.value = textoAuto(p); verNota(); cambio(p); };
+        const alResponder = () => { if (p.manual === null) { ta.value = textoAuto(p); crecer(ta); } verNota(); cambio(p); };
 
         // Cuadros de varias líneas que crecen con el texto, para no tener que desplazarse de lado.
-        const crecer = (e) => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + e.offsetHeight - e.clientHeight) + 'px'; };
         const caja = (clave, ph, filas = 1) => {
             const e = el('textarea', { class: 'dpr-in dpr-crece', placeholder: ph, 'aria-label': ph, rows: filas, 'data-foco': clave });
             e.value = g[clave];
             e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.preventDefault(); });
             e.addEventListener('input', () => { g[clave] = e.value; crecer(e); alResponder(); });
-            requestAnimationFrame(() => { if (e.isConnected) crecer(e); });
+            seguirAncho(e);
             return e;
         };
         const elegir = (texto, on, onclick) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: texto, onclick });
@@ -328,7 +327,8 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const mods = p.mod ? null : botonesModo(p, () => pintarPanel());
         return el('div', { class: 'dpr-bl dpr-proy' },
             mods ? el('div', { class: 'dpr-modos' }, mods.solo, mods.equipo) : null,
-            modo, ...(p.libre ? [final, ...guia] : [...guia, final]));
+            modo, ...(p.libre ? [final, ...guia]
+                : [el('div', { class: 'dpr-par' }, el('div', { class: 'dpr-bl' }, ...guia), final)]));      // en PC: preguntas a la izquierda, descripción a la par
     }
     // «Con qué»: tres tarjetas, una por grupo (franja de color, título, aclaración, 6 ideas, su propio cuadro para escribir y lo elegido dentro de la misma tarjeta).
     const AYUDA_GRUPO = { sw: 'Programas, lenguajes y plataformas', eq: 'Instrumentos, máquinas y materiales', me: 'Formas de trabajar, investigar o resolver' };
@@ -459,7 +459,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     function cabPaso(p, i) {
         const [c, x] = estadoPaso(p, i);
         marcaPaso = el('span', { class: 'dpr-marca ' + c, text: x });
-        const b = el('span', { class: 'dpr-ph-b' }); b.append(svgIcono(IC[i], '#fff', 26, 1.8));
+        const b = el('span', { class: 'dpr-ph-b' }); b.textContent = IC[i];
         return el('div', { class: 'dpr-ph' }, b, el('div', { class: 'dpr-ph-t' }, el('h3', { text: PASOS_P[i] }), el('p', { text: SUB[i] })), el('span', { class: 'dpr-ph-m' }, marcaPaso));
     }
     function navPasos(p) {
