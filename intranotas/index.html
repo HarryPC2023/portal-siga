@@ -64,54 +64,6 @@
             margin: 0 0 6px;
         }
 
-        /* Contraste a propósito: los placeholders van en Poppins, el resto
-           de la interfaz sigue en Orbitron — así se distinguen a simple
-           vista del texto real ya escrito. */
-        .form-login input::placeholder {
-            font-family: 'Poppins', sans-serif;
-            font-weight: 400;
-        }
-
-        /* Botón del ojo apagado cuando el campo está vacío (nada real
-           que mostrar/ocultar) — visualmente distinto a cuando sí hay
-           algo escrito y el botón funciona. */
-        .btn-ojo:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
-
-        /* El ojo va DENTRO de la caja de la contraseña (no como una pieza
-           pegada al costado): así nunca se ve desbordado ni con otro tono
-           de fondo. Sobrescribe auth-siga.css solo en esta página. */
-        .form-login .campo-contrasena {
-            position: relative;
-            display: block;
-        }
-
-        .form-login .campo-contrasena input {
-            padding-right: 50px;
-            border-right: 1px solid rgba(0, 0, 0, 0.15);
-            border-radius: 10px;
-        }
-
-        .form-login .campo-contrasena .btn-ojo {
-            position: absolute;
-            top: 50%;
-            right: 6px;
-            transform: translateY(-50%);
-            width: 38px;
-            height: 38px;
-            border: none;
-            border-radius: 8px;
-            background: transparent;
-            font-size: 17px;
-            line-height: 1;
-        }
-
-        .form-login .campo-contrasena .btn-ojo:not(:disabled):hover {
-            background: rgba(102, 0, 204, 0.08);
-        }
-
         /* Sincronizar/Conectando y Cancelar: misma altura, misma letra y
            centrados como pareja (antes el margin:auto del botón morado lo
            empujaba y quedaban desalineados). */
@@ -159,13 +111,6 @@
             .fila-botones-sync .btn-cancelar-sync {
                 padding: 14px 14px;
             }
-        }
-
-        .aviso-sin-intralu {
-            text-align: center;
-            font-size: 11px;
-            color: var(--ink-soft);
-            margin: 16px 0 0;
         }
 
         /* Botón Sincronizar: angosto y centrado, no de ancho completo —
@@ -263,6 +208,48 @@
             }
         }
 
+        .pasos-sync {
+            list-style: none;
+            counter-reset: paso;
+            margin: 0 0 14px;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .pasos-sync li {
+            counter-increment: paso;
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 8px;
+        }
+
+        .pasos-sync li::before {
+            content: counter(paso);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--brand-morado-tinte);
+            color: var(--brand-morado);
+            font-weight: 700;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pasos-sync a {
+            color: var(--brand-morado);
+            font-weight: 600;
+        }
+
+        #enlaceNotas[hidden] {
+            display: none !important;
+        }
+
         .resumen-final {
             display: none;
             text-align: center;
@@ -332,7 +319,7 @@
             <h1 class="encabezado-sandbox__titulo">Sincroniza tus notas de INTRALU</h1>
         </header>
 
-        <a href="notas.html"
+        <a href="notas.html" id="enlaceNotas" hidden
             style="display:block; text-align:center; font-size:13px; color:var(--brand-morado); font-weight:600; text-decoration:none; margin-bottom:18px;">Ver
             mis notas ya sincronizadas →</a>
 
@@ -365,52 +352,34 @@
                 style="border:none; background:var(--brand-morado); color:#fff; width:100%;">Continuar</button>
         </section>
 
-        <!-- ============ Sync con Intralú (código + contraseña) ============ -->
+        <!-- ============ Aviso mientras se prueba la extensión ============ -->
+        <section class="bloque" id="bloqueMantenimiento">
+            <div class="banner-estado visible advertencia" role="status" style="text-align:center; margin:0;">
+                🛠️ <strong>Estamos mejorando la sincronización de notas.</strong><br>
+                Muy pronto estará disponible.
+            </div>
+        </section>
+
+        <!-- ============ Sync con la extensión SIGA Conector ============ -->
         <section class="bloque" id="bloqueSync">
+            <div class="banner-estado" id="estadoExtension" role="status"></div>
+            <ol class="pasos-sync">
+                <li>Abre <a href="https://alumnos.uni.edu.pe/login" target="_blank" rel="noopener">INTRALU</a> en
+                    otra pestaña e inicia sesión.</li>
+                <li>Vuelve aquí y sincroniza.</li>
+            </ol>
             <div class="banner-estado" id="bannerSync"></div>
             <div class="progreso-sync" id="progresoSync">
                 <span class="progreso-sync__spinner"></span>
                 <span id="progresoSyncTexto">Conectando...</span>
             </div>
 
-            <form class="form-login" id="formSync" autocomplete="off">
-                <div style="position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;"
-                    aria-hidden="true">
-                    <input type="text" name="usuario_senuelo" autocomplete="username" tabindex="-1">
-                    <input type="password" name="password_senuelo" autocomplete="current-password" tabindex="-1">
-                </div>
-                <input type="text" id="syncCodigo" name="codigo" placeholder="20261234X" autocomplete="off" required
-                    style="text-transform:uppercase;">
-                <div class="campo-contrasena">
-                    <input type="password" id="syncPassword" name="password" placeholder="Contraseña de INTRALU"
-                        autocomplete="one-time-code">
-                    <button type="button" class="btn-ojo" id="btnOjoSync" aria-label="Mostrar contraseña">👁</button>
-                </div>
-
-                <!-- DESACTIVADO (sep 2026) — "Recordar mi contraseña". Ver el
-                     bloque DESACTIVADO equivalente en login-multifacultad.js
-                     para los pasos completos de cómo reactivar esto.
-                <p class="aviso-nota" id="avisoCredencialGuardada" style="display:none; margin:-6px 0 4px;">
-                    🔐 Ya tienes una contraseña guardada — puedes dejar el campo vacío para usarla.
-                    <button type="button" id="btnOlvidarCredencial"
-                        style="background:none; border:none; color:var(--brand-morado); font-weight:600; text-decoration:underline; cursor:pointer; padding:0; font-size:inherit;">Olvidar
-                        contraseña guardada</button>
-                </p>
-
-                <label
-                    style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin:0 0 14px; cursor:pointer;">
-                    <input type="checkbox" id="syncRecordar" style="width:auto; margin:0;">
-                    Recordar mi contraseña (no tendrás que escribirla la próxima vez)
-                </label>
-                -->
-
-                <div class="fila-botones-sync">
-                    <button type="submit" class="btn-sincronizar" id="btnSync">Sincronizar</button>
-                    <button type="button" class="btn-cancelar-sync" id="btnCancelarSync">Cancelar</button>
-                </div>
-            </form>
-
-            <p class="aviso-sin-intralu">Se cargan todos tus periodos académicos de una vez. No necesitas abrir INTRALU.</p>
+            <div class="fila-botones-sync">
+                <button type="button" class="btn-sincronizar" id="btnSync">Sincronizar mis notas</button>
+                <button type="button" class="btn-cancelar-sync" id="btnCancelarSync">Cancelar</button>
+            </div>
+            <p class="aviso-nota" style="text-align:center; margin-top:14px;">Trae todos tus periodos académicos. No
+                pedimos tu contraseña.</p>
 
             <div class="resumen-final" id="resumenFinal">
                 <div class="resumen-final__check">✓</div>
@@ -431,7 +400,7 @@
 
     <script type="module" src="../js/gate.js"></script>
     <script src="../js/selector-personalizado.js?v=1"></script>
-    <script type="module" src="login-multifacultad.js?v=2"></script>
+    <script type="module" src="login-multifacultad.js?v=3"></script>
     <script src="../js/tema-siga.js?v=1"></script>
 </body>
 
