@@ -1,47 +1,58 @@
-// cv-tipos-resultado.js — Los 16 tipos de «Resultado» de un proyecto del CV, en 5 grupos más «Otro resultado».
+// cv-tipos-resultado.js — Los 16 tipos de «Resultado» de un proyecto del CV, en 4 grupos más «Otro resultado».
 // Sin DOM: solo datos y las funciones que arman las frases, para poder probarlas con `node --test`.
 //
-// Las frases impresas no dependen del género del proyecto («Se validó», «Quedó en funcionamiento»). La tarjeta conserva su nombre.
+// Las frases impresas no dependen del género del proyecto («Se validó», «Quedó en funcionamiento»).
 // · Los tipos con «frase» valen solos; el detalle es opcional y se une con su conector («Se utilizó entre 120 estudiantes.»).
+// · «ops» son respuestas para tocar. Si lo escrito no empieza con su propio conector, se le pone el de la tarjeta.
 // · Los tipos que piden dato tienen «campos»; si falta el obligatorio, no pasan al CV.
 // Lo que se guarda en el proyecto es una lista: [{ t: 'calificacion', n: 2, v: ['18', 'Algoritmia'] }]  (t = tipo, n = formato, v = campos en orden).
 
-const C = (et, ej, ob) => ({ et, ej, ob: !!ob });
-const solo = (id, ic, n, e, frase, conector, ej) => ({ id, ic, n, e, frase, conector, campos: [C(`Añade un detalle (opcional): «${conector}…»`, ej)] });
+const C = (et, ej, ob, ops) => ({ et, ej, ob: !!ob, ops: ops || null });
+// frase: la que sale sin detalle · conFrase: cómo empieza cuando hay detalle (si es distinta).
+const solo = (id, ic, n, e, frase, conector, pregunta, ej, ops, conFrase) =>
+    ({ id, ic, n, e, frase, conFrase: conFrase || frase, conector, campos: [C(`${pregunta} (opcional)`, ej, false, ops)] });
 
 export const GRUPOS_RES = [
     { id: 'g1', n: 'Qué se obtuvo', t: [
-        solo('propuesta', '📋', 'Se elaboró una propuesta', 'Ej. un plan de mejora', 'Se elaboró una propuesta', 'de', 'mejora del control interno'),
+        solo('propuesta', '📋', 'Una propuesta o plan', 'Ej. un plan de mejora', 'Se elaboró una propuesta', 'de', '¿Qué se propuso?', 'mejora del control interno'),
         { id: 'hallazgos', ic: '🔍', n: 'Se identificaron hallazgos', e: 'Ej. causas encontradas',
-            campos: [C('¿Sobre qué?', 'las causas de los retrasos', true)], arma: ([a]) => `Se identificaron hallazgos sobre ${a}` },
+            campos: [C('¿Qué se identificó?', 'las causas de los retrasos', true)], arma: ([a]) => `Se identificaron hallazgos sobre ${a.replace(/^sobre\s+/i, '')}` },
         { id: 'calificacion', ic: '🎓', n: 'Recibió una calificación', e: 'Ej. 18 en un curso',
-            campos: [C('Calificación', '18', true), C('¿En qué? (opcional)', 'el curso de Ingeniería de Software')],
-            arma: ([a, b]) => `Se obtuvo una calificación de ${a}` + (b ? ` en ${b}` : '') },
-        solo('operativo', '⚙️', 'Quedó operativo', 'Ej. sistema o prototipo', 'Quedó en funcionamiento', 'en', 'el laboratorio del curso')] },
+            campos: [C('¿Qué calificación obtuvo?', '18', true), C('¿En qué? (opcional)', 'el curso de Ingeniería de Software')],
+            arma: ([a, b]) => `Se obtuvo una calificación de ${a}` + (b ? ` en ${b.replace(/^en\s+/i, '')}` : '') },
+        solo('operativo', '⚙️', 'En funcionamiento', 'Ej. web en línea o prototipo', 'Quedó en funcionamiento', 'en', '¿Dónde funciona?', 'en línea',
+            ['en línea', 'en un laboratorio o taller', 'en una empresa o negocio', 'en una institución', 'en un espacio comunitario o de campo'])] },
     { id: 'g2', n: 'Cómo se evaluó o comprobó', t: [
-        solo('pruebas', '🧪', 'Se realizaron pruebas', 'Ej. de funcionamiento', 'Se realizaron pruebas', 'de', 'funcionamiento'),
-        solo('evaluacion', '📊', 'Se realizó una evaluación', 'Ej. viabilidad económica', 'Se realizó una evaluación', 'de', 'viabilidad económica'),
-        solo('validado', '✅', 'Fue validado', 'Ej. con un docente', 'Se validó', 'con', 'el docente del curso')] },
-    { id: 'g3', n: 'Qué cambió', t: [
+        solo('pruebas', '🧪', 'Se realizaron pruebas', 'Ej. de funcionamiento', 'Se realizaron pruebas', 'de', '¿Qué se probó?', 'funcionamiento',
+            ['de funcionamiento', 'de uso con personas', 'de laboratorio', 'de campo']),
+        solo('evaluacion', '📊', 'Se realizó una evaluación', 'Ej. viabilidad económica', 'Se realizó una evaluación', 'de', '¿Qué se evaluó?', 'viabilidad económica',
+            ['de viabilidad económica', 'de viabilidad técnica', 'de resultados']),
+        solo('validado', '✅', 'Se validó', 'Ej. con un docente', 'Se validó', 'con', '¿Quién o qué lo validó?', 'con el docente del curso',
+            ['con el docente del curso', 'con especialistas', 'con usuarios', 'mediante pruebas'])] },
+    { id: 'g3', n: 'Qué cambió o para qué sirvió', t: [
+        solo('utilizado', '👥', 'Personas lo utilizaron', 'Ej. estudiantes, clientes', 'Se utilizó', 'entre', '¿Quiénes lo utilizaron?', 'entre estudiantes de la UNI',
+            ['entre estudiantes', 'entre docentes', 'en una empresa', 'en una comunidad']),
+        solo('practica', '🔧', 'Se aplicó en la práctica', 'Ej. en un caso real', 'Se aplicó en la práctica', 'en', '¿Dónde o en qué situación se aplicó?', 'en una pequeña empresa',
+            ['en una empresa', 'en una institución', 'en una comunidad', 'en un caso real'], 'Se aplicó'),
+        solo('adoptado', '🤝', 'Una organización lo incorporó', 'Ej. a sus procesos', 'Se incorporó a una organización', 'en', '¿Quién lo incorporó?', 'en una empresa local',
+            ['en una empresa', 'en una institución', 'en un negocio', 'en una comunidad'], 'Se incorporó'),
         { id: 'mejora', ic: '📈', n: 'Logró una mejora', e: 'Ej. de 20 a 12 min',
             campos: [C('¿Qué mejoró?', 'el tiempo de atención', true), C('Antes (opcional)', '20 minutos'), C('Después (opcional)', '12 minutos')],
             arma: ([a, b, c]) => `Se logró una mejora en ${a}` + (b && c ? `: de ${b} a ${c}` : ''),
             nota: 'Escribe solo lo que mediste u observaste. Las cifras de antes y después salen cuando completas las dos.' },
         { id: 'ahorro', ic: '💰', n: 'Generó un ahorro', e: 'Ej. tiempo o dinero',
-            campos: [C('¿De qué fue el ahorro?', 'tiempo', true), C('¿Cuánto? (opcional)', '3 horas por semana')],
+            campos: [C('¿Qué se ahorró?', 'tiempo', true, ['tiempo', 'dinero', 'materiales', 'energía']), C('¿Cuánto? (opcional)', '3 horas por semana')],
             arma: ([a, b]) => `Se generó un ahorro de ${a}` + (b ? `: ${b}` : '') }] },
-    { id: 'g4', n: 'Uso y aplicación', t: [
-        solo('utilizado', '👥', 'Fue utilizado', 'Ej. entre estudiantes', 'Se utilizó', 'entre', '120 estudiantes'),
-        solo('practica', '🔧', 'Se puso en práctica', 'Ej. en un caso real', 'Se puso en práctica', 'en', 'una pequeña empresa'),
-        solo('adoptado', '🤝', 'Fue adoptado', 'Ej. en una empresa', 'Se adoptó', 'en', 'una empresa local')] },
     { id: 'g5', n: 'Difusión y reconocimiento', t: [
-        solo('presentado', '🎤', 'Fue presentado', 'Ej. ante un jurado', 'Se presentó', 'ante', 'un jurado'),
-        solo('publicado', '📰', 'Fue publicado', 'Ej. revista o repositorio', 'Se publicó', 'en', 'la revista de la facultad'),
+        solo('presentado', '🎤', 'Se presentó', 'Ej. ante un jurado', 'Se presentó', 'ante', '¿Ante quién se presentó?', 'ante un jurado',
+            ['ante docentes', 'ante compañeros', 'ante una organización', 'ante un jurado']),
+        solo('publicado', '📰', 'Se publicó', 'Ej. revista o repositorio', 'Se publicó', 'en', '¿Dónde se publicó?', 'en la revista de la facultad',
+            ['en una revista', 'en un repositorio académico', 'en un sitio web']),
         { id: 'reconocimiento', ic: '🏆', n: 'Recibió un reconocimiento', e: 'Ej. primer puesto',
-            campos: [C('Nombre o descripción', 'primer puesto en la feria de proyectos', true)], arma: ([a]) => `Se obtuvo un reconocimiento: ${a}` }] },
+            campos: [C('¿Qué reconocimiento recibió?', 'primer puesto en la feria de proyectos', true)], arma: ([a]) => `Se obtuvo un reconocimiento: ${a}` }] },
     { id: 'g6', n: '¿Ninguno encaja?', t: [
         { id: 'otro', ic: '✏️', n: 'Otro resultado', e: 'Lo escribes tú',
-            campos: [C('Escribe tu resultado', 'quedó entre los diez mejores del ciclo', true)], arma: ([a]) => a.charAt(0).toUpperCase() + a.slice(1) }] },
+            campos: [C('¿Qué otro resultado tuvo?', 'quedó entre los diez mejores del ciclo', true)], arma: ([a]) => a.charAt(0).toUpperCase() + a.slice(1) }] },
 ];
 
 export const TIPO_RES = {};
@@ -62,12 +73,14 @@ export function faltaDato(e) {
     return T.campos.some((c, i) => c.ob && !v[i]);
 }
 
+const CON_PROPIO = /^(a|ante|con|de|del|en|entre|mediante|para|por|como|sobre)\s/i;
+
 // La frase de UNA línea, sin punto final. Si falta un dato obligatorio devuelve ''.
 function base(e) {
     const T = e && TIPO_RES[e.t];
     if (!T || faltaDato(e)) return '';
     const v = valores(e);
-    if (T.frase) return T.frase + (v[0] ? ` ${T.conector} ${v[0]}` : '');
+    if (T.frase) return !v[0] ? T.frase : `${T.conFrase} ${CON_PROPIO.test(v[0]) ? v[0] : `${T.conector} ${v[0]}`}`;
     return T.arma(v);
 }
 export const fraseDeLinea = (e) => { const s = base(e); return s ? conPunto(s) : ''; };

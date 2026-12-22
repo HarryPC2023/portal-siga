@@ -243,7 +243,10 @@
 .dpc .dpr-rg-g5 { --rc: #0E8C92; --rt: #E0F4F5; }
 .dpc .dpr-rg-g6 { --rc: #6A6482; --rt: #EFEAF8; }
 .dpc .dpr-rgh { margin: 0; display: flex; align-items: center; gap: 8px; font: 800 14px 'Figtree', sans-serif; color: var(--rc); }
-.dpc .dpr-rgh i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--rc); }
+.dpc .dpr-rgh i { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--rc); }
+.dpc button.dpr-rgh { width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; flex-wrap: wrap; }
+.dpc button.dpr-rgh:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
+.dpc .dpr-rgf { margin-left: auto; font-size: 16px; }
 .dpc .dpr-rgh small { font-weight: 500; color: var(--mut); font-size: 12.5px; }
 .dpc .dpr-tps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .dpc .dpr-tq { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 10px; text-align: left; cursor: pointer; border: 2px solid var(--linea); border-left: 6px solid var(--rc); border-radius: 12px; background: #fff; font: 700 14px 'Figtree', sans-serif; color: var(--ink); }

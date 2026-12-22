@@ -6,10 +6,10 @@ import { GRUPOS_RES, TIPO_RES, nuevaLinea, faltaDato, fraseDeLinea, textoDeTipos
 
 const f = (t, ...v) => fraseDeLinea({ t, n: 2, v });
 
-test('hay 16 tipos en 5 grupos, más «Otro resultado» aparte', () => {
-    assert.deepEqual(GRUPOS_RES.map((g) => g.t.length), [4, 3, 2, 3, 3, 1]);
+test('hay 16 tipos en 4 grupos, más «Otro resultado» aparte', () => {
+    assert.deepEqual(GRUPOS_RES.map((g) => g.t.length), [4, 3, 5, 3, 1]);
     assert.equal(Object.keys(TIPO_RES).length, 16);
-    assert.deepEqual(GRUPOS_RES[0].t.map((x) => x.n), ['Se elaboró una propuesta', 'Se identificaron hallazgos', 'Recibió una calificación', 'Quedó operativo']);
+    assert.deepEqual(GRUPOS_RES[0].t.map((x) => x.n), ['Una propuesta o plan', 'Se identificaron hallazgos', 'Recibió una calificación', 'En funcionamiento']);
 });
 test('las frases solas no dependen del género del proyecto', () => {
     assert.equal(f('validado'), 'Se validó.');
@@ -44,4 +44,14 @@ test('lo guardado con el formato anterior se conserva cuando significa lo mismo'
     assert.deepEqual(l.map((e) => e.v), [['18', 'Algoritmia'], ['', '3 horas'], [], ['el primer puesto en la feria']]);
     assert.deepEqual(limpiarTipos(l), l);
     assert.deepEqual(limpiarTipos(undefined), []);
+});
+
+test('las respuestas para tocar ya traen su conector y no se repite', () => {
+    assert.equal(f('operativo', 'en línea'), 'Quedó en funcionamiento en línea.');
+    assert.equal(f('operativo', 'un laboratorio'), 'Quedó en funcionamiento en un laboratorio.');
+    assert.equal(f('validado', 'mediante pruebas'), 'Se validó mediante pruebas.');
+    assert.equal(f('practica'), 'Se aplicó en la práctica.');
+    assert.equal(f('practica', 'en una empresa'), 'Se aplicó en una empresa.');
+    assert.equal(f('adoptado'), 'Se incorporó a una organización.');
+    for (const x of Object.values(TIPO_RES)) for (const o of (x.campos[0].ops || [])) assert.ok(!/(^| )(\S+) \2 /.test(f(x.id, o)), f(x.id, o));
 });

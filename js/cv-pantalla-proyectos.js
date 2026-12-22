@@ -140,7 +140,9 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     let abierta = null, nPaso = 0;
     let pill = null, pan = null, gear = null, chips5 = null, marcaPaso = null, vercv = null;
     let syncsD = [];      // funciones que repintan «Ver cómo sale en tu CV»
-    let foco = null, lote = 0, avisoModo = false, otroDe = null;        // otroDe: proyecto con «Escribir otro verbo» abierto · foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
+    let foco = null, lote = 0, avisoModo = false, otroDe = null;
+    const abiertos = new Set(['g1', 'g3', 'g6']);        // grupos de «Resultado» desplegados
+    // otroDe: proyecto con «Escribir otro verbo» abierto · foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
     let area = (() => { const a = (D.leerCV().ajustes || {}).areaIdeas; return AYUDA_AREAS[a] ? a : AREA_POR_DEFECTO; })();     // la misma área que en Habilidades
     const pendientes = new Map();      // id → temporizador de guardado
 
@@ -382,7 +384,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             juntos.hidden = !(p.resTipos.length || t(p.res) || document.activeElement === ta);
         };
         ta.addEventListener('input', pie);
-        const rejilla = el('div', { class: 'dpr-rgrid' }), lineas = el('div', { class: 'dpr-rlins' });
+        const rejilla = el('div', { class: 'dpr-rgrid' });
 
         // Tras tocar una tarjeta o escribir un dato: el texto armado reemplaza al del cuadro solo si la persona no lo editó a mano.
         const aplicar = () => {
@@ -390,17 +392,25 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             if (!t(p.res) || p.res === p.resAuto) { p.res = nuevo; ta.value = nuevo; }
             p.resAuto = nuevo; pie(); cambio(p);
         };
-        const pintarTarjetas = () => rejilla.replaceChildren(...GRUPOS_RES.map((g) => el('div', { class: 'dpr-rg dpr-rg-' + g.id },
-            el('p', { class: 'dpr-rgh' }, el('i'), g.n),
-            el('div', { class: 'dpr-tps' }, ...g.t.map((T) => {
+        // Cada grupo lleva sus tarjetas y, justo debajo, las preguntas de las que se eligieron.
+        const grupoEl = (g) => {
+            const abierto = abiertos.has(g.id), fijo = g.id === 'g6';
+            const cab = el(fijo ? 'p' : 'button', { type: fijo ? null : 'button', class: 'dpr-rgh', 'aria-expanded': fijo ? null : String(abierto),
+                onclick: fijo ? null : () => { if (abierto) abiertos.delete(g.id); else abiertos.add(g.id); pintarGrupos(); } },
+                el('i'), g.n, abierto ? null : el('small', { text: g.t.map((T) => T.n).join(' · ') }), fijo ? null : el('span', { class: 'dpr-rgf', text: abierto ? '▾' : '▸', 'aria-hidden': 'true' }));
+            const tps = el('div', { class: 'dpr-tps' }, ...g.t.map((T) => {
                 const on = p.resTipos.some((x) => x.t === T.id);
                 return el('button', { type: 'button', class: 'dpr-tq' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => alternar(T) },
                     el('span', { class: 'dpr-tqi', text: T.ic, 'aria-hidden': 'true' }), el('span', { class: 'dpr-tqt' }, T.n, el('small', { text: T.e })));
-            })))));
+            }));
+            const elegidas = p.resTipos.filter((x) => TIPO_RES[x.t].g === g.id);
+            return el('div', { class: 'dpr-rg dpr-rg-' + g.id }, cab, abierto ? tps : null, abierto && elegidas.length ? el('div', { class: 'dpr-rlins' }, ...elegidas.map(lineaEl)) : null);
+        };
+        const pintarGrupos = () => rejilla.replaceChildren(...GRUPOS_RES.map(grupoEl));
         const alternar = (T) => {
             const hay = p.resTipos.some((x) => x.t === T.id);
             p.resTipos = hay ? p.resTipos.filter((x) => x.t !== T.id) : [...p.resTipos, nuevaLinea(T.id)];
-            pintarTarjetas(); pintarLineas(); aplicar();
+            pintarGrupos(); aplicar();
         };
         const lineaEl = (e) => {
             const T = TIPO_RES[e.t];
@@ -408,10 +418,15 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             const sale = el('div', { class: 'dpr-sale' });
             const ver = () => { falta.hidden = !faltaDato(e); const f = fraseDeLinea(e); sale.replaceChildren(...(f ? ['Sale así: ', el('b', { text: f })] : [])); };
             const campos = T.campos.map((c, i) => {
-                const inp = el('input', { class: 'dpr-in', type: 'text', placeholder: 'Ej. ' + c.ej, 'aria-label': c.et });
+                const inp = el('input', { class: 'dpr-in', type: 'text', placeholder: (c.ops ? 'O escríbelo. ' : '') + 'Ej. ' + c.ej, 'aria-label': c.et });
                 inp.value = e.v[i] || '';
-                inp.addEventListener('input', () => { e.v[i] = inp.value; ver(); aplicar(); });
-                return el('label', { class: 'dpr-campo' }, el('span', { text: c.et }), inp);
+                let chips = [];
+                const marcar = () => chips.forEach((b) => { const on = b.textContent === inp.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+                const poner = (v) => { inp.value = e.v[i] = v; marcar(); ver(); aplicar(); };
+                chips = (c.ops || []).map((o) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s', text: o, onclick: () => poner(inp.value === o ? '' : o) }));
+                marcar();
+                inp.addEventListener('input', () => { e.v[i] = inp.value; marcar(); ver(); aplicar(); });
+                return el('div', { class: 'dpr-campo' }, el('span', { text: c.et }), c.ops ? el('div', { class: 'dpr-ops' }, ...chips) : null, inp);
             });
             ver();
             return el('div', { class: 'dpr-rl dpr-rg-' + T.g },
@@ -419,13 +434,13 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                     el('button', { type: 'button', class: 'dpr-rx', 'aria-label': 'Quitar: ' + T.n, title: 'Quitar', text: '×', onclick: () => alternar(T) })),
                 ...campos, falta, sale, T.nota ? el('span', { class: 'dpr-rnota', text: '💡 ' + T.nota }) : null);
         };
-        const pintarLineas = () => lineas.replaceChildren(...p.resTipos.map(lineaEl));
-        pintarTarjetas(); pintarLineas(); pie();
+        p.resTipos.forEach((x) => abiertos.add(TIPO_RES[x.t].g));
+        pintarGrupos(); pie();
 
         return el('div', { class: 'dpr-bl dpr-res' },
             el('p', { class: 'dpr-lab' }, '¿Qué resultados o avances tuvo tu proyecto? ', marca(), opcional()),
             el('small', { class: 'dpr-ay', text: 'Selecciona uno o varios resultados que describan lo que ocurrió con tu proyecto. Si ninguno encaja, puedes escribir otro.' }),
-            rejilla, lineas, juntos,
+            rejilla, juntos,
             el('div', { class: 'dpr-colb dpr-enl' }, el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()),
                 el('small', { class: 'dpr-ay', text: 'Agrega un enlace para consultar el proyecto, ver una demostración o acceder a una publicación. Ejemplo: repositorio, sitio web, prototipo o presentación pública.' }),
                 entrada(p, 'enlace', 'Pega aquí el enlace')));
@@ -483,7 +498,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const p = abierta, k = COL[nPaso];
         pan.style.setProperty('--k', k); pan.style.setProperty('--g', k + '33'); pan.style.setProperty('--tint', TINT[nPaso]);
         pan.replaceChildren(cabPaso(p, nPaso), RENDER[nPaso](p), navPasos(p));
-        if (p.ejemplo) pan.querySelectorAll('input, textarea, select, button').forEach((b) => { if (!b.closest('.dpr-nav2')) b.disabled = true; });      // el ejemplo solo se mira
+        if (p.ejemplo) pan.querySelectorAll('input, textarea, select, button').forEach((b) => { if (!b.closest('.dpr-nav2') && !b.classList.contains('dpr-rgh')) b.disabled = true; });      // el ejemplo solo se mira
         if (anim) { pan.classList.remove('nuevo'); void pan.offsetWidth; pan.classList.add('nuevo'); }
         flecha();
         if (foco) {
