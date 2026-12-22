@@ -274,10 +274,12 @@ function detectarExtension() {
     });
 }
 
-async function pintarEstadoExtension() {
+async function pintarEstadoExtension({ anunciar = false } = {}) {
     const hay = await detectarExtension();
     const caja = document.getElementById('estadoExtension');
-    caja.className = `banner-estado visible ${hay ? 'exito' : 'advertencia'}`;
+    // "Instalada" solo se anuncia un momento al entrar; "no encontrada" se queda.
+    caja.className = `banner-estado ${hay ? 'exito' : 'advertencia'}${!hay || anunciar ? ' visible' : ''}`;
+    if (hay && anunciar) setTimeout(() => caja.classList.remove('visible'), 3000);
     caja.textContent = hay
         ? '✓ Extensión instalada'
         : 'No encontramos la extensión (versión 1.3.0). En chrome://extensions recárgala y luego recarga esta página.';
@@ -289,7 +291,7 @@ async function mostrarBloqueSync(userId, periodoIngreso) {
     const anioIngreso = parseInt(String(periodoIngreso).slice(0, 4), 10);
     document.getElementById('btnSync').addEventListener('click', () => manejarSync(userId, anioIngreso));
     document.getElementById('btnCancelarSync').addEventListener('click', cancelarSyncEnCurso);
-    await pintarEstadoExtension();
+    await pintarEstadoExtension({ anunciar: true });
 }
 
 /* "20241" -> "2024-1" */
