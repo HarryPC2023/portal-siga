@@ -2,7 +2,7 @@
 // Cada engranaje es un paso (nombre dentro, icono y estado debajo). Los dientes se entrelazan de verdad: los vecinos giran en sentidos opuestos.
 // Respeta «reducir movimiento»: con esa opción activada los engranajes quedan quietos. Todo el texto del SVG sale de constantes, nunca de lo que escribe la persona.
 const NS = 'http://www.w3.org/2000/svg';
-const GT = 74, GR_ = 63, GN = 12, GST = (2 * Math.PI) / GN, GDY = 34, SEP = 10;       // radio de punta, de raíz, dientes, paso, desnivel y separación extra
+const GT = 74, GR_ = 63, GN = 12, GST = (2 * Math.PI) / GN, GDY = 34, SEP = 6;       // radio de punta, de raíz, dientes, paso, desnivel y separación extra
 
 function trazoDiente() {
     let d = '';
