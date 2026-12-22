@@ -246,9 +246,13 @@
 .dpc .dpr-rgh i { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--rc); }
 .dpc button.dpr-rgh { width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; flex-wrap: wrap; }
 .dpc button.dpr-rgh:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
-.dpc .dpr-rgf { margin-left: auto; font-size: 16px; }
-.dpc .dpr-rgh small { font-weight: 500; color: var(--mut); font-size: 12.5px; }
-.dpc .dpr-tps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dpc .dpr-rgf { font-size: 16px; }
+.dpc .dpr-rgh small { width: 100%; padding-left: 20px; font-weight: 500; color: var(--mut); font-size: 12.5px; }
+.dpc .dpr-tps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* En PC, la pregunta abierta y el texto armado acompañan a la derecha. */
+@media (min-width: 900px) {
+    .dpc .dpr-par-res > .dpr-rder { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; padding: 4px; }
+}
 .dpc .dpr-tq { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 10px; text-align: left; cursor: pointer; border: 2px solid var(--linea); border-left: 6px solid var(--rc); border-radius: 12px; background: #fff; font: 700 14px 'Figtree', sans-serif; color: var(--ink); }
 .dpc .dpr-tqi { font-size: 22px; line-height: 1; }
 .dpc .dpr-tqt small { display: block; margin-top: 1px; font-weight: 500; font-size: 12px; color: var(--mut); }
@@ -256,6 +260,10 @@
 .dpc .dpr-tq.on { background: var(--rt); border-color: var(--rc); box-shadow: 0 0 0 3px var(--rt); }
 .dpc .dpr-tq:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
 .dpc .dpr-rlins { display: flex; flex-direction: column; gap: 10px; }
+.dpc .dpr-rder { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dpc .dpr-rlins:empty { display: none; }
+.dpc .dpr-rmin { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 13px; border: 2px solid var(--rc); border-radius: 12px; background: var(--rt); font: 700 14px 'Figtree', sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
+.dpc .dpr-rmin:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
 .dpc .dpr-rl { display: flex; flex-direction: column; gap: 8px; padding: 11px 13px; border: 2px solid var(--rc); border-radius: 12px; background: var(--rt); color: var(--ink); }
 .dpc .dpr-rlh { display: flex; justify-content: space-between; gap: 8px; align-items: center; font: 800 15px 'Figtree', sans-serif; }
 .dpc .dpr-rx { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
