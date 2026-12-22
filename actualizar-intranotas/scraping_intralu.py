@@ -88,9 +88,9 @@ ESPERA_MAXIMA_FILA_SEGUNDOS = 15 * 60   # nov 2026: antes 5 min. Con Matrícula 
 SESION_INTRALU_MINUTOS = 60            # cuánto se recuerda la sesión de INTRALU de un alumno (cuenta desde su último uso)
 SESION_MATRICULA_MINUTOS = 60          # igual, para el token de Matrícula UNI (Horarios)
 MAX_SESIONES_EN_MEMORIA = 300          # tope; al llenarse se olvida la menos usada
-REINTENTOS_POR_VERIFICACION = 1        # rondas extra (cada una = intento rápido + humano)
+REINTENTOS_POR_VERIFICACION = 0        # sin reintento automático: un solo intento por sincronización (dic 2026)
 PAUSA_ANTES_DE_REINTENTAR_SEGUNDOS = 75
-MENSAJE_VERIFICACION_RECHAZADA = "INTRALU no aceptó la verificación de seguridad. Intenta de nuevo en unos minutos."
+MENSAJE_VERIFICACION_RECHAZADA = "INTRALU no está permitiendo la sincronización automática. Tus notas ya guardadas siguen en SIGA."
 
 
 class _SyncCancelada(Exception):
@@ -760,11 +760,10 @@ def _clasificar_resultado_login(resultado):
 
 
 def _login_intralu_en(browser, codigo, password, bitacora=None):
-    """Corre DENTRO del hilo de Chromium: intenta en modo rápido y, solo si
-    INTRALU no respondió o rechazó la verificación, repite en modo humano.
+    """Corre DENTRO del hilo de Chromium: hace UN solo intento de login.
     Deja en el log cuánto tomó cada paso y qué modo funcionó. Si se pasa `bitacora` (una lista), cada intento
     se anota ahí para las métricas."""
-    for modo in ("rapido", "humano"):
+    for modo in ("rapido",):   # un solo intento (dic 2026)
         resultado, cookies, tiempos = _intento_login_intralu(browser, codigo, password, modo)
         logger.info(
             "Login INTRALU [%s]: contexto %.1fs, página %.1fs, tipeo %.1fs, respuesta %.1fs -> %s",
@@ -788,9 +787,8 @@ def _login_intralu_en(browser, codigo, password, bitacora=None):
                 raise HTTPException(status_code=400, detail=mensaje_formulario)   # sin 2.º intento
             if _es_contrasena_incorrecta(resultado):
                 raise HTTPException(status_code=401, detail="Código o contraseña incorrectos en Intralú.")
-        # Sin respuesta, verificación de seguridad u otro aviso raro: se reintenta en modo humano.
 
-    # Llegar acá = INTRALU no respondió o rechazó la verificación de seguridad en los dos modos. Eso NO es
+    # Llegar acá = INTRALU no respondió o rechazó la verificación de seguridad. Eso NO es
     # la contraseña (antes se avisaba "contraseña incorrecta" y el alumno la cambiaba sin necesidad).
     raise _VerificacionRechazada()
 
