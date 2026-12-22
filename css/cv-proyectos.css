@@ -1,6 +1,6 @@
 /* css/cv-proyectos.css — Pantalla «Proyectos» del CV Profesional (js/cv-pantalla-proyectos.js y js/cv-engranajes-proyectos.js).
-   La lista son bloques con círculo (solo el nombre); al abrir un proyecto, cinco engranajes encajados son el menú de pasos y debajo va el panel del paso.
-   Fondos claros, bordes de color, nada fijo ni sticky. Cada paso tiene su color: azul, verde, violeta, ámbar y rojo. */
+   La lista son bloques con círculo (solo el nombre); al abrir un proyecto, cuatro engranajes encajados son el menú de pasos y debajo va el panel del paso.
+   Fondos claros, bordes de color, nada fijo ni sticky. Cada paso tiene su color: azul, verde, ámbar y violeta. */
 
 .dpc .dpr-pantalla > .dpp-volver { display: block; width: fit-content; }
 .dpc .dpr-pantalla > .dpp-titulo { margin: 10px 0 6px; }
@@ -39,7 +39,7 @@
 .dpc .dpr-tag button { border: 0; background: none; font-size: 17px; cursor: pointer; color: var(--ink); line-height: 1; padding: 0 4px; }
 .dpc .dpr-marca { display: inline-block; font: 700 11.5px 'Figtree', sans-serif; border-radius: 6px; padding: 2px 8px; background: #E8F8F1; color: #12805C; white-space: nowrap; }
 .dpc .dpr-marca.cv { background: #EEF2FF; color: #3C5BC0; }
-.dpc .dpr-marca.ob { background: #FDECEA; color: #B3261E; } .dpc .dpr-marca.op { background: #EEF0F6; color: #5b6480; } .dpc .dpr-marca.rec { background: #F1E8FF; color: #7A3FD0; }
+.dpc .dpr-marca.ob { background: #FDECEA; color: #B3261E; } .dpc .dpr-marca.op { background: #EEF0F6; color: #5b6480; } .dpc .dpr-marca.rec { background: #F1E8FF; color: #7A3FD0; } .dpc .dpr-marca.fa { background: #FFF1C9; color: #8A5A00; }
 .dpc .dpr-sello { display: inline-block; border: 2px solid var(--ink); border-radius: 8px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; background: #fff; }
 .dpc .dpr-sello.e0 { border-style: dashed; color: var(--mut); border-color: var(--mut); }
 .dpc .dpr-sello.e1 { background: #FFF1C9; }
@@ -68,7 +68,7 @@
 .dpc .dpr-ed-head > div:first-child { display: block; }
 .dpc .dpr-nom-in { font-weight: 700; font-size: 17px; }
 .dpc .dpr-ed-info { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.dpc .dpr-viz { position: relative; width: 100%; max-width: 800px; margin: 0 auto; }
+.dpc .dpr-viz { position: relative; width: 100%; max-width: 680px; margin: 0 auto; }
 .dpc .dpr-viz svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dpc .dpr-viz text { font-family: 'Figtree', 'Segoe UI', sans-serif; }
 .dpc .dpr-gr { cursor: pointer; }
@@ -145,16 +145,16 @@
 .dpc .dpr-escribe .dpr-dos .dpr-in { padding: 8px 10px; font-size: 14.5px; }
 .dpc .dpr-escribe .dpr-dos .dpr-btn { padding: 6px 12px; }
 
-/* vista previa: solo en el último paso y, plegada, debajo de la tarjeta */
-.dpc .dpr-prev { background: #FCFCFF; border: 2px dashed var(--linea); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; margin-top: 14px; font-size: 14px; }
-.dpc .dpr-prev .dpr-t { display: block; color: var(--mut); font-weight: 700; margin-bottom: 2px; }
-.dpc .dpr-prev > b { display: block; font-size: 15px; }
+/* vista previa, debajo de la tarjeta */
+.dpc .dpr-prev { background: #fff; border: 1px solid #D8DCE8; box-shadow: 0 8px 20px rgba(28, 37, 64, .1); border-radius: 4px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 14.5px; overflow-wrap: anywhere; }
+.dpc .dpr-prev > b { display: block; font-size: 16px; }
 .dpc .dpr-prev p { margin: 2px 0; }
+.dpc .dpr-prev [hidden] { display: none; }
+.dpc .dpr-per { color: var(--mut); font-size: 13.5px; }
+.dpc .dpr-prev .dpr-cvtxt { white-space: pre-line; }
 .dpc .dpr-prev .dpr-cvtxt.vacio { color: #8a92a8; font-style: italic; }
-.dpc .dpr-prev .dpr-extra { margin: 0; font-size: 13px; color: var(--mut); }
 .dpc .dpr-vercv { margin-top: 18px; border: 2px dashed var(--linea); border-radius: 14px; padding: 10px 14px; background: #fff; }
 .dpc .dpr-vercv summary { cursor: pointer; font-weight: 800; font-size: 14px; }
-.dpc .dpr-vercv .dpr-prev { margin-top: 10px; background: #fff; }
 
 .dpc .dpr-pie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 18px; }
 .dpc .dpr-btn.dpr-fin { border-color: var(--c2); }
@@ -162,38 +162,19 @@
 .dpc .dpr-borrar:hover { background: #FFF1F2; }
 .dpc .dpr-borrar:focus-visible { outline: 3px solid #E5192E; outline-offset: 2px; }
 
-/* «En qué consistió»: sin relleno amarillo. Tres preguntas a todo lo ancho, el cuadro de escribir como protagonista (borde del color del paso),
-   frases en una cuadrícula pareja (mismo tamaño y alineadas) y ejemplos con franja del color del paso. Solo este paso; los demás conservan su ayuda. */
-.dpc .dpr-qhead { display: flex; flex-direction: column; gap: 6px; }
-.dpc .dpr-q3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.dpc .dpr-q { border: 2px solid var(--linea); border-top: 6px solid var(--c); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; background: #fff; font-size: 13.5px; line-height: 1.5; color: var(--mut); }
-.dpc .dpr-q b { color: var(--ink); font: 800 15px 'Figtree', sans-serif; }
-.dpc .dpr-que .dpr-cols2 { gap: 14px 22px; }
-.dpc .dpr-que .dpr-cols2 textarea.dpr-in { border-color: var(--k); box-shadow: 0 0 0 4px var(--glow2); }
-.dpc .dpr-qcaja { background: #fff; border: 2px solid var(--k); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-.dpc .dpr-qfrases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.dpc .dpr-qfrases .dpr-op { width: 100%; min-height: 42px; display: flex; align-items: center; text-align: left; }
-.dpc .dpr-que .dpr-ejg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.dpc .dpr-que .dpr-ej { border: 2px solid var(--linea); border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; gap: 10px; }
-
-/* «Tu aporte»: tres renglones (nombre y ayuda a la izquierda, ideas a la derecha), sin relleno amarillo. */
-.dpc .dpr-rens { border: 2px solid var(--linea); border-radius: 14px; overflow: hidden; background: #fff; }
-.dpc .dpr-rhead { padding: 12px 16px; background: var(--tint); border-bottom: 1px solid var(--linea); }
-.dpc .dpr-ren { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--linea); }
-.dpc .dpr-rhead + .dpr-ren { border-top: 0; }
-.dpc .dpr-ren-et { display: flex; gap: 10px; align-items: flex-start; }
-.dpc .dpr-ren-et i { flex: none; width: 6px; align-self: stretch; min-height: 36px; border-radius: 3px; background: var(--c); display: block; }
-.dpc .dpr-ren-et b { display: block; font: 800 15px 'Figtree', sans-serif; }
-.dpc .dpr-ren-et small { display: block; margin-top: 2px; font-size: 13px; color: var(--mut); }
-.dpc .dpr-vacio { font-style: italic; padding-top: 6px; }
-.dpc .dpr-aporte textarea.dpr-in { border-color: var(--k); box-shadow: 0 0 0 4px var(--glow2); min-height: 110px; }
+/* «Tu proyecto»: una tarjeta por pregunta, con franja de color, y el cuadro con la descripción como protagonista. */
+.dpc .dpr-q { --c: var(--k); border: 2px solid var(--linea); border-left: 6px solid var(--c); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.dpc .dpr-q > b { color: var(--ink); font: 800 15px 'Figtree', sans-serif; }
+.dpc .dpr-desc textarea.dpr-in { border-color: var(--k); box-shadow: 0 0 0 4px var(--glow2); min-height: 110px; }
+.dpc .dpr-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dpc .dpr-proy .dpr-ejg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dpc .dpr-proy .dpr-ej { border: 2px solid var(--linea); border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; gap: 10px; }
 
 @media (max-width: 820px) {
     .dpc .dpr-cols2 { grid-template-columns: 1fr; }
     .dpc .dpr-cols3 { grid-template-columns: 1fr; }
     .dpc .dpr-tarj { grid-template-columns: 1fr; }
-    .dpc .dpr-q3, .dpc .dpr-que .dpr-ejg, .dpc .dpr-qfrases { grid-template-columns: 1fr; }
-    .dpc .dpr-ren { grid-template-columns: 1fr; gap: 8px; }
+    .dpc .dpr-proy .dpr-ejg, .dpc .dpr-modos { grid-template-columns: 1fr; }
     .dpc .dpr-ph-m { display: none; }
     .dpc .dpr-basico { padding-left: 0; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }
     .dpc .dpr-fecha { flex-wrap: wrap; }
@@ -248,7 +229,8 @@
 .dpc .dpr-rg-g2 { --rc: #00A86B; --rt: #E3F7EC; }
 .dpc .dpr-rg-g3 { --rc: #7A1CFF; --rt: #F1E7FF; }
 .dpc .dpr-rg-g4 { --rc: #E89200; --rt: #FFF1D6; }
-.dpc .dpr-rg-g5 { --rc: #6A6482; --rt: #EFEAF8; }
+.dpc .dpr-rg-g5 { --rc: #0E8C92; --rt: #E0F4F5; }
+.dpc .dpr-rg-g6 { --rc: #6A6482; --rt: #EFEAF8; }
 .dpc .dpr-rgh { margin: 0; display: flex; align-items: center; gap: 8px; font: 800 14px 'Figtree', sans-serif; color: var(--rc); }
 .dpc .dpr-rgh i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--rc); }
 .dpc .dpr-rgh small { font-weight: 500; color: var(--mut); font-size: 12.5px; }
@@ -260,20 +242,19 @@
 .dpc .dpr-tq.on { background: var(--rt); border-color: var(--rc); box-shadow: 0 0 0 3px var(--rt); }
 .dpc .dpr-tq:focus-visible { outline: 3px solid var(--c2); outline-offset: 2px; }
 .dpc .dpr-rlins { display: flex; flex-direction: column; gap: 10px; }
-.dpc .dpr-rl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid var(--rc); border-radius: 12px; background: var(--rt); font-size: 15.5px; font-weight: 600; color: var(--ink); }
-.dpc .dpr-rcont { display: contents; }
-.dpc .dpr-rin { width: 170px; flex: 0 1 auto; background: #fff; font-weight: 400; }
-.dpc .dpr-rin.solo { width: auto; flex: 1 1 280px; }
-.dpc .dpr-rx { margin-left: auto; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
-.dpc .dpr-rmodo { display: flex; gap: 6px; flex-basis: 100%; }
-.dpc .dpr-rmodo button { border: 2px solid var(--rc); border-radius: 8px; background: #fff; padding: 3px 10px; font: 700 12.5px 'Figtree', sans-serif; color: var(--ink); cursor: pointer; }
-.dpc .dpr-rmodo button.on { background: var(--rc); color: #fff; }
-.dpc .dpr-rej { flex-basis: 100%; font-size: 12.5px; font-weight: 500; color: var(--mut); }
-.dpc .dpr-rnota { flex-basis: 100%; padding: 2px 0 2px 10px; border-left: 4px solid var(--rc); font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.dpc .dpr-res .dpr-cols2 textarea.dpr-in { min-height: 110px; }
+.dpc .dpr-rl { display: flex; flex-direction: column; gap: 8px; padding: 11px 13px; border: 2px solid var(--rc); border-radius: 12px; background: var(--rt); color: var(--ink); }
+.dpc .dpr-rlh { display: flex; justify-content: space-between; gap: 8px; align-items: center; font: 800 15px 'Figtree', sans-serif; }
+.dpc .dpr-rx { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+.dpc .dpr-campo { display: flex; flex-direction: column; gap: 3px; font: 600 13.5px 'Figtree', sans-serif; }
+.dpc .dpr-campo .dpr-in { font-weight: 400; }
+.dpc .dpr-sale { font-size: 13.5px; color: var(--mut); overflow-wrap: anywhere; }
+.dpc .dpr-sale b { color: var(--ink); }
+.dpc .dpr-rnota { padding: 2px 0 2px 10px; border-left: 4px solid var(--rc); font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.dpc .dpr-res textarea.dpr-in { min-height: 90px; }
+.dpc .dpr-enl { border-top: 2px dashed var(--linea); padding-top: 14px; }
+.dpc .dpr-colb[hidden] { display: none; }
 @media (max-width: 820px) {
     .dpc .dpr-tps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dpc .dpr-rin { width: 100%; }
 }
 @media (max-width: 480px) {
     .dpc .dpr-tps { grid-template-columns: 1fr; }

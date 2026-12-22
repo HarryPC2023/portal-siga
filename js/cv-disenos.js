@@ -8,7 +8,7 @@
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
 //   · La foto es opcional. Sin foto, cada diseño muestra un adorno de color en su lugar (en pantalla y en el PDF: se ven igual).
 
-import { esc, periodoDe, periodoProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=12';
+import { esc, periodoDe, periodoProyecto, partesProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=12';
 import { estudiosParaCV, subtituloEstudios } from './cv-estudios.js?v=1';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
 import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=7';
@@ -126,7 +126,7 @@ function datosHoja(cv) {
         perfil: lineas((cv.perfil || {}).texto),
         formacion: estudios.length ? estudios : null,
         proyectos: (cv.proyectos || []).filter(proyectoEnCV).filter((p) => t(p.nombre) || t(p.queHiciste) || t(p.herramientas) || t(p.evidencia))
-            .map((p) => ({ nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: t(p.queHiciste), evidencia: t(p.evidencia), herramientas: t(p.herramientas) })),
+            .map((p) => { const { texto, enlace } = partesProyecto(p); return { nombre: t(p.nombre), fecha: periodoProyecto(p), queHiciste: texto, enlace, herramientas: t(p.herramientas) }; }),
         grupos: agruparPorOrganizacion((cv.experiencias || []).filter((e) => e.enCV !== false && (t(e.puesto) || t(e.queHiciste))))
             .map((g) => ({ organizacion: g.organizacion, cargos: g.cargos.map((e) => ({ puesto: t(e.puesto), organizacion: t(e.organizacion), fecha: periodoDe(e, 'Actualidad'), queHiciste: t(e.queHiciste) })) })),
         certificaciones: (cv.certificaciones || []).filter((c) => c.enCV !== false && (t(c.nombre) || t(c.institucion))),
@@ -216,8 +216,8 @@ function htmlProfesional(cv, op) {
     if (h.proyectos.length) {
         sec('proyectos', 'Proyectos', h.proyectos.map((p) => fila(p.nombre ? `<p class="cv-p"><strong>${esc(p.nombre)}</strong></p>` : '', '', p.fecha,
             queHiciste(p.queHiciste)
-            + (p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '')
-            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : ''))).join(''));
+            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : '')
+            + (p.enlace ? sub(`<strong>Enlace:</strong> ${conEnlaces(p.enlace)}`) : ''))).join(''));
     }
     if (h.grupos.length) {
         sec('experiencia', 'Experiencia', h.grupos.map((gr) => {
@@ -300,8 +300,8 @@ function htmlModerno(cv, op) {
     if (h.proyectos.length) {
         sec('proyectos', 'folder', 'Proyectos', h.proyectos.map((p) => item(negrita(p.nombre), '', p.fecha,
             queHiciste(p.queHiciste)
-            + (p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '')
-            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : ''))).join(''));
+            + (p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : '')
+            + (p.enlace ? sub(`<strong>Enlace:</strong> ${conEnlaces(p.enlace)}`) : ''))).join(''));
     }
     if (h.grupos.length) {
         sec('experiencia', 'briefcase', 'Experiencia', h.grupos.map((gr) => {
@@ -373,8 +373,8 @@ function htmlSencillo(cv, op) {
     if (h.proyectos.length) {
         sec('proyectos', 'Proyectos', h.proyectos.map((p) => item(
             linea(negrita(p.nombre)), sub(esc(p.fecha || '')), queHiciste(p.queHiciste),
-            p.evidencia ? sub(`Resultado o evidencia: ${conEnlaces(p.evidencia)}`) : '',
-            p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : '')).join(''));
+            p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : '',
+            p.enlace ? sub(`<strong>Enlace:</strong> ${conEnlaces(p.enlace)}`) : '')).join(''));
     }
     if (h.grupos.length) {
         sec('experiencia', 'Experiencia', h.grupos.map((gr) => {

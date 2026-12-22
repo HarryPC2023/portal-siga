@@ -1,9 +1,9 @@
-// js/cv-pantalla-proyectos.js — Pantalla propia de «Proyectos»: la lista de proyectos (bloques con círculo, solo el nombre) y, al abrir uno, su tarjeta con cinco engranajes.
-// El director (cv-profesional.js) la dibuja en #dpPantalla. Cada proyecto se completa en 5 pasos, uno por engranaje:
-// 1 Lo básico · 2 En qué consistió · 3 Tu aporte · 4 Con qué · 5 Resultado. Los engranajes dicen cuál es obligatorio y cuál falta; las ayudas cambian según el área.
-// La vista previa «Así sale en tu CV» solo aparece en el último paso (y, plegada, debajo de la tarjeta).
+// js/cv-pantalla-proyectos.js — Pantalla propia de «Proyectos»: la lista de proyectos (bloques con círculo, solo el nombre) y, al abrir uno, su tarjeta con cuatro engranajes.
+// El director (cv-profesional.js) la dibuja en #dpPantalla. Cada proyecto se completa en 4 pasos, uno por engranaje:
+// 1 Lo básico · 2 Tu proyecto · 3 Resultado · 4 Con qué. Los engranajes dicen cuál es obligatorio y cuál falta; las ideas cambian según el área.
+// «Ver cómo sale en tu CV» va plegado debajo de la tarjeta y se abre solo en el último paso.
 // Nada de esta pantalla lleva a otra sección. Los datos viven en los mismos elementos «proyecto» de siempre:
-//   queHiciste (texto final que se imprime) · herramientas / herr · evidencia (resultado + enlace) · enCV (va o no al CV) + las respuestas de cada paso.
+//   queHiciste (descripción) · resultado · enlace · herramientas / herr · evidencia (resultado + enlace) · enCV (va o no al CV) + las respuestas (guia, resTipos).
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
@@ -13,10 +13,11 @@ import { leerFecha, escribirFecha, selectoresFecha } from './cv-fecha-mes-anio.j
 import { proyectoCompleto } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
-import { periodoProyecto } from './cv-documento.js?v=12';
+import { periodoProyecto, partesProyecto } from './cv-documento.js?v=12';
 import { crearEngranajes } from './cv-engranajes-proyectos.js?v=1';
-import { AYUDA_AREAS, AREA_POR_DEFECTO, CIERRES, rotar } from './cv-ayuda-proyectos.js?v=1';
-import { GRUPOS_RES, TIPO_RES, plantillaDe, ejemploDe, nuevaLinea, textoDeTipos, limpiarTipos } from './cv-tipos-resultado.js?v=1';
+import { AYUDA_AREAS, AREA_POR_DEFECTO, VERBOS, CONECTORES, rotar } from './cv-ayuda-proyectos.js?v=1';
+import { armaDescripcion, separarArticulo } from './cv-descripcion-proyecto.js?v=1';
+import { GRUPOS_RES, TIPO_RES, nuevaLinea, faltaDato, fraseDeLinea, textoDeTipos, limpiarTipos } from './cv-tipos-resultado.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const GR = [
@@ -25,18 +26,20 @@ const GR = [
     ['me', 'Métodos y técnicas', ['Encuestas', 'Muestreo', 'Diagrama de flujo'], 'metodos'],
 ];
 const ESTADOS = ['Por empezar', 'A medias', 'Listo para tu CV'];
-const PASOS_P = ['Lo básico', 'En qué consistió', 'Tu aporte', 'Con qué', 'Resultado'];
-const NOM2 = [['Lo básico'], ['En qué', 'consistió'], ['Tu aporte'], ['Con qué'], ['Resultado']];
-const SUB = ['Solo o en equipo, y el periodo', 'Qué fue el proyecto', 'Lo que hiciste tú', 'Con qué lo hiciste', 'Cómo salió y dónde verlo'];
-const COL = ['#3C7CF8', '#00A86B', '#7A1CFF', '#E89200', '#E5192E'];
-const TINT = ['#EAF1FF', '#E3F7EC', '#F1E8FF', '#FFF3DC', '#FFEDEF'];
+const PASOS_P = ['Lo básico', 'Tu proyecto', 'Resultado', 'Con qué'];
+const NOM2 = [['Lo básico'], ['Tu', 'proyecto'], ['Resultado'], ['Con qué']];
+const SUB = ['Solo o en equipo, y el periodo', 'Qué fue y qué hiciste', 'Qué pasó con tu proyecto', 'Herramientas, tecnologías o recursos'];
+const COL = ['#3C7CF8', '#00A86B', '#E89200', '#7A1CFF'];
+const TINT = ['#EAF1FF', '#E3F7EC', '#FFF3DC', '#F1E8FF'];
+const ULTIMO = PASOS_P.length - 1;
+// Ejemplo del cuadro «¿Qué hace o qué busca?» según el conector elegido.
+const EJ_CON = { que: 'reúne notas, horarios y asesorías en una sola cuenta', para: 'mejorar la atención en horas punta', sobre: 'el estrés académico en primer año', de: 'un centro comunal de dos niveles' };
 const PAL = ['#12A3A8', '#6B4CE6', '#E8A300', '#1FAA3C', '#E03C9C', '#E8512B'];     // colores de los bloques de la lista
 const IC = [
     '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8 12h8M8 16h5"/>',
     '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-    '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
-    '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
-    '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'];
+    '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'];
 const IC_ESTADO = ['<path d="M12 5v14M5 12h14"/>', '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'];     // por empezar · a medias (lápiz) · listo (✔)
 // Icono de SVG para la lista y la cabecera del paso: el marcado sale de constantes, nunca de lo que escribe la persona.
 const svgIcono = (marcado, color, s, ancho) => { const n = document.createElement('span'); n.className = 'dpr-ic'; n.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${marcado}</svg>`; return n; };
@@ -49,13 +52,14 @@ async function cargarCatalogo() {
     return catalogo;
 }
 const minuscula = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
-const cuenta = (s) => t(s).split(/\s+/).filter(Boolean).length;
-// Los «…» que dejan los chips de «Tu aporte» sirven para completar la frase; si quedan sin completar, no pasan al CV (la frase queda como se escribió).
+// Proyectos antiguos: los «…» que quedaron sin completar no pasan al texto.
 const sinPuntos = (s) => (typeof s === 'string' ? s.replace(/[ \t]*…[ \t]*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim() : '');
 const RECOMENDADO = 4;
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const fin = (s) => { s = t(s); return s ? (/[.!?]$/.test(s) ? s : s + '.') : ''; };
+const GUIA = ['verbo', 'otro', 'art', 'cosa', 'quien', 'con', 'que', 'parte'];
+const leerGuia = (g) => Object.fromEntries(GUIA.map((k) => [k, g && typeof g[k] === 'string' ? g[k] : '']));
 
 // ───────────── modelo: de lo guardado a la carta, y de la carta a lo guardado ─────────────
 function aModelo(x) {
@@ -64,68 +68,68 @@ function aModelo(x) {
         id: x.id, raw: x,
         nombre: x.nombre || '', cat: x.categoria || '', mod: x.modalidad || '', pers: x.personas || '',
         desde: x.desde || '', hasta: x.hasta || '', sigue: !!x.sigue,
-        que: x.queConsistio || '', nec: x.necesidad || '', aporte: x.aporte || '', herr,
+        guia: leerGuia(x.guia), libre: !!x.libre, herr,
         res: x.resultado !== undefined ? x.resultado : (x.evidencia || ''), enlace: x.enlace || '',
         resTipos: limpiarTipos(x.resTipos), resAuto: typeof x.resAuto === 'string' ? x.resAuto : '',
         enCV: x.enCV !== false,
         manual: typeof x.textoManual === 'string' ? x.textoManual : null,
     };
-    // Proyecto guardado con el formulario anterior: su descripción queda como texto editado a mano, hasta que complete los pasos.
-    if (m.manual === null && !m.que && !m.aporte && t(x.queHiciste)) m.manual = x.queHiciste;
-    // Ese texto ya escrito pasa a la descripción del paso 2: así se ve y se corrige en un solo lugar.
-    if (m.manual !== null && !m.que && !m.aporte) { m.que = m.manual; m.manual = null; }
+    // Proyecto guardado antes de las preguntas guiadas: su descripción se conserva tal cual, como texto propio.
+    if (!x.guia && m.manual === null) {
+        const previo = t(x.queHiciste) ? x.queHiciste : [fin(cap(t(x.queConsistio))), fin(cap(sinPuntos(x.aporte)))].filter(Boolean).join(' ');
+        if (previo) { m.manual = previo; m.libre = true; }
+    }
     return m;
 }
-const textoAuto = (p) => [fin(cap(t(p.que))), fin(cap(t(sinPuntos(p.aporte))))].filter(Boolean).join(' ');
-const textoFinal = (p) => (p.manual !== null ? p.manual : textoAuto(p));
+const textoAuto = (p) => armaDescripcion(p.guia, p.mod);
+const textoFinal = (p) => (p.manual !== null ? t(p.manual) : textoAuto(p));
 const herrTodas = (p) => [...p.herr.sw, ...p.herr.eq, ...p.herr.me];
 const evidenciaDe = (p) => [t(p.res), t(p.enlace)].filter(Boolean).join(' · ');
 
 function aGuardado(p) {
+    const texto = textoFinal(p);
     const o = {
         ...p.raw, id: p.id,
         nombre: p.nombre, categoria: p.cat, modalidad: p.mod, personas: p.pers, desde: p.desde, hasta: p.hasta, sigue: p.sigue,
-        queConsistio: p.que, necesidad: p.nec, aporte: sinPuntos(p.aporte), herr: p.herr, herramientas: aplanarHerramientas(p.herr),
-        resultado: p.res, resTipos: p.resTipos.map((e) => ({ t: e.t, m: e.m, v: [...(e.v || [])] })), resAuto: p.resAuto, enlace: p.enlace, evidencia: evidenciaDe(p), enCV: p.enCV, queHiciste: textoFinal(p), origen: 'manual',
+        guia: { ...p.guia }, libre: p.libre, queConsistio: texto, aporte: p.mod === 'equipo' ? p.guia.parte : '', herr: p.herr, herramientas: aplanarHerramientas(p.herr),
+        resultado: p.res, resTipos: p.resTipos.map((e) => ({ t: e.t, n: 2, v: [...(e.v || [])] })), resAuto: p.resAuto, enlace: p.enlace, evidencia: evidenciaDe(p), enCV: p.enCV, queHiciste: texto, origen: 'manual',
     };
     if (p.manual !== null) o.textoManual = p.manual; else delete o.textoManual;
     return o;
 }
-const hechas = (p) => [!!(p.mod || t(p.desde) || t(p.pers)), !!t(p.que), !!t(sinPuntos(p.aporte)), herrTodas(p).length > 0, !!(t(p.res) || t(p.enlace))];
+const hechas = (p) => [!!p.mod, !!textoFinal(p), !!(t(p.res) || t(p.enlace)), herrTodas(p).length > 0];
+const vacia = (p) => !t(p.nombre) && !hechas(p).some(Boolean) && !t(p.pers) && !t(p.desde) && !GUIA.some((k) => t(p.guia[k])) && !p.resTipos.length;
 function estadoDe(p) {
-    const g = aGuardado(p);
-    if (!t(p.nombre) && !hechas(p).some(Boolean) && !t(p.manual)) return 0;
-    return proyectoCompleto(g) ? 2 : 1;
+    if (vacia(p)) return 0;
+    return proyectoCompleto(aGuardado(p)) ? 2 : 1;
 }
 const tituloDe = (p) => t(p.nombre) || 'Proyecto sin nombre';
 const faltan = (p) => [!t(p.nombre) && 'nombre', !textoFinal(p) && 'descripción', !herrTodas(p).length && 'herramientas'].filter(Boolean);
 const etiquetaEstado = (p, e) => (e === 1 && faltan(p).length ? 'A medias · falta: ' + faltan(p).join(', ') : ESTADOS[e]);
-// Estado de cada paso del menú: [clase, texto]. Obligatorios: descripción (paso 2) y herramientas (paso 4), además del nombre.
+// Estado de cada paso del menú: [clase, texto]. Obligatorios: solo o en equipo, la descripción y las herramientas, además del nombre.
 function estadoPaso(p, i) {
     const listo = ['hh', '✔ Listo'], obligatorio = ['ob', '● Obligatorio'];
+    if (i === 0) return p.mod ? listo : obligatorio;
     if (i === 1) return textoFinal(p) ? listo : obligatorio;
     if (i === 3) return herrTodas(p).length ? listo : obligatorio;
-    if (i === 0) return (p.mod || t(p.desde)) ? listo : ['op', 'Opcional'];
-    if (i === 2) return t(sinPuntos(p.aporte)) ? listo : p.mod === 'equipo' ? ['rec', '★ Recomendado'] : p.mod === 'solo' ? ['op', 'No hace falta'] : ['op', 'Opcional'];
+    if (p.resTipos.some(faltaDato)) return ['fa', '⚠ Falta un dato'];
     return (t(p.res) || t(p.enlace)) ? listo : ['op', 'Opcional'];
 }
-const pasoInicial = (p) => (!textoFinal(p) ? 1 : !herrTodas(p).length ? 3 : 0);
-// Una línea tal como sale en el CV: nombre · periodo · individual / en equipo / equipo de 4.
-const cabecera = (p) => [tituloDe(p), periodoProyecto({ desde: p.desde, hasta: p.hasta, sigue: p.sigue, modalidad: p.mod, personas: p.pers })].filter(Boolean).join(' · ');
+const pasoInicial = (p) => (!textoFinal(p) ? (p.mod ? 1 : 0) : !herrTodas(p).length ? ULTIMO : 0);
+// Periodo y modalidad tal como salen en el CV.
+const periodoCV = (p) => periodoProyecto({ desde: p.desde, hasta: p.hasta, sigue: p.sigue, modalidad: p.mod, personas: p.pers });
 
 // Ejemplos que se ven SOLO mientras la persona no tiene proyectos propios, para que sepa cómo se verá el suyo. Viven en el código: nunca se guardan,
 // no se sincronizan, no cuentan para el CV y desaparecen al crear el primer proyecto. Son de carreras distintas y de estados distintos (completo, listo sin resultado, con algo por completar).
 const EJEMPLOS = [
     { id: 'ejemplo-1', nombre: 'Plan de negocio de una cafetería universitaria', modalidad: 'equipo', personas: '4', desde: 'marzo de 2025', hasta: 'julio de 2025',
-        queConsistio: 'Plan de negocio de una cafetería universitaria, con estudio de mercado y proyección financiera a 12 meses.',
-        aporte: 'Elaboré el estudio de mercado y la proyección de ingresos y costos en hojas de cálculo.',
-        herr: { sw: ['Excel'], eq: [], me: ['Encuestas', 'Análisis financiero'] }, resultado: 'Obtuvo la nota 18 y se presentó ante el jurado del curso.', enlace: '' },
+        guia: { art: 'un', cosa: 'plan de negocio', con: 'de', que: 'una cafetería universitaria, con estudio de mercado y proyección financiera', parte: 'Elaboré el estudio de mercado y la proyección de ingresos y costos.' },
+        herr: { sw: ['Excel'], eq: [], me: ['Encuestas', 'Análisis financiero'] }, resultado: 'Se obtuvo una calificación de 18. Se presentó ante el jurado del curso.', enlace: '' },
     { id: 'ejemplo-2', nombre: 'Control de costos de un pequeño taller', modalidad: 'solo', desde: 'abril de 2025', hasta: 'junio de 2025',
-        queConsistio: 'Control de costos de un pequeño taller, con hoja de cálculo para registrar compras, ventas y margen por producto.',
-        aporte: '', herr: { sw: ['Excel'], eq: [], me: ['Análisis de costos'] }, resultado: '', enlace: '' },
+        guia: { verbo: 'Elaboré', art: 'un', cosa: 'control de costos', quien: 'un pequeño taller', con: 'que', que: 'registra compras, ventas y margen por producto' },
+        herr: { sw: ['Excel'], eq: [], me: ['Análisis de costos'] }, resultado: '', enlace: '' },
     { id: 'ejemplo-3', nombre: 'Taller de manejo del estrés para estudiantes de primer ciclo', modalidad: 'equipo', personas: '3', desde: 'mayo de 2025', hasta: 'junio de 2025',
-        queConsistio: 'Taller grupal de cuatro sesiones para que estudiantes de primer ciclo aprendan técnicas de manejo del estrés.',
-        aporte: 'Diseñé las dinámicas de las sesiones y conduje dos de ellas.',
+        guia: { art: 'un', cosa: 'taller', quien: 'estudiantes de primer ciclo', con: 'sobre', que: 'técnicas de manejo del estrés', parte: 'Diseñé las dinámicas de las sesiones y conduje dos de ellas.' },
         herr: { sw: [], eq: [], me: [] }, resultado: '', enlace: '' },
 ];
 const modelosEjemplo = () => EJEMPLOS.map((x) => Object.assign(aModelo({ ...x, enCV: false }), { ejemplo: true }));
@@ -138,9 +142,9 @@ export function conciliarProyectos() { if (activa) activa.recargar(); }
 export function pantallaProyectos(paso, { alHub, alAbrir }) {
     let lista = D.leerCV().proyectos.map(aModelo);
     let abierta = null, nPaso = 0;
-    let pill = null, pan = null, gear = null, chips5 = null, marcaPaso = null;
-    let syncsP = [], syncsD = [];      // funciones que repintan «Así sale en tu CV» (la del último paso y la plegable)
-    let foco = null, lote = 0, verbo = null;        // foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
+    let pill = null, pan = null, gear = null, chips5 = null, marcaPaso = null, vercv = null;
+    let syncsD = [];      // funciones que repintan «Ver cómo sale en tu CV»
+    let foco = null, lote = 0, avisoModo = false;        // foco: campo que recupera el cursor al repintar · lote: tanda de ideas («↻ Otras ideas»)
     let area = (() => { const a = (D.leerCV().ajustes || {}).areaIdeas; return AYUDA_AREAS[a] ? a : AREA_POR_DEFECTO; })();     // la misma área que en Habilidades
     const pendientes = new Map();      // id → temporizador de guardado
 
@@ -189,110 +193,99 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             ...Object.entries(AYUDA_AREAS).sort((a, b) => a[1].n.localeCompare(b[1].n, 'es')).map(([k, a]) => el('option', { value: k, text: a.n })));
         sel.value = area;
         sel.addEventListener('change', () => {
-            area = sel.value; lote = 0; verbo = null;
+            area = sel.value; lote = 0;
             const aj = D.leerClave(CLAVE_AJUSTES);
             D.guardarClave(CLAVE_AJUSTES, { ...((aj && typeof aj === 'object') ? aj : {}), areaIdeas: area });
             E.alRefrescar(); pintarPanel();
         });
         return el('div', { class: 'dpr-areabar' }, el('label', { text: 'Ideas de:' }), sel, sinOtras ? null : otras());
     }
-    const chicos = (...hijos) => el('div', { class: 'dpr-ops dpr-chicos' }, ...hijos);
-    const ideaBtn = (texto, onclick, extra) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s' + (extra || ''), text: texto, onclick });
-    const escribir = (p, clave, valor, campo) => { p[clave] = valor; foco = campo || clave; cambio(p); pintarPanel(); };
-
-    // ── los cinco pasos (dos columnas para que la tarjeta no se alargue) ──
-    function pasoBasico(p) {
-        const personas = el('label', { class: 'dpr-pers' + (p.mod === 'equipo' ? '' : ' oculta') }, el('span', { text: '¿Cuántas personas? (opcional) — sale como «equipo de 4»' }), entrada(p, 'pers', 'Ej. 4'));
-        const sigue = el('input', { type: 'checkbox' }); sigue.checked = p.sigue;
-        sigue.addEventListener('change', () => { p.sigue = sigue.checked; cambio(p); pintarPanel(); });
+    // ── los cuatro pasos ──
+    function botonesModo(p, alCambiar) {
         const btns = {};
-        const pintar = () => {
-            Object.entries(btns).forEach(([id, b]) => { b.classList.toggle('on', p.mod === id); b.setAttribute('aria-pressed', p.mod === id ? 'true' : 'false'); });
-            personas.classList.toggle('oculta', p.mod !== 'equipo');
-        };
-        [['solo', 'Solo', 'En tu CV: «individual»'], ['equipo', 'En equipo', 'En tu CV: «equipo de 4»']].forEach(([id, n, sub]) => {
-            btns[id] = el('button', { type: 'button', class: 'dpr-big', 'aria-pressed': 'false', onclick: () => { p.mod = p.mod === id ? '' : id; pintar(); cambio(p); } }, n, el('small', { text: sub }));
+        const pintar = () => Object.entries(btns).forEach(([id, b]) => { b.classList.toggle('on', p.mod === id); b.setAttribute('aria-pressed', p.mod === id ? 'true' : 'false'); });
+        [['solo', 'Solo', 'Contarás lo que hiciste'], ['equipo', 'En equipo', 'Además te preguntaremos tu parte']].forEach(([id, n, sub]) => {
+            btns[id] = el('button', { type: 'button', class: 'dpr-big', onclick: () => { p.mod = id; avisoModo = false; pintar(); cambio(p); alCambiar(); } }, n, el('small', { text: sub }));
         });
         pintar();
+        return btns;
+    }
+    function pasoBasico(p) {
+        const personas = el('label', { class: 'dpr-pers' + (p.mod === 'equipo' ? '' : ' oculta') }, el('span', { text: '¿Cuántas personas? (opcional)' }), entrada(p, 'pers', 'Ej. 4'));
+        const sigue = el('input', { type: 'checkbox' }); sigue.checked = p.sigue;
+        sigue.addEventListener('change', () => { p.sigue = sigue.checked; cambio(p); pintarPanel(); });
+        const aviso = el('div', { class: 'dpr-aviso', hidden: !(avisoModo && !p.mod), text: 'Elige «Solo» o «En equipo» para continuar.' });
+        const btns = botonesModo(p, () => { personas.classList.toggle('oculta', p.mod !== 'equipo'); aviso.hidden = true; });
         // El orden importa: la cuadrícula llena primero la columna izquierda (5 filas) y luego la derecha, de modo que cada píldora queda a la altura de su pareja.
-        return el('div', { class: 'dpr-bl dpr-basico' },
+        return el('div', { class: 'dpr-bl' }, aviso, el('div', { class: 'dpr-basico' },
             el('p', { class: 'dpr-lab' }, '¿Lo hiciste solo o en equipo? ', marca()),
-            el('small', { class: 'dpr-ay', text: 'Si fue en equipo, tu aporte (paso 3) pasa a ser lo más importante.' }),
+            el('small', { class: 'dpr-ay', text: 'Según lo que elijas, te haremos las preguntas correctas.' }),
             btns.solo, btns.equipo, personas,
             el('p', { class: 'dpr-lab' }, 'Periodo ', marca(), opcional()),
             el('small', { class: 'dpr-ay', text: 'Elige el mes y el año. Si solo recuerdas el año, deja el mes sin elegir.' }),
             campoFecha(p, 'desde', 'Desde', false),
-            campoFecha(p, 'hasta', 'Hasta', p.sigue, el('label', { class: 'dpr-chk dpr-sigue' }, sigue, ' Sigue en desarrollo')));
+            campoFecha(p, 'hasta', 'Hasta', p.sigue, el('label', { class: 'dpr-chk dpr-sigue' }, sigue, ' Sigue en desarrollo'))));
     }
-    function pasoQue(p) {
-        const ay = AYUDA_AREAS[area];
-        const ta = entrada(p, 'que', 'Ej. ' + minuscula(ay.ej[0]), true, { descripcion: true, responsable: true });
-        const frases = rotar(ay.ini, lote, 4).map((f) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s', text: f, disabled: !!t(p.que),
-            onclick: () => { if (!t(p.que)) escribir(p, 'que', f.replace(/…/g, ' ').replace(/\s+/g, ' '), 'que'); } }));
-        ta.addEventListener('input', () => frases.forEach((b) => { b.disabled = !!t(p.que); }));
-        const ejemplos = rotar(ay.ej, lote, 3).map((x) => el('div', { class: 'dpr-ej' }, el('span', { text: x }),
-            el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar como base', onclick: () => escribir(p, 'que', x, 'que') })));
-        // Tres preguntas a todo lo ancho, el cuadro de escribir como protagonista (borde del color del paso), frases en cuadrícula pareja y ejemplos con franja de color. Sin relleno amarillo.
-        const PREGUNTAS = [['¿Qué es?', 'Di en una frase qué fue: una aplicación, un estudio, un taller, un plan.', '#00A86B'], ['¿Para quién es?', 'Quién lo usa o a quién ayuda: estudiantes, una empresa, un colegio.', '#3C7CF8'], ['¿Qué hace?', 'Qué resuelve o qué permite hacer, en pocas palabras.', '#E89200']];
-        return el('div', { class: 'dpr-bl dpr-que' },
-            el('div', { class: 'dpr-qhead' },
-                el('p', { class: 'dpr-lab' }, '¿En qué consistió tu proyecto? ', marca('Sale en tu CV · es la descripción')),
-                el('small', { class: 'dpr-ay', text: 'Piensa en tres cosas antes de escribir:' })),
-            el('div', { class: 'dpr-q3' }, ...PREGUNTAS.map(([titulo, texto, color]) => el('div', { class: 'dpr-q', style: `--c:${color}` }, el('b', { text: titulo }), el('span', { text: texto })))),
-            el('div', { class: 'dpr-cols2' },
-                el('div', { class: 'dpr-colb' }, ta, el('small', { class: 'dpr-ay', text: 'Solo qué fue el proyecto. Lo que hiciste tú va en «Tu aporte».' })),
-                el('div', { class: 'dpr-qcaja' },
-                    el('p', { class: 'dpr-lab dpr-sm', text: 'Toca una frase para empezar' + (t(p.que) ? ' (disponible cuando el cuadro está vacío):' : ':') }),
-                    barraArea(),
-                    el('div', { class: 'dpr-qfrases' }, ...frases))),
-            el('p', { class: 'dpr-lab' }, 'Ejemplos completos para inspirarte'),
-            el('div', { class: 'dpr-ejg' }, ...ejemplos));
-    }
-    // «Tu aporte»: tres renglones (Cómo empezar · Qué parte · Cómo cerrar). Cada chip deja un «…» seleccionado para escribir encima; el verbo se reconoce también si lo escribes a mano.
-    function pasoAporte(p) {
-        const V = AYUDA_AREAS[area].v, claves = Object.keys(V);
-        const verboDe = (txt) => { let r = null; String(txt || '').replace(/…/g, ' ').split(/[\s,.;:]+/).forEach((w) => { if (V[w]) r = w; }); return r; };
-        verbo = verboDe(p.aporte);
-        const ta = entrada(p, 'aporte', 'Ej. ' + claves[0] + ' ' + V[claves[0]][0], true, { descripcion: true, responsable: true });
-        const av = el('div', { class: 'dpr-aviso', hidden: true });
-        const cA = el('div', { class: 'dpr-ops dpr-chicos' }), cB = el('div', { class: 'dpr-ops dpr-chicos' }), cC = el('div', { class: 'dpr-ops dpr-chicos' });
-        const verAviso = () => {
-            const v = p.aporte || '', n = cuenta(v.replace(/…/g, ' '));
-            if (v.includes('…')) av.textContent = '💡 Los puntos suspensivos («…») indican dónde debes completar la frase con tu propia información. Reemplázalos escribiendo lo que corresponda. Si no lo haces, los puntos suspensivos se eliminarán de tu CV y la frase podría quedar incompleta.';
-            else if (n > 0 && n < 4) av.textContent = 'Cuenta qué parte hiciste: añade el «qué» (por ejemplo «el módulo de…») y, si puedes, «con qué» o «para qué».';
-            else { av.hidden = true; return; }
-            av.hidden = false;
-        };
-        const quitaPendiente = () => (p.aporte || '').replace(/\s*…\s*$/, '').trim();
-        const poner = (valor) => {
-            ta.value = valor; p.aporte = valor; cambio(p); actualizar();
-            ta.focus({ preventScroll: true });
-            try { ta.setSelectionRange(valor.length - 1, valor.length); } catch (e) { /* campo sin cursor */ }
-        };
-        const ponerVerbo = (x) => { const a = quitaPendiente(); poner(a ? a.replace(/[.]$/, '') + ' y ' + minuscula(x) + ' …' : x + ' …'); };
-        const ponerIdea = (x) => { const a = quitaPendiente(); poner((a ? a + ' ' : '') + x.replace(/…$/, '').trim() + ' …'); };
-        function actualizar() {
-            verbo = verboDe(p.aporte);
-            cA.replaceChildren(...claves.map((x) => ideaBtn(x, () => ponerVerbo(x), verbo === x ? ' on' : '')));
-            cB.replaceChildren(...(verbo ? V[verbo].map((x) => ideaBtn(x, () => ponerIdea(x))) : [el('span', { class: 'dpr-ay dpr-vacio', text: 'Elige primero un verbo y aquí aparecen ideas para completar tu frase.' })]));
-            cC.replaceChildren(...CIERRES.map((x) => ideaBtn(x, () => ponerIdea(x))));
-            verAviso();
+    // «Tu proyecto»: preguntas cortas que arman la descripción, o el cuadro solo. Lo que la persona corrige a mano siempre se respeta.
+    function pasoProyecto(p) {
+        if (!p.mod && !t(p.manual)) {
+            const b = botonesModo(p, () => pintarPanel());
+            return el('div', { class: 'dpr-bl' }, el('div', { class: 'dpr-aviso', text: 'Primero dinos cómo lo hiciste, para hacerte las preguntas correctas.' }), el('div', { class: 'dpr-modos' }, b.solo, b.equipo));
         }
-        ta.addEventListener('input', actualizar);
-        actualizar();
-        const fila = (nombre, ayuda, color, cuerpo) => el('div', { class: 'dpr-ren', style: `--c:${color}` },
-            el('div', { class: 'dpr-ren-et' }, el('i'), el('div', {}, el('b', { text: nombre }), el('small', { text: ayuda }))), cuerpo);
-        return el('div', { class: 'dpr-bl dpr-aporte' },
-            el('p', { class: 'dpr-lab' }, '¿Qué hiciste tú en el proyecto? ', marca()),
-            el('small', { class: 'dpr-ay', text: p.mod === 'equipo'
-                ? 'En un proyecto de equipo, aquí muestras tu parte. Fórmula: verbo + qué parte + con qué o para qué.'
-                : (p.mod === 'solo' ? 'Como lo hiciste solo, no hace falta: todo fue tuyo. Si quieres, puedes destacar una parte especial.' : 'Si fue en equipo, aquí muestras tu parte. Fórmula: verbo + qué parte + con qué o para qué.') }),
-            el('div', { class: 'dpr-rens' },
-                el('div', { class: 'dpr-rhead' }, barraArea(true)),
-                fila('Cómo empezar', 'Elige un verbo', '#7A1CFF', cA),
-                fila('Qué parte', 'Elige una idea', '#3C7CF8', cB),
-                fila('Cómo cerrar', 'Elige un cierre', '#E89200', cC)),
-            el('div', { class: 'dpr-colb' }, ta, av));
+        const equipo = p.mod === 'equipo', ay = AYUDA_AREAS[area], g = p.guia;
+        const ta = el('textarea', { class: 'dpr-in', rows: 4, 'data-foco': 'desc', 'aria-label': 'Tu descripción', placeholder: equipo ? 'Describe el proyecto y después la parte que estuvo a tu cargo.' : 'Cuenta qué hiciste, para quién y para qué.' });
+        ta.value = p.manual !== null ? p.manual : textoAuto(p);
+        const nota = el('div', { class: 'dpr-aviso' }, el('span', { text: 'Tú cambiaste este texto, así que se respeta tal como está. ' }),
+            el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar el texto armado con mis respuestas', onclick: () => { p.manual = null; cambio(p); pintarPanel(); } }));
+        const verNota = () => { nota.hidden = p.libre || p.manual === null || !textoAuto(p) || t(p.manual) === textoAuto(p); };
+        ta.addEventListener('input', () => { p.manual = ta.value === textoAuto(p) ? null : ta.value; verNota(); cambio(p); });
+        ta.addEventListener('blur', () => { if (!p.libre && p.manual !== null && !t(p.manual)) { p.manual = null; ta.value = textoAuto(p); verNota(); cambio(p); } });
+        vigilarTexto(ta, { id: 'proyecto.queHiciste', descripcion: true, responsable: true });
+        const alResponder = () => { if (p.manual === null) ta.value = textoAuto(p); verNota(); cambio(p); };
+
+        const caja = (clave, ph, largo) => {
+            const e = el(largo ? 'textarea' : 'input', { class: 'dpr-in', placeholder: ph, 'aria-label': ph, rows: largo ? 3 : null, type: largo ? null : 'text', 'data-foco': clave });
+            e.value = g[clave];
+            e.addEventListener('input', () => { g[clave] = e.value; alResponder(); });
+            return e;
+        };
+        const elegir = (texto, on, onclick) => el('button', { type: 'button', class: 'dpr-op dpr-ch dpr-s' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: texto, onclick });
+        const tocar = (cambios) => { Object.assign(g, cambios); cambio(p); pintarPanel(); };
+        const pregunta = (titulo, color, ...hijos) => el('div', { class: 'dpr-q', style: `--c:${color}` }, el('b', { text: titulo }), ...hijos);
+        const modo = el('div', { class: 'dpr-ops' },
+            elegir('Con ayuda', !p.libre, () => { p.libre = false; cambio(p); pintarPanel(); }),
+            elegir('Escribir mi descripción', p.libre, () => { p.libre = true; cambio(p); pintarPanel(); }));
+
+        const guia = [];
+        if (!p.libre) {
+            if (!equipo) {
+                const otro = caja('otro', 'Otro verbo: Propuse, Evalué, Organicé, Modelé…');
+                const verbos = VERBOS.map((v) => elegir(v, !t(g.otro) && g.verbo === v, () => tocar({ verbo: g.verbo === v && !t(g.otro) ? '' : v, otro: '' })));
+                otro.addEventListener('input', () => verbos.forEach((b) => { const on = !t(g.otro) && g.verbo === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }));
+                guia.push(pregunta('¿Cómo empieza?', '#7A1CFF', el('div', { class: 'dpr-ops' }, ...verbos), otro));
+            }
+            const cosa = el('input', { class: 'dpr-in', type: 'text', placeholder: 'O escríbelo: un manual, una maqueta…', 'aria-label': 'Qué es tu proyecto', 'data-foco': 'cosa' });
+            cosa.value = equipo ? g.cosa : [g.art, g.cosa].filter(Boolean).join(' ');
+            cosa.addEventListener('input', () => { Object.assign(g, separarArticulo(cosa.value)); alResponder(); });
+            guia.push(pregunta(equipo ? '¿Qué es el proyecto?' : '¿Qué es?', '#00A86B', barraArea(true),
+                el('div', { class: 'dpr-ops' }, ...ay.cosas.map(([art, n, con]) => elegir(equipo ? cap(n) : `${art} ${n}`, g.cosa === n, () => tocar({ art, cosa: n, con })))), cosa));
+            guia.push(pregunta('¿Para quién? (opcional)', '#3C7CF8', caja('quien', 'Ej. estudiantes universitarios, una bodega del barrio')));
+            const con = g.con || 'que';
+            guia.push(pregunta('¿Qué hace o qué busca?', '#E89200',
+                el('div', { class: 'dpr-ops' }, ...CONECTORES.map((x) => elegir(x + '…', con === x, () => tocar({ con: x })))), caja('que', `Ej. ${con} ${EJ_CON[con] || ''}`)));
+            if (equipo) guia.push(pregunta('¿Qué parte del proyecto estuvo a tu cargo?', '#7A1CFF', caja('parte', 'Ej. Diseñé la interfaz y desarrollé el módulo de registro.', true)));
+        } else {
+            const usar = (x) => { p.manual = x; cambio(p); pintarPanel(); };
+            guia.push(el('p', { class: 'dpr-lab dpr-sm', text: 'Ejemplos completos para inspirarte' }), el('div', { class: 'dpr-areaw' }, barraArea()),
+                el('div', { class: 'dpr-ejg' }, ...rotar(ay.ej, lote, 3).map((x) => el('div', { class: 'dpr-ej' }, el('span', { text: x }),
+                    el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar como base', disabled: !!textoFinal(p), title: textoFinal(p) ? 'Disponible cuando el cuadro está vacío' : null, onclick: () => usar(x) })))));
+        }
+        verNota();
+        const final = el('div', { class: 'dpr-colb dpr-desc' }, el('p', { class: 'dpr-lab' }, p.libre ? 'Tu descripción ' : 'Tu descripción va quedando así (puedes corregirla) ', marca()), ta, nota);
+        const mods = p.mod ? null : botonesModo(p, () => pintarPanel());
+        return el('div', { class: 'dpr-bl dpr-proy' },
+            mods ? el('div', { class: 'dpr-modos' }, mods.solo, mods.equipo) : null,
+            modo, ...(p.libre ? [final, ...guia] : [...guia, final]));
     }
     // «Con qué»: tres tarjetas, una por grupo (franja de color, título, aclaración, 6 ideas, su propio cuadro para escribir y lo elegido dentro de la misma tarjeta).
     const AYUDA_GRUPO = { sw: 'Programas, lenguajes y plataformas', eq: 'Instrumentos, máquinas y materiales', me: 'Formas de trabajar, investigar o resolver' };
@@ -326,21 +319,25 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 tags));
         });
         return el('div', { class: 'dpr-bl' },
-            el('p', { class: 'dpr-lab' }, '¿Con qué lo hiciste? ', marca()),
+            el('p', { class: 'dpr-lab' }, '¿Qué herramientas, tecnologías o recursos utilizaste? ', marca()),
             el('small', { class: 'dpr-ay', text: 'Toca las que usaste. Es lo que más miran los reclutadores para saber qué sabes usar.' }),
             el('div', { class: 'dpr-areaw' }, barraArea()),
             tarjetas,
             el('small', { class: 'dpr-ay', text: 'No necesitas completar los tres grupos. Escribe lo que quieras; lo sugerido es solo un atajo.' }));
     }
-    // «Resultado»: tarjetas de tipo en 4 grupos de color (más «Otro resultado»). Cada tarjeta elegida abre una línea con huecos para escribir los datos;
-    // la frase del CV se arma sola y se escribe en el cuadro «Tu resultado», que se puede corregir a mano. Una línea con algún hueco vacío no pasa al CV.
+    // «Resultado»: tarjetas en grupos de color. Cada tarjeta elegida abre sus datos; la frase se arma sola y todas se juntan en un cuadro que se puede corregir.
     function pasoRes(p) {
-        const ta = entrada(p, 'res', 'Ej. Recibió una calificación de 18 en Algoritmia', true);
+        const ta = entrada(p, 'res', 'Aquí se arma el texto de tus resultados.', true);
         const armado = () => textoDeTipos(p.resTipos);
         const aviso = el('small', { class: 'dpr-ay', text: 'Editaste este texto a mano, por eso no cambia al usar las tarjetas.' });
         const usar = el('button', { type: 'button', class: 'dpr-btn dpr-xs', text: 'Usar el texto armado con mis tarjetas',
             onclick: () => { p.res = p.resAuto = armado(); ta.value = p.res; pie(); cambio(p); } });
-        const pie = () => { aviso.hidden = usar.hidden = !(armado() && p.res !== armado()); };
+        const juntos = el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm', text: 'Tus resultados juntos (puedes corregirlos)' }), ta,
+            el('small', { class: 'dpr-ay', text: 'Escribe solo datos reales. Nunca inventes cifras.' }), aviso, usar);
+        const pie = () => {
+            aviso.hidden = usar.hidden = !(armado() && p.res !== armado());
+            juntos.hidden = !(p.resTipos.length || t(p.res) || document.activeElement === ta);
+        };
         ta.addEventListener('input', pie);
         const rejilla = el('div', { class: 'dpr-rgrid' }), lineas = el('div', { class: 'dpr-rlins' });
 
@@ -351,7 +348,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
             p.resAuto = nuevo; pie(); cambio(p);
         };
         const pintarTarjetas = () => rejilla.replaceChildren(...GRUPOS_RES.map((g) => el('div', { class: 'dpr-rg dpr-rg-' + g.id },
-            el('p', { class: 'dpr-rgh' }, el('i'), g.n, el('small', { text: '· ' + g.s })),
+            el('p', { class: 'dpr-rgh' }, el('i'), g.n),
             el('div', { class: 'dpr-tps' }, ...g.t.map((T) => {
                 const on = p.resTipos.some((x) => x.t === T.id);
                 return el('button', { type: 'button', class: 'dpr-tq' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => alternar(T) },
@@ -364,62 +361,55 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         };
         const lineaEl = (e) => {
             const T = TIPO_RES[e.t];
-            const r = el('div', { class: 'dpr-rl dpr-rg-' + T.g });
-            const cont = el('div', { class: 'dpr-rcont' }), ej = el('span', { class: 'dpr-rej' });
-            const arma = () => {
-                const f = plantillaDe(T, e.m); let k = 0;
-                cont.replaceChildren(...f.map((x) => {
-                    if (typeof x === 'string') return el('span', { text: x });
-                    const i = k++;
-                    const inp = el('input', { class: 'dpr-in dpr-rin' + (f.length === 1 ? ' solo' : ''), type: 'text', placeholder: x.p, 'aria-label': x.p });
-                    inp.value = e.v[i] || '';
-                    inp.addEventListener('input', () => { e.v[i] = inp.value; aplicar(); });
-                    return inp;
-                }));
-                ej.textContent = 'Ej.: ' + ejemploDe(T, e.m);
-            };
-            if (T.modos) r.append(el('div', { class: 'dpr-rmodo' }, ...T.modos.map((M, k) => el('button', { type: 'button', class: k === e.m ? 'on' : '', 'aria-pressed': k === e.m ? 'true' : 'false', text: M.n,
-                onclick: () => { e.m = k; e.v = []; pintarLineas(); aplicar(); } }))));
-            r.append(cont, el('button', { type: 'button', class: 'dpr-rx', 'aria-label': 'Quitar: ' + T.n, title: 'Quitar', text: '×', onclick: () => alternar(T) }), ej);
-            if (T.nota) r.append(el('span', { class: 'dpr-rnota', text: '💡 ' + T.nota }));
-            arma();
-            return r;
+            const falta = el('div', { class: 'dpr-aviso' }, el('b', { text: 'Falta un dato para que salga en tu CV. ' }), 'Completa la información adicional para incluir este resultado en la descripción de tu proyecto.');
+            const sale = el('div', { class: 'dpr-sale' });
+            const ver = () => { falta.hidden = !faltaDato(e); const f = fraseDeLinea(e); sale.replaceChildren(...(f ? ['Sale así: ', el('b', { text: f })] : [])); };
+            const campos = T.campos.map((c, i) => {
+                const inp = el('input', { class: 'dpr-in', type: 'text', placeholder: 'Ej. ' + c.ej, 'aria-label': c.et });
+                inp.value = e.v[i] || '';
+                inp.addEventListener('input', () => { e.v[i] = inp.value; ver(); aplicar(); });
+                return el('label', { class: 'dpr-campo' }, el('span', { text: c.et }), inp);
+            });
+            ver();
+            return el('div', { class: 'dpr-rl dpr-rg-' + T.g },
+                el('div', { class: 'dpr-rlh' }, el('span', { text: `${T.ic} ${T.n}` }),
+                    el('button', { type: 'button', class: 'dpr-rx', 'aria-label': 'Quitar: ' + T.n, title: 'Quitar', text: '×', onclick: () => alternar(T) })),
+                ...campos, falta, sale, T.nota ? el('span', { class: 'dpr-rnota', text: '💡 ' + T.nota }) : null);
         };
         const pintarLineas = () => lineas.replaceChildren(...p.resTipos.map(lineaEl));
         pintarTarjetas(); pintarLineas(); pie();
 
         return el('div', { class: 'dpr-bl dpr-res' },
-            el('p', { class: 'dpr-lab' }, '¿Qué resultados tuvo tu proyecto? ', marca(), opcional()),
+            el('p', { class: 'dpr-lab' }, '¿Qué resultados o avances tuvo tu proyecto? ', marca(), opcional()),
             el('small', { class: 'dpr-ay', text: 'Selecciona uno o varios resultados que describan lo que ocurrió con tu proyecto. Si ninguno encaja, puedes escribir otro.' }),
-            rejilla, lineas,
-            el('div', { class: 'dpr-cols2' },
-                el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm', text: 'Tu resultado (puedes cambiarlo a mano)' }), ta,
-                    el('small', { class: 'dpr-ay', text: 'Escribe solo datos reales. Nunca inventes cifras.' }), aviso, usar),
-                el('div', { class: 'dpr-colb' }, el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()), entrada(p, 'enlace', 'Repositorio, demo, informe…'))));
+            rejilla, lineas, juntos,
+            el('div', { class: 'dpr-colb dpr-enl' }, el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()),
+                el('small', { class: 'dpr-ay', text: 'Agrega un enlace para consultar el proyecto, ver una demostración o acceder a una publicación. Ejemplo: repositorio, sitio web, prototipo o presentación pública.' }),
+                entrada(p, 'enlace', 'Pega aquí el enlace')));
     }
-    const RENDER = [pasoBasico, pasoQue, pasoAporte, pasoCon, pasoRes];
+    const RENDER = [pasoBasico, pasoProyecto, pasoRes, pasoCon];
 
-    // ── «Así sale en tu CV» ── solo se mira: el texto se escribe y se corrige en los pasos 2 y 3. Aparece en el último paso y, plegada, debajo de la tarjeta.
+    // ── «Ver cómo sale en tu CV» ── solo se mira: todo se escribe y se corrige en los pasos.
     function textoCV(p, registro) {
-        const cab = el('b'), cuerpo = el('p', { class: 'dpr-cvtxt' }), extra = el('p', { class: 'dpr-extra' });
-        const nota = el('small', { class: 'dpr-ay', text: 'Este texto lo editaste a mano antes, por eso no cambia con tus respuestas.' });
-        const auto = el('button', { type: 'button', class: 'dpr-btn', style: 'margin-top:8px', text: 'Usar el texto armado con mis respuestas',
-            onclick: () => { p.manual = null; cambio(p); } });
+        const cab = el('b'), per = el('small', { class: 'dpr-per' }), cuerpo = el('p', { class: 'dpr-cvtxt' }), herr = el('p'), enl = el('p', { class: 'dpr-enlcv' });
         function sync() {
-            cab.textContent = cabecera(p);
-            const txt = textoFinal(p);
-            cuerpo.textContent = txt || 'Aún no hay descripción. Escríbela en el paso 2.';
-            cuerpo.classList.toggle('vacio', !txt);
-            const l = [];
-            if (herrTodas(p).length) l.push('Herramientas: ' + herrTodas(p).join(', ') + '.');
-            if (evidenciaDe(p)) l.push('Resultado o evidencia: ' + evidenciaDe(p));
-            extra.textContent = l.join('  ');
-            extra.hidden = !l.length;
-            nota.hidden = auto.hidden = !(p.manual !== null && textoAuto(p));
+            cab.textContent = tituloDe(p);
+            per.textContent = periodoCV(p); per.hidden = !per.textContent;
+            const { texto, enlace } = partesProyecto({ queHiciste: textoFinal(p), resultado: p.res, enlace: p.enlace });
+            cuerpo.textContent = texto || 'Aquí aparecerá tu descripción.';
+            cuerpo.classList.toggle('vacio', !texto);
+            const h = herrTodas(p);
+            herr.replaceChildren(el('b', { text: 'Herramientas: ' }), h.join(', ') + '.'); herr.hidden = !h.length;
+            enl.replaceChildren(el('b', { text: 'Enlace: ' }), enlace); enl.hidden = !enlace;
         }
         registro.push(sync);
         sync();
-        return el('div', { class: 'dpr-prev' }, el('small', { class: 'dpr-t', text: 'Así sale en tu CV' }), cab, cuerpo, extra, nota, auto);
+        return el('div', { class: 'dpr-prev' }, cab, per, cuerpo, herr, enl);
+    }
+    function ajustarVista() {      // abierta en el último paso; plegada en los demás
+        if (!vercv) return;
+        vercv.open = nPaso === ULTIMO;
+        vercv.querySelector('summary').textContent = nPaso === ULTIMO ? '👀 Así sale en tu CV' : '👀 Ver cómo sale en tu CV';
     }
 
     // ── cabecera del paso, navegación y panel ──
@@ -449,8 +439,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         if (!pan || !abierta) return;
         const p = abierta, k = COL[nPaso];
         pan.style.setProperty('--k', k); pan.style.setProperty('--g', k + '33'); pan.style.setProperty('--tint', TINT[nPaso]);
-        syncsP = [];
-        pan.replaceChildren(...[cabPaso(p, nPaso), RENDER[nPaso](p), nPaso === PASOS_P.length - 1 ? textoCV(p, syncsP) : null, navPasos(p)].filter(Boolean));
+        pan.replaceChildren(cabPaso(p, nPaso), RENDER[nPaso](p), navPasos(p));
         if (p.ejemplo) pan.querySelectorAll('input, textarea, select, button').forEach((b) => { if (!b.closest('.dpr-nav2')) b.disabled = true; });      // el ejemplo solo se mira
         if (anim) { pan.classList.remove('nuevo'); void pan.offsetWidth; pan.classList.add('nuevo'); }
         flecha();
@@ -467,14 +456,17 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         }));
     }
     function irPaso(i) {
-        nPaso = Math.max(0, Math.min(PASOS_P.length - 1, i)); lote = 0;
+        const destino = Math.max(0, Math.min(ULTIMO, i));
+        // De «Lo básico» no se avanza sin decir si fue solo o en equipo (los ejemplos solo se miran).
+        if (nPaso === 0 && destino > 0 && abierta && !abierta.mod && !abierta.ejemplo) { avisoModo = true; pintarPanel(); return; }
+        avisoModo = false; nPaso = destino; lote = 0;
         if (gear) gear.repintar(true);
-        pintarPanel(true); pintarChips();
+        pintarPanel(true); pintarChips(); ajustarVista();
     }
     function refrescar() {
         if (!abierta) return;
         if (pill) { const e = estadoDe(abierta); pill.className = 'dpr-sello e' + e; pill.textContent = etiquetaEstado(abierta, e); }
-        syncsP.forEach((f) => f()); syncsD.forEach((f) => f());
+        syncsD.forEach((f) => f());
         if (marcaPaso) { const [c, x] = estadoPaso(abierta, nPaso); marcaPaso.className = 'dpr-marca ' + c; marcaPaso.textContent = x; }
         if (gear) gear.repintar();
         pintarChips();
@@ -529,7 +521,8 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         chips5 = el('div', { class: 'dpr-chips5' });
         pan = el('div', { class: 'dpr-pn' });
         syncsD = [];
-        const ver = el('details', { class: 'dpr-vercv' }, el('summary', { text: 'Ver cómo sale en tu CV' }), textoCV(p, syncsD));
+        const ver = el('details', { class: 'dpr-vercv' }, el('summary'), textoCV(p, syncsD));
+        vercv = ver;
         const aviso = ej ? el('div', { class: 'dpr-banner' }, el('span', { text: 'Esto es un ejemplo, solo para mirar: así se ve un proyecto ya armado. No se guarda ni sale en tu CV.' }),
             el('button', { type: 'button', class: 'dpr-btn pri dpr-sm', text: 'Crear mi propio proyecto', onclick: nuevo })) : null;
         return el('div', { class: 'dpr-ed' + (ej ? ' ej' : '') }, aviso,
@@ -541,20 +534,19 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     const deck = el('div', { class: 'dpr-deck' });
     function pintarTodo() {
         deck.replaceChildren(abierta ? vistaEditor(abierta) : vistaLista());
-        if (!abierta) { pill = pan = gear = chips5 = marcaPaso = null; syncsP = []; syncsD = []; return; }
-        pintarPanel(false); pintarChips();
+        if (!abierta) { pill = pan = gear = chips5 = marcaPaso = vercv = null; syncsD = []; return; }
+        pintarPanel(false); pintarChips(); ajustarVista();
         requestAnimationFrame(flecha);
     }
     function abrir(p) {
-        guardarTodo(); abierta = p; nPaso = p.ejemplo ? 0 : pasoInicial(p); lote = 0; verbo = null;
+        guardarTodo(); abierta = p; nPaso = p.ejemplo ? 0 : pasoInicial(p); lote = 0; avisoModo = false;
         pintarTodo();
         deck.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     // Cerrar la tarjeta: todo ya se guardó solo. Si quedó totalmente vacía (alguien que solo entró a mirar), se descarta para no dejar proyectos en blanco.
     function cerrar(p) {
         if (p.ejemplo) { abierta = null; pintarTodo(); return; }
-        const vacio = !t(p.nombre) && !hechas(p).some(Boolean) && !t(p.manual);
-        if (vacio) {
+        if (vacia(p)) {
             clearTimeout(pendientes.get(p.id)); pendientes.delete(p.id);
             D.quitarElemento('proyecto', p.id); lista = lista.filter((x) => x !== p);
             E.cv = D.leerCV(); E.alRefrescar();
@@ -565,7 +557,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         guardarTodo();
         const base = D.nuevoElemento('proyecto', { origen: 'manual', enCV: false });
         const p = aModelo(base); p.enCV = false;
-        lista.push(p); abierta = p; nPaso = 0; lote = 0; verbo = null;
+        lista.push(p); abierta = p; nPaso = 0; lote = 0; avisoModo = false;
         E.cv = D.leerCV(); E.alRefrescar();
         pintarTodo();
         deck.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

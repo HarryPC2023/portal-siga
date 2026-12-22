@@ -97,19 +97,34 @@ export function periodoDe(p, sinFechaSigue = 'En desarrollo') {
     return d || h;
 }
 
-// Periodo del proyecto con el tamaño del equipo, si lo indicó: «2025 – actualidad · equipo de 4».
+// Periodo del proyecto y cómo se hizo, si lo indicó: «2025 – actualidad · Equipo de 4».
 export function periodoProyecto(p) {
-    const eq = p.modalidad === 'equipo' ? (t(p.personas) ? `equipo de ${t(p.personas)}` : 'en equipo') : (p.modalidad === 'solo' ? 'individual' : '');
+    const eq = p.modalidad === 'equipo' ? (t(p.personas) ? `Equipo de ${t(p.personas)}` : 'En equipo') : (p.modalidad === 'solo' ? 'Individual' : '');
     return unir([periodoDe(p, ''), eq]) || periodoDe(p);
+}
+
+// Lo que se imprime de un proyecto: un solo párrafo (descripción y, al final, resultados) y el enlace aparte.
+// Un proyecto antiguo solo tiene «evidencia»: si era una dirección web pasa a «Enlace»; si no, se une al párrafo.
+export function partesProyecto(p) {
+    const nuevo = p.resultado !== undefined || p.enlace !== undefined;
+    let res = t(nuevo ? p.resultado : p.evidencia), enlace = t(p.enlace);
+    if (!nuevo && /^https?:\/\/\S+$/i.test(res)) { enlace = res; res = ''; }
+    const desc = t(p.queHiciste);
+    const conPunto = (x) => (/[.!?…:]$/.test(x) ? x : x + '.');
+    let texto = desc;
+    if (res) texto = !desc ? conPunto(res) : (desc.includes('\n') ? `${desc}\n${conPunto(res)}` : `${conPunto(desc)} ${conPunto(res)}`);
+    return { texto, enlace };
 }
 
 function htmlProyectos(lista) {
     return lista.map((p) => {
-        const titulo = unir([t(p.nombre) ? `<strong>${esc(t(p.nombre))}</strong>` : '', esc(periodoProyecto(p)), esc(t(p.herramientas))]);
+        const titulo = unir([t(p.nombre) ? `<strong>${esc(t(p.nombre))}</strong>` : '', esc(periodoProyecto(p))]);
+        const { texto, enlace } = partesProyecto(p);
         return '<div class="dp-cv-item">'
             + (titulo ? `<p class="dp-cv-p">${titulo}</p>` : '')
-            + (t(p.queHiciste) ? `<p class="dp-cv-p">${esc(t(p.queHiciste))}</p>` : '')
-            + (t(p.evidencia) ? `<p class="dp-cv-p dp-cv-suave">Resultado o evidencia: ${esc(t(p.evidencia))}</p>` : '')
+            + (texto ? `<p class="dp-cv-p">${esc(texto)}</p>` : '')
+            + (t(p.herramientas) ? `<p class="dp-cv-p dp-cv-suave">Herramientas: ${esc(t(p.herramientas))}</p>` : '')
+            + (enlace ? `<p class="dp-cv-p dp-cv-suave">Enlace: ${esc(enlace)}</p>` : '')
             + '</div>';
     }).join('');
 }

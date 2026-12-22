@@ -1,4 +1,4 @@
-// js/cv-engranajes-proyectos.js — Los cinco engranajes encajados que hacen de menú de pasos en la tarjeta de «Proyectos».
+// js/cv-engranajes-proyectos.js — Los engranajes encajados (uno por paso) que hacen de menú de pasos en la tarjeta de «Proyectos».
 // Cada engranaje es un paso (nombre dentro, icono y estado debajo). Los dientes se entrelazan de verdad: los vecinos giran en sentidos opuestos.
 // Respeta «reducir movimiento»: con esa opción activada los engranajes quedan quietos. Todo el texto del SVG sale de constantes, nunca de lo que escribe la persona.
 const NS = 'http://www.w3.org/2000/svg';
@@ -18,23 +18,22 @@ function trazoDiente() {
 const TRAZO = trazoDiente();
 
 // Posición de cada engranaje (zigzag) y el ángulo base que hace que los dientes del vecino caigan en los huecos.
-function geometria() {
+function geometria(n) {
     const d = GT + GR_ + 3 + SEP, dx = Math.sqrt(d * d - GDY * GDY), pad = GT + 10, Y0 = GT + 26;
-    const pos = [0, 1, 2, 3, 4].map((i) => [pad + i * dx, Y0 + (i % 2 ? GDY : 0)]);
+    const pos = Array.from({ length: n }, (_, i) => i).map((i) => [pad + i * dx, Y0 + (i % 2 ? GDY : 0)]);
     const base = [0];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < n - 1; i++) {
         const al = Math.atan2(pos[i + 1][1] - pos[i][1], pos[i + 1][0] - pos[i][0]);
         base.push(2 * al + Math.PI - GST / 2 - base[i]);
     }
-    return { pos, W: 2 * pad + 4 * dx, H: Y0 + GDY + GT + 32, base };
+    return { pos, W: 2 * pad + (n - 1) * dx, H: Y0 + GDY + GT + 32, base };
 }
-const G = geometria();
-
 const icono = (ic, x, y, s, color) => `<g transform="translate(${x - s / 2} ${y - s / 2}) scale(${s / 24})" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic}</g>`;
 
 // opts: { nombres, nom2, colores, tintes, iconos, estado(i) → [clase, texto], activo() → n, alElegir(i) }
 export function crearEngranajes(opts) {
     const { nombres, nom2, colores, tintes, iconos, estado, activo, alElegir } = opts;
+    const G = geometria(nombres.length);
     const viz = document.createElement('div');
     viz.className = 'dpr-viz';
     const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,7 +82,7 @@ export function crearEngranajes(opts) {
     }
     // repintar(true) = cambió de paso (los engranajes dan un giro más rápido); repintar() = solo se repinta si cambió algún estado.
     function repintar(cambioPaso) {
-        const f = [0, 1, 2, 3, 4].map((i) => estado(i).join(':')).join('|') + '#' + activo();
+        const f = nombres.map((_, i) => estado(i).join(':')).join('|') + '#' + activo();
         if (cambioPaso) impulso = 3;
         if (!cambioPaso && f === firma) return;
         firma = f; pinta();

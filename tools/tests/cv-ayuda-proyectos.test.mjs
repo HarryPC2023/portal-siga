@@ -2,28 +2,19 @@
 // Cómo correrlas (desde la carpeta siga):   node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AYUDA_AREAS, AREA_POR_DEFECTO, RES_INI, CIERRES, rotar } from '../../js/cv-ayuda-proyectos.js';
-import { periodoProyecto } from '../../js/cv-documento.js';
+import { AYUDA_AREAS, AREA_POR_DEFECTO, VERBOS, CONECTORES, rotar } from '../../js/cv-ayuda-proyectos.js';
+import { periodoProyecto, partesProyecto } from '../../js/cv-documento.js';
 
-test('hay 10 áreas y cada una trae frases, ejemplos y verbos con ideas', () => {
+test('hay 10 áreas y cada una trae ideas de «¿Qué es?» y ejemplos', () => {
     const claves = Object.keys(AYUDA_AREAS);
     assert.equal(claves.length, 10);
     assert.ok(AYUDA_AREAS[AREA_POR_DEFECTO]);
     for (const k of claves) {
         const a = AYUDA_AREAS[k];
-        assert.ok(a.n && a.ini.length >= 4 && a.ej.length >= 4, k);
-        const verbos = Object.keys(a.v);
-        assert.ok(verbos.length >= 6, k);
-        for (const v of verbos) {
-            assert.ok(a.v[v].length >= 3, k + ' ' + v);
-            a.v[v].forEach((x) => assert.ok(x.endsWith('…'), k + ' ' + v + ': ' + x));
-        }
+        assert.ok(a.n && a.cosas.length >= 6 && a.ej.length >= 4, k);
+        for (const [art, nombre, con] of a.cosas) assert.ok(['un', 'una'].includes(art) && nombre && CONECTORES.includes(con), k + ' ' + nombre);
     }
-});
-test('el resultado ofrece calidad, no cantidad de usuarios', () => {
-    assert.ok(RES_INI.length >= 4);
-    RES_INI.forEach((x) => assert.ok(!/lo usan/i.test(x)));
-    assert.equal(CIERRES.length, 3);
+    assert.equal(VERBOS.length, 6);
 });
 test('rotar da tandas distintas y no se sale de la lista', () => {
     const l = ['a', 'b', 'c', 'd', 'e', 'f'];
@@ -31,10 +22,17 @@ test('rotar da tandas distintas y no se sale de la lista', () => {
     assert.notDeepEqual(rotar(l, 0, 4), rotar(l, 1, 4));
     assert.equal(rotar([], 3, 4).length, 0);
 });
-test('el CV imprime individual, en equipo o equipo de N', () => {
+test('el CV imprime Individual, En equipo o Equipo de N', () => {
     const base = { desde: 'marzo de 2025', hasta: 'julio de 2025' };
-    assert.match(periodoProyecto({ ...base, modalidad: 'solo' }), /individual/);
-    assert.match(periodoProyecto({ ...base, modalidad: 'equipo' }), /en equipo/);
-    assert.match(periodoProyecto({ ...base, modalidad: 'equipo', personas: '4' }), /equipo de 4/);
-    assert.doesNotMatch(periodoProyecto({ ...base }), /individual|equipo/);
+    assert.match(periodoProyecto({ ...base, modalidad: 'solo' }), /Individual/);
+    assert.match(periodoProyecto({ ...base, modalidad: 'equipo' }), /En equipo/);
+    assert.match(periodoProyecto({ ...base, modalidad: 'equipo', personas: '4' }), /Equipo de 4/);
+    assert.doesNotMatch(periodoProyecto({ ...base }), /individual|equipo/i);
+});
+
+test('el CV une descripción y resultados en un párrafo y deja el enlace aparte', () => {
+    assert.deepEqual(partesProyecto({ queHiciste: 'Desarrollé una web', resultado: 'Se validó.', enlace: 'https://x.pe' }), { texto: 'Desarrollé una web. Se validó.', enlace: 'https://x.pe' });
+    assert.deepEqual(partesProyecto({ queHiciste: 'Hice algo.', evidencia: 'https://x.pe/demo' }), { texto: 'Hice algo.', enlace: 'https://x.pe/demo' });
+    assert.deepEqual(partesProyecto({ queHiciste: 'Hice algo.', evidencia: 'Obtuvo 18' }), { texto: 'Hice algo. Obtuvo 18.', enlace: '' });
+    assert.deepEqual(partesProyecto({ queHiciste: '', resultado: '' }), { texto: '', enlace: '' });
 });
