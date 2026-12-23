@@ -251,9 +251,9 @@ export const VF_ORDEN_MANUAL = 'Estás usando un orden propio.';
 export const VF_ORDEN_SIN_MEDIR = 'Algunas experiencias no se han considerado porque no tienen fechas que se puedan medir.';
 export const VF_COMPRUEBA_TITULO = 'Comprueba cómo lo lee un programa';
 export const VF_COMPRUEBA = [
-    'Abre tu PDF, copia todo el texto y pégalo en un bloc de notas (en el celular, en una nota).',
+    'Abre tu PDF, copia todo el texto y pégalo en un bloc de notas (en el celular, en una nota). Si usas Word, pega con «Conservar solo texto»: el pegado normal puede juntar las líneas, aunque tu CV esté bien.',
     'Debe salir completo y en orden: primero tu nombre y luego cada sección con su contenido. Revisa también la ortografía.',
     'Muchas empresas filtran los CV con programas que leen el texto del PDF. Si algo sale mezclado o falta, prueba con otro diseño.',
 ];
 export const VF_AYUDA_PDF_TITULO = 'Antes de guardar';
-export const VF_SIN_FOTO = 'Este diseño no lleva foto.';
+export const VF_SIN_FOTO = 'Sin foto, tu CV queda solo con texto. Si subes una, aparece arriba a la derecha.';

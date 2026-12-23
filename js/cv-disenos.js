@@ -6,7 +6,7 @@
 // Dos cosas a tener presentes:
 //   · El orden del HTML es el orden de lectura (lo que leen los filtros automáticos): primero el nombre y el contacto,
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
-//   · La foto es opcional. Sin foto, cada diseño muestra un adorno de color en su lugar (en pantalla y en el PDF: se ven igual).
+//   · La foto es opcional. Sin foto, Clásico y Moderno muestran un adorno de color en su lugar (Sencillo, solo texto) (en pantalla y en el PDF: se ven igual).
 
 import { esc, periodoDe, periodoProyecto, partesProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=12';
 import { estudiosParaCV, subtituloEstudios } from './cv-estudios.js?v=1';
@@ -16,9 +16,9 @@ import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=7';
 // ───────────── catálogo: diseños y colores ─────────────
 export const DISENOS = [
     {
-        id: 'sencillo', nombre: 'Sencillo', colorBase: 'violeta', conFoto: false,
-        descripcion: 'Solo texto y una línea de color en cada título. Sin foto ni iconos. Ocupa una hoja o dos, según tu contenido.',
-        nota: 'Una sola columna, sin foto, sin iconos y sin formas de color. Superó nuestras pruebas de extracción de texto y de orden.',
+        id: 'sencillo', nombre: 'Sencillo', colorBase: 'violeta', conFoto: true,
+        descripcion: 'Solo texto y una línea de color en cada título, con foto opcional. Sin iconos. Ocupa una hoja o dos, según tu contenido.',
+        nota: 'Una sola columna, sin iconos ni formas de color; la foto es opcional. Superó nuestras pruebas de extracción de texto y de orden.',
     },
     {
         // El id sigue siendo «profesional»: así los CV ya guardados conservan su diseño. Solo cambió el nombre que se ve.
@@ -354,7 +354,7 @@ function htmlModerno(cv, op) {
 const NIVEL_N = { 'básico': 1, 'intermedio': 2, 'avanzado': 3 };
 const nivelN = (h) => NIVEL_N[t(h.nivel).toLowerCase()] || 0;
 
-// ───────────── diseño Sencillo: solo texto y líneas, sin foto ni iconos ─────────────
+// ───────────── diseño Sencillo: texto y líneas, foto opcional, sin iconos ─────────────
 function htmlSencillo(cv, op) {
     const h = datosHoja(cv);
     const bloques = {};
@@ -395,10 +395,13 @@ function htmlSencillo(cv, op) {
     const cuerpo = enOrden(bloques, op);
     if (!cuerpo.length) cuerpo.push(VACIO);
 
-    // Todo en el flujo normal: nombre, subtítulo y contacto primero, y luego las secciones en el orden compartido. Nunca lleva foto.
-    const contacto = h.contacto.map((c) => textoContacto(c)).join(' · ');
+    // Con foto o sin ella, los datos van igual, en líneas a la izquierda (así se ve de antemano cómo quedará). La foto, opcional,
+    // va después del texto en el código y ocupa el espacio libre de la derecha.
+    const c = h.contacto.map((x) => textoContacto(x));
+    const contacto = [c.slice(0, 2), c.slice(2, 3), c.slice(3)].filter((f) => f.length).map((f) => f.join(' · ')).join('<br>');
+    const subt = h.subtitulo ? esc(h.subtitulo).replace(', ', '<br>') : '';
     return '<div class="sn">'
-        + `<header class="sn-cab"><h1 class="sn-nombre ${claseNombre(h.nombre)}">${esc(h.nombre)}</h1>${h.subtitulo ? `<p class="sn-sub">${esc(h.subtitulo)}</p>` : ''}${contacto ? `<p class="sn-contacto">${contacto}</p>` : ''}</header>`
+        + `<header class="sn-cab"><div class="sn-datos"><h1 class="sn-nombre ${claseNombre(h.nombre)}">${esc(h.nombre)}</h1>${subt ? `<p class="sn-sub">${subt}</p>` : ''}${contacto ? `<p class="sn-contacto">${contacto}</p>` : ''}</div>${htmlFoto(op, 'sn-foto')}</header>`
         + `<div class="sn-cuerpo">${cuerpo.join('')}</div></div>`;
 }
 

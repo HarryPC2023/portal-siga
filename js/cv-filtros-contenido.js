@@ -186,7 +186,7 @@ export const APRENDIZAJES = [
             { t: 'sec', texto: 'Qué hace un programa con tu CV' },
             { t: 'p', texto: 'Algunos portales leen tu archivo con un programa antes de que lo vea una persona. El programa saca el texto y lo ordena por secciones: nombre, estudios, experiencia… Si tu CV es una imagen, o si las columnas y tablas desordenan el texto, puede leerlo mal o no leerlo. Cada portal funciona distinto y no hay forma de saber cómo lee el tuyo.' },
             { t: 'sec', texto: 'Prueba rápida' },
-            { t: 'p', texto: 'Abre tu PDF, selecciona todo el texto (Ctrl + A), cópialo y pégalo en el Bloc de notas. Si sale en orden, vas bien. Si sale desordenado o vacío, conviene simplificar el diseño.' },
+            { t: 'p', texto: 'Abre tu PDF, selecciona todo el texto (Ctrl + A), cópialo y pégalo en el Bloc de notas. Si usas Word, pega con «Conservar solo texto»: el pegado normal puede juntar las líneas, aunque tu CV esté bien. Si sale en orden, vas bien. Si sale desordenado o vacío, conviene simplificar el diseño.' },
             { t: 'caso', etiqueta: 'Caso ficticio · Diseño Gráfico', intro: 'Diego quiere que su CV muestre su estilo.',
               antes: { titulo: 'Antes: diseño complejo', lineas: ['Dos columnas, íconos en lugar de títulos, barras de porcentaje en las habilidades («Photoshop 85 %») y letra decorativa sobre fondo de color.'] },
               despues: { titulo: 'Después: presentación simple', lineas: ['Una columna, títulos claros, habilidades escritas con palabras («Photoshop: uso en proyectos de curso») y un enlace a su portafolio, donde sí se ve su estilo.'] },

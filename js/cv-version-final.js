@@ -43,17 +43,12 @@ function bloqueColor(dis) {
 
 function bloqueFoto(dis) {
     const foto = leerFoto();
-    if (dis.conFoto === false) {
-        return el('div', { class: 'dvf-bloque' }, el('h3', { class: 'dvf-h3', text: 'Foto' }),
-            el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Subir foto', disabled: true }),
-            el('p', { class: 'dvf-txt dvf-suave', text: C.VF_SIN_FOTO }));
-    }
     return el('div', { class: 'dvf-bloque' },
         el('h3', { class: 'dvf-h3', text: 'Foto' }),
         el('div', { class: 'dvf-fila' },
             el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: foto ? 'Cambiar foto' : 'Subir foto', onclick: elegirFoto }),
             foto ? el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Quitar foto', onclick: quitarFoto }) : null),
-        el('p', { class: 'dvf-txt dvf-suave', text: foto ? NOTA_FOTO : NOTA_SIN_FOTO }));
+        el('p', { class: 'dvf-txt dvf-suave', text: foto ? NOTA_FOTO : dis.id === 'sencillo' ? C.VF_SIN_FOTO : NOTA_SIN_FOTO }));
 }
 
 // Orden: el mensaje dice de dónde sale el orden actual (nunca muestra meses ni niveles). «Cambiar el orden» abre una lista con ↑ y ↓.
