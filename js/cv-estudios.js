@@ -134,9 +134,15 @@ export function estudiosParaCV(f, anio = new Date().getFullYear()) {
 }
 
 // Frase bajo el nombre: «Estudiante de Ingeniería de Sistemas». Sale del estudio que se imprime primero y tiene programa.
+// Excepción: si ese estudio es un posgrado en curso, pesa más el título (o el bachiller) ya obtenido. Con orden manual manda la persona.
+const POSGRADO = /maestr|doctorad|m[aá]ster|posgrado|postgrado|diplomad|segunda especialidad|\bMBA\b/i;
 export function subtituloEstudios(f) {
-    const e = ordenarEstudios(f).find((x) => t(x.programa));
+    const lista = ordenarEstudios(f).filter((x) => t(x.programa));
+    let e = lista[0];
     if (!e) return '';
+    if (!(f && f.ordenManual === true) && e.situacion === 'curso' && POSGRADO.test(e.programa)) {
+        e = lista.find((x) => x.situacion === 'titulado') || lista.find((x) => x.situacion === 'bachiller') || e;
+    }
     const p = t(e.programa);
     return { curso: `Estudiante de ${p}`, egresado: `Egresado de ${p}`, bachiller: `Bachiller en ${p}`, titulado: `Titulado en ${p}` }[e.situacion] || p;
 }

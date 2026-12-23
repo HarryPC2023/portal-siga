@@ -50,3 +50,11 @@ test('Revisión: pide institución y programa, nunca la situación', () => {
     assert.deepEqual(faltantesEstudios({ estudios: [E({ programa: 'X' })] }), ['tu institución']);
     assert.deepEqual(faltantesEstudios({ estudios: [E({ programa: 'X', institucion: 'Y' })] }), []);
 });
+test('frase bajo el nombre: el título obtenido pesa más que un posgrado en curso', () => {
+    const titulo = E({ id: 'a', programa: 'Ingeniería de Sistemas', situacion: 'titulado', obt: '2020' });
+    const maestria = E({ id: 'b', programa: 'Maestría en Gestión de Proyectos', situacion: 'curso', ini: '2025' });
+    assert.equal(subtituloEstudios({ estudios: [titulo, maestria] }), 'Titulado en Ingeniería de Sistemas');
+    assert.equal(subtituloEstudios({ estudios: [maestria, titulo], ordenManual: true }), 'Estudiante de Maestría en Gestión de Proyectos');
+    const carrera = E({ id: 'c', programa: 'Ingeniería Industrial', situacion: 'curso', ini: '2023' });
+    assert.equal(subtituloEstudios({ estudios: [titulo, carrera] }), 'Estudiante de Ingeniería Industrial');
+});
