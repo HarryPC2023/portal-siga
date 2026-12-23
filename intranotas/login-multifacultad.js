@@ -282,11 +282,10 @@ async function pintarEstadoExtension({ anunciar = false } = {}) {
     // "Instalada" solo se anuncia un momento al entrar; "no encontrada" se queda.
     caja.className = `banner-estado ${hay ? 'exito' : 'advertencia'}${!hay || anunciar ? ' visible' : ''}`;
     if (hay && anunciar) setTimeout(() => caja.classList.remove('visible'), 3000);
-    document.getElementById('pasoInstalar').hidden = hay;
     if (hay) {
         caja.textContent = '✓ Extensión instalada';
     } else {
-        caja.innerHTML = `Para sincronizar necesitas la extensión SIGA Conector. Si ya la tienes, revisa que esté activada.<br>
+        caja.innerHTML = `Para sincronizar necesitas la extensión SIGA Conector. Si ya la tienes, actívala.<br>
             <a class="btn-instalar" href="${URL_EXTENSION}" target="_blank" rel="noopener" data-instalar>Instalar extensión</a>`;
     }
     return hay;
