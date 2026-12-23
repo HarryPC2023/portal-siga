@@ -9,6 +9,7 @@ import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { vigilarTexto } from './cv-forma-aviso.js?v=1';
 import { leerFecha, escribirFecha, selectoresFecha } from './cv-fecha-mes-anio.js?v=2';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
+import { leerBorrador, guardarBorrador, quitarBorrador } from './cv-borrador.js?v=1';
 import { EJEMPLOS_GENERALES, CARRERAS_EJEMPLOS, buscarCarrera } from './cv-ejemplos-experiencia.js?v=3';
 import { estudiosDe } from './cv-estudios.js?v=1';
 
@@ -163,10 +164,23 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         if (conEjemplo) copiarEjemplo();
         cur.base = instantanea(cur.datos); dibujar();
     }
-    function abrirInicial() { if (items.length) abrirGuardada(items[0]); else abrirNueva(true); }
+    function abrirInicial() { if (recuperar()) return; if (items.length) abrirGuardada(items[0]); else abrirNueva(true); }
+    // Borrador: lo escrito y sin guardar sobrevive a «atrás» y a recargar. Salir con «¿Salir sin guardar?» o guardar lo descarta.
+    const sinGuardar = () => !!cur && modificado() && !igualEjemplo() && !sinContenido();
+    function anotar() { if (sinGuardar()) guardarBorrador('experiencia', { id: cur.id, datos: cur.datos }); else quitarBorrador('experiencia'); }
+    function recuperar() {
+        const b = leerBorrador('experiencia'); if (!b || !b.datos) return false;
+        const x = b.id ? items.find((y) => y.id === b.id) : null;
+        cur = { id: x ? x.id : null, datos: { ...vacioDatos(), ...b.datos }, base: instantanea(x ? aDatos(x) : vacioDatos()), ej: null, recuperado: true };
+        dibujar();
+        toast({ id: 'borrador', texto: `Recuperamos lo que estabas escribiendo. Para que entre a tu CV, pulsa «${x ? 'Guardar cambios' : 'Añadir experiencia'}».` });
+        return true;
+    }
     async function sinPerder() {   // true si se puede dejar lo que se está editando
-        if (cur && modificado() && !igualEjemplo() && !sinContenido()) {
-            return confirmarModal({ titulo: '¿Salir sin guardar?', texto: 'Lo que cambiaste en esta experiencia todavía no está guardado. Si sales, se pierde.', ok: 'Salir' });
+        if (sinGuardar()) {
+            const ok = await confirmarModal({ titulo: '¿Salir sin guardar?', texto: 'Lo que cambiaste en esta experiencia todavía no está guardado. Si sales, se pierde.', ok: 'Salir' });
+            if (ok) quitarBorrador('experiencia');
+            return ok;
         }
         return true;
     }
@@ -215,6 +229,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const copia = limpio(x);
         D.quitarElemento('experiencia', x.id);
         items = items.filter((y) => y.id !== x.id);
+        if (cur && cur.id === x.id) quitarBorrador('experiencia');
         renumerar(); refrescarEstado();
         if (cur && cur.id === x.id) abrirInicial(); else dibujar();
         toast({ id: 'borrado', texto: `Listo. Se quitó «${nombre}».`, boton: 'Deshacer', alBoton: () => {
@@ -230,7 +245,8 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         if (bGuardar) bGuardar.disabled = !puedeGuardar();
         if (bOtro) bOtro.disabled = !puedeEjemplo();
         if (bDeshacer) bDeshacer.disabled = !modificado();
-        aviso(mensajeEstado());
+        aviso(mensajeEstado() || (cur.recuperado && modificado() ? 'Esto aún no está guardado en tu CV.' : ''));
+        anotar();
     }
     const textoEstampa = () => (cur.datos.sigue ? 'ACTUALIDAD' : (cur.datos.desde.a || 'AÑO'));
 

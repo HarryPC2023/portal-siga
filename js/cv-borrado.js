@@ -4,6 +4,7 @@ import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './des
 import { E } from './cv-estado.js?v=2';
 import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=5';
 import { leerFoto, ponerFoto } from './cv-hoja.js?v=13';
+import { leerBorrador, quitarBorrador } from './cv-borrador.js?v=1';
 
 // ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────
 // Nombre de cada lista guardada dentro del CV.
@@ -47,7 +48,9 @@ function borrarPasos(ids, { nombre, mensaje, conAjustes, conFoto }) {
     flushTodo();
     const snap = guardadoDe(ids, conAjustes);
     const foto = conFoto ? leerFoto() : null;          // «Borrar todo mi CV» también quita la foto de este dispositivo (y «Deshacer» la devuelve)
-    if (!foto && !snap.some((x) => !esVacio({ ...x.valor, sinSiga: false }))) { toast({ id: 'borrado', texto: `No hay nada escrito en ${nombre}.` }); return; }
+    const conBorrador = ids.some((id) => leerBorrador(id));   // lo escrito sin guardar también se borra
+    ids.forEach(quitarBorrador);
+    if (!conBorrador && !foto && !snap.some((x) => !esVacio({ ...x.valor, sinSiga: false }))) { toast({ id: 'borrado', texto: `No hay nada escrito en ${nombre}.` }); return; }
     for (const { clave } of snap) {
         if (clave === CLAVE_FORMACION) D.guardarClave(clave, { ...FORMACION_VACIA });
         else D.borrarClave(clave);

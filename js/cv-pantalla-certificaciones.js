@@ -8,6 +8,7 @@ import * as C from './desarrollo-contenido.js?v=14';
 import { D, el, confirmarModal, toast } from './cv-base.js?v=5';
 import { analizarEnlaceWeb, esEnlaceWeb } from './desarrollo-reglas.js?v=7';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
+import { leerBorrador, guardarBorrador, quitarBorrador } from './cv-borrador.js?v=1';
 import { limpiarEspacios } from './cv-forma.js?v=1';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -106,6 +107,25 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
     let editando = null, borrador = null, pintarLista = null;
     const nuevo = vacio();
 
+    // ── borrador: lo escrito y sin añadir (o sin guardar al editar) sobrevive a salir, «atrás» y recargar ──
+    const conTexto = (d) => ['n', 'q', 'a', 'hr', 'lk'].some((k) => t(d[k]));
+    const comoCampos = (x) => ({ tp: x.tipo || '', n: x.nombre || '', q: x.institucion || '', a: x.anio || '', hr: x.horas || '', lk: x.enlace || '' });
+    function anotar() {
+        const x = editando ? items.find((y) => y.id === editando) : null;
+        const cambiada = !!x && JSON.stringify(borrador) !== JSON.stringify(comoCampos(x));
+        if (conTexto(nuevo) || cambiada) guardarBorrador('certificaciones', { nuevo, editando: cambiada ? editando : null, borrador: cambiada ? borrador : null });
+        else quitarBorrador('certificaciones');
+    }
+    const guardado = leerBorrador('certificaciones');
+    if (guardado) {
+        Object.assign(nuevo, guardado.nuevo);
+        if (guardado.editando && items.some((x) => x.id === guardado.editando)) { editando = guardado.editando; borrador = guardado.borrador; }
+        if (conTexto(nuevo) || editando) {
+            hoja = 2;
+            toast({ id: 'borrador', texto: `Recuperamos lo que estabas escribiendo. Para que entre a tu CV, pulsa «${editando ? 'Guardar cambios' : '+ Añadir'}».` });
+        }
+    }
+
     // ── guardado: cada acción se guarda al instante ──
     function limpio(x) { const o = { ...x }; if (!t(o.horas)) delete o.horas; if (!o.tipo) delete o.tipo; return o; }
     function refrescarEstado() { E.cv = D.leerCV(); E.alRefrescar(); }
@@ -124,7 +144,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         const copia = limpio(x);
         D.quitarElemento('certificacion', x.id);
         items = items.filter((y) => y.id !== x.id); if (editando === x.id) { editando = null; borrador = null; }
-        refrescarEstado(); pintarLista && pintarLista();
+        anotar(); refrescarEstado(); pintarLista && pintarLista();
         toast({ id: 'borrado', texto: `Listo. Se quitó «${nombre}».`, boton: 'Deshacer', alBoton: () => {
             D.guardarElemento('certificacion', copia); items = leer(); refrescarEstado(); pintarLista && pintarLista();
         } });
@@ -136,7 +156,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         const campos = {};
         const opciones = [...(datos.tp === '' ? [['', 'Sin tipo']] : []), ...TIPOS];
         const sel = el('select', { 'aria-label': 'Tipo' }, opciones.map(([v, n]) => el('option', { value: v, text: n })));
-        sel.value = datos.tp; sel.addEventListener('change', () => { datos.tp = sel.value; });
+        sel.value = datos.tp; sel.addEventListener('change', () => { datos.tp = sel.value; anotar(); });
         const mostrar = (texto, suave) => { msg.hidden = !texto; msg.textContent = texto || ''; msg.className = 'dcz-msg' + (suave ? ' suave' : ''); };
         const revisarEnlace = () => { const r = analizarEnlaceWeb(datos.lk); mostrar(r ? r.mensaje : '', r && r.nivel === 'aviso'); };
         const enviar = () => {
@@ -146,7 +166,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         const entrada = (k, ph, label, clase) => {
             const i = el('input', { type: 'text', placeholder: ph, 'aria-label': label, autocomplete: 'off', class: clase || null });
             i.value = datos[k] || '';
-            i.addEventListener('input', () => { datos[k] = i.value; if (k === 'lk') revisarEnlace(); else if (k === 'n') mostrar(''); });
+            i.addEventListener('input', () => { datos[k] = i.value; anotar(); if (k === 'lk') revisarEnlace(); else if (k === 'n') mostrar(''); });
             i.addEventListener('keydown', (ev) => {
                 if (ev.key === 'Enter') { ev.preventDefault(); enviar(); }
                 else if (ev.key === 'Escape' && alCancelar) alCancelar();
@@ -155,7 +175,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
             i.addEventListener('blur', () => {
                 if (k === 'n' || k === 'q') {
                     const l = limpiarEspacios(i.value);
-                    if (l !== i.value) { i.value = l; datos[k] = l; mostrar('Quité espacios dobles.'); }
+                    if (l !== i.value) { i.value = l; datos[k] = l; anotar(); mostrar('Quité espacios dobles.'); }
                 } else if (k === 'a') {
                     const v = t(i.value);
                     const ok = !v || /^en\s+curso$/i.test(v) || (/^\d{4}$/.test(v) && +v >= 1980 && +v <= new Date().getFullYear() + 1);
@@ -186,6 +206,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         const it = D.nuevoElemento('certificacion', base);
         items.push({ ...it });
         Object.assign(nuevo, vacio());
+        anotar();
         refrescarEstado();
         ranuraForm.replaceChildren(formulario(nuevo, { boton: '+ Añadir', alEnviar: agregar }));
         pintarLista && pintarLista();
@@ -193,14 +214,14 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
     }
     function empezarEdicion(x) {
         editando = x.id;
-        borrador = { tp: x.tipo || '', n: x.nombre || '', q: x.institucion || '', a: x.anio || '', hr: x.horas || '', lk: x.enlace || '' };
-        pintarLista();
+        borrador = comoCampos(x);
+        anotar(); pintarLista();
     }
-    const cancelarEdicion = () => { editando = null; borrador = null; pintarLista(); };
+    const cancelarEdicion = () => { editando = null; borrador = null; anotar(); pintarLista(); };
     function guardarEdicion(datos) {
         const x = items.find((y) => y.id === editando);
         if (x) { aCampos(datos, x); guardar(x); }
-        editando = null; borrador = null; pintarLista();
+        editando = null; borrador = null; anotar(); pintarLista();
     }
 
     // ── hoja 2: la lista ──
@@ -321,12 +342,12 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
                 onclick: () => ir(i + 1) }, el('b', { text: 'Hoja ' + (i + 1) }), el('span', { text: nombre })))),
             HOJAS[hoja - 1][1]());
     }
-    function ir(n) { if (n === hoja) return; hoja = n; editando = null; borrador = null; dibujar(); papel.scrollIntoView({ block: 'start' }); }
+    function ir(n) { if (n === hoja) return; hoja = n; dibujar(); papel.scrollIntoView({ block: 'start' }); }
 
     // Llega un cambio de otro dispositivo: se actualiza la lista sin tocar lo que se está escribiendo.
     function recargar() {
         items = leer();
-        if (editando && !items.some((x) => x.id === editando)) { editando = null; borrador = null; }
+        if (editando && !items.some((x) => x.id === editando)) { editando = null; borrador = null; anotar(); }
         if (pintarLista && !editando) pintarLista();
     }
 
