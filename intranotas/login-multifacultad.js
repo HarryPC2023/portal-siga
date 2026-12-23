@@ -17,6 +17,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const UIDS_PRUEBA = ['f544dbae-fc6f-4fe6-9b86-fc72aef462a1'];
 const CORREOS_PRUEBA = ['openmindseduc@gmail.com'];
 
+const URL_EXTENSION = 'https://chromewebstore.google.com/detail/blnabmpadgdikiljbfillnkkhljkhgna';
+
 // Cuánto se espera sin ninguna señal de la extensión antes de rendirse.
 const ESPERA_SIN_SENALES_MS = 3 * 60 * 1000;
 
@@ -280,9 +282,13 @@ async function pintarEstadoExtension({ anunciar = false } = {}) {
     // "Instalada" solo se anuncia un momento al entrar; "no encontrada" se queda.
     caja.className = `banner-estado ${hay ? 'exito' : 'advertencia'}${!hay || anunciar ? ' visible' : ''}`;
     if (hay && anunciar) setTimeout(() => caja.classList.remove('visible'), 3000);
-    caja.textContent = hay
-        ? '✓ Extensión instalada'
-        : 'No encontramos la extensión (versión 1.3.0). En chrome://extensions recárgala y luego recarga esta página.';
+    document.getElementById('pasoInstalar').hidden = hay;
+    if (hay) {
+        caja.textContent = '✓ Extensión instalada';
+    } else {
+        caja.innerHTML = `Para sincronizar necesitas la extensión SIGA Conector. Si ya la tienes, revisa que esté activada.<br>
+            <a class="btn-instalar" href="${URL_EXTENSION}" target="_blank" rel="noopener" data-instalar>Instalar extensión</a>`;
+    }
     return hay;
 }
 
@@ -291,7 +297,35 @@ async function mostrarBloqueSync(userId, periodoIngreso) {
     const anioIngreso = parseInt(String(periodoIngreso).slice(0, 4), 10);
     document.getElementById('btnSync').addEventListener('click', () => manejarSync(userId, anioIngreso));
     document.getElementById('btnCancelarSync').addEventListener('click', cancelarSyncEnCurso);
+    // En celular no hay extensiones: ni pasos ni botón, solo el aviso.
+    if (esCelular()) {
+        document.querySelector('.pasos-sync').hidden = true;
+        document.querySelector('.fila-botones-sync').hidden = true;
+        const caja = document.getElementById('estadoExtension');
+        caja.className = 'banner-estado advertencia visible';
+        caja.textContent = 'Sincroniza tus notas desde una computadora con Google Chrome.';
+        return;
+    }
+
+    // Una extensión recién instalada no entra en una página ya abierta:
+    // al volver de la tienda se recarga sola, sin pedir F5.
+    document.getElementById('bloqueSync').addEventListener('click', (e) => {
+        if (!e.target.closest('[data-instalar]')) return;
+        const alVolver = () => {
+            if (document.visibilityState !== 'visible') return;
+            document.removeEventListener('visibilitychange', alVolver);
+            window.location.reload();
+        };
+        document.addEventListener('visibilitychange', alVolver);
+    });
+
     await pintarEstadoExtension({ anunciar: true });
+}
+
+/* Teléfonos y tablets (el iPad se presenta como Mac, pero es táctil). */
+function esCelular() {
+    return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)
+        || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 
 /* "20241" -> "2024-1" */

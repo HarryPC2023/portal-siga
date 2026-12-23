@@ -1002,6 +1002,7 @@ async function confirmarEliminarPeriodo() {
         seleccionarPeriodo(periodosRestantes[0]);
     } else {
         periodoActivo = null;
+        actualizarTermometro(); // sin periodo: oculta "Cómo te fue"
         document.getElementById('listaCursos').innerHTML = '';
         document.getElementById('accionesLista').style.display = 'none';
         document.getElementById('promedioPonderado').textContent = '--';
