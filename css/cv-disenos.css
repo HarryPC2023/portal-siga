@@ -117,7 +117,7 @@
 /* Todo el contenido de una sección empieza a la misma altura que las entradas con línea lateral (5,9 mm del borde). */
 .dp-a4 .md-sec > :not(.md-h2):not(.md-tl):not(.md-grupo) { padding-left: 5.9mm; }
 .dp-a4 .md-grupo > .cv-p { padding-left: 5.9mm; margin-bottom: 1.5mm; }
-.dp-a4 .md-sep { margin-right: 2.4mm; opacity: .7; }
+.dp-a4 .md-sep { margin-right: 2.4mm; color: #6b7280; }
 .dp-a4 .md-hl { margin-top: 1.6mm; line-height: 1.7; }
 .dp-a4 .md-sh-b { margin: 2mm 0 .4mm; }
 .dp-a4 .md-item.md-tl .md-hl, .dp-a4 .md-item.md-tl .md-sh-b { margin-top: 0; }
@@ -129,11 +129,12 @@
 .dp-a4 .md-pts u.of { background: transparent; border: .5mm solid var(--ac); }
 /* Idiomas: una sola fila de texto. */
 .dp-a4 .md-idiomas { margin: 0; line-height: 1.5; }
-/* Punto y línea lateral (dibujo de fondo, no texto): Experiencia y cada grupo de Habilidades. */
-.dp-a4 .md-item.md-tl, .dp-a4 .md-grupo .md-item.md-tl { margin-top: 0; padding: 0 0 3mm 5.9mm; background-repeat: no-repeat;
-  background-image: radial-gradient(circle 1.6mm at 1.6mm 3.1mm, var(--ac) 98%, transparent 100%), linear-gradient(var(--line), var(--line));
-  background-position: 0 0, 1.3mm 3.1mm; background-size: auto, .6mm calc(100% - 3.1mm); }
-.dp-a4 .md-item.md-tl:last-child { padding-bottom: 0; background-image: radial-gradient(circle 1.6mm at 1.6mm 3.1mm, var(--ac) 98%, transparent 100%); }
+/* Punto y línea lateral (dibujo, no texto): Experiencia y cada grupo de Habilidades. Son cajas de color plano: los degradados salían sombreados en la vista previa de impresión. */
+.dp-a4 .md-item.md-tl, .dp-a4 .md-grupo .md-item.md-tl { position: relative; margin-top: 0; padding: 0 0 3mm 5.9mm; }
+.dp-a4 .md-item.md-tl::before { content: ''; position: absolute; left: 0; top: 1.5mm; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--ac); }
+.dp-a4 .md-item.md-tl::after { content: ''; position: absolute; left: 1.3mm; top: 4.7mm; bottom: 0; width: .6mm; background: var(--line); }
+.dp-a4 .md-item.md-tl:last-child { padding-bottom: 0; }
+.dp-a4 .md-item.md-tl:last-child::after { display: none; }
 
 /* ══════════ Sencillo ══════════ */
 /* Solo texto en una columna, una línea de color bajo cada título y nada más: sin foto, iconos ni formas. Puede pasar de una hoja. */
