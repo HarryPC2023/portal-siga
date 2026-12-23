@@ -38,6 +38,8 @@
 .dpc .dxp-pcab { padding: 26px 20px 12px; position: relative; border-bottom: 2px dashed #111; }
 .dpc .dxp-pcuerpo { padding: 16px 20px; }
 .dpc .dxp-pcuerpo .dxp-ml { margin-bottom: 12px; }   /* aire entre «Texto para tu CV» y el recuadro, también con el borde de foco */
+.dpc .dxp-dir .dxp-cp > .dxp-ml { margin-bottom: 8px; }   /* lo mismo en Puesto, Organización y fechas */
+.dpc .dxp-dir > .dxp-cp + .dxp-cp, .dpc .dxp-dir > .dxp-fechas { margin-top: 12px; }
 .dpc .dxp-estampa { position: absolute; right: 14px; top: 22px; width: 92px; height: 84px; border: 3px double var(--rojo); color: var(--rojo); display: flex; align-items: center; justify-content: center; text-align: center; font: 700 11px 'Space Grotesk', sans-serif; letter-spacing: .3px; transform: rotate(4deg); background: rgba(255, 255, 255, .6); }
 .dpc .dxp-dir { padding-right: 120px; }
 @media (max-width: 560px) { .dpc .dxp-dir { padding-right: 0; padding-top: 78px; } }
@@ -48,7 +50,7 @@
 .dpc .dxp-postal input[type=text], .dpc .dxp-postal textarea { width: 100%; border: 0; border-bottom: 2px dotted rgba(20, 33, 61, .35); background: transparent; padding: 4px 2px; min-height: 34px; border-radius: 0; outline: none; }
 .dpc .dxp-postal input[type=text]:focus, .dpc .dxp-postal textarea:focus { border-bottom: 2px solid #F2542D; background: rgba(255, 228, 138, .35); }
 .dpc .dxp-postal input::placeholder, .dpc .dxp-postal textarea::placeholder { color: #5D6678; font-style: italic; opacity: 1; }
-.dpc .dxp-postal input.dxp-grande { font: 700 18px 'Caudex', serif; }
+.dpc .dxp-postal textarea.dxp-grande { display: block; font: 700 18px/1.4 'Caudex', serif; resize: none; overflow: hidden; }   /* «Puesto o rol»: baja de línea si es largo */
 .dpc .dxp-postal input[type=text] { font-family: 'Caudex', serif; font-size: 17px; }
 .dpc .dxp-tx { font: 400 17px/1.7 'Caudex', serif; resize: vertical; min-height: 190px; background-image: repeating-linear-gradient(transparent 0 28px, rgba(20, 33, 61, .2) 28px 29px); border-bottom: 0 !important; }
 .dpc .dxp-sm { width: auto; min-width: 0; border: 1.5px solid rgba(20, 33, 61, .4); border-radius: 6px; padding: 3px 4px; min-height: 36px; background: rgba(255, 255, 255, .8); font-size: 14px; }

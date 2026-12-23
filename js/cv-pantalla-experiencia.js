@@ -256,6 +256,20 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         inp.addEventListener('input', () => { cur.datos[clave] = inp.value; refrescarBotones(); });
         return el('div', { class: 'dxp-cp' }, el('label', { class: 'dxp-ml', for: 'dxp-' + clave, text: etiqueta }), inp, vigilarTexto(inp, { id: 'experiencia.' + clave }));
     }
+    // Campo de una sola frase que baja de línea cuando el texto es largo (crece en alto; no admite saltos de línea).
+    function campoLargo(clave, etiqueta, ejemplo, clase = '') {
+        const area = el('textarea', { rows: '1', autocomplete: 'off', placeholder: ejemplo, class: clase, id: 'dxp-' + clave });
+        area.value = cur.datos[clave];
+        const ajustar = () => { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`; };
+        area.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+        area.addEventListener('input', () => {
+            if (/[\r\n]/.test(area.value)) area.value = area.value.replace(/[\r\n]+/g, ' ');
+            cur.datos[clave] = area.value; ajustar(); refrescarBotones();
+        });
+        let ancho = 0;    // al aparecer en pantalla o cambiar de ancho (girar el celular) se vuelve a medir
+        new ResizeObserver(() => { if (area.clientWidth !== ancho) { ancho = area.clientWidth; ajustar(); } }).observe(area);
+        return el('div', { class: 'dxp-cp' }, el('label', { class: 'dxp-ml', for: 'dxp-' + clave, text: etiqueta }), area, vigilarTexto(area, { id: 'experiencia.' + clave }));
+    }
     // Mes y año (desplegables, de cv-fecha-mes-anio.js). Un texto antiguo que no es mes y año se conserva y se puede cambiar.
     function campoFecha(clave, etiqueta, apagado) {
         const f = cur.datos[clave];
@@ -278,7 +292,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         return el('div', { class: 'dxp-postal' },
             el('div', { class: 'dxp-pcab' }, estampa,
                 el('div', { class: 'dxp-dir' },
-                    campoTexto('puesto', 'Puesto o rol', 'Escribe tu puesto o rol', 'dxp-grande'),
+                    campoLargo('puesto', 'Puesto o rol', 'Escribe tu puesto o rol', 'dxp-grande'),
                     campoTexto('organizacion', 'Organización o lugar', 'Escribe dónde fue (opcional)'),
                     el('div', { class: 'dxp-fechas' }, campoFecha('desde', 'Desde', false), campoFecha('hasta', 'Hasta', !!d.sigue)),
                     el('label', { class: 'dxp-chk', for: 'dxp-sigue' }, sigue, ' Actualmente aquí'),
