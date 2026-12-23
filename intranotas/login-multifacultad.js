@@ -271,6 +271,29 @@ function detectarExtension() {
     });
 }
 
+/* Una extensión recién instalada o activada no entra en una página ya
+   abierta. Si falta, al volver a esta pestaña o ventana se revisa y la
+   página se recarga sola, sin importar cómo se haya instalado. */
+let esperandoExtension = false;
+function recargarAlVolver() {
+    if (esperandoExtension) return;
+    esperandoExtension = true;
+    let salio = false;
+    const alSalir = () => { salio = true; };
+    const alVolver = async () => {
+        if (document.visibilityState !== 'visible' || !salio) return;
+        salio = false;
+        if (await detectarExtension()) pintarEstadoExtension();
+        else window.location.reload();
+    };
+    window.addEventListener('blur', alSalir);
+    window.addEventListener('focus', alVolver);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') alSalir();
+        else alVolver();
+    });
+}
+
 async function pintarEstadoExtension({ anunciar = false } = {}) {
     const hay = await detectarExtension();
     const caja = document.getElementById('estadoExtension');
@@ -282,6 +305,7 @@ async function pintarEstadoExtension({ anunciar = false } = {}) {
     } else {
         caja.innerHTML = `Para sincronizar necesitas la extensión SIGA Conector. Si ya la tienes, actívala.<br>
             <a class="btn-instalar" href="${URL_EXTENSION}" target="_blank" rel="noopener" data-instalar>Instalar extensión</a>`;
+        recargarAlVolver();
     }
     return hay;
 }
@@ -300,18 +324,6 @@ async function mostrarBloqueSync(userId, periodoIngreso) {
         caja.textContent = 'Para sincronizar tus notas, usa nuestra extensión de Chrome desde una PC o laptop. Luego, podrás consultarlas desde cualquier dispositivo con tu misma cuenta.';
         return;
     }
-
-    // Una extensión recién instalada no entra en una página ya abierta:
-    // al volver de la tienda se recarga sola, sin pedir F5.
-    document.getElementById('bloqueSync').addEventListener('click', (e) => {
-        if (!e.target.closest('[data-instalar]')) return;
-        const alVolver = () => {
-            if (document.visibilityState !== 'visible') return;
-            document.removeEventListener('visibilitychange', alVolver);
-            window.location.reload();
-        };
-        document.addEventListener('visibilitychange', alVolver);
-    });
 
     await pintarEstadoExtension({ anunciar: true });
 }
