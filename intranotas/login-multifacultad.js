@@ -15,7 +15,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 // Las dos cuentas de Harry (mismas que en sync-notas.js). Es un interruptor
 // de interfaz, no de seguridad: cada quien solo puede guardar sus notas.
 const UIDS_PRUEBA = ['f544dbae-fc6f-4fe6-9b86-fc72aef462a1'];
-const CORREOS_PRUEBA = ['openmindseduc@gmail.com'];
+const CORREOS_PRUEBA = []; // alternativa fuera: se prueba la vista de "mantenimiento"
 
 const URL_EXTENSION = 'https://chromewebstore.google.com/detail/blnabmpadgdikiljbfillnkkhljkhgna';
 
