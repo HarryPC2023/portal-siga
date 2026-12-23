@@ -66,6 +66,7 @@
 .dpc .dpr-ed-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; align-items: stretch; }
 .dpc .dpr-ed-head > div:first-child { display: block; }
 .dpc .dpr-nom-in { font-weight: 700; font-size: 17px; }
+.dpc textarea.dpr-in.dpr-nom-in { display: block; min-height: 0; resize: none; overflow: hidden; }   /* el nombre baja de línea si es largo */
 .dpc .dpr-ed-info { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .dpc .dpr-viz { position: relative; width: 100%; max-width: 732px; margin: 0 auto; }
 .dpc .dpr-viz svg { display: block; width: 100%; height: auto; overflow: visible; }

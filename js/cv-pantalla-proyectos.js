@@ -585,8 +585,17 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
     // ── la tarjeta abierta: cabecera, engranajes, panel del paso, «Ver cómo sale en tu CV» y pie ──
     function vistaEditor(p) {
         const e = estadoDe(p), ej = !!p.ejemplo;
-        const nom = el('input', { class: 'dpr-in dpr-nom-in', type: 'text', placeholder: 'Nombre del proyecto', 'aria-label': 'Nombre del proyecto' });
-        nom.value = p.nombre; nom.disabled = ej; nom.addEventListener('input', () => { p.nombre = nom.value; cambio(p); });
+        const nom = el('textarea', { class: 'dpr-in dpr-nom-in', rows: 1, placeholder: 'Nombre del proyecto', 'aria-label': 'Nombre del proyecto' });
+        nom.value = p.nombre; nom.disabled = ej;
+        // Baja de línea cuando es largo: crece en alto y no admite saltos de línea.
+        const altoNom = () => { nom.style.height = 'auto'; nom.style.height = `${nom.scrollHeight + nom.offsetHeight - nom.clientHeight}px`; };
+        let anchoNom = 0;
+        new ResizeObserver(() => { if (nom.clientWidth !== anchoNom) { anchoNom = nom.clientWidth; altoNom(); } }).observe(nom);
+        nom.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.preventDefault(); });
+        nom.addEventListener('input', () => {
+            if (/[\r\n]/.test(nom.value)) nom.value = nom.value.replace(/[\r\n]+/g, ' ');
+            p.nombre = nom.value; altoNom(); cambio(p);
+        });
         vigilarTexto(nom, { id: 'proyecto.nombre' });      // el nombre es como un cargo: se limpian espacios dobles; sin aviso de mayúsculas (los nombres llevan las suyas)
         pill = el('span', { class: 'dpr-sello e' + e, text: etiquetaEstado(p, e) });
         const sw = el('input', { type: 'checkbox' }); sw.checked = p.enCV;
