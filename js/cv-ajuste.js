@@ -7,7 +7,7 @@
 // No toca la cuenta ni guarda nada: solo mide y devuelve los valores que usan los estilos (variables CSS de la hoja).
 
 export const PARAMS_BASE = { fs: 11, sec: 2, lh: 1.6, gp: 1 };
-const MIN = { sec: 1.3, lh: 1.45, gp: 0.6 };
+const MIN = { sec: 1.3, lh: 1.45, gp: 0.8 };
 
 export function aplicarParams(a4, p) {
     a4.style.setProperty('--cv-fs', `${p.fs}pt`);

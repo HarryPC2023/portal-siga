@@ -36,7 +36,8 @@
 .dpc .dxp-postal { background: #FFFBEF; border: 2px solid #111; box-shadow: 5px 5px 0 #111; position: relative; }
 .dpc .dxp-postal::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(135deg, #F2542D 0 14px, #fff 14px 20px, #2E86DE 20px 34px, #fff 34px 40px); }
 .dpc .dxp-pcab { padding: 26px 20px 12px; position: relative; border-bottom: 2px dashed #111; }
-.dpc .dxp-pcuerpo { padding: 12px 20px 16px; }
+.dpc .dxp-pcuerpo { padding: 16px 20px; }
+.dpc .dxp-pcuerpo .dxp-ml { margin-bottom: 12px; }   /* aire entre «Texto para tu CV» y el recuadro, también con el borde de foco */
 .dpc .dxp-estampa { position: absolute; right: 14px; top: 22px; width: 92px; height: 84px; border: 3px double var(--rojo); color: var(--rojo); display: flex; align-items: center; justify-content: center; text-align: center; font: 700 11px 'Space Grotesk', sans-serif; letter-spacing: .3px; transform: rotate(4deg); background: rgba(255, 255, 255, .6); }
 .dpc .dxp-dir { padding-right: 120px; }
 @media (max-width: 560px) { .dpc .dxp-dir { padding-right: 0; padding-top: 78px; } }
