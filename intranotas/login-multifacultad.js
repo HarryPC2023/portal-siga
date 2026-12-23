@@ -1,8 +1,6 @@
 // login-multifacultad.js — Pantalla de sync de Intranotas (SIGA). Las notas
 // las trae la extensión "SIGA Conector" (dic 2026) desde la sesión de INTRALU
 // que el propio alumno abrió: SIGA ya no pide código ni contraseña.
-// Mientras la extensión se prueba, el botón solo lo ven las cuentas de
-// CUENTAS_PRUEBA; los demás ven el aviso de mejora.
 import { supabase, obtenerSesion } from '../js/auth-siga.js?v=9';
 import { FACULTADES } from './facultades-datos.js';
 import { parsearAvanceCurricular } from './avance-curricular-parser.js';
@@ -12,10 +10,9 @@ import * as pdfjsLib from '../vendor-pdfjs/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc =
     new URL('../vendor-pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 
-// Las dos cuentas de Harry (mismas que en sync-notas.js). Es un interruptor
-// de interfaz, no de seguridad: cada quien solo puede guardar sus notas.
-const UIDS_PRUEBA = ['f544dbae-fc6f-4fe6-9b86-fc72aef462a1'];
-const CORREOS_PRUEBA = []; // alternativa fuera: se prueba la vista de "mantenimiento"
+// Interruptor para pausar la sincronización a todos: true muestra el aviso
+// "Estamos mejorando la sincronización de notas".
+const SYNC_EN_MANTENIMIENTO = false;
 
 const URL_EXTENSION = 'https://chromewebstore.google.com/detail/blnabmpadgdikiljbfillnkkhljkhgna';
 
@@ -46,9 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('enlaceNotas').hidden = false;
     }
 
-    const esPrueba = UIDS_PRUEBA.includes(user.id)
-        || CORREOS_PRUEBA.includes((user.email || '').toLowerCase());
-    if (!esPrueba) {
+    if (SYNC_EN_MANTENIMIENTO) {
         document.getElementById('bloqueMantenimiento').classList.add('visible');
         return;
     }
