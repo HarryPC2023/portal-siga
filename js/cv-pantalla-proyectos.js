@@ -384,6 +384,7 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         };
         ta.addEventListener('input', pie);
         const rejilla = el('div', { class: 'dpr-rgrid' });
+        let lado = null;      // columna de la derecha (en celular, debajo de las tarjetas)
 
         // Tras tocar una tarjeta o escribir un dato: el texto armado reemplaza al del cuadro solo si la persona no lo editó a mano.
         const aplicar = () => {
@@ -418,6 +419,9 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
         const pintarGrupos = () => {
             rejilla.replaceChildren(...GRUPOS_RES.map(grupoEl));
             panel.replaceChildren(...(ancho.matches ? p.resTipos.map((e) => (e.t === ultima ? lineaEl(e) : resumenEl(e))) : []));
+            // En el celular, «Así quedará en tu CV» va pegado a la pregunta de la última tarjeta tocada.
+            const linea = !ancho.matches && TIPO_RES[ultima] && rejilla.querySelector(`.dpr-rg-${TIPO_RES[ultima].g} > .dpr-rlins`);
+            if (linea) linea.after(juntos); else lado.append(juntos);
         };
         ancho.onchange = pintarGrupos;
         const alternar = (T) => {
@@ -449,12 +453,13 @@ export function pantallaProyectos(paso, { alHub, alAbrir }) {
                 ...campos, falta, sale, T.nota ? el('span', { class: 'dpr-rnota', text: '💡 ' + T.nota }) : null);
         };
         p.resTipos.forEach((x) => abiertos.add(TIPO_RES[x.t].g));
+        lado = el('div', { class: 'dpr-rder' }, panel, juntos);
         pintarGrupos(); pie();
 
         return el('div', { class: 'dpr-bl dpr-res' },
             el('p', { class: 'dpr-lab' }, '¿Qué resultados o avances tuvo tu proyecto? ', marca(), opcional()),
             el('small', { class: 'dpr-ay', text: 'Selecciona uno o varios resultados que describan lo que ocurrió con tu proyecto. Si ninguno encaja, puedes escribir otro.' }),
-            el('div', { class: 'dpr-par dpr-par-res' }, rejilla, el('div', { class: 'dpr-rder' }, panel, juntos)),
+            el('div', { class: 'dpr-par dpr-par-res' }, rejilla, lado),
             el('div', { class: 'dpr-colb dpr-enl' }, el('p', { class: 'dpr-lab dpr-sm' }, 'Enlace o demostración ', marca(), opcional()),
                 el('small', { class: 'dpr-ay', text: 'Agrega un enlace para consultar el proyecto, ver una demostración o acceder a una publicación. Ejemplo: repositorio, sitio web, prototipo o presentación pública.' }),
                 entrada(p, 'enlace', 'Pega aquí el enlace')));

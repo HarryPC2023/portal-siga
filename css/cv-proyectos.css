@@ -179,6 +179,10 @@
 @media (max-width: 700px) {
     .dpc .dpr-chips5 { display: flex; }
     .dpc .dpr-nom { display: none; }
+    .dpc .dpr-viz .dpr-ico { font-size: 32px; transform: translateY(20px); }   /* sin nombre dentro del engranaje, el icono va al centro */
+    .dpc .dpr-chips5 { gap: 3px; flex-wrap: nowrap; }   /* los cuatro pasos en una sola fila */
+    .dpc .dpr-chips5 button { padding: 7px 2px; font-size: 11.5px; flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+    .dpc .dpr-chips5 button.hh::before { content: none; }   /* el ✔ ya se ve en el engranaje */
     .dpc .dpr-areabar .dpr-area { flex-basis: 100%; max-width: none; }
     .dpc .dpr-pn { padding: 16px 14px; }
 }
