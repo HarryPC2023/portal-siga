@@ -32,6 +32,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Si alguna prueba falla (por ejemplo, un .js con error de sintaxis),
+      # el despliegue se detiene aquí y la web publicada sigue como estaba.
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Correr las pruebas
+        run: node --test tools/tests/*.test.mjs
+
       - name: Preparar GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
