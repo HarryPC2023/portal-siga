@@ -171,24 +171,6 @@ export function toast({ id, texto, boton, alBoton, persistente = false }) {
 }
 export const quitarToast = (id) => { const n = $(`[data-toast="${id}"]`); if (n) n.remove(); };
 // ───────────── oferta de ayuda para redactar ─────────────
-// Oferta de ayuda: botón con ✍️ (borde naranja) y, cuando el campo ya tiene texto, enlace pequeño «Rehacer con ayuda».
-export function ofertaAyuda(textoBoton, alAbrir) {
-    const O = C.OFERTA_AYUDA;
-    const boton = el('button', { type: 'button', class: 'dpc-camino', 'aria-expanded': 'false', onclick: alAbrir },
-        el('span', { class: 'dpc-ico', 'aria-hidden': 'true', text: O.icono }),
-        el('span', { class: 'dpc-camino-txt' }, el('strong', { text: textoBoton }), el('span', { text: O.sub })));
-    const enlace = el('button', { type: 'button', class: 'dp-btn-texto dpc-rehacer', text: O.rehacer, hidden: true, onclick: alAbrir });
-    return { boton, enlace };
-}
-// Respuestas del asistente: caja que crece sola mientras se escribe (sin cortar el texto) y sin saltos de línea.
-export function entradaCrece(attrs = {}) {
-    const ta = el('textarea', { rows: 1, class: 'dpc-crece', ...attrs });
-    const ajustar = () => { ta.style.height = 'auto'; if (ta.scrollHeight) ta.style.height = (ta.scrollHeight + 2) + 'px'; };
-    ta.addEventListener('input', () => { if (/\n/.test(ta.value)) ta.value = ta.value.replace(/\s*\n+\s*/g, ' '); ajustar(); });
-    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
-    ta._ajustar = ajustar;
-    return ta;
-}
 // ───────────── campo «escribe o elige» ─────────────
 // Un campo de texto con lista desplegable de ideas (catálogo único, igual para todas las carreras) y, debajo, 6 ideas que se renuevan al elegir.
 // Escribir libre sigue siendo lo principal: Enter agrega lo que se escribió, esté o no en la lista. Las ideas ya agregadas no se vuelven a ofrecer.
@@ -240,13 +222,3 @@ export function campoConLista({ aria, catalogo, ocupado, enviar, alIdea, descrip
     return { entrada, caja, ideas, refrescar: caja._refrescar };
 }
 
-export const ajustarCrecen = (raiz) => $$('textarea.dpc-crece', raiz).forEach((t) => t._ajustar && t._ajustar());
-// Aviso «Tu borrador inicial» (informativo, no de error) y, debajo, «Así va quedando», que se queda a la vista mientras se responde (en pantallas grandes).
-export const bloqueBorrador = (borrador, err, tipo = 'normal') => [
-    el('div', { class: 'dpc-aviso-borrador' },
-        el('strong', { text: C.OFERTA_AYUDA.borradorTitulo }),
-        el('p', { text: tipo === 'perfil' ? C.OFERTA_AYUDA.borradorAvisoPerfil : C.OFERTA_AYUDA.borradorAviso })),
-    el('div', { class: 'dpc-borrador-fijo' }, el('span', { class: 'dpc-lab', text: 'Así va quedando' }), borrador, err)];
-export const conPrefijo = (pre, input) => el('div', { class: 'dpc-prefijo' }, pre, input);
-
-export const botonCerrarGuia = (alCerrar) => el('button', { type: 'button', class: 'dp-btn-texto dpc-cerrar-guia', text: C.OFERTA_AYUDA.cerrar, onclick: alCerrar });

@@ -56,11 +56,6 @@
 .hub-si { border: 3px solid #00A86B; color: #046C47; background: #E9F8F1; }
 .hub-sello:hover { transform: rotate(-6deg) scale(1.04); }
 
-/* ───── «← Mis secciones» dentro de cada sección ───── */
-.hub-volver { display: inline-block; margin: 0 0 14px; padding: 8px 14px; background: #fff; border: 2px solid var(--hub-naranja); border-radius: 8px; color: var(--hub-naranja-os); font: 700 15px 'Figtree', sans-serif; cursor: pointer; }
-.hub-volver:hover { background: #FFF1E6; }
-.hub-volver:focus-visible { outline: 3px solid #FFD27A; outline-offset: 2px; }
-
 /* ───── celular y pantallas angostas: tarjetas de 2 por fila y la hoja abajo, con zonas de mínimo 48 px y letra de 13 px ───── */
 @media (max-width: 900px) {
     .hub-dividido { grid-template-columns: 1fr; }

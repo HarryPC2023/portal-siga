@@ -83,7 +83,6 @@ export function variablesHoja(colorId, params = {}) {
     if (params.gp) v['--cv-gp'] = String(params.gp);
     return v;
 }
-export const estiloEnLinea = (vars) => Object.entries(vars).map(([k, x]) => `${k}:${x}`).join(';');
 
 // ───────────── íconos (decorativos, nunca llevan texto) ─────────────
 const ICONOS = {

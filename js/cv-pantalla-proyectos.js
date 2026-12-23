@@ -47,7 +47,6 @@ async function cargarCatalogo() {
     if (!catalogo) catalogo = (await import('./cv-catalogo-areas.js?v=3')).CATALOGO_AREAS;
     return catalogo;
 }
-const minuscula = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 // Proyectos antiguos: los «…» que quedaron sin completar no pasan al texto.
 const sinPuntos = (s) => (typeof s === 'string' ? s.replace(/[ \t]*…[ \t]*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim() : '');
 const RECOMENDADO = 4;

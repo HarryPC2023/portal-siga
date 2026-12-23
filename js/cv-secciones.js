@@ -1,4 +1,4 @@
-// js/cv-secciones.js — Pantalla de Datos básicos del CV Profesional y ayudas de carrera (Formación académica vive en cv-pantalla-union.js, junto con Datos básicos; Perfil profesional tiene su pantalla propia en cv-pantalla-perfil.js).
+// js/cv-secciones.js — Pantalla de Datos básicos del CV Profesional y ayudas de carrera (Formación académica y Perfil profesional tienen su archivo: cv-pantalla-formacion.js y cv-pantalla-perfil.js).
 
 import { CLAVE_DATOS } from './desarrollo-estado.js?v=5';
 import { FACULTADES } from '../intranotas/facultades-datos.js';
@@ -6,10 +6,6 @@ import { campo, el } from './cv-base.js?v=5';
 import { APOYO_CORREO, avisoCorreo, avisoGithub, avisoLinkedin, avisoTelefono, normalizarEnlace, normalizarTelefono } from './cv-datos.js?v=2';
 import { tarjetaContacto } from './cv-datos-tarjeta.js?v=2';
 
-// El perfil de SIGA guarda la carrera por su id («sistemas»); aquí se convierte en su nombre completo («Ingeniería de Sistemas»).
-// Todas las carreras de la UNI (nombre completo), con su facultad como descripción en la lista.
-const CARRERAS = FACULTADES.flatMap((f) => f.carreras.map((c) => ({ nombre: c.nombre, facultad: f.nombre })));
-export const listaCarreras = { catalogo: CARRERAS.map((c) => c.nombre), descripcion: (n) => (CARRERAS.find((c) => c.nombre === n) || {}).facultad || '' };
 export const resolverCarrera = (id) => { for (const f of FACULTADES) { const c = f.carreras.find((x) => x.id === id); if (c) return c.nombre; } return ''; };
 // ───────────── contenido de cada paso ─────────────
 export function pasoDatos() {

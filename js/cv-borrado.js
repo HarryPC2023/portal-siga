@@ -1,17 +1,18 @@
-// js/cv-borrado.js — Borrar todo en el CV Profesional: el botón de cada sección y la zona «Borrar todo mi CV» (con confirmación y «Deshacer»).
+// js/cv-borrado.js — Borrar todo en el CV Profesional: el botón de cada sección y el enlace «Borrar todo mi CV» (con confirmación y «Deshacer»).
 
 import { CLAVE_DATOS, CLAVE_FORMACION, CLAVE_AJUSTES, CLAVE_PERFIL } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import { $$, D, el, esVacio, flushTodo, toast } from './cv-base.js?v=5';
-import { COLECCION } from './cv-listas.js?v=5';
 import { leerFoto, ponerFoto } from './cv-hoja.js?v=13';
 
 // ───────────── borrar todo: por paso y de todo el CV (con confirmación y «Deshacer») ─────────────
+// Nombre de cada lista guardada dentro del CV.
+const COLECCION = { proyecto: 'proyectos', certificacion: 'certificaciones', experiencia: 'experiencias', habilidad: 'habilidades' };
 export const BORRABLE = {
     datos: { claves: [CLAVE_DATOS] }, formacion: { claves: [CLAVE_FORMACION] }, perfil: { claves: [CLAVE_PERFIL] },
     proyectos: { tipo: 'proyecto' }, habilidades: { tipo: 'habilidad' }, certificaciones: { tipo: 'certificacion' }, experiencia: { tipo: 'experiencia' },
 };
-// Formación no se borra del todo: queda vacía y marcada, para que SIGA no vuelva a prellenarla sola (el botón «Restablecer datos de SIGA» sigue ahí).
+// Formación no se borra del todo: queda vacía y marcada con «sinSiga».
 const FORMACION_VACIA = { estudios: [], ordenManual: false, sinSiga: true };
 
 // Lo que hay guardado en esos pasos: [{ clave, valor }]
@@ -85,7 +86,7 @@ export function botonBorrarPaso(p, nav) {
     return b;
 }
 
-// Lo que se borra al vaciar todo el CV y lo que dice la confirmación (la usan la zona de Revisión y el enlace de la pantalla principal).
+// Lo que se borra al vaciar todo el CV y lo que dice la confirmación (enlace de la pantalla principal).
 const BORRAR_TODO = {
     ids: Object.keys(BORRABLE), nombre: 'tu CV', conAjustes: true, conFoto: true, mensaje: 'Listo. Se borró todo tu CV.',
     titulo: '¿Borrar todo tu CV?',
@@ -99,13 +100,3 @@ export function enlaceBorrarTodo() {
     b.addEventListener('click', () => confirmarBorrado(b, BORRAR_TODO));
     return caja;
 }
-
-export function zonaBorrarTodo() {
-    const b = el('button', { type: 'button', class: 'dp-btn dp-btn-borrar', text: 'Borrar todo mi CV' });
-    b.addEventListener('click', () => confirmarBorrado(b, BORRAR_TODO));
-    return el('div', { class: 'dpc-zona-borrar' },
-        el('strong', { text: '¿Quieres empezar de cero?' }),
-        el('p', { class: 'dp-suave', text: 'Borra todo lo escrito en todos los pasos (datos, formación, proyectos, habilidades, certificaciones, experiencia y perfil) y también tu foto.' }), b);
-}
-
-

@@ -2,11 +2,9 @@
 //
 // Archivo PURO: sin DOM, sin red y SIN IA. Solo ordena las respuestas en frases con una plantilla.
 // No inventa nada: lo que el alumno deja vacío no aparece, y nunca se fabrica un resultado.
-import { VERBOS_TRABAJO, VERBOS_EXPERIENCIA, DETALLE_IDIOMA } from './desarrollo-contenido.js?v=14';
+import { DETALLE_IDIOMA } from './desarrollo-contenido.js?v=14';
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
-const sinPunto = (v) => t(v).replace(/[.\s]+$/, '');
-const minuscula = (v) => v.charAt(0).toLowerCase() + v.slice(1);
 
 export function unir(lista) {
     return lista.length <= 1 ? (lista[0] || '') : lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1];
@@ -52,29 +50,6 @@ export function normalizarFecha(texto) {
     return t;
 }
 
-export function textoPeriodo({ desde, hasta, sigue } = {}) {
-    const d = t(desde), h = t(hasta);
-    if (sigue) return d ? `${d} – actualidad` : 'En desarrollo';
-    if (d && h) return d === h ? d : `${d} – ${h}`;
-    return d || h || '';
-}
-
-// verbo: posición en VERBOS_TRABAJO. sigue → presente; si no, pasado. El verbo lo elige el alumno: la plantilla se adapta a él.
-export function armarBorrador({ verbo = 0, objeto, hizo, meta, resultado, equipo = false, sigue = false, herramientas = [] } = {}) {
-    const o = sinPunto(objeto), h = sinPunto(hizo);
-    if (!o || !h) return '';                                              // lo mínimo: qué creó y qué hizo
-    const v = VERBOS_TRABAJO[verbo] || VERBOS_TRABAJO[0];
-    let abre = sigue ? v[1] : v[2];
-    if (equipo) abre = 'En equipo, ' + minuscula(abre);
-    const m = sinPunto(meta), r = sinPunto(resultado);
-    const hs = herramientas.map(t).filter(Boolean);
-    let texto = `${abre} ${o}${m ? ' con el objetivo de ' + minuscula(m) : ''}.`;
-    texto += ` ${h.charAt(0).toUpperCase()}${h.slice(1)}.`;                  // «¿Qué hiciste tú?»: frase del alumno, en primera persona, tal cual
-    if (hs.length) texto += ` ${sigue ? 'Utilizo' : 'Utilicé'} ${unir(hs)}.`;
-    if (r) texto += ` ${sigue ? 'Hasta ahora, ' : 'Como resultado, '}${minuscula(r)}.`;
-    return texto;
-}
-
 // Detalle de un idioma para mostrar: solo las habilidades que el alumno completó y que DIFIEREN de su nivel general.
 // «lectura avanzada, expresión oral básica». Si no completó nada (o todo es igual al general) devuelve ''.
 const ADJETIVO = { 'básico': 'básica', 'intermedio': 'intermedia', 'avanzado': 'avanzada' };
@@ -89,35 +64,5 @@ export function detalleIdioma(h = {}) {
     return partes.join(', ');
 }
 
-
 // ───────────── Experiencia ─────────────
-// «Organicé y coordiné», «Apoyé e investigué»: une los verbos con la concordancia correcta (y → e ante «i-» / «hi-»).
-export function unirVerbos(lista) {
-    const v = lista.map(t).filter(Boolean).map((x, i) => (i ? minuscula(x) : x));   // solo el primero va con mayúscula
-    if (v.length <= 1) return v[0] || '';
-    const ultimo = v[v.length - 1];
-    const y = /^h?i(?![aeou])/i.test(ultimo) ? ' e ' : ' y ';
-    return v.slice(0, -1).join(', ') + y + ultimo;
-}
-
-// Verbos elegidos (posiciones en VERBOS_EXPERIENCIA) en la persona y el tiempo correctos. sigue → presente; si no, pasado.
-export function verbosConjugados(verbos = [], sigue = false) {
-    return unirVerbos(verbos.map((i) => (VERBOS_EXPERIENCIA[i] || [])[sigue ? 1 : 2]).filter(Boolean));
-}
-
-// Borrador de «¿Qué hiciste?». El alumno completa cada frase tras un comienzo fijo (el verbo, «La actividad consistía en»…),
-// así la oración siempre concuerda. NO añade verbos más fuertes, calificativos ni nada que el alumno no haya escrito:
-// lo que deja vacío no aparece.
-export function armarBorradorExperiencia({ verbos = [], contexto, hizo, resultado, sigue = false } = {}) {
-    const c = sinPunto(contexto), h = sinPunto(hizo), r = sinPunto(resultado);
-    if (!c && !h) return '';
-    const frases = [];
-    if (c) frases.push(`${sigue ? 'La actividad consiste en' : 'La actividad consistía en'} ${minuscula(c)}.`);
-    if (h) {
-        const vs = verbosConjugados(verbos, sigue);
-        frases.push(vs ? `${vs} ${minuscula(h)}.` : `${sigue ? 'Me encargo de' : 'Me encargué de'} ${minuscula(h)}.`);
-    }
-    if (r) frases.push(`${sigue ? 'Hasta ahora, ' : 'Como resultado, '}${minuscula(r)}.`);
-    return frases.join(' ');
-}
 

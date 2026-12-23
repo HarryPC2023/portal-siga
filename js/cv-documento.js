@@ -4,7 +4,6 @@
 // con títulos y listas normales, para que los filtros automáticos de las empresas lo lean bien.
 // Todo lo que escribe el alumno pasa por esc() antes de entrar al HTML.
 
-import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
 import { esEnlaceWeb } from './desarrollo-reglas.js?v=7';
 
 export function esc(valor) {
@@ -15,52 +14,6 @@ export function esc(valor) {
 
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const unir = (partes, sep = ' · ') => partes.filter(Boolean).join(sep);
-
-// Periodo de la carrera y situación del alumno, a partir de los años que puso (basta el año, no hace falta el mes).
-//   2023 – 2027 (previsto) · Estudiante      2019 – 2024 · Egresado      2023 – actualidad · Estudiante
-// «previsto» sale solo cuando el año de egreso es futuro (o es este año y no marcó «Ya egresé»). Sin año de egreso y sin marcar «Ya egresé»
-// se muestra «actualidad». Lo que no es un año de 4 dígitos se muestra tal cual lo escribió: no se adivina.
-export function periodoFormacion(f = {}, anio = new Date().getFullYear()) {
-    const ing = t(f.ingreso), egr = t(f.egreso);
-    const esAnio = (v) => /^\d{4}$/.test(v);
-    const nEgr = esAnio(egr) ? Number(egr) : null;
-    const previsto = nEgr !== null && (nEgr > anio || (nEgr === anio && f.egresado !== true));
-    const egresado = (f.egresado === true && !(nEgr !== null && nEgr > anio)) || (nEgr !== null && nEgr < anio);
-    let periodo = '';
-    if (ing && egr) periodo = `${ing} – ${egr}${previsto ? ' (previsto)' : ''}`;
-    else if (ing) periodo = egresado ? ing : `${ing} – actualidad`;
-    else if (egr) periodo = `${egr}${previsto ? ' (previsto)' : ''}`;
-    const situacion = egresado ? 'Egresado' : (ing || egr) ? 'Estudiante' : '';
-    return { periodo, situacion };
-}
-
-// Líneas de detalle de Formación académica, en texto simple: promedio, tercio superior, reconocimiento, proyecto de grado, cursos y «otros detalles».
-// Una sola fuente para la pantalla de Formación y para los 3 diseños del CV, así lo que se ve al escribir es lo que se imprime.
-export function lineasFormacion(f = {}) {
-    const { situacion } = periodoFormacion(f);
-    const egresado = situacion === 'Egresado';
-    const lista = [];
-    if (t(f.promedio)) {
-        const hasta = !egresado && t(f.promedioHasta) ? ` (hasta ${t(f.promedioHasta)})` : '';
-        lista.push(`Promedio ponderado ${egresado ? 'final' : 'acumulado'}: ${t(f.promedio)}${hasta}`);
-    }
-    // El periodo dice hasta cuándo vale el reconocimiento: el último ciclo cerrado (estudiante) o «al egresar».
-    if (f.tercio === true) lista.push(`Tercio superior${egresado ? ' (al egresar)' : t(f.tercioHasta) ? ` (hasta ${t(f.tercioHasta)})` : ''}`);
-    // Beca o intercambio (hasta 2). Lo guardado antes, sin tipo, sigue saliendo como «Reconocimiento».
-    const TIPO_BECA = { beca: 'Beca', intercambio: 'Intercambio' };
-    [[f.beca, f.becaTipo], [f.beca2, f.beca2Tipo]].forEach(([txt, tipo]) => { if (t(txt)) lista.push(`${TIPO_BECA[tipo] || 'Reconocimiento'}: ${t(txt)}`); });
-    if (t(f.tesis)) {
-        const estado = f.tesisEstado === 'desarrollo' ? ' (en desarrollo)' : f.tesisEstado === 'sustentada' ? ' (sustentada)' : '';
-        lista.push(`Proyecto de grado${estado}: ${t(f.tesis)}`);
-    }
-    const cursos = (Array.isArray(f.cursos) ? f.cursos : []).map(t).filter(Boolean).slice(0, 5);
-    if (cursos.length) lista.push(`Cursos relevantes: ${cursos.join(', ')}`);
-    (Array.isArray(f.otros) ? f.otros : []).slice(0, 6).forEach((o) => {
-        const ti = t(o && o.titulo), tx = t(o && o.texto);
-        if (ti || tx) lista.push(ti && tx ? `${ti}: ${tx}` : (ti || tx));
-    });
-    return lista;
-}
 
 // Meses abreviados del CV. «setiembre» y «septiembre» se escriben igual: «set.».
 const MES_CV = { enero: 'ene.', febrero: 'feb.', marzo: 'mar.', abril: 'abr.', mayo: 'may.', junio: 'jun.', julio: 'jul.', agosto: 'ago.', setiembre: 'set.', septiembre: 'set.', octubre: 'oct.', noviembre: 'nov.', diciembre: 'dic.' };
@@ -116,29 +69,6 @@ export function partesProyecto(p) {
     return { texto, enlace };
 }
 
-function htmlProyectos(lista) {
-    return lista.map((p) => {
-        const titulo = unir([t(p.nombre) ? `<strong>${esc(t(p.nombre))}</strong>` : '', esc(periodoProyecto(p))]);
-        const { texto, enlace } = partesProyecto(p);
-        return '<div class="dp-cv-item">'
-            + (titulo ? `<p class="dp-cv-p">${titulo}</p>` : '')
-            + (texto ? `<p class="dp-cv-p">${esc(texto)}</p>` : '')
-            + (t(p.herramientas) ? `<p class="dp-cv-p dp-cv-suave">Herramientas: ${esc(t(p.herramientas))}</p>` : '')
-            + (enlace ? `<p class="dp-cv-p dp-cv-suave">Enlace: ${esc(enlace)}</p>` : '')
-            + '</div>';
-    }).join('');
-}
-
-function htmlExperiencia(lista) {
-    return lista.map((e) => {
-        const titulo = unir([t(e.puesto) ? `<strong>${esc(t(e.puesto))}</strong>` : '', esc(t(e.organizacion)), esc(periodoDe(e, 'Actualidad'))]);
-        return '<div class="dp-cv-item">'
-        + (titulo ? `<p class="dp-cv-p">${titulo}</p>` : '')
-        + (t(e.queHiciste) ? `<p class="dp-cv-p">${esc(t(e.queHiciste))}</p>` : '')
-        + '</div>';
-    }).join('');
-}
-
 // Texto libre del alumno → HTML seguro: todo se escapa y solo las direcciones http/https se vuelven enlaces
 // (se muestra la dirección completa, para que también se vea al imprimir).
 // Dirección que se ve: sin «https://» ni «www.» ni «/» final, y con puntos de corte tras cada «/» para que no se parta a media palabra.
@@ -164,9 +94,3 @@ export function conEnlaces(crudo) {
 
 export const TIPO_CERT = { certificacion: 'certificación', curso: 'curso', diplomado: 'diplomado', programa: 'programa' };
 
-// Un solo proyecto o experiencia tal como saldrá en el CV (la usa la tarjeta del constructor). '' si todavía no hay nada que mostrar.
-export function htmlItemPrevia(tipo, item = {}) {
-    if (tipo === 'proyecto') return (t(item.nombre) || t(item.queHiciste) || t(item.herramientas) || t(item.evidencia)) ? htmlProyectos([item]) : '';
-    if (tipo === 'experiencia') return (t(item.puesto) || t(item.queHiciste)) ? htmlExperiencia([item]) : '';
-    return '';
-}

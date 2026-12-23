@@ -68,7 +68,6 @@
 .dpc .dph-otras-ic { display: inline-block; transition: transform .4s; }
 .dpc .dph-otras:active .dph-otras-ic { transform: rotate(180deg); }
 .dpc .dph-otras:focus-visible { outline: 3px solid #3C7CF8; outline-offset: 2px; }
-.dpc .dph-refill { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--c); }
 .dpc .dph-msg { min-height: 1.2em; margin: 6px 0 0; color: var(--rojo); font-size: 14px; }
 .dpc .dph-pct { margin: 8px 0 0; font-size: 14px; color: #7A4E00; background: #FFF6DD; border: 2px solid #E0A100; border-radius: 8px; padding: 6px 10px; }
 .dpc .dph-pct[hidden] { display: none; }

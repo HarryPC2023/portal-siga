@@ -1,8 +1,8 @@
-// js/cv-hoja.js — Hoja del CV Profesional: vista previa A4 (lateral y grande), foto, diseño y color, ajuste a una hoja e impresión.
+// js/cv-hoja.js — Hoja del CV Profesional: vista previa A4, foto, diseño y color, ajuste a una hoja e impresión.
 
 import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
-import { htmlHoja, DISENOS, COLORES, disenoDe, colorDe, variablesHoja, NOTA_FOTO, NOTA_SIN_FOTO, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=15';
+import { htmlHoja, disenoDe, colorDe, variablesHoja, AVISO_HOJAS, AVISO_HOJA_VACIA, AVISO_FOTO_NO_GUARDADA, AVISO_FOTO_ERROR } from './cv-disenos.js?v=15';
 import { ajustarAUnaHoja, repartirEnHojas, PARAMS_BASE } from './cv-ajuste.js?v=3';
 import { ordenFinal } from './cv-orden.js?v=2';
 import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=5';
@@ -87,33 +87,7 @@ function configurarHoja(a4, op, params) {
 
 export const infoOrdenActual = () => ordenFinal(E.cv, ajustesCV());
 
-export function panelDiseno() {
-    const dis = disenoDe(ajustesCV());
-    const color = colorDe(ajustesCV(), dis);
-    const foto = leerFoto();
-    const muestra = (id, c) => {
-        const b = el('button', { type: 'button', class: 'dpc-color', 'aria-label': c.nombre, 'aria-pressed': id === color ? 'true' : 'false', title: c.nombre, onclick: () => cambiarAjuste({ color: id }) });
-        b.style.setProperty('--c', c.ac);
-        return b;
-    };
-    return el('div', { class: 'dpc-diseno' },
-        el('h3', { class: 'dpc-diseno-t', text: 'Diseño de tu CV' }),
-        el('div', { class: 'dpc-disenos', role: 'group', 'aria-label': 'Diseño del CV' }, DISENOS.map((d) => el('button', {
-            type: 'button', class: 'dpc-diseno-op', 'aria-pressed': d.id === dis.id ? 'true' : 'false', onclick: () => cambiarAjuste({ diseno: d.id }),
-        }, el('strong', { text: d.nombre }), el('span', { text: d.descripcion })))),
-        el('div', { class: 'dpc-fila-op' },
-            el('span', { class: 'dpc-fila-et', text: 'Color' }),
-            el('div', { class: 'dpc-colores', role: 'group', 'aria-label': 'Color de acento' }, Object.entries(COLORES).map(([id, c]) => muestra(id, c)))),
-        el('div', { class: 'dpc-fila-op' },
-            el('span', { class: 'dpc-fila-et', text: 'Foto' }),
-            el('div', { class: 'dpc-foto-acc' },
-                el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: foto ? 'Cambiar foto' : 'Subir foto', onclick: elegirFoto }),
-                foto ? el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Quitar foto', onclick: quitarFoto }) : null)),
-        el('p', { class: 'dp-suave', text: foto ? NOTA_FOTO : NOTA_SIN_FOTO }),
-        el('p', { class: 'dp-suave', text: dis.nota }));
-}
-
-// ───────────── hoja A4: vista previa lateral, vista previa grande, medición e impresión ─────────────
+// ───────────── hoja A4: vista previa, vista previa grande, medición e impresión ─────────────
 export function pintarHojas() {
     medirAjuste();                                         // primero se mide: de ahí sale cuánto se compacta
     const op = opcionesHoja(true);

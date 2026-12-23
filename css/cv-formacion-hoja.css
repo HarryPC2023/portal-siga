@@ -45,7 +45,6 @@
 .dpc .dfh-cuerpo button.dfh-nuevo:hover { background: #E6F4FC; }
 .dpc .dfh-orden { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14.5px; color: #475569; }
 .dpc .dfh-sug { border: 2px dashed #00A99D; background: #f0fdfa; border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.dpc .dfh-vacio { color: #64748b; margin: 0; }
 /* ejemplos de inspiración */
 .dpc .dfh-insp { margin-top: 10px; display: grid; gap: 8px; }
 .dpc .dfh-insp h3 { margin: 0; font: 400 24px 'Russo One', sans-serif; color: #0A4E75; }

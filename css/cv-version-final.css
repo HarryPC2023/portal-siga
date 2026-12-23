@@ -40,7 +40,7 @@
 .dpc .dvf-pantalla button:focus-visible, .dpc .dvf-pantalla summary:focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; }
 
 @media (max-width: 860px) {
-    .dpc .dvf-mesa { grid-template-columns: 1fr; }
+    .dpc .dvf-mesa { grid-template-columns: minmax(0, 1fr); }
     .dpc .dvf-hoja { position: static; max-width: 430px; margin: 0 auto; width: 100%; }
 }
 @media (max-width: 480px) { .dpc .dvf-disenos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

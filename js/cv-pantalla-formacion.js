@@ -10,9 +10,9 @@ import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
 import { $, D, el, flushTodo, toast } from './cv-base.js?v=5';
-import { listaCarreras, resolverCarrera } from './cv-secciones.js?v=5';
+import { resolverCarrera } from './cv-secciones.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
-import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, periodoEstudio, situacionEstudio, lineasEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
+import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;
 const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#00A99D' };
@@ -57,7 +57,6 @@ const CAMPOS_DE = {
     beca: ['beca', 'becaTipo', 'beca2', 'beca2Tipo'], tesis: ['tesis', 'tesisEstado'], cursos: ['cursos'], otro: ['otros'],
 };
 const tieneFicha = (e, k) => (k === 'otro' ? e.otros.some((o) => o.titulo || o.texto) : CAMPOS_DE[k].some((x) => !!e[x]));
-const anioValido = (v) => !String(v).trim() || /^\d{4}$/.test(String(v).trim());
 // Qué se deja escribir en cada tipo de campo: lo demás se descarta al teclear y se avisa (no se cuela texto donde va un número).
 const REGLAS = {
     anio:    { quita: /\D/g, max: 4, ok: (v) => /^\d{4}$/.test(v), solo: 'Aquí van solo números: el año con 4 cifras (por ejemplo 2023).', mal: 'Escribe solo el año, con 4 cifras (por ejemplo 2023), sin el semestre. Si todavía estudias, elige «En curso» en Situación y deja el término vacío o con el año previsto.' },

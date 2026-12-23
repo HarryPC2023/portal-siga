@@ -1,6 +1,6 @@
 // js/cv-profesional.js — Director del CV Profesional: arranque, navegación (Mis secciones, sección, vista previa), conciliación con otros dispositivos y cabecera.
-// Cada parte vive en su archivo: cv-estado (estado compartido), cv-base (datos, DOM, autoguardado, campos, avisos), cv-campos (formularios de las tarjetas),
-// cv-listas (tarjetas y pantallas con lista), cv-pantalla-habilidades, cv-secciones (Datos, Formación, Perfil), cv-revision, cv-borrado y cv-hoja (hoja A4, foto, impresión).
+// Cada parte vive en su archivo: cv-estado (estado compartido), cv-base (datos, DOM, autoguardado, campos, avisos), cv-hub («Mis secciones»),
+// cv-pantalla-* (una pantalla por sección), cv-revision, cv-version-final, cv-borrado y cv-hoja (hoja A4, foto, impresión).
 //
 // Principios:
 //  • Los datos viven en SigaEstado (módulo «desarrollo»), vía js/desarrollo-estado.js. Aquí no hay tablas ni mecanismos propios.
@@ -11,16 +11,13 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=7';
-import { crearHub, calcularHub } from './cv-hub.js?v=13';
-import { infoOrden } from './cv-orden.js?v=2';
+import { crearHub } from './cv-hub.js?v=13';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=5';
-import { pasoProyectos, reconciliarLista } from './cv-listas.js?v=5';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=13';
 import { pantallaVersionFinal, pintarVersionFinal } from './cv-version-final.js?v=5';
-import { pasoDatos } from './cv-secciones.js?v=5';
-import { BORRABLE, botonBorrarPaso, enlaceBorrarTodo, reintentarLimpieza } from './cv-borrado.js?v=9';
+import { enlaceBorrarTodo, reintentarLimpieza } from './cv-borrado.js?v=9';
 import { pantallaDatos } from './cv-pantalla-datos.js?v=2';
 import { pantallaFormacion } from './cv-pantalla-formacion.js?v=19';
 import { pantallaProyectos, conciliarProyectos } from './cv-pantalla-proyectos.js?v=20';
@@ -33,13 +30,8 @@ import { ayudaPdf } from './cv-ayuda-pdf.js?v=1';
 
 // ───────────── estado de la pantalla ─────────────
 const SECCION_DE_PASO = { datos: 'datos', formacion: 'formacion', proyectos: 'proyectos', habilidades: 'habilidades', certificaciones: 'certificaciones', experiencia: 'experiencia', perfil: 'perfil' };
-// Secciones con pantalla propia (completa y limpia, sin el contenedor del constructor ni la vista previa lateral). Las demás siguen en el constructor hasta que se rediseñen.
-const PANTALLAS = { datos: pantallaDatos, formacion: pantallaFormacion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil, revision: pantallaRevision };   // Datos básicos y Formación comparten una sola pantalla con dos hojas (js/cv-pantalla-union.js)
-// Proyectos y Experiencia cambian de etiqueta según la experiencia registrada (js/cv-orden.js); las demás usan la de C.PASOS.
-const etiquetaDePaso = (p) => infoOrden(E.cv).etiquetas[p.id] || p.etiquetaPaso;
-const tienePantalla = () => E.modo === 'constructor' && !!PANTALLAS[C.PASOS[E.paso].id];
-const raizPaso = () => (tienePantalla() ? $('#dpPantalla') : $('#dpPanel'));
-const TIPO_DE_PASO = {};
+// Una pantalla por sección.
+const PANTALLAS = { datos: pantallaDatos, formacion: pantallaFormacion, proyectos: pantallaProyectos, certificaciones: pantallaCertificaciones, experiencia: pantallaExperiencia, habilidades: pantallaHabilidades, perfil: pantallaPerfil, revision: pantallaRevision };
 
 // ───────────── pasos, estructura y navegación ─────────────
 // Hoja de CV de la cabecera: tres hojas fijas (recién empiezas → a la mitad → CV completo) que muestran el camino del CV. Son ilustración: no dependen del semáforo.
@@ -71,7 +63,7 @@ function pintarHoja() {
         (i ? '<span class="dpc-fl">→</span>' : '') + `<div class="dpc-h">${svgHoja(n, n === HOJA_CINTAS.length)}<small>${t}</small></div>`).join('') + '</div>';
 }
 
-// Aviso de «sección lista» del panel: el mensaje de "completado" aparece solo si es verdad.
+// Aviso de «sección lista» de la pantalla: el mensaje de "completado" aparece solo si es verdad.
 function pintarAvance(estado) {
     const idActual = C.PASOS[E.paso].id;
     const listo = $('#dpApp [data-listo]');                  // solo dentro de la sección, nunca en la cabecera
@@ -83,52 +75,25 @@ function pintarAvance(estado) {
 
 function dibujarPaso() {
     const p = C.PASOS[E.paso];
-    if (PANTALLAS[p.id]) {
-        $('#dpPanel').replaceChildren();                       // nada del constructor viejo se queda escondido
-        $('#dpPantalla').replaceChildren(PANTALLAS[p.id](p, { alHub: () => irAHub(), alAbrir: abrirDesdeHub }));
-        refrescarEstado();
-        return;
-    }
-    $('#dpPantalla').replaceChildren();
-    const cuerpo = { datos: pasoDatos, proyectos: pasoProyectos }[p.id]();
-    const nav = el('div', { class: 'dp-nav' },
-        el('button', { type: 'button', class: 'dp-btn', text: '← Mis secciones', onclick: () => irAHub() }),
-        // «Continuar con…» es solo una sugerencia: su texto y destino los fija pintarContinuar() según el estado del CV.
-        el('button', { type: 'button', class: 'dp-btn dp-btn-primario', 'data-continuar': '', onclick: (ev) => { const d = ev.currentTarget.dataset.destino; if (d) abrirDesdeHub(d); } }),
-        el('button', { type: 'button', class: 'dp-btn dp-solo-cel', text: 'Ver vista previa', onclick: () => abrirPrevia() }));
-    if (BORRABLE[p.id]) nav.append(botonBorrarPaso(p, nav));
-    $('#dpPanel').replaceChildren(
-        el('button', { type: 'button', class: 'hub-volver', text: '← Mis secciones', onclick: () => irAHub() }),
-        el('div', { class: 'dpc-avance' },
-            el('span', { text: `Sección ${E.paso + 1} de ${C.PASOS.length}` })),
-        el('h2', { class: 'dp-paso-titulo' }, p.titulo),
-        // replaceChildren es del navegador (no de el()): un null se escribiría como el texto «null», por eso se usa ...[].
-        ...(etiquetaDePaso(p) ? [el('span', { class: 'dpc-recomendado', text: etiquetaDePaso(p) })] : []),
-        el('p', { class: 'dp-suave', text: p.porQue }),
-        el('div', { class: 'dpc-listo', 'data-listo': '', hidden: true, role: 'status' }),
-        cuerpo,
-        ...(p.consejo ? [el('div', { class: 'dp-consejo' }, el('strong', { text: 'Consejo: ' }), p.consejo)] : []),
-        nav);
+    $('#dpPantalla').replaceChildren(PANTALLAS[p.id](p, { alHub: () => irAHub(), alAbrir: abrirDesdeHub }));
     refrescarEstado();
-    pintarHojas();
 }
 
 function irAPaso(i) {
     flushTodo();
     const venia = E.modo;
     E.paso = Math.max(0, Math.min(C.PASOS.length - 1, i));
-    E.modo = 'constructor';
+    E.modo = 'seccion';
     if (venia === 'hub') { history.pushState(null, '', '#' + C.PASOS[E.paso].id); E.empujado = true; }   // «atrás» vuelve a las tarjetas
     else history.replaceState(null, '', '#' + C.PASOS[E.paso].id);
     mostrarModo();
     dibujarPaso();
-    const h = $(tienePantalla() ? '#dpPantalla .dp-paso-titulo' : '#dpPanel .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const h = $('#dpPantalla .dp-paso-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 // «Versión final»: pantalla propia (diseño, color, foto, orden y PDF). Se entra desde la tarjeta del hub o con #version-final.
 function dibujarFinal() {
-    $('#dpPanel').replaceChildren();
     $('#dpPantalla').replaceChildren(pantallaVersionFinal({ alHub: () => irAHub() }));
     pintarHojas();
 }
@@ -142,22 +107,20 @@ function abrirVersionFinal() {
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
+// Vista previa grande: se abre desde «Versión final» (o al recargar con #previa).
 function abrirPrevia() {
     flushTodo(); E.cv = D.leerCV();
     E.previaDesdeFinal = E.modo === 'final';
-    E.previaDesdeHub = E.modo === 'hub';
-    if (E.previaDesdeHub) { history.pushState(null, '', '#previa'); E.empujado = true; }
-    else history.replaceState(null, '', '#previa');
+    history.replaceState(null, '', '#previa');
     E.modo = 'previa';
-    const volver = $('#dpVolverPrevia'); if (volver) volver.textContent = E.previaDesdeFinal ? '← Versión Final' : E.previaDesdeHub ? '← Mis secciones' : '← Volver al constructor';
+    $('#dpVolverPrevia').textContent = E.previaDesdeFinal ? '← Versión Final' : '← Mis secciones';
     mostrarModo(); pintarHojas();
     window.scrollTo({ top: $('#dpApp').offsetTop - 80, behavior: 'smooth' });
 }
 
 function mostrarModo() {
-    const propia = tienePantalla() || E.modo === 'final';
+    const propia = E.modo === 'seccion' || E.modo === 'final';
     $('#dpHub').hidden = E.modo !== 'hub';
-    $('#dpConstructor').hidden = E.modo !== 'constructor' || propia;
     $('#dpPantalla').hidden = !propia;
     $('#dpMain').classList.toggle('dpc-pantalla', propia);   // en una pantalla propia se quita también la cabecera de la página
     $('#dpPrevia').hidden = E.modo !== 'previa';
@@ -167,20 +130,11 @@ function mostrarModo() {
 // ───────────── pantalla principal «Mis secciones» (js/cv-hub.js) ─────────────
 function actualizarHub() { if (E.hub) E.hub.actualizar(E.cv); }
 
-// Refresca lo que depende del estado del CV: el aviso de «sección lista» del panel y la pantalla principal (tarjetas, estados y conteo).
+// Refresca lo que depende del estado del CV: el aviso de «sección lista» y la pantalla principal (tarjetas, estados y conteo).
 function refrescarEstado() {
     const r = evaluarCV(E.cv);
     pintarAvance(Object.fromEntries(r.secciones.map((s) => [s.id, s.estado])));
-    pintarContinuar();
     actualizarHub();
-}
-
-// Botón «Continuar con [sección]» del pie de cada sección: sugiere la siguiente según el estado del CV (la regla del hub, sin la sección actual).
-function pintarContinuar() {
-    const b = $('[data-continuar]'); if (!b) return;
-    const h = calcularHub(E.cv, C.PASOS[E.paso].id), d = h.destino;
-    b.dataset.destino = h.destinoAbrir;
-    b.textContent = d.id === 'revision' ? 'Revisar mi CV' : `Continuar con ${d.nombre}`;
 }
 
 function abrirDesdeHub(id) {
@@ -202,7 +156,7 @@ function alNavegar() {
     flushTodo(); E.cv = D.leerCV(); E.empujado = false;
     leerHash(); mostrarModo();
     if (E.modo === 'hub') { actualizarHub(); window.scrollTo({ top: 0 }); }
-    else if (E.modo === 'previa') { E.previaDesdeHub = false; E.previaDesdeFinal = false; pintarHojas(); }
+    else if (E.modo === 'previa') { E.previaDesdeFinal = false; pintarHojas(); }
     else if (E.modo === 'final') dibujarFinal();
     else dibujarPaso();
 }
@@ -223,17 +177,15 @@ E.alRefrescar = refrescarMemoria;   // gancho para los archivos que se separen d
 function conciliar() {
     if (E.modo === 'final') { const f = $('[data-versionfinal]'); if (f) pintarVersionFinal(f); return; }
     const id = C.PASOS[E.paso].id;
-    if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos(raizPaso());
+    if (id === 'datos' || id === 'formacion' || id === 'perfil') sincronizarCampos($('#dpPantalla'));
     else if (id === 'proyectos') conciliarProyectos();
     else if (id === 'certificaciones') conciliarCertificaciones();
     else if (id === 'experiencia') conciliarExperiencia();
-    else if (TIPO_DE_PASO[id]) reconciliarLista(TIPO_DE_PASO[id]);
     else if (id === 'habilidades') conciliarHabilidades();
     else if (id === 'revision') { const r = $('[data-revision]'); if (r) pintarRevision(r); }   // la pantalla nueva se repinta entera
 }
 E.alConciliar = conciliar;
 E.alDibujarPaso = dibujarPaso;
-E.alIrAPaso = irAPaso;
 E.alAbrirPrevia = abrirPrevia;
 E.alAbrirVersionFinal = abrirVersionFinal;   // gancho para los archivos que se separen del director
 
@@ -242,17 +194,9 @@ function armar() {
     $('#dpApp').replaceChildren(
         el('div', { id: 'dpHub', class: 'hub', hidden: true }),
         el('div', { id: 'dpPantalla', class: 'dpp', hidden: true }),
-        el('div', { id: 'dpConstructor', class: 'dp-constructor' },
-            el('section', { id: 'dpPanel', class: 'dp-panel' }),
-            el('aside', { class: 'dp-lateral', 'aria-label': 'Vista previa de tu CV' },
-                el('div', { class: 'dpc-pega', 'aria-hidden': 'true', text: 'TU PERFIL, LISTO PARA MOSTRAR' }),
-                el('div', { class: 'dp-lateral-cab' }, el('strong', { text: 'Vista previa' }), el('span', { class: 'dp-suave', text: ' · hoja A4' })),
-                el('div', { class: 'dp-a4-wrap' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' }))),
-                el('p', { 'data-ajuste': '' }),
-                el('button', { type: 'button', class: 'dp-btn dp-btn-chico', text: 'Ver más grande', onclick: () => abrirPrevia() }))),
         el('div', { id: 'dpPrevia', class: 'dp-previa', hidden: true },
             el('div', { class: 'dp-previa-barra' },
-                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Volver al constructor', onclick: () => (E.previaDesdeFinal ? abrirVersionFinal() : E.previaDesdeHub ? irAHub() : irAPaso(E.paso)) }),
+                el('button', { type: 'button', id: 'dpVolverPrevia', class: 'dp-btn', text: '← Mis secciones', onclick: () => (E.previaDesdeFinal ? abrirVersionFinal() : irAHub()) }),
                 el('span', { 'data-ajuste': '' }),
                 el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir })),
             el('div', { class: 'dp-a4-wrap dp-a4-grande' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' }))),
@@ -271,7 +215,7 @@ function leerHash() {
     if (h === 'previa') { E.modo = 'previa'; return; }
     if (h === 'version-final') { E.modo = 'final'; return; }
     const i = C.PASOS.findIndex((p) => p.id === h);
-    if (i >= 0) { E.paso = i; E.modo = 'constructor'; } else E.modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
+    if (i >= 0) { E.paso = i; E.modo = 'seccion'; } else E.modo = 'hub';   // sin enlace a una sección, se abre «Mis secciones»
 }
 
 async function iniciar() {
