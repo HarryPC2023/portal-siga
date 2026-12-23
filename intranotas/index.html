@@ -39,29 +39,54 @@
         .contenedor-principal {
             box-sizing: border-box;
             width: calc(100% - 32px);
-            max-width: 460px;
-            margin: 32px auto 40px;
-            padding: 24px 22px 28px;
+            max-width: 480px;
+            margin: 36px auto 52px;
+            padding: 36px 30px 38px;
             background: #fff;
-            border: 1.5px solid rgba(102, 0, 204, 0.30);
-            border: 1.5px solid color-mix(in srgb, var(--brand-morado) 30%, transparent);
-            border-radius: 20px;
-            box-shadow: 0 12px 32px rgba(102, 0, 204, 0.16);
-            box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-morado) 16%, transparent);
+            border: 2px solid var(--brand-morado);
+            border-radius: 24px;
+            /* Borde neón: aro suave + dos capas de brillo, del color del tema */
+            box-shadow: 0 0 22px rgba(102, 0, 204, 0.45);
+            box-shadow:
+                0 0 0 4px color-mix(in srgb, var(--brand-morado) 18%, transparent),
+                0 0 24px color-mix(in srgb, var(--brand-morado) 60%, transparent),
+                0 0 60px color-mix(in srgb, var(--brand-morado) 35%, transparent);
+        }
+
+        .contenedor-principal header {
+            text-align: left;
+            margin-bottom: 26px;
+        }
+
+        .contenedor-principal header::after {
+            content: "";
+            display: block;
+            width: 56px;
+            height: 3px;
+            margin: 16px 0 0;
+            border-radius: 999px;
+            background: var(--brand-morado);
+        }
+
+        @media (max-width: 480px) {
+            .contenedor-principal {
+                padding: 28px 18px 30px;
+            }
         }
 
         .encabezado-sandbox__marca {
             font-family: var(--font-logo);
-            font-size: 22px;
+            font-size: 30px;
             color: var(--brand-morado);
-            margin: 0 0 4px;
+            margin: 0 0 8px;
         }
 
         .encabezado-sandbox__titulo {
             font-family: var(--font-heading);
             font-weight: 500;
             font-size: 20px;
-            margin: 0 0 6px;
+            line-height: 1.35;
+            margin: 0;
         }
 
         /* Sincronizar/Conectando y Cancelar: misma altura, misma letra y
@@ -211,34 +236,45 @@
         .pasos-sync {
             list-style: none;
             counter-reset: paso;
-            margin: 0 0 14px;
+            margin: 0 0 28px;
             padding: 0;
-            font-size: 13px;
-            line-height: 1.5;
+            font-size: 13.5px;
+            line-height: 1.6;
         }
 
         .pasos-sync li {
             counter-increment: paso;
             position: relative;
-            padding-left: 32px;
-            margin-bottom: 8px;
+            padding: 16px 16px 16px 56px;
+            margin-bottom: 14px;
+            border-radius: 14px;
+            background: var(--brand-morado-tinte);
         }
 
         .pasos-sync li::before {
             content: counter(paso);
             position: absolute;
-            left: 0;
-            top: 0;
-            width: 22px;
-            height: 22px;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            background: var(--brand-morado-tinte);
-            color: var(--brand-morado);
+            background: var(--brand-morado);
+            color: #fff;
             font-weight: 700;
-            font-size: 12px;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        #estadoExtension,
+        #bannerSync {
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: center;
         }
 
         .pasos-sync li[hidden],
@@ -397,7 +433,7 @@
                 <button type="button" class="btn-sincronizar" id="btnSync">Sincronizar mis notas</button>
                 <button type="button" class="btn-cancelar-sync" id="btnCancelarSync">Cancelar</button>
             </div>
-            <p class="aviso-nota" style="text-align:center; margin-top:14px;">No pedimos tu código ni contraseña aquí, y tu
+            <p class="aviso-nota" style="text-align:center; margin-top:26px; line-height:1.6;">No pedimos tu código ni contraseña aquí, y tu
                 contraseña nunca se guarda.</p>
 
             <div class="resumen-final" id="resumenFinal">
