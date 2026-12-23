@@ -216,6 +216,7 @@
 .dpc .dpr-tc .dpr-tags { min-height: 70px; }
 .dpc .dpr-tc .dpr-tag { border: 2px solid var(--gc); background: var(--gt); border-radius: 8px; padding: 3px 6px 3px 10px; }
 .dpc .dpr-tc .dpr-vacio { font-size: 13px; color: #8A849C; font-style: italic; padding: 4px 2px; }
+@media (max-width: 820px) { .dpc .dpr-tarj { grid-template-columns: 1fr; } }   /* en celular, una tarjeta debajo de otra (debe ir después de las 3 columnas) */
 
 /* ── Resultado: tarjetas de tipo en grupos de color, con una línea de datos por cada tarjeta elegida ── */
 .dpc .dpr-rgrid { display: flex; flex-direction: column; gap: 14px; }

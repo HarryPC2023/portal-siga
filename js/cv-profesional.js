@@ -14,7 +14,6 @@ import { evaluarCV } from './desarrollo-reglas.js?v=7';
 import { crearHub } from './cv-hub.js?v=13';
 import { E } from './cv-estado.js?v=2';
 import { incoherenciasEstudios } from './cv-estudios.js?v=1';
-import { incoherenciasEstudios } from './cv-estudios.js?v=1';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=5';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=13';
