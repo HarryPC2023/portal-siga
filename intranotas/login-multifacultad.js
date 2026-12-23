@@ -297,7 +297,7 @@ async function mostrarBloqueSync(userId, periodoIngreso) {
         document.querySelector('.fila-botones-sync').hidden = true;
         const caja = document.getElementById('estadoExtension');
         caja.className = 'banner-estado advertencia visible';
-        caja.textContent = 'Sincroniza tus notas desde una computadora con Google Chrome.';
+        caja.textContent = 'Para sincronizar tus notas, usa nuestra extensión de Chrome desde una PC o laptop. Luego, podrás consultarlas desde cualquier dispositivo con tu misma cuenta.';
         return;
     }
 
