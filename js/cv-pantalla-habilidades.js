@@ -22,6 +22,7 @@ const GRUPOS = [
 ];
 const GRUPO_ANTIGUO = { tecnica: 'conocimientos', herramienta: 'software' };   // lo guardado antes de que existiera «grupo»
 const AREA_POR_DEFECTO = 'ingenieria';
+const MAX_LETRAS = 80;   // nombre de una habilidad o idioma (el más largo del catálogo tiene 57)
 const MAX_VISIBLES = 8;
 const PAD_CARRUSEL = 28;     // debe coincidir con el relleno lateral de .dph-car en css/cv-habilidades.css
 const IDIOMAS = ['Inglés', 'Portugués', 'Francés', 'Alemán', 'Italiano', 'Chino mandarín', 'Japonés', 'Coreano', 'Ruso', 'Árabe', 'Quechua', 'Aimara', 'Neerlandés', 'Catalán', 'Hindi', 'Turco', 'Polaco', 'Sueco', 'Lengua de señas'];
@@ -214,7 +215,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
 
         {
             entrada = el('input', { type: 'text', class: 'dph-in', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': `dph-lista-${g.k}`, 'aria-autocomplete': 'list',
-                'aria-label': esIdioma ? 'Buscar o agregar un idioma' : `Buscar o agregar a ${g.nombre}`, placeholder: esIdioma ? 'Busca, elige o escribe un idioma' : PLACEHOLDER, autocomplete: 'off' });
+                'aria-label': esIdioma ? 'Buscar o agregar un idioma' : `Buscar o agregar a ${g.nombre}`, placeholder: esIdioma ? 'Busca, elige o escribe un idioma' : PLACEHOLDER, autocomplete: 'off', maxlength: MAX_LETRAS });
             lista = el('div', { class: 'dph-lista', id: `dph-lista-${g.k}`, role: 'listbox', 'aria-label': g.nombre, hidden: true });
             const flecha = el('button', { type: 'button', class: 'dph-flecha', 'aria-label': `Ver todas las ideas de ${g.nombre}`, tabindex: '-1', text: '▼' });
             pct = el('p', { class: 'dph-pct', hidden: true, text: AVISO_PCT });
@@ -231,7 +232,7 @@ export function pantallaHabilidades(paso, { alHub, alAbrir }) {
                 limpiarNuevo = () => { dets.forEach(({ sl }) => { sl.value = ''; }); detNuevo.open = false; };
             }
             entrada.addEventListener('input', () => {
-                q = entrada.value; msg.textContent = ''; pct.hidden = !/%/.test(q);
+                q = entrada.value; msg.textContent = q.length >= MAX_LETRAS ? `Llegaste al máximo de ${MAX_LETRAS} letras: resume el nombre.` : ''; pct.hidden = !/%/.test(q);
                 abierta = true; activaIdx = -1; pintarLista(); pintarIdeas();
             });
             entrada.addEventListener('click', () => { if (!abierta) { abierta = true; pintarLista(); } });

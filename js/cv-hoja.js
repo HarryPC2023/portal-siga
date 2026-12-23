@@ -162,6 +162,9 @@ export function imprimir() {
     flushTodo();
     E.cv = D.leerCV();
     medirAjuste();                                        // con los datos recién leídos
+    // Un CV sin nombre o sin ninguna sección saldría con los textos de muestra: se avisa en vez de imprimirlo.
+    if (!String((E.cv.datos || {}).nombre || '').trim()) { toast({ id: 'imprimir', texto: 'Antes de imprimir, escribe tu nombre en Datos básicos.' }); return; }
+    if (htmlHoja(E.cv, opcionesHoja(false)).includes('Tu CV aparecerá aquí')) { toast({ id: 'imprimir', texto: 'Tu CV todavía está vacío: completa al menos una sección antes de imprimirlo.' }); return; }
     if (tituloOriginal === null) tituloOriginal = document.title;
     document.title = nombreArchivoCV((E.cv.datos || {}).nombre);
     const op = opcionesHoja(false);                       // igual que la vista previa

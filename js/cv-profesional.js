@@ -13,6 +13,8 @@ import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=7';
 import { crearHub } from './cv-hub.js?v=13';
 import { E } from './cv-estado.js?v=2';
+import { incoherenciasEstudios } from './cv-estudios.js?v=1';
+import { incoherenciasEstudios } from './cv-estudios.js?v=1';
 import * as C from './desarrollo-contenido.js?v=15';
 import { $, $$, D, el, flushTodo, quitarToast, sincronizarCampos, toast } from './cv-base.js?v=5';
 import { escalar, imprimir, pintarHojas } from './cv-hoja.js?v=13';
@@ -68,9 +70,12 @@ function pintarAvance(estado) {
     const idActual = C.PASOS[E.paso].id;
     const listo = $('#dpApp [data-listo]');                  // solo dentro de la sección, nunca en la cabecera
     if (!listo) return;
+    // Con años que no cuadran no se dice «registrada»: se avisa en el mismo lugar (no impide guardar).
+    const ojo = idActual === 'formacion' ? incoherenciasEstudios(E.cv.formacion) : [];
     const msg = SECCION_DE_PASO[idActual] && estado[SECCION_DE_PASO[idActual]] === 'verde' ? C.COMPLETADO[idActual] : '';
-    listo.hidden = !msg;
-    listo.textContent = msg ? `✓ ${msg}` : '';
+    listo.classList.toggle('dpp-ojo', ojo.length > 0);
+    listo.hidden = !msg && !ojo.length;
+    listo.textContent = ojo.length ? `⚠ ${ojo.join(' ')} Revisa los años.` : (msg ? `✓ ${msg}` : '');
 }
 
 function dibujarPaso() {

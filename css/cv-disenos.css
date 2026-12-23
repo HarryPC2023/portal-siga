@@ -168,6 +168,7 @@
 @media print {
     .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item { break-inside: avoid; }
     .dp-a4[data-diseno] .sn-item { break-inside: avoid; }
+    .dp-a4[data-diseno] .md-h2 { break-inside: avoid; }   /* que el ícono del título no quede partido entre dos hojas */
     .dp-a4[data-diseno] .pf-h2, .dp-a4[data-diseno] .md-h2, .dp-a4[data-diseno] .sn-h2 { break-after: avoid; }
     .dp-a4[data-diseno] .pf-hab, .dp-a4[data-diseno] .pf-hab-g, .dp-a4[data-diseno] .cv-ul li { break-inside: avoid; }
 }
