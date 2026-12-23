@@ -267,14 +267,14 @@ function nombreEnDos(nombre) {
 
 // Figuras de la cabecera del Moderno (decorativas: van al final de la cabecera, así el nombre sigue siendo lo primero que se lee).
 // Los tonos oscuros quedan a la izquierda, bajo el texto blanco; la figura clara solo está a la derecha, donde no hay texto.
+// Colores planos, sin transparencias ni sombra difuminada: con ellas Acrobat parpadeaba y no dejaba seleccionar todo el texto de una vez.
 const FONDO_MODERNO = '<svg class="md-fondo" viewBox="0 0 210 54" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-    + '<defs><filter id="mdSombra" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>'
     + '<polygon points="0,26 210,4.7 210,51.2 168.7,38.4 0,51" fill="var(--ac)"/>'
-    + '<polygon points="0,0 210,0 210,4.7 0,26" fill="var(--ac)"/><polygon points="0,0 210,0 210,4.7 0,26" fill="var(--ac-dk)" opacity=".6"/>'
-    + '<polygon points="110.5,14.8 168.7,38.4 0,51" fill="var(--ac-dk)" opacity=".2"/>'
-    + '<polygon points="168.7,39.6 210,52.4 207,54 167.4,41" fill="#000" opacity=".26" filter="url(#mdSombra)"/>'
-    + '<polygon points="110.5,14.8 210,4.7 210,51.2" fill="var(--ac)"/><polygon points="110.5,14.8 210,4.7 210,51.2" fill="#fff" opacity=".62"/>'
-    + '<g fill="none" stroke="#fff" stroke-width=".45" opacity=".5"><path d="M 110.5 14.8 L 168.7 38.4"/><path d="M 110.5 14.8 L 210 51.2"/></g></svg>';
+    + '<polygon points="0,0 210,0 210,4.7 0,26" style="fill:color-mix(in srgb, var(--ac-dk) 60%, var(--ac))"/>'
+    + '<polygon points="110.5,14.8 168.7,38.4 0,51" style="fill:color-mix(in srgb, var(--ac-dk) 20%, var(--ac))"/>'
+    + '<polygon points="168.7,39.6 210,52.4 207,54 167.4,41" fill="#d6d6d6"/>'
+    + '<polygon points="110.5,14.8 210,4.7 210,51.2" style="fill:color-mix(in srgb, #fff 62%, var(--ac))"/>'
+    + '<g fill="none" stroke-width=".45" style="stroke:color-mix(in srgb, #fff 50%, var(--ac))"><path d="M 110.5 14.8 L 168.7 38.4"/><path d="M 110.5 14.8 L 210 51.2"/></g></svg>';
 
 function htmlModerno(cv, op) {
     const h = datosHoja(cv);

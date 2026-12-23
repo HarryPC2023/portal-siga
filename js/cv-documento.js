@@ -76,7 +76,7 @@ export function partesProyecto(p) {
 export function urlLegible(url) {
     let v = String(url || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
     try { v = decodeURI(v); } catch { /* si no se puede decodificar, se muestra tal cual */ }   // «m%C3%A9ndez» → «méndez» solo para leerlo; el enlace (href) no cambia
-    return esc(v).replace(/\//g, '/<wbr>');
+    return esc(v);   // sin <wbr>: al copiar del PDF, cada corte posible salía como otra línea
 }
 export function conEnlaces(crudo) {
     const s = t(crudo);

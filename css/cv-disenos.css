@@ -53,7 +53,7 @@
 .dp-a4 .pf-foto { position: absolute; left: 160.1mm; top: 12.2mm; width: 32.2mm; height: 32.2mm; border-radius: 50%; }
 .dp-a4 .pf-contacto { margin: 4mm 0 0 16.5mm; width: 176mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 10pt; line-height: 1.5; color: #374151; }
 .dp-a4 .pf-con-foto .pf-contacto { width: 127.5mm; }
-.dp-a4 .pf-c { display: inline-flex; align-items: center; gap: 1.4mm; }
+.dp-a4 .pf-c { display: inline-flex; align-items: center; gap: 1.4mm; min-width: 0; overflow-wrap: anywhere; }
 .dp-a4 .pf-c .cv-ico { color: var(--ac); }
 .dp-a4 .pf-cuerpo { padding: 0 16.5mm 12mm; }
 
@@ -77,7 +77,7 @@
 .dp-a4 .pf-hab-g + .pf-hab-g { margin-top: .3em; }
 
 /* ══════════ Moderno ══════════ */
-.dp-a4 .md { position: relative; min-height: 297mm; background: linear-gradient(to right, var(--tint) 9mm, transparent 9mm); }   /* la franja de color de la izquierda es el fondo de la hoja */
+.dp-a4 .md { position: relative; min-height: 297mm; box-shadow: inset 9mm 0 0 var(--tint); }   /* la franja de color de la izquierda es el fondo de la hoja */
 .dp-medida .dp-a4 .md { min-height: 0; }
 .dp-a4.dp-impresion .md { min-height: 296.6mm; }        /* un pelo menos que la hoja: evita una segunda hoja en blanco */
 /* El nombre, el subtítulo y el contacto quedan centrados verticalmente en la banda. */
@@ -165,7 +165,7 @@
 /* Moderno con más de una hoja (si cabe en una se imprime como siempre, a hoja entera). Mismos márgenes por hoja que Clásico.
    Moderno: la franja lateral pasa a ser un elemento fijo, que el navegador repite en cada hoja; el encabezado sube sobre la cabecera vacía. */
 .dp-varias[data-diseno="moderno"]::before { content: ''; position: fixed; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--tint); }
-.dp-varias[data-diseno="moderno"] .cv-tabla .md { background: none; min-height: 0; }
+.dp-varias[data-diseno="moderno"] .cv-tabla .md { background: none; box-shadow: none; min-height: 0; }
 .dp-varias[data-diseno="moderno"] .md-cab { margin-top: -14mm; position: relative; z-index: 0; }
 @media print {
     .dp-a4[data-diseno] .pf-item, .dp-a4[data-diseno] .md-item { break-inside: avoid; }
