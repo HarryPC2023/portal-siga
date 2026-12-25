@@ -24,3 +24,9 @@ test('Revisión sugiere en Habilidades y en las herramientas de un proyecto', ()
     assert.equal(de('habilidades').sugerencias[0].a, 'Power BI');
     assert.equal(de('proyectos').sugerencias[0].a, 'Excel');
 });
+test('«Está bien así» deja de sugerir ese texto, y solo ese', () => {
+    const habilidades = [{ id: 'h1', categoria: 'herramienta', nombre: 'Power By' }];
+    const sec = (ok, lis = habilidades) => revisarCV({ habilidades: lis, ajustes: { nombresOk: ok } }).find((s) => s.id === 'habilidades');
+    assert.equal(sec(['Power By']).estado, 'ok');
+    assert.equal(sec(['Power By'], [...habilidades, { id: 'h2', categoria: 'herramienta', nombre: 'Exel' }]).sugerencias.length, 1);
+});

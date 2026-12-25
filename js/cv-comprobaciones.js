@@ -121,6 +121,18 @@ function perfil(p = {}) {
     return t(p.texto) ? { estado: 'ok', mensajes: ['Perfil profesional registrado.'] } : { estado: 'opc', mensajes: ['Puedes añadir una presentación cuando quieras.'] };
 }
 
+// «Está bien así»: el nombre que la persona dio por bueno no se vuelve a sugerir (si lo cambia, se revisa de nuevo).
+function descartar(r, aceptados) {
+    ['habilidades', 'proyectos'].forEach((id) => {
+        const s = r[id];
+        if (!s.sugerencias || !s.sugerencias.length) return;
+        s.sugerencias = s.sugerencias.filter((x) => !aceptados.includes(x.de));
+        if (!s.sugerencias.length && !s.mensajes.length) {
+            r[id] = { estado: 'ok', mensajes: [id === 'habilidades' ? 'Conocimientos y herramientas registrados.' : 'Proyectos con nombre, descripción y herramientas.'] };
+        }
+    });
+}
+
 // Devuelve las siete secciones en el orden de la pantalla: [{ id, nombre, estado, mensajes[] }].
 export function revisarCV(cv, hoy = new Date()) {
     const c = cv || {};
@@ -129,5 +141,6 @@ export function revisarCV(cv, hoy = new Date()) {
         proyectos: proyectos(lista(c.proyectos)), experiencia: experiencia(lista(c.experiencias), hoy),
         certificaciones: certificaciones(lista(c.certificaciones), hoy), habilidades: habilidades(lista(c.habilidades)),
     };
+    descartar(r, lista((c.ajustes || {}).nombresOk));
     return ORDEN_REVISION.map((id) => ({ id, nombre: NOMBRES_SECCION[id], ...r[id] }));
 }

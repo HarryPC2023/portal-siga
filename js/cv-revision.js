@@ -6,6 +6,7 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { D, el } from './cv-base.js?v=5';
+import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
 import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=2';
 
@@ -95,12 +96,18 @@ function corregir(x) {
     }
     E.alRefrescar();
 }
+// «Está bien así»: se recuerda ese texto exacto y deja de sugerirse.
+function aceptar(x) {
+    const aj = D.leerCV().ajustes || {};
+    D.guardarClave(CLAVE_AJUSTES, { ...aj, nombresOk: [...new Set([...(Array.isArray(aj.nombresOk) ? aj.nombresOk : []), x.de])] });
+    E.alRefrescar();
+}
 function detalle(s) {
     return el('div', { class: `drv-det drv-e-${s.estado}`, role: 'status' },
         el('span', { class: 'drv-chip' }, el('i', { 'aria-hidden': 'true', text: ICONO[s.estado] }), ETIQUETAS[s.estado]),
         el('h3', { class: 'drv-det-t', text: s.nombre }),
         el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m })),
-            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) })))),
+            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) }), ' ', el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
         s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }));
 }
 
