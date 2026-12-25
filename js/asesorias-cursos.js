@@ -105,7 +105,18 @@ export const CURSOS = [
             },
         ],
     },
-    { codigo: 'BMA01', slug: 'calculo-diferencial', nombre: 'Cálculo Diferencial', ciclo: 1, creditos: 5, recursos: [] },
+    {
+        codigo: 'BMA01', slug: 'calculo-diferencial', nombre: 'Cálculo Diferencial', ciclo: 1, creditos: 5,
+        recursos: [
+            {
+                id: 'pc1-calculo-diferencial-2026-1',
+                tipo: 'web',
+                evaluacion: 'PC1',
+                titulo: 'PC1 — Cálculo Diferencial',
+                periodo: '2026-1',
+            },
+        ],
+    },
     { codigo: 'BQU01', slug: 'quimica-i', nombre: 'Química I', ciclo: 1, creditos: 5, recursos: [] },
 
     // ───────────── Ciclo 2 ─────────────
