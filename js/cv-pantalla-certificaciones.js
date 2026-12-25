@@ -178,8 +178,9 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
                     if (l !== i.value) { i.value = l; datos[k] = l; anotar(); mostrar('Quité espacios dobles.'); }
                 } else if (k === 'a') {
                     const v = t(i.value);
-                    const ok = !v || /^en\s+curso$/i.test(v) || (/^\d{4}$/.test(v) && +v >= 1980 && +v <= new Date().getFullYear() + 1);
-                    mostrar(ok ? '' : 'Escribe el año con 4 cifras (por ejemplo 2025) o «En curso». Si no lo recuerdas, déjalo vacío.', !ok);
+                    const futuro = /^\d{4}$/.test(v) && +v > new Date().getFullYear();
+                    const ok = !v || /^en\s+curso$/i.test(v) || (/^\d{4}$/.test(v) && +v >= 1980 && !futuro);
+                    mostrar(ok ? '' : futuro ? `El año ${v} todavía no llega. Si aún la cursas, escribe «En curso».` : 'Escribe el año con 4 cifras (por ejemplo 2025) o «En curso». Si no lo recuerdas, déjalo vacío.', !ok);
                 }
             });
             campos[k] = i; return i;

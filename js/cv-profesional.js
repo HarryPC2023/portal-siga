@@ -74,7 +74,7 @@ function pintarAvance(estado) {
     const msg = SECCION_DE_PASO[idActual] && estado[SECCION_DE_PASO[idActual]] === 'verde' ? C.COMPLETADO[idActual] : '';
     listo.classList.toggle('dpp-ojo', ojo.length > 0);
     listo.hidden = !msg && !ojo.length;
-    listo.textContent = ojo.length ? `⚠ ${ojo.join(' ')} Revisa los años.` : (msg ? `✓ ${msg}` : '');
+    listo.textContent = ojo.length ? '⚠ Hay fechas que no cuadran: mira el aviso naranja en tu estudio.' : (msg ? `✓ ${msg}` : '');
 }
 
 function dibujarPaso() {

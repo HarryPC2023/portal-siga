@@ -9,10 +9,10 @@ import { CLAVE_FORMACION } from './desarrollo-estado.js?v=5';
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { leerDatosSiga } from './desarrollo-siga.js?v=1';
-import { $, D, el, flushTodo, toast } from './cv-base.js?v=5';
+import { $, $$, D, el, flushTodo, toast } from './cv-base.js?v=5';
 import { resolverCarrera } from './cv-secciones.js?v=5';
 import { botonBorrarPaso } from './cv-borrado.js?v=9';
-import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
+import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, avisosEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;
 const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#00A99D' };
@@ -99,12 +99,27 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     const abiertasDe = (id) => { if (!abiertas.has(id)) abiertas.set(id, new Set()); return abiertas.get(id); };
 
     // ───────────── piezas ─────────────
+    // Fechas que no cuadran: el aviso sale bajo su fila y se marcan los campos implicados (se actualiza mientras se escribe).
+    function pintarAvisos(art, e) {
+        if (!art) return;
+        const avisos = avisosEstudio(e);
+        $$('[data-aviso]', art).forEach((caja) => {
+            const msgs = avisos.filter((a) => a.grupo === caja.dataset.aviso).map((a) => a.msg);
+            caja.hidden = !msgs.length;
+            const texto = msgs.length ? '⚠ ' + msgs.join(' ') : '';
+            if (caja.textContent !== texto) caja.textContent = texto;
+        });
+        const marcados = new Set(avisos.flatMap((a) => a.campos));
+        $$('input[data-k]', art).forEach((i) => i.classList.toggle('dfh-cruce', marcados.has(i.dataset.k)));
+    }
+    const cajaAviso = (grupo) => el('div', { class: 'dfh-aviso-f', 'data-aviso': grupo, role: 'status', hidden: true });
     const entrada = (e, k, { ph = '', cls = '', maxlength, inputmode, aria, anio = false, tipo = anio ? 'anio' : '', mayus = false } = {}) => {
         const i = el('input', { type: 'text', class: 'dfh-in ' + cls, placeholder: ph, autocomplete: 'off', 'aria-label': aria || ph || k });
         if (maxlength) i.maxLength = maxlength;
         if (inputmode) i.setAttribute('inputmode', inputmode);
         const regla = REGLAS[tipo];
         i.value = e[k] || '';
+        i.dataset.k = k;
         i.addEventListener('input', () => {
             if (regla) {
                 let crudo = i.value;
@@ -120,6 +135,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             e[k] = i.value;
             if (regla) i.classList.toggle('dfh-mal', !validoTipo(tipo, i.value));
             guardarPronto();
+            pintarAvisos(i.closest('.dfh-hoja'), e);
         });
         i.addEventListener('blur', () => {
             if (mayus) {                                                              // nombres y títulos: sin espacios de más y con mayúscula inicial
@@ -139,6 +155,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             }
             if (regla && !validoTipo(tipo, i.value)) toast({ id: 'dfh-aviso', texto: regla.mal });
             guardarYa();
+            pintarAvisos(i.closest('.dfh-hoja'), e);
         });
         return i;
     };
@@ -222,7 +239,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del grado de bachiller' })]
                 : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del título' }),
                     entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', inputmode: 'numeric', tipo: 'anio', aria: 'Año de bachiller' })] : [];
-        return el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
+        const art = el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
             el('div', { class: 'dfh-cab' },
                 el('span', { class: 'dfh-izq' }, sit ? el('span', { class: 'dfh-pill', text: SITUACIONES[sit] }) : null, el('span', { class: 'dfh-flechas' },
                     el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Subir este estudio', text: '↑', disabled: i === 0, onclick: () => mover(-1) }),
@@ -237,7 +254,8 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                 entrada(e, 'ini', { ph: muestra && muestra.ini ? muestra.ini : 'Año de inicio', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año de inicio' }),
                 el('span', { class: 'dfh-raya', 'aria-hidden': 'true', text: '–' }),
                 entrada(e, 'fin', { ph: muestra && muestra.fin ? muestra.fin : (sit === 'curso' ? 'Término previsto' : 'Año de término'), cls: 'dfh-anio dfh-anio-fin', inputmode: 'numeric', tipo: 'anio', aria: sit === 'curso' ? 'Año de término previsto' : 'Año de término' })),
-            ...mostradas.map((f) => lineaDetalle(e, f, muestra)),
+            cajaAviso('anios'),
+            ...mostradas.flatMap((f) => [lineaDetalle(e, f, muestra), f.k === 'merito' || f.k === 'promedio' ? cajaAviso(f.k) : null]),
             faltan.length ? el('div', { class: 'dfh-chips' }, el('span', { class: 'dfh-chips-t', text: 'Añadir detalle:' }),
                 ...faltan.map((f) => el('button', { type: 'button', class: 'dfh-chip', style: `--k:${f.color}`, text: '+ ' + f.t,
                     onclick: () => {
@@ -247,6 +265,8 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
                         dibujar();
                         const nodo = $(`[data-id="${e.id}"] [data-ficha="${f.k}"] input, [data-id="${e.id}"] [data-ficha="${f.k}"] select`, raiz); if (nodo) nodo.focus();
                     } }))) : null);
+        pintarAvisos(art, e);
+        return art;
     }
 
     // Tres ejemplos fijos al final: contenido distinto entre sí y ajeno a los diseños de impresión; solo inspiran, no se guardan.

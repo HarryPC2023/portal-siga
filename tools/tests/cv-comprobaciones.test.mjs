@@ -81,3 +81,23 @@ test('lo recomendable nunca impide «sin observaciones» en lo demás', () => {
 test('datos raros no rompen nada', () => {
     assert.doesNotThrow(() => revisarCV({ proyectos: null, experiencias: 'x', certificaciones: [null], habilidades: undefined, datos: null }, HOY));
 });
+
+test('fechas que se contradicen se avisan; las que cuadran no', () => {
+    const hoy = new Date(2026, 11, 25);
+    const base = { programa: 'Sistemas', institucion: 'UNI', situacion: 'curso', ini: '2026', promedio: '12.7' };
+    const ver = (e) => revisarCV({ formacion: { estudios: [e] } }, hoy).find((s) => s.id === 'formacion').mensajes.join(' ');
+    assert.match(ver({ ...base, promedioHasta: '2023-2' }), /promedio llega hasta 2023-2/);
+    assert.match(ver({ ...base, promedioHasta: '2028-1' }), /todavía no llega/);
+    assert.match(ver({ ...base, ini: '2023', meritoNivel: 'quinto', meritoHasta: '2022-1' }), /mérito llega hasta 2022-1/);
+    assert.doesNotMatch(ver({ ...base, ini: '2023', promedioHasta: '2026-1' }), /llega/);
+    assert.match(ver({ ...base, situacion: 'titulado', ini: '2021', obt: '2019' }), /título \(2019\) es anterior/);
+    assert.match(ver({ ...base, situacion: 'titulado', ini: '2018', obt: '2026', bach: '2027' }), /figura después del título/);
+});
+
+test('una certificación con año futuro se avisa; una pasada o «En curso» no', () => {
+    const hoy = new Date(2026, 11, 25);
+    const ver = (anio) => revisarCV({ certificaciones: [{ nombre: 'CCNA', institucion: 'Cisco', anio }] }, hoy).find((s) => s.id === 'certificaciones').mensajes.join(' ');
+    assert.match(ver('2027'), /todavía no llega/);
+    assert.doesNotMatch(ver('2022'), /todavía no llega/);
+    assert.doesNotMatch(ver('En curso'), /todavía no llega/);
+});

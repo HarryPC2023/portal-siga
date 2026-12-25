@@ -157,9 +157,33 @@ export function faltantesEstudios(f) {
     });
     return [...new Set(falta)];
 }
-export function incoherenciasEstudios(f) {
+// Fechas de UN estudio que no pueden ser ciertas a la vez. Solo avisa: no impide guardar ni imprimir.
+// Cada aviso: { grupo: 'anios' | 'merito' | 'promedio' (dónde se muestra), campos: [los que se marcan], msg }.
+export function avisosEstudio(e, anio = new Date().getFullYear()) {
     const r = [];
-    estudiosDe(f).forEach((e) => { if (num(e.ini) && num(e.fin) && num(e.fin) < num(e.ini)) r.push(`El año de término es anterior al de inicio${t(e.programa) ? ' en «' + t(e.programa) + '»' : ''}.`); });
+    const aviso = (grupo, campos, msg) => r.push({ grupo, campos, msg });
+    const ini = num(e.ini), fin = num(e.fin);
+    if (ini && fin && fin < ini) aviso('anios', ['ini', 'fin'], 'El año de término es anterior al de inicio.');
+    const grado = e.situacion === 'bachiller' || e.situacion === 'titulado';
+    const obt = grado ? num(e.obt) : 0, bach = e.situacion === 'titulado' ? num(e.bach) : 0;
+    const nombre = e.situacion === 'titulado' ? 'título' : 'grado';
+    if (ini && obt && obt < ini) aviso('anios', ['ini', 'obt'], `El año del ${nombre} (${obt}) es anterior al de inicio (${ini}).`);
+    if (ini && bach && bach < ini) aviso('anios', ['ini', 'bach'], `El año de bachiller (${bach}) es anterior al de inicio (${ini}).`);
+    if (obt && bach && bach > obt) aviso('anios', ['bach', 'obt'], `El bachiller (${bach}) figura después del título (${obt}).`);
+    // «Hasta qué periodo» solo se imprime con el estudio en curso; en las demás situaciones no se revisa.
+    if (e.situacion === 'curso') {
+        [['merito', !!e.meritoNivel, 'meritoHasta', 'mérito'], ['promedio', !!t(e.promedio), 'promedioHasta', 'promedio']].forEach(([grupo, hay, campo, que]) => {
+            const m = t(e[campo]).match(/^(\d{4})(-\d)?$/);
+            if (!hay || !m) return;
+            const a = Number(m[1]);
+            if (ini && a < ini) aviso(grupo, [campo, 'ini'], `El ${que} llega hasta ${m[0]}, pero este estudio empezó en ${ini}.`);
+            else if (a > anio) aviso(grupo, [campo], `El periodo del ${que} (${m[0]}) todavía no llega.`);
+        });
+    }
     return r;
+}
+export function incoherenciasEstudios(f, anio = new Date().getFullYear()) {
+    return estudiosDe(f).flatMap((e) => avisosEstudio(e, anio).map((a) =>
+        (t(e.programa) ? `En «${t(e.programa)}», ${a.msg.charAt(0).toLowerCase()}${a.msg.slice(1)}` : a.msg)));
 }
 export const hayEstudios = (f) => estudiosDe(f).some(estudioConDatos);

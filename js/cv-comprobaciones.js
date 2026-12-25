@@ -38,11 +38,11 @@ function datos(d = {}) {
     return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Datos de contacto completos.'] };
 }
 
-function formacion(f = {}) {
+function formacion(f = {}, hoy) {
     const faltan = faltantesEstudios(f);
     if (!hayEstudios(f)) return { estado: 'falta', mensajes: ['Faltan tu institución y tu programa o carrera.'] };
     if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
-    const raros = incoherenciasEstudios(f);
+    const raros = incoherenciasEstudios(f, hoy.getFullYear());
     if (raros.length) return { estado: 'detalle', mensajes: raros };
     return { estado: 'ok', mensajes: ['Formación académica registrada.'] };
 }
@@ -68,7 +68,7 @@ function habilidades(lis) {
         : { estado: 'opc', mensajes: ['Puedes añadir conocimientos o herramientas concretas que hayas usado.'] };
 }
 
-function certificaciones(lis) {
+function certificaciones(lis, hoy) {
     const todas = lis.filter((c) => t(c.nombre) || t(c.institucion) || t(c.anio) || t(c.enlace));
     const con = todas.filter((c) => c.enCV !== false);
     if (!con.length) return { estado: 'opc', mensajes: [todas.length ? 'Tienes certificaciones guardadas, pero ninguna va en tu CV por ahora.' : 'No necesitas acumular certificados: suma una formación relacionada con lo que buscas.'] };
@@ -80,6 +80,7 @@ function certificaciones(lis) {
         if (!t(c.institucion)) f.push('la institución que la dio');
         if (!t(c.anio)) f.push('el año');
         if (f.length) m.push(`${n} no tiene ${unir(f)}.`);
+        if (/^\d{4}$/.test(t(c.anio)) && Number(c.anio) > hoy.getFullYear()) m.push(`En ${n}, el año ${t(c.anio)} todavía no llega. Si aún la cursas, escribe «En curso».`);
         if (t(c.enlace) && !esEnlaceWeb(c.enlace)) m.push(`El enlace de ${n} debe empezar con http:// o https://.`);
     });
     return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Formación complementaria registrada.'] };
@@ -113,9 +114,9 @@ function perfil(p = {}) {
 export function revisarCV(cv, hoy = new Date()) {
     const c = cv || {};
     const r = {
-        datos: datos(c.datos || {}), perfil: perfil(c.perfil || {}), formacion: formacion(c.formacion || {}),
+        datos: datos(c.datos || {}), perfil: perfil(c.perfil || {}), formacion: formacion(c.formacion || {}, hoy),
         proyectos: proyectos(lista(c.proyectos)), experiencia: experiencia(lista(c.experiencias), hoy),
-        certificaciones: certificaciones(lista(c.certificaciones)), habilidades: habilidades(lista(c.habilidades)),
+        certificaciones: certificaciones(lista(c.certificaciones), hoy), habilidades: habilidades(lista(c.habilidades)),
     };
     return ORDEN_REVISION.map((id) => ({ id, nombre: NOMBRES_SECCION[id], ...r[id] }));
 }

@@ -21,6 +21,9 @@
 .dpc .dfh-hoja input.dfh-in::placeholder { color: #94a3b8; font-style: italic; opacity: 1; }
 .dpc .dfh-hoja select.dfh-sel.dfh-ph { color: #94a3b8; font-style: italic; }
 .dpc .dfh-hoja input.dfh-mal { border-bottom-color: #d97706; background: #fffbeb; }
+.dpc .dfh-hoja input.dfh-cruce { border-bottom: 2px solid #d97706; background: #fffbeb; }
+.dpc .dfh-hoja .dfh-aviso-f { background: #FFF7E6; border: 1px solid #D97706; color: #8A4B00; border-radius: 8px; padding: 8px 12px; font-size: 13.5px; }
+.dpc .dfh-hoja .dfh-aviso-f[hidden] { display: none; }
 .dpc .dfh-hoja input.dfh-programa { width: 100%; box-sizing: border-box; font-weight: 700; font-size: 17px; }
 .dpc .dfh-hoja .dfh-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .dpc .dfh-hoja .dfh-fila-inst input.dfh-inst { flex: 1 1 260px; }
