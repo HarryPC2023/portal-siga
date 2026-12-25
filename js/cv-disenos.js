@@ -328,12 +328,12 @@ function htmlModerno(cv, op) {
     }).join('') : '';
     if (g.tecnica.length || herr.length || g.personal.length) sec('habilidades', 'bolt', 'Habilidades', conLinea(fila('Conocimientos', g.tecnica)) + conLinea(filaHerr) + conLinea(fila('Personales', g.personal)));
 
-    // Idiomas: solo texto y en una misma fila («Español: nativo · Inglés: intermedio»); si no cabe, sigue en la línea de abajo.
+    // Idiomas: solo texto y en una misma fila («Español (nativo) · Inglés (intermedio)»); si no cabe, sigue en la línea de abajo.
     const idiomas = de('idioma');
     if (idiomas.length) {
         sec('idiomas', 'idioma', 'Idiomas', '<p class="md-idiomas">' + idiomas.map((x) => {
-            const detalle = detalleIdioma(x);
-            return `<span class="md-idf"><strong>${esc(t(x.nombre))}</strong>${t(x.nivel) ? `: ${esc(t(x.nivel).toLowerCase())}` : ''}${detalle ? ` (${esc(detalle)})` : ''}</span>`;
+            const dentro = [t(x.nivel).toLowerCase(), detalleIdioma(x)].filter(Boolean).join('; ');
+            return `<span class="md-idf"><strong>${esc(t(x.nombre))}</strong>${dentro ? ` (${esc(dentro)})` : ''}</span>`;
         }).join('<span class="md-sep"> · </span>') + '</p>');
     }
 
