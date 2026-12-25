@@ -82,6 +82,12 @@ function rompecabezas(secciones) {
 }
 
 // ───────────── pantalla ─────────────
+function botonArreglo(x) {
+    if (x.tipo === 'aviso') return null;
+    if (x.tipo !== 'mover') return el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) });
+    const texto = x.repetida ? 'Quitar de aquí' : 'Mover';
+    return el('button', { type: 'button', class: 'drv-corregir', text: texto, 'aria-label': `${texto}: «${x.de}»`, onclick: () => mover(x) });
+}
 // «Corregir»: cambia solo ese nombre, en ese elemento. Lo decide la persona con el botón.
 function corregir(x) {
     const cv = D.leerCV();
@@ -96,6 +102,18 @@ function corregir(x) {
     }
     E.alRefrescar();
 }
+// «Mover»: pasa la habilidad a su grupo, con su nombre bien escrito y su nivel. Si allí ya está, solo se quita la repetida.
+function mover(x) {
+    const h = D.leerCV().habilidades.find((y) => y.id === x.id); if (!h) return;
+    if (x.repetida) D.quitarElemento('habilidad', h.id);
+    else {
+        const nuevo = { ...h, nombre: x.a, categoria: x.destino === 'idioma' ? 'idioma' : 'herramienta', grupo: 'software' };
+        if (x.destino === 'idioma') delete nuevo.grupo;
+        if (x.nivel) nuevo.nivel = x.nivel;
+        D.guardarElemento('habilidad', nuevo);
+    }
+    E.alRefrescar();
+}
 // «Está bien así»: se recuerda ese texto exacto y deja de sugerirse.
 function aceptar(x) {
     const aj = D.leerCV().ajustes || {};
@@ -107,7 +125,7 @@ function detalle(s) {
         el('span', { class: 'drv-chip' }, el('i', { 'aria-hidden': 'true', text: ICONO[s.estado] }), ETIQUETAS[s.estado]),
         el('h3', { class: 'drv-det-t', text: s.nombre }),
         el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m })),
-            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) }), ' ', el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
+            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', botonArreglo(x), ' ', el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
         s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }));
 }
 

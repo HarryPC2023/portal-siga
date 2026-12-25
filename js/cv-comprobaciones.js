@@ -12,7 +12,8 @@
 //   opc     → opcional (una recomendación nunca impide «Sin observaciones» en lo demás)
 import { validarCorreo, validarTelefono, validarEnlace, esEnlaceWeb, proyectoEnCV, proyectoTieneContenido, proyectoCompleto, NOMBRES_SECCION } from './desarrollo-reglas.js?v=7';
 import { mesDeFecha } from './cv-orden.js?v=2';
-import { sugerirNombre } from './cv-nombres.js?v=1';
+import { sugerirNombre, queEs } from './cv-nombres.js?v=1';
+import { mismoNombre } from './cv-forma.js?v=1';
 import { gruposDesde } from './desarrollo-redaccion.js?v=5';
 
 export const ETIQUETAS = { falta: 'Falta información básica', detalle: 'Hay detalles por revisar', ok: 'Sin observaciones', opc: 'Opcional' };
@@ -71,8 +72,28 @@ function proyectos(lis) {
     return m.length || sugerencias.length ? { estado: 'detalle', mensajes: m, sugerencias } : { estado: 'ok', mensajes: [reales.length === 1 ? 'Proyecto con nombre, descripción y herramientas.' : 'Proyectos con nombre, descripción y herramientas.'] };
 }
 
+// En «Software» se revisa cómo está escrito. En los demás grupos, si lo escrito es un programa o un idioma, que está en otro sitio.
+const enSoftware = (h) => h.categoria === 'herramienta' && (h.grupo || 'software') === 'software';
+function revisarHabilidad(h, lis) {
+    const de = t(h.nombre), es = queEs(de), aqui = enSoftware(h);
+    if (es && es.tipo === 'idioma') {
+        const nivel = es.nivel || t(h.nivel);
+        const base = { id: h.id, de, a: es.nombre, nivel };
+        if (lis.some((y) => y.categoria === 'idioma' && mismoNombre(y.nombre, es.nombre))) return { ...base, tipo: 'mover', destino: 'idioma', repetida: true, msg: `«${de}» ya está en «Idiomas».` };
+        // Sin nivel no se mueve solo: en el CV no se inventa un nivel.
+        return nivel ? { ...base, tipo: 'mover', destino: 'idioma', msg: `«${de}» es un idioma: va en «Idiomas».` }
+            : { ...base, tipo: 'aviso', msg: `«${de}» es un idioma: agrégalo en «Idiomas» con su nivel y quítalo de aquí.` };
+    }
+    if (aqui) return sugerencia('habilidad', h.id, de);
+    if (!es) return null;
+    const escrito = mismoNombre(de, es.nombre) && de === es.nombre;
+    const base = { tipo: 'mover', destino: 'software', id: h.id, de, a: es.nombre, nivel: es.nivel || t(h.nivel) };
+    if (lis.some((y) => y.id !== h.id && enSoftware(y) && mismoNombre(y.nombre, es.nombre))) return { ...base, repetida: true, msg: `«${de}» ya está en «Software y tecnologías».` };
+    return { ...base, msg: `${escrito ? `«${de}»` : `«${de}» (se escribe «${es.nombre}»)`} es un programa: va mejor en «Software y tecnologías».` };
+}
+
 function habilidades(lis) {
-    const sugerencias = lis.filter((h) => h.categoria === 'herramienta' && (h.grupo || 'software') === 'software').map((h) => sugerencia('habilidad', h.id, t(h.nombre))).filter(Boolean);
+    const sugerencias = lis.filter((h) => t(h.nombre) && h.categoria !== 'idioma').map((h) => revisarHabilidad(h, lis)).filter(Boolean);
     if (sugerencias.length) return { estado: 'detalle', mensajes: [], sugerencias };
     return lis.some((h) => t(h.nombre))
         ? { estado: 'ok', mensajes: ['Conocimientos y herramientas registrados.'] }

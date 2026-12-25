@@ -30,3 +30,13 @@ test('«Está bien así» deja de sugerir ese texto, y solo ese', () => {
     assert.equal(sec(['Power By']).estado, 'ok');
     assert.equal(sec(['Power By'], [...habilidades, { id: 'h2', categoria: 'herramienta', nombre: 'Exel' }]).sugerencias.length, 1);
 });
+test('avisa de programas e idiomas puestos en otro grupo', () => {
+    const hab = (id, nombre, extra = {}) => ({ id, nombre, categoria: 'tecnica', grupo: 'conocimientos', ...extra });
+    const s = revisarCV({ habilidades: [hab('1', 'Power By'), hab('2', 'Inglés básico'), hab('3', 'Alemán'), hab('4', 'Modelado 3D'), hab('5', 'Gestión de proyectos'),
+        hab('6', 'arena', { categoria: 'herramienta', grupo: 'equipos' })] }).find((x) => x.id === 'habilidades').sugerencias;
+    assert.deepEqual(s.map((x) => [x.id, x.tipo, x.a, x.nivel]), [['1', 'mover', 'Power BI', ''], ['2', 'mover', 'Inglés', 'Básico'], ['3', 'aviso', 'Alemán', '']]);
+});
+test('si ya está en su grupo, lo dice', () => {
+    const s = revisarCV({ habilidades: [{ id: '1', nombre: 'Excel', categoria: 'tecnica' }, { id: '2', nombre: 'Excel', categoria: 'herramienta', grupo: 'software' }] }).find((x) => x.id === 'habilidades').sugerencias;
+    assert.equal(s.length, 1); assert.equal(s[0].repetida, true);
+});

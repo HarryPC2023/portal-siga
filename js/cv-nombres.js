@@ -44,6 +44,23 @@ function parecido(k) {
     return hay.length === 1 ? hay[0] : null;   // si hay dos candidatos, mejor callar
 }
 
+const IDIOMAS = ['Inglés', 'Portugués', 'Francés', 'Alemán', 'Italiano', 'Chino mandarín', 'Japonés', 'Coreano', 'Ruso', 'Árabe', 'Quechua', 'Aimara', 'Neerlandés', 'Catalán', 'Hindi', 'Turco', 'Polaco', 'Sueco', 'Lengua de señas'];
+const NIVELES = { basico: 'Básico', basica: 'Básico', intermedio: 'Intermedio', intermedia: 'Intermedio', avanzado: 'Avanzado', avanzada: 'Avanzado', nativo: 'Nativo', nativa: 'Nativo' };
+// Fuera de «Software» estos pueden ser otra cosa (la arena de un ensayo, una placa Arduino como equipo): no se propone moverlos.
+const DUDOSOS = new Set(['arena', 'stella', 'make', 'office', 'inventor', 'express', 'unity', 'solver', 'rust', 'swift', 'teams', 'arduino', 'raspberrypi']);
+
+// ¿Lo escrito (todo el texto, sin contar el nivel) es un programa o un idioma? Sirve para avisar que está en otro grupo.
+export function queEs(texto) {
+    const palabras = String(texto ?? '').replace(/[()\-–:,]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    let nivel = '';
+    while (palabras.length > 1 && (NIVELES[plano(palabras.at(-1))] || plano(palabras.at(-1)) === 'nivel')) nivel = NIVELES[plano(palabras.pop())] || nivel;
+    const k = clave(palabras.join(' '));
+    const idioma = IDIOMAS.find((n) => clave(n) === k);
+    if (idioma) return { tipo: 'idioma', nombre: idioma, nivel };
+    const programa = POR_CLAVE.get(k) || parecido(k);
+    return programa && !DUDOSOS.has(clave(programa)) ? { tipo: 'programa', nombre: programa, nivel } : null;
+}
+
 // Devuelve el texto corregido, o null si no hay nada que sugerir.
 export function sugerirNombre(texto) {
     const original = String(texto ?? '').trim().replace(/\s+/g, ' ');
