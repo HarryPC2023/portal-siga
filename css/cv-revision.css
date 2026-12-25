@@ -28,6 +28,8 @@
 .dpc .drv-det-l li + li { margin-top: 4px; }
 .dpc .drv-ir { margin-top: 10px; padding: 9px 16px; background: #fff; border: 2px solid #0284C7; border-radius: 8px; color: #075985; font: 700 15.5px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .drv-ir:hover { background: #E6F4FC; }
+.dpc .drv-corregir { margin-left: 4px; padding: 2px 10px; background: #fff; border: 2px solid #0284C7; border-radius: 8px; color: #075985; font: 700 14px 'Figtree', sans-serif; cursor: pointer; }
+.dpc .drv-corregir:hover { background: #E6F4FC; }
 .dpc .drv-plegable { max-width: 760px; margin: 0 auto 18px; padding: 10px 14px; background: #F7FAFF; border: 1.5px solid #C9D6EE; border-radius: 8px; }
 .dpc .drv-plegable summary { cursor: pointer; font: 700 15.5px 'Figtree', sans-serif; color: #14213D; }
 .dpc .drv-plegable p { margin: 8px 0 2px; text-align: justify; font: 500 15.5px/1.55 'Figtree', sans-serif; color: #33415C; }

@@ -5,7 +5,8 @@
 // El director (cv-profesional.js) la dibuja en #dpPantalla; el PDF, el diseño y el borrado viven en «Versión final» y en «Mis secciones».
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
-import { el } from './cv-base.js?v=5';
+import { D, el } from './cv-base.js?v=5';
+import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
 import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=2';
 
 const NEON = { datos: '#FF9500', perfil: '#00B8FF', formacion: '#00D95F', proyectos: '#B14DFF', experiencia: '#FF4F7B', certificaciones: '#F5C400', habilidades: '#00C9B7' };
@@ -80,11 +81,26 @@ function rompecabezas(secciones) {
 }
 
 // ───────────── pantalla ─────────────
+// «Corregir»: cambia solo ese nombre, en ese elemento. Lo decide la persona con el botón.
+function corregir(x) {
+    const cv = D.leerCV();
+    if (x.tipo === 'habilidad') {
+        const h = cv.habilidades.find((y) => y.id === x.id); if (!h) return;
+        D.guardarElemento('habilidad', { ...h, nombre: x.a });
+    } else {
+        const p = cv.proyectos.find((y) => y.id === x.id); if (!p) return;
+        const herr = gruposDesde(p);
+        herr.sw = herr.sw.map((n) => (n === x.de ? x.a : n));
+        D.guardarElemento('proyecto', { ...p, herr, herramientas: aplanarHerramientas(herr) });
+    }
+    E.alRefrescar();
+}
 function detalle(s) {
     return el('div', { class: `drv-det drv-e-${s.estado}`, role: 'status' },
         el('span', { class: 'drv-chip' }, el('i', { 'aria-hidden': 'true', text: ICONO[s.estado] }), ETIQUETAS[s.estado]),
         el('h3', { class: 'drv-det-t', text: s.nombre }),
-        el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m }))),
+        el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m })),
+            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) })))),
         s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }));
 }
 

@@ -12,6 +12,8 @@
 //   opc     → opcional (una recomendación nunca impide «Sin observaciones» en lo demás)
 import { validarCorreo, validarTelefono, validarEnlace, esEnlaceWeb, proyectoEnCV, proyectoTieneContenido, proyectoCompleto, NOMBRES_SECCION } from './desarrollo-reglas.js?v=7';
 import { mesDeFecha } from './cv-orden.js?v=2';
+import { sugerirNombre } from './cv-nombres.js?v=1';
+import { gruposDesde } from './desarrollo-redaccion.js?v=5';
 
 export const ETIQUETAS = { falta: 'Falta información básica', detalle: 'Hay detalles por revisar', ok: 'Sin observaciones', opc: 'Opcional' };
 // Orden de las piezas en pantalla.
@@ -47,6 +49,12 @@ function formacion(f = {}, hoy) {
     return { estado: 'ok', mensajes: ['Formación académica registrada.'] };
 }
 
+// Programas y herramientas mal escritos: cada sugerencia dice qué elemento es, para poder corregirlo desde Revisión.
+function sugerencia(tipo, id, de, donde = '') {
+    const a = sugerirNombre(de);
+    return a ? { tipo, id, de, a, msg: `${donde}«${de}»: ¿quisiste decir «${a}»?` } : null;
+}
+
 function proyectos(lis) {
     const conTexto = lis.filter(proyectoTieneContenido), reales = conTexto.filter(proyectoEnCV);
     if (conTexto.length && !reales.length) return { estado: 'detalle', mensajes: ['Tienes proyectos guardados, pero ninguno va en tu CV.'] };
@@ -59,10 +67,13 @@ function proyectos(lis) {
         if (!t(p.herramientas)) f.push('las herramientas o recursos que usaste');
         m.push(`En ${nombreDe(p.nombre, 'un proyecto sin nombre')} faltan ${unir(f)}.`);
     });
-    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: [reales.length === 1 ? 'Proyecto con nombre, descripción y herramientas.' : 'Proyectos con nombre, descripción y herramientas.'] };
+    const sugerencias = reales.flatMap((p) => gruposDesde(p).sw.map((h) => sugerencia('proyecto', p.id, h, `En ${nombreDe(p.nombre, 'un proyecto sin nombre')}, `))).filter(Boolean);
+    return m.length || sugerencias.length ? { estado: 'detalle', mensajes: m, sugerencias } : { estado: 'ok', mensajes: [reales.length === 1 ? 'Proyecto con nombre, descripción y herramientas.' : 'Proyectos con nombre, descripción y herramientas.'] };
 }
 
 function habilidades(lis) {
+    const sugerencias = lis.filter((h) => h.categoria === 'herramienta' && (h.grupo || 'software') === 'software').map((h) => sugerencia('habilidad', h.id, t(h.nombre))).filter(Boolean);
+    if (sugerencias.length) return { estado: 'detalle', mensajes: [], sugerencias };
     return lis.some((h) => t(h.nombre))
         ? { estado: 'ok', mensajes: ['Conocimientos y herramientas registrados.'] }
         : { estado: 'opc', mensajes: ['Puedes añadir conocimientos o herramientas concretas que hayas usado.'] };
