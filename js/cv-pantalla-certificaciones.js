@@ -1,5 +1,5 @@
-// js/cv-pantalla-certificaciones.js — Pantalla propia de «Certificaciones»: un periódico de cinco hojas con un índice arriba.
-// Hoja 1 Qué incluir · Hoja 2 Tus avisos (la lista de la persona) · Hoja 3 Editorial y filtros · Hoja 4 Así no, así sí · Hoja 5 Respalda tus certificaciones.
+// js/cv-pantalla-certificaciones.js — Pantalla propia de «Certificaciones»: arriba la lista y el formulario; debajo, un fichero.
+// El fichero son fichas sueltas (¿Cuál pongo? · ¿Cómo la escribo? · ¿Cómo la respaldo?) y cada una se abre en una ventana.
 // El director (cv-profesional.js) la dibuja en #dpPantalla. Los datos siguen siendo los elementos «certificacion» de siempre:
 //   nombre · institucion · anio (puede ser «En curso») · enlace · tipo (opcional) + horas (opcional) y enCV (va o no al CV; sin la marca, va).
 // Nada aquí evalúa ni puntúa las certificaciones de la persona, y SIGA no comprueba que un certificado sea auténtico.
@@ -94,16 +94,116 @@ const COMO_EJ = [
 let activa = null;
 export function conciliarCertificaciones() { if (activa) activa.recargar(); }
 
-const kick = (txt, c) => el('span', { class: 'dcz-kick', style: `color:${c};border-color:${c}`, text: txt });
-const puntos = (g) => el('ul', { class: 'dcz-pts' }, g.it.map((x) => el('li', { text: x })));
-const ejem = (g) => el('div', { class: 'dcz-ej', style: 'border-color:' + g.c },
-    g.ej.map((x, i) => el('p', {}, i === 0 ? el('b', { text: g.ej.length > 1 ? 'Ejemplos: ' : 'Ejemplo: ' }) : null, x)));
+// ───────────── el interior de las fichas ─────────────
+const parrafo = (text, clase) => el('p', { class: clase || null, text });
+const puntos = (lista) => el('ul', { class: 'dcz-pts' }, lista.map((x) => el('li', { text: x })));
+const tabla = (cabeza, filas) => el('table', { class: 'dcz-tabla' },
+    el('thead', {}, el('tr', {}, cabeza.map((x) => el('th', { text: x })))),
+    el('tbody', {}, filas.map((f) => el('tr', {}, f.map((x) => el('td', { text: x }))))));
+// Fichas pequeñas que se voltean: «frente» y «dorso» son listas de nodos.
+function volteable(frente, dorso, clases = ['', 'si']) {
+    let vuelta = false;
+    const b = el('button', { type: 'button' });
+    const pinta = () => {
+        b.className = ['dcz-flip', clases[vuelta ? 1 : 0]].join(' ').trim();
+        b.replaceChildren(...(vuelta ? dorso() : frente()));
+    };
+    b.addEventListener('click', () => { vuelta = !vuelta; pinta(); });
+    pinta();
+    return b;
+}
+const volteables = (pares) => el('div', { class: 'dcz-tiles', 'aria-live': 'polite' }, pares.map(([a, b]) => volteable(
+    () => [el('b', { text: a }), el('small', { text: 'Toca para voltear' })],
+    () => [el('b', { text: a }), el('span', { text: b })])));
+// Botones que cambian la explicación de abajo (el podio y el certificado de muestra).
+function elegir(clase, rotulos, explicar) {
+    const caja = el('div', { class: 'dcz-expl', 'aria-live': 'polite' });
+    const botones = rotulos.map(([text, estilo], i) => el('button', { type: 'button', text, style: estilo, onclick: () => ver(i) }));
+    function ver(n) {
+        botones.forEach((b, i) => b.setAttribute('aria-pressed', i === n ? 'true' : 'false'));
+        caja.replaceChildren(...explicar(n));
+    }
+    ver(0);
+    return [el('div', { class: clase }, botones), caja];
+}
+
+function verIncluir() {
+    return [...elegir('dcz-podio', GR.map((g, i) => [g.t, `--g:${g.c};min-height:${104 - i * 22}px`]), (n) => {
+        const g = GR[n];
+        return [el('b', { text: g.t }), parrafo(g.q, 'dcz-q'), puntos(g.it),
+            parrafo(g.ej.length > 1 ? 'Ejemplos:' : 'Ejemplo:', 'dcz-nota'), ...g.ej.map((x) => parrafo(x))];
+    }), parrafo('Es una orientación, no una regla: un taller con práctica evaluada puede aportar más que un curso largo que solo da constancia.', 'dcz-clave')];
+}
+function verComparar() {
+    const filas = [['Duración', '40 horas', '10 horas'], ['Evaluación', 'Práctica evaluada', 'Sin evaluación'], ['Documento', 'Certificado de aprobación', 'Constancia de asistencia'], ['Qué acredita', 'Participación en una práctica evaluada', 'Asistencia a una formación']];
+    return [parrafo('Por sus características, no por su nombre', 'dcz-q'), tabla(['Característica', 'Taller práctico', 'Curso introductorio'], filas),
+        parrafo('El primero ofrece más información sobre la formación realizada y lo evaluado, aunque ambos se llamen «curso».', 'dcz-nota')];
+}
+const verCuatro = () => [volteables(RECS)];
+function verFortalece() {
+    return [volteables(FORTALECE),
+        parrafo('No todos estos elementos tienen que estar presentes en cada credencial. Son características que aportan información para valorar qué estás presentando.', 'dcz-nota'),
+        parrafo('El verdadero problema no suele ser cómo colocar una certificación, sino decidir cuáles merecen ocupar espacio dentro del CV.', 'dcz-clave')];
+}
+const verAntes = () => [el('ol', { class: 'dcz-sellos' }, ANTES.map((x) => el('li', { text: x })))];
+function verEscribir() {
+    const lineas = ['Cisco Certified Network Associate (CCNA)', 'Nombre de quien emite', '2025', 'Horas y enlace'];
+    const [muestra, explicacion] = elegir('dcz-cert', lineas.map((x) => [x]), (n) => [el('b', { text: COMO[n][0] }), parrafo(COMO[n][1])]);
+    muestra.prepend(el('b', { text: 'CERTIFICADO' }));
+    return [parrafo('Toca una línea del certificado de muestra:', 'dcz-q'), muestra, explicacion,
+        el('h3', { text: 'Ejemplos por carrera' }), ...COMO_EJ.map(([a, b]) => el('p', {}, el('b', { text: a }), b))];
+}
+function verAsi() {
+    return [parrafo('Pequeños errores que pueden restarle claridad a tus certificaciones. Aprende a presentar cada credencial y evita información incompleta, confusa o que no puedas respaldar.', 'dcz-q'),
+        el('div', { class: 'dcz-tiles', 'aria-live': 'polite' }, TALLER.map(([a, no, si, tip]) => volteable(
+            () => [el('b', { text: a }), el('span', { text: '✗ Así no: ' + no }), el('small', { text: 'Toca para ver cómo sí' })],
+            () => [el('b', { text: a }), el('span', { text: '✓ Así sí: ' + si }), el('small', { text: tip })], ['no', 'si']))),
+        parrafo('Estos ejemplos son ilustrativos: no deben utilizarse como credenciales reales ni copiarse como si fueran documentos obtenidos.', 'dcz-nota')];
+}
+function verNoAtribuyas() {
+    return [el('h3', { text: 'Lo que no debes inventar' }), parrafo('Toca cada error para ver lo correcto:', 'dcz-q'),
+        el('div', { class: 'dcz-tiles', 'aria-live': 'polite' }, NOINV.map(([a, b]) => volteable(
+            () => [el('b', { text: 'Evita' }), el('span', { text: a })],
+            () => [el('b', { text: 'Lo correcto' }), el('span', { text: b })], ['no', 'si'])))];
+}
+const verOrientativos = () => [el('h3', { text: '¿Tu certificado no aparece?' }),
+    parrafo('No necesitas que tu documento coincida con los ejemplos de esta guía. Utiliza el nombre oficial, identifica a la entidad emisora y registra únicamente la información que puedas respaldar. No es una lista cerrada de credenciales permitidas.')];
+function verFiltros() {
+    return [volteables(FIL),
+        parrafo('Los sistemas de seguimiento de candidaturas (ATS) no funcionan todos de la misma manera. Algunos pueden tener dificultades para interpretar ciertos formatos, por lo que conviene utilizar una presentación sencilla, con texto claro y secciones bien identificadas. Ningún formato garantiza pasar un filtro.', 'dcz-nota')];
+}
+function verRespaldo() {
+    return [parrafo('Algunas entidades permiten compartir o verificar sus credenciales mediante plataformas digitales o enlaces de consulta.', 'dcz-q'),
+        el('div', { class: 'dcz-tiles' }, [['Cisco', 'Credly'], ['AWS', 'Credly'], ['Red Hat', 'Credly'], ['Coursera', 'URL de verificación']].map(([a, b]) => el('div', { class: 'dcz-plat' }, el('b', { text: a }), el('span', { text: b })))),
+        parrafo('El mecanismo depende de la entidad y del tipo de credencial. Que una formación se emita en estas plataformas no significa que acredite lo mismo que una certificación profesional. Si tu certificación no tiene enlace de verificación, sigue siendo válida y puedes adjuntar el documento.', 'dcz-nota'),
+        parrafo('SIGA no comprueba la autenticidad de los certificados. El enlace de verificación lo proporciona la entidad emisora.', 'dcz-nota')];
+}
+
+// El dibujo aprobado del fichero: dos fichas detrás, la hoja blanca con su franja, el frente y su rótulo.
+const FICHERO = '<svg viewBox="250 54 180 126">'
+    + '<rect x="262" y="90" width="156" height="60" rx="4" style="fill:var(--claro);stroke:var(--osc)"/><rect x="272" y="75" width="60" height="16" style="fill:var(--medio)"/>'
+    + '<rect x="262" y="105" width="156" height="55" rx="4" style="fill:var(--medio);stroke:var(--c)"/><rect x="318" y="90" width="60" height="16" style="fill:var(--claro)"/>'
+    + '<rect x="274" y="56" width="132" height="90" rx="4" style="fill:#FFFFFF;stroke:var(--c)"/><rect x="274" y="56" width="132" height="10" style="fill:var(--c)"/>'
+    + '<rect x="252" y="130" width="176" height="48" rx="6" style="fill:var(--osc)"/><rect x="315" y="146" width="50" height="14" rx="3" style="fill:var(--claro)"/></svg>';
+
+// Una familia de color por pregunta y un tono distinto en cada ficha: [franja, frente, claro, medio].
+const TONOS = {
+    'dcz-verde': [['#0F766E', '#115E59', '#E6FAF6', '#A7E8DC'], ['#059669', '#065F46', '#E7F8EF', '#B4EBCD'], ['#0891B2', '#155E75', '#E4F7FB', '#AEE6F2'], ['#0D9488', '#134E4A', '#E3F8F5', '#9FE3D9'], ['#16A34A', '#166534', '#EBF9EC', '#BDEBC2']],
+    'dcz-morado': [['#4F46E5', '#3730A3', '#ECEDFE', '#C7CAFB'], ['#7C3AED', '#5B21B6', '#F2ECFE', '#D8C8FB'], ['#9333EA', '#6B21A8', '#F7ECFD', '#E6C6F8'], ['#6366F1', '#312E81', '#EEF0FF', '#C9CEFC'], ['#A21CAF', '#701A75', '#FBEAFB', '#F0C2EF']],
+    'dcz-ambar': [['#D97706', '#92400E', '#FFF4DC', '#FBDB93']],
+};
+const estiloTono = (clase, i) => { const [c, osc, claro, medio] = TONOS[clase][i % TONOS[clase].length]; return `--c:${c};--osc:${osc};--claro:${claro};--medio:${medio}`; };
+
+const CAJONES = [
+    { t: '¿Cuál pongo?', clase: 'dcz-verde', fichas: [['Qué incluir en tu CV', verIncluir], ['Compara dos formaciones', verComparar], ['Cuatro cosas que tener presentes', verCuatro], ['Lo que fortalece una certificación', verFortalece], ['Antes de agregarla', verAntes]] },
+    { t: '¿Cómo la escribo?', clase: 'dcz-morado', fichas: [['Cómo escribirla', verEscribir], ['Así no, así sí', verAsi], ['No atribuyas a tu certificado algo que no acredita', verNoAtribuyas], ['Los ejemplos son orientativos', verOrientativos], ['Para que los filtros no descarten tu CV', verFiltros]] },
+    { t: '¿Cómo la respaldo?', clase: 'dcz-ambar', fichas: [['Verifica y respalda', verRespaldo]] },
+];
 
 // ───────────── la pantalla ─────────────
 export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
     const leer = () => D.leerCV().certificaciones.map((x) => ({ ...x }));
     let items = leer();
-    let hoja = items.length ? 2 : 1;           // quien ya tiene certificaciones abre directo en su lista
     let editando = null, borrador = null, pintarLista = null;
     const nuevo = vacio();
 
@@ -121,7 +221,6 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         Object.assign(nuevo, guardado.nuevo);
         if (guardado.editando && items.some((x) => x.id === guardado.editando)) { editando = guardado.editando; borrador = guardado.borrador; }
         if (conTexto(nuevo) || editando) {
-            hoja = 2;
             toast({ id: 'borrador', texto: `Recuperamos lo que estabas escribiendo. Para que entre a tu CV, pulsa «${editando ? 'Guardar cambios' : '+ Añadir'}».` });
         }
     }
@@ -202,7 +301,7 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         return x;
     }
     function agregar(datos) {
-        const base = { nombre: t(datos.n), institucion: t(datos.q), anio: anioTxt(datos.a), enlace: t(datos.lk), tipo: datos.tp, enCV: true };
+        const base = { nombre: t(datos.n), institucion: t(datos.q), anio: anioTxt(datos.a), enlace: t(datos.lk), tipo: datos.tp, enCV: true, color: colorLibre() };
         if (t(datos.hr)) base.horas = t(datos.hr);
         const it = D.nuevoElemento('certificacion', base);
         items.push({ ...it });
@@ -225,17 +324,23 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
         editando = null; borrador = null; anotar(); pintarLista();
     }
 
-    // ── hoja 2: la lista ──
+    // ── la lista ──
     let ranuraForm = null;
-    function fila(x, i, k) {
+    // Cada certificación tiene su color y lo conserva aunque cambie de lugar: [línea, fondo].
+    const COLORES = [['#00846F', '#F0FBF8'], ['#4F46E5', '#F1F1FE'], ['#D97706', '#FFF7E8'], ['#C0267E', '#FDF0F7'], ['#0E86B8', '#EDF8FD'], ['#7C3AED', '#F5F0FE'], ['#C2410C', '#FEF1EA'], ['#4D7C0F', '#F4FAE9']];
+    function colorLibre() {
+        const usos = COLORES.map((_, n) => items.filter((y) => y.color === n).length);
+        return usos.indexOf(Math.min(...usos));
+    }
+    // Las que se añadieron antes de tener color reciben uno aquí y se guarda con su siguiente cambio.
+    const colorear = () => items.forEach((x) => { if (!COLORES[x.color]) x.color = colorLibre(); });
+    function fila(x, i) {
         const on = incluida(x);
-        const tp = [NOMBRE_TIPO[x.tipo], horasTxt(x.horas)].filter(Boolean).join(' · ');
-        const sub = [t(x.institucion), t(x.anio)].filter(Boolean).join(' · ');
+        const sub = [t(x.institucion), t(x.anio), NOMBRE_TIPO[x.tipo], horasTxt(x.horas)].filter(Boolean).join(' · ');
+        const [linea, fondo] = COLORES[x.color];
         const url = t(x.enlace);
-        return el('div', { class: 'dcz-aviso' + (on ? '' : ' off') },
-            el('span', { class: 'dcz-nr', text: on ? String(k) : '–' }),
+        return el('div', { class: 'dcz-aviso' + (on ? '' : ' off'), style: `--c:${linea};--claro:${fondo}` },
             el('div', { class: 'dcz-nm' },
-                tp ? el('span', { class: 'dcz-tp', text: tp }) : null,
                 el('b', { text: t(x.nombre) || 'Sin nombre todavía' }),
                 sub ? el('small', { text: sub }) : null,
                 url ? el('small', { class: 'dcz-lk' }, esEnlaceWeb(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: url }) : url) : null,
@@ -247,103 +352,64 @@ export function pantallaCertificaciones(paso, { alHub, alAbrir }) {
                 el('button', { type: 'button', 'aria-label': 'Subir', disabled: i === 0 ? true : null, onclick: () => mover(i, -1), text: '↑' }),
                 el('button', { type: 'button', 'aria-label': 'Bajar', disabled: i === items.length - 1 ? true : null, onclick: () => mover(i, 1), text: '↓' })));
     }
-    function hoja2() {
+    function lista() {
         const cuenta = el('p', { class: 'dcz-cuenta' });
         const cuerpo = el('div');
         const aviso = el('p', { class: 'dcz-av', hidden: true });
         ranuraForm = el('div', {}, formulario(nuevo, { boton: '+ Añadir', alEnviar: agregar }));
         pintarLista = () => {
-            let k = 0; const on = items.filter(incluida).length;
+            colorear();
+            const on = items.filter(incluida).length;
             cuenta.textContent = items.length
                 ? `En tu CV: ${on} de ${items.length}. Las del interruptor encendido se imprimen, en este orden. Si tienes varias relevantes, coloca primero las más relacionadas con el área profesional que buscas.`
                 : 'Todavía no has añadido ninguna. Es opcional: añade solo las que respalden lo que buscas.';
             aviso.hidden = on <= MAX_SUAVE;
             aviso.textContent = `Con ${on} en el CV, las más relevantes pueden perderse. Revisa si alguna repite lo que otra ya dice.`;
             cuerpo.replaceChildren(...items.map((x, i) => {
-                if (incluida(x)) k++;
                 return editando === x.id
                     ? el('div', { class: 'dcz-edita' }, el('h3', { text: 'Editar certificación' }), formulario(borrador, { boton: 'Guardar cambios', alEnviar: guardarEdicion, alCancelar: cancelarEdicion }))
-                    : fila(x, i, k);
+                    : fila(x, i);
             }));
         };
         pintarLista();
-        const caja = el('section', { class: 'dcz-clas' }, el('h2', { text: 'Avisos clasificados: tus certificaciones' }), cuenta, cuerpo, aviso, ranuraForm);
-        return el('div', {}, caja,
-            el('section', { class: 'dcz-como' }, el('h2', { text: 'Cómo escribirla' }),
-                el('div', { class: 'dcz-g' }, COMO.map(([a, b]) => el('div', {}, el('b', { text: a }), el('span', { text: b })))),
-                el('div', { class: 'dcz-ex2' }, COMO_EJ.map(([a, b]) => el('p', {}, el('b', { text: a }), b)))));
+        return el('section', { class: 'dcz-caja' }, el('h2', { text: 'Tus certificaciones' }), cuerpo, ranuraForm, cuenta, aviso);
     }
 
-    // ── el resto de las hojas ──
-    function hoja1() {
-        const [r, c, p] = GR;
-        const filas = [['Duración', '40 horas', '10 horas'], ['Evaluación', 'Práctica evaluada', 'Sin evaluación'], ['Documento', 'Certificado de aprobación', 'Constancia de asistencia'], ['Qué acredita', 'Participación en una práctica evaluada', 'Asistencia a una formación']];
-        return el('div', {},
-            el('div', { class: 'dcz-cols' },
-                el('div', { class: 'dcz-main' }, kick('Lo primero', r.c), el('h3', { class: 'dcz-big', text: r.t }), el('p', { class: 'dcz-q', text: r.q }), puntos(r), ejem(r),
-                    el('div', { style: 'margin-top:20px;border-top:1px solid var(--ink);padding-top:12px' }, kick('Compara', '#1B1A17'), el('h3', { class: 'dcz-mid', text: 'Por sus características, no por su nombre' }),
-                        el('table', { class: 'dcz-cmp' },
-                            el('thead', {}, el('tr', {}, el('th', { text: 'Característica' }), el('th', { text: 'Taller práctico' }), el('th', { text: 'Curso introductorio' }))),
-                            el('tbody', {}, filas.map((f) => el('tr', {}, f.map((x) => el('td', { text: x })))))),
-                        el('p', { class: 'dcz-nota', text: 'El primero ofrece más información sobre la formación realizada y lo evaluado, aunque ambos se llamen «curso».' }))),
-                el('div', { class: 'dcz-side' },
-                    el('article', {}, kick('También suman', c.c), el('h3', { class: 'dcz-mid', text: c.t }), el('p', { class: 'dcz-q', text: c.q }), puntos(c), ejem(c)),
-                    el('article', {}, kick('Para pensarlo', p.c), el('h3', { class: 'dcz-mid', text: p.t }), el('p', { class: 'dcz-q', text: p.q }), puntos(p), ejem(p)))),
-            el('p', { class: 'dcz-clave', text: 'Es una orientación, no una regla: un taller con práctica evaluada puede aportar más que un curso largo que solo da constancia.' }));
+    // ── el fichero ──
+    const tituloVentana = el('h2', { id: 'dczTitulo' });
+    const interior = el('div', { class: 'dcz-in' });
+    const ventana = el('dialog', { class: 'dcz-ventana', 'aria-labelledby': 'dczTitulo' },
+        el('div', { class: 'dcz-top' }, tituloVentana, el('button', { type: 'button', text: 'Cerrar', onclick: () => ventana.close() })),
+        interior);
+    ventana.addEventListener('click', (ev) => { if (ev.target === ventana) ventana.close(); });   // clic fuera de la ficha
+    function abrir(cajon, titulo, ver, tono) {
+        ventana.className = 'dcz-ventana ' + cajon.clase;
+        ventana.setAttribute('style', tono);   // la ventana toma el tono de su ficha
+        tituloVentana.textContent = titulo;
+        interior.replaceChildren(...ver());
+        ventana.showModal();
+        ventana.scrollTop = 0;
     }
-    function hoja3() {
-        return el('div', {},
-            el('section', {}, kick('Editorial', '#B3261E'), el('h3', { class: 'dcz-big', text: 'Cuatro cosas que tener presentes' }),
-                el('div', { class: 'dcz-edit', style: 'margin-top:10px' }, RECS.map(([a, b], i) => el('article', {}, el('span', { class: 'dcz-n', text: '0' + (i + 1) }), el('h4', { text: a }), el('p', { text: b }))))),
-            el('section', {}, kick('Última hora', '#1F2A44'), el('h3', { class: 'dcz-big', text: 'Para que los filtros no descarten tu CV' }),
-                el('div', { class: 'dcz-fil2' }, FIL.map(([a, b]) => el('div', {}, el('b', { text: a }), b))),
-                el('p', { class: 'dcz-aviso-ats', text: 'Los sistemas de seguimiento de candidaturas (ATS) no funcionan todos de la misma manera. Algunos pueden tener dificultades para interpretar ciertos formatos, por lo que conviene utilizar una presentación sencilla, con texto claro y secciones bien identificadas. Ningún formato garantiza pasar un filtro.' })));
+    // Cada ficha es un fichero suelto, agrupado solo por el título de su pregunta.
+    function ficha(cajon, titulo, ver, i) {
+        const tono = estiloTono(cajon.clase, i);
+        const dibujo = el('span', { class: 'dcz-dibujo', 'aria-hidden': 'true' });
+        dibujo.innerHTML = FICHERO;
+        return el('button', { type: 'button', class: 'dcz-ficha', 'aria-haspopup': 'dialog', style: tono, onclick: () => abrir(cajon, titulo, ver, tono) },
+            dibujo, el('span', { class: 'dcz-hoja', text: titulo }));
     }
-    function hoja4() {
-        return el('div', {},
-            el('section', {}, kick('Taller editorial', '#B3261E'), el('h3', { class: 'dcz-big', text: 'Así no, así sí' }),
-                el('p', { class: 'dcz-q', text: 'Pequeños errores que pueden restarle claridad a tus certificaciones. Aprende a presentar cada credencial y evita información incompleta, confusa o que no puedas respaldar.' }),
-                el('div', { class: 'dcz-tall' }, TALLER.map(([a, no, si, tip], i) => el('div', { class: 'dcz-it' }, el('span', { class: 'dcz-no', text: '0' + (i + 1) }), el('h4', { text: a }),
-                    el('div', { class: 'dcz-c dcz-n1', style: 'border-color:#B3261E' }, el('small', { style: 'color:#B3261E', text: 'Así no' }), el('p', { text: no })),
-                    el('div', { class: 'dcz-c dcz-n2', style: 'border-color:#00846F' }, el('small', { style: 'color:#00846F', text: 'Así sí' }), el('p', { text: si })),
-                    el('p', { class: 'dcz-tip', text: tip })))),
-                el('p', { class: 'dcz-nota', text: 'Estos ejemplos son ilustrativos: no deben utilizarse como credenciales reales ni copiarse como si fueran documentos obtenidos.' })),
-            el('section', { style: 'margin-top:18px' }, kick('Lo que no debes inventar', '#1F2A44'), el('h3', { class: 'dcz-mid', text: 'No atribuyas a tu certificado algo que no acredita' }),
-                el('table', { class: 'dcz-nope' }, el('thead', {}, el('tr', {}, el('th', { text: 'Evita' }), el('th', { text: 'Lo correcto' }))),
-                    el('tbody', {}, NOINV.map(([a, b]) => el('tr', {}, el('td', { text: a }), el('td', { text: b })))))),
-            el('div', { class: 'dcz-pie' },
-                el('section', {}, kick('¿Tu certificado no aparece?', '#5B4BDB'), el('h3', { class: 'dcz-mid', text: 'Los ejemplos son orientativos' }),
-                    el('p', { style: 'margin-top:6px', text: 'No necesitas que tu documento coincida con los ejemplos de esta guía. Utiliza el nombre oficial, identifica a la entidad emisora y registra únicamente la información que puedas respaldar. No es una lista cerrada de credenciales permitidas.' }))));
-    }
-    function hoja5() {
-        return el('div', {},
-            el('section', {}, kick('Lo que fortalece', '#00846F'), el('h3', { class: 'dcz-big', text: 'Lo que fortalece una certificación' }),
-                el('div', { class: 'dcz-fort' }, FORTALECE.map(([a, b]) => el('div', {}, el('b', { text: a }), b))),
-                el('p', { class: 'dcz-nota', text: 'No todos estos elementos tienen que estar presentes en cada credencial. Son características que aportan información para valorar qué estás presentando.' })),
-            el('section', { style: 'margin-top:20px' }, kick('Antes de agregarla', '#B87300'), el('h3', { class: 'dcz-big', text: 'Antes de agregarla' }),
-                el('ul', { class: 'dcz-pts', style: 'margin-top:8px' }, ANTES.map((x) => el('li', { text: x })))),
-            el('section', { style: 'margin-top:20px' }, kick('Verifica y respalda', '#5B4BDB'), el('h3', { class: 'dcz-big', text: 'Verifica y respalda' }),
-                el('p', { class: 'dcz-q', text: 'Algunas entidades permiten compartir o verificar sus credenciales mediante plataformas digitales o enlaces de consulta.' }),
-                el('div', { class: 'dcz-plat' }, [['Cisco', 'Credly'], ['AWS', 'Credly'], ['Red Hat', 'Credly'], ['Coursera', 'URL de verificación']].map(([a, b]) => el('div', {}, el('b', { text: a }), el('span', { text: b })))),
-                el('p', { class: 'dcz-nota', text: 'El mecanismo depende de la entidad y del tipo de credencial. Que una formación se emita en estas plataformas no significa que acredite lo mismo que una certificación profesional. Si tu certificación no tiene enlace de verificación, sigue siendo válida y puedes adjuntar el documento.' }),
-                el('p', { class: 'dcz-nota', text: 'SIGA no comprueba la autenticidad de los certificados. El enlace de verificación lo proporciona la entidad emisora.' })),
-            el('p', { class: 'dcz-clave', text: 'El verdadero problema no suele ser cómo colocar una certificación, sino decidir cuáles merecen ocupar espacio dentro del CV.' }));
-    }
-    const HOJAS = [['Qué incluir', hoja1], ['Tus avisos', hoja2], ['Editorial y filtros', hoja3], ['Así no, así sí', hoja4], ['Respalda tus certificaciones', hoja5]];
+    const fichero = () => el('div', {}, CAJONES.map((c) => el('section', { class: 'dcz-grupo ' + c.clase },
+        el('h2', { text: c.t }),
+        el('div', { class: 'dcz-fichero' }, c.fichas.map(([titulo, ver], i) => ficha(c, titulo, ver, i))))));
 
     // ── armado ──
-    const papel = el('div', { class: 'dcz-page', id: 'dczPapel' });
+    const papel = el('div', { class: 'dcz-page' });
     function dibujar() {
-        pintarLista = null;
         papel.replaceChildren(
-            el('div', { class: 'dcz-flag' }, el('span', { text: 'SIGA · Desarrollo profesional' }), el('span', { text: `Hoja ${hoja} de 5` })),
-            el('header', { class: 'dcz-mast' }, el('h1', {}, el('span', { class: 'dcz-k', text: '¿Qué certificaciones' }), ' ', el('span', { class: 'dcz-r', text: 'incluir en tu CV?' })),
-                el('p', { text: 'Qué mostrar, qué dejar fuera y qué considerar antes de decidir' })),
-            el('nav', { class: 'dcz-idx', 'aria-label': 'Hojas' }, HOJAS.map(([nombre], i) => el('button', { type: 'button', 'aria-current': hoja === i + 1 ? 'page' : null,
-                onclick: () => ir(i + 1) }, el('b', { text: 'Hoja ' + (i + 1) }), el('span', { text: nombre })))),
-            HOJAS[hoja - 1][1]());
+            el('header', { class: 'dcz-cab' }, el('h1', { text: 'Certificaciones' }),
+                el('p', { text: 'Añade las certificaciones, cursos y diplomados que respalden el trabajo que buscas' })),
+            lista(), fichero(), ventana);
     }
-    function ir(n) { if (n === hoja) return; hoja = n; dibujar(); papel.scrollIntoView({ block: 'start' }); }
 
     // Llega un cambio de otro dispositivo: se actualiza la lista sin tocar lo que se está escribiendo.
     function recargar() {
