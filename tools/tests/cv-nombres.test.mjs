@@ -40,3 +40,7 @@ test('si ya está en su grupo, lo dice', () => {
     const s = revisarCV({ habilidades: [{ id: '1', nombre: 'Excel', categoria: 'tecnica' }, { id: '2', nombre: 'Excel', categoria: 'herramienta', grupo: 'software' }] }).find((x) => x.id === 'habilidades').sugerencias;
     assert.equal(s.length, 1); assert.equal(s[0].repetida, true);
 });
+test('«Está bien así» no silencia un programa puesto en otro grupo', () => {
+    const s = revisarCV({ habilidades: [{ id: '1', nombre: 'Power BI', categoria: 'tecnica' }], ajustes: { nombresOk: ['Power BI'] } }).find((x) => x.id === 'habilidades');
+    assert.equal(s.sugerencias[0].tipo, 'mover');
+});

@@ -125,7 +125,7 @@ function detalle(s) {
         el('span', { class: 'drv-chip' }, el('i', { 'aria-hidden': 'true', text: ICONO[s.estado] }), ETIQUETAS[s.estado]),
         el('h3', { class: 'drv-det-t', text: s.nombre }),
         el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m })),
-            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', botonArreglo(x), ' ', el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
+            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', botonArreglo(x), ' ', x.tipo === 'mover' || x.tipo === 'aviso' ? null : el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
         s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }));
 }
 

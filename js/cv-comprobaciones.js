@@ -142,12 +142,12 @@ function perfil(p = {}) {
     return t(p.texto) ? { estado: 'ok', mensajes: ['Perfil profesional registrado.'] } : { estado: 'opc', mensajes: ['Puedes añadir una presentación cuando quieras.'] };
 }
 
-// «Está bien así»: el nombre que la persona dio por bueno no se vuelve a sugerir (si lo cambia, se revisa de nuevo).
+// «Está bien así» vale solo para cómo se escribe un nombre (SIGA puede equivocarse). Un programa o idioma fuera de su grupo se avisa siempre.
 function descartar(r, aceptados) {
     ['habilidades', 'proyectos'].forEach((id) => {
         const s = r[id];
         if (!s.sugerencias || !s.sugerencias.length) return;
-        s.sugerencias = s.sugerencias.filter((x) => !aceptados.includes(x.de));
+        s.sugerencias = s.sugerencias.filter((x) => x.tipo === 'mover' || x.tipo === 'aviso' || !aceptados.includes(x.de));
         if (!s.sugerencias.length && !s.mensajes.length) {
             r[id] = { estado: 'ok', mensajes: [id === 'habilidades' ? 'Conocimientos y herramientas registrados.' : 'Proyectos con nombre, descripción y herramientas.'] };
         }
