@@ -22,7 +22,7 @@ export const GUIA = {
             'El portal interpretó mal los datos de tu CV al completar el formulario.',
         ],
         // A qué aprendizajes (posición 0 a 6) ayuda cada causa, en el mismo orden que «puntos».
-        mapa: [[1, 2, 5], [0, 3, 5], [0, 5], [4, 5], [6]],
+        mapa: [[1, 2, 4], [0, 3, 4], [0, 4], [4, 5], [6]],
         nota: 'Los siete aprendizajes de esta guía te ayudarán a mejorar los aspectos de tu CV que sí están bajo tu control. Los requisitos del puesto y las decisiones de selección no dependen de ti, y ninguna guía garantiza avanzar: aquí aprendes a presentar información real de forma clara y legible.',
     },
 };
@@ -169,6 +169,25 @@ export const APRENDIZAJES = [
         ],
     },
     {
+        id: 'respaldo', color: '#0891B2', fondo: '#E9F9FD', titulo: 'Incluye solo lo que puedes respaldar', corto: 'Solo lo que respaldas',
+        resumen: 'Distingue lo que estudiaste, lo que realizaste y lo que solo observaste.',
+        bloques: [
+            { t: 'sec', texto: 'Por qué importa' },
+            { t: 'p', texto: 'Todo lo que incluyes en tu CV puede generar preguntas durante una entrevista. Por eso, es importante que puedas explicar qué sabes, cómo lo aprendiste y qué experiencia tienes. Aquí no eliges qué destacar (eso es el aprendizaje 1): revisas qué dejar fuera o cómo declarar el nivel real de lo que sí incluyes.' },
+            { t: 'sec', texto: 'Cómo se hace' },
+            { t: 'lista', ordenada: true, items: [
+                'Para cada línea pregúntate: ¿puedo explicarlo y dar un ejemplo?',
+                'Declara el nivel real con palabras: lo realicé, lo estudié, lo observé, tengo conocimientos básicos.',
+                'Mantén la información coherente: revisa que fechas, cursos y cargos sean correctos y corrige diferencias desactualizadas si tienes otros perfiles públicos.'] },
+            { t: 'caso', etiqueta: 'Caso ficticio · Ingeniería de Minas', intro: 'Rosa estudia Ingeniería de Minas y quiere mostrar su formación en campo y laboratorio.',
+              antes: { titulo: 'Antes', enc: 'Conocimientos', lineas: ['Topografía minera · Muestreo de rocas · Geología estructural · Software de modelamiento geológico'] },
+              despues: { titulo: 'Después', enc: 'Prácticas de campo y laboratorio · curso de Geología', lineas: ['• Realicé la descripción de muestras de roca en laboratorio, con guía del docente.', '• Observé un levantamiento topográfico durante una visita técnica.', '• Conocimientos teóricos de geología estructural (curso).'] },
+              notas: [{ texto: 'Rosa distingue lo que realizó, lo que solo observó y lo que estudió. No escribe el software porque no lo ha utilizado.' }] },
+            { t: 'err', etiqueta: 'Error frecuente:', texto: 'convertir algo que viste una vez en algo que «dominas».' },
+            { t: 'cierre', texto: 'lo que no puedas explicar en una entrevista, no lo escribas o declara su nivel real.' },
+        ],
+    },
+    {
         id: 'formato', color: '#DC2626', fondo: '#FEF0F0', titulo: 'Elige un formato legible', corto: 'Formato legible',
         resumen: 'Simplifica la presentación para que la información se lea y se identifique.',
         bloques: [
@@ -195,25 +214,6 @@ export const APRENDIZAJES = [
         ],
     },
     {
-        id: 'respaldo', color: '#0891B2', fondo: '#E9F9FD', titulo: 'Incluye solo lo que puedes respaldar', corto: 'Solo lo que respaldas',
-        resumen: 'Distingue lo que estudiaste, lo que realizaste y lo que solo observaste.',
-        bloques: [
-            { t: 'sec', texto: 'Por qué importa' },
-            { t: 'p', texto: 'Todo lo que incluyes en tu CV puede generar preguntas durante una entrevista. Por eso, es importante que puedas explicar qué sabes, cómo lo aprendiste y qué experiencia tienes. Aquí no eliges qué destacar (eso es el aprendizaje 1): revisas qué dejar fuera o cómo declarar el nivel real de lo que sí incluyes.' },
-            { t: 'sec', texto: 'Cómo se hace' },
-            { t: 'lista', ordenada: true, items: [
-                'Para cada línea pregúntate: ¿puedo explicarlo y dar un ejemplo?',
-                'Declara el nivel real con palabras: lo realicé, lo estudié, lo observé, tengo conocimientos básicos.',
-                'Mantén la información coherente: revisa que fechas, cursos y cargos sean correctos y corrige diferencias desactualizadas si tienes otros perfiles públicos.'] },
-            { t: 'caso', etiqueta: 'Caso ficticio · Ingeniería de Minas', intro: 'Rosa estudia Ingeniería de Minas y quiere mostrar su formación en campo y laboratorio.',
-              antes: { titulo: 'Antes', enc: 'Conocimientos', lineas: ['Topografía minera · Muestreo de rocas · Geología estructural · Software de modelamiento geológico'] },
-              despues: { titulo: 'Después', enc: 'Prácticas de campo y laboratorio · curso de Geología', lineas: ['• Realicé la descripción de muestras de roca en laboratorio, con guía del docente.', '• Observé un levantamiento topográfico durante una visita técnica.', '• Conocimientos teóricos de geología estructural (curso).'] },
-              notas: [{ texto: 'Rosa distingue lo que realizó, lo que solo observó y lo que estudió. No escribe el software porque no lo ha utilizado.' }] },
-            { t: 'err', etiqueta: 'Error frecuente:', texto: 'convertir algo que viste una vez en algo que «dominas».' },
-            { t: 'cierre', texto: 'lo que no puedas explicar en una entrevista, no lo escribas o declara su nivel real.' },
-        ],
-    },
-    {
         id: 'enviar', color: '#DB2777', fondo: '#FDF2F8', titulo: 'Antes de enviar', corto: 'Antes de enviar',
         resumen: 'Aprende a revisar los datos que un portal completó automáticamente antes de enviar tu postulación.',
         bloques: [
@@ -231,6 +231,13 @@ export const APRENDIZAJES = [
     },
 ];
 
+// Los tres tramos de «Aprende» (línea de metro). «ids» son posiciones 0 a 6 de APRENDIZAJES.
+export const GRUPOS = [
+    { nombre: 'Qué pongo', pregunta: '¿Qué información debo destacar?', color: '#7C3AED', fondo: '#F7F3FF', ids: [0, 1] },
+    { nombre: 'Cómo lo escribo', pregunta: '¿Cómo lo expreso bien?', color: '#059669', fondo: '#ECFBF4', ids: [2, 3, 4] },
+    { nombre: 'Cómo lo envío', pregunta: '¿Cómo preparo y compruebo mi CV?', color: '#DC2626', fondo: '#FEF2F2', ids: [5, 6] },
+];
+
 export const CHECKLIST = {
     titulo: 'Antes de postular, repasa esto',
     intro: 'Un repaso rápido, no una evaluación: no hay nada que marcar ni se guarda nada. Puedes usarlo sin haber leído los siete aprendizajes; el número te dice dónde profundizar.',
@@ -240,12 +247,12 @@ export const CHECKLIST = {
         'Usé las palabras de la oferta solo donde describen algo que hice o estudié.',
         'Elegí verbos y términos que corresponden a mi papel real.',
         'Las descripciones de mis experiencias son claras y empiezan con lo que hice.',
-        'El documento es simple, con texto real y títulos claros.',
         'Puedo explicar cada línea en una entrevista.',
         'Las fechas, cursos y cargos son correctos. Si tengo otros perfiles públicos, la información es coherente.',
+        'El documento es simple, con texto real y títulos claros.',
         'Si postulé en un portal de empleo, revisé los datos que se llenaron automáticamente al subir mi CV.',
         'Postulé a ofertas cuyos requisitos mínimos cumplía y respondí con sinceridad las preguntas sobre ellos.',
     ],
     // A qué aprendizaje (posición 0 a 6) pertenece cada punto, en el mismo orden que «items».
-    aprendizaje: [1, 0, 1, 2, 3, 4, 5, 5, 6, 6],
+    aprendizaje: [1, 0, 1, 2, 3, 4, 4, 5, 6, 6],
 };

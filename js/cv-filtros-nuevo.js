@@ -4,7 +4,7 @@
 // y enlace directo por ancla (#a-palabras). Nada se guarda: la lista final es temporal. El texto se pone siempre como texto (nunca como HTML).
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { crearEjercicio } from './cv-filtros-oferta-nuevo.js?v=1';
-import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, CHECKLIST } from './cv-filtros-contenido-nuevo.js?v=1';
+import { GUIA, LEYENDA_OFERTA, OFERTA, INFO_PALABRAS, APRENDIZAJES, GRUPOS, CHECKLIST } from './cv-filtros-contenido-nuevo.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 
@@ -145,22 +145,34 @@ function bandas(bl, a) {
 const VISTAS = { aprende: 'Aprende', practica: 'Practica', repasa: 'Repasa' };
 
 let actual = 0;
-const zona = () => $('#efArriba');
 const indice = [];
 
-// abrir: en celular, la lista de tarjetas se reemplaza por el aprendizaje elegido (con botón para volver a los siete). En computador no cambia nada.
-function mostrar(i, bajar = true, abrir = true) {
+// anotar: escribe #a-... en la dirección. Al entrar no se anota, porque el navegador bajaría solo hasta el aprendizaje y saltaría el título.
+function mostrar(i, bajar = true, anotar = true) {
     actual = Math.max(0, Math.min(APRENDIZAJES.length - 1, i));
     const a = APRENDIZAJES[actual];
-    zona().classList.toggle('ef-abierto', abrir);
-    indice.forEach((b, n) => { b.classList.toggle('ef-on', n === actual); b.setAttribute('aria-pressed', String(n === actual)); });
+    indice.forEach((b, n) => b.setAttribute('aria-pressed', String(n === actual)));
     $('#efContenido').replaceChildren(
         el('article', { class: 'ef-caja ef-apr', id: 'a-' + a.id, style: cajaColor(a), 'aria-labelledby': 'efTit' },
             el('div', { class: 'ef-cab' }, el('span', { class: 'ef-num', text: String(actual + 1) }), el('h2', { class: 'ef-h3', id: 'efTit', text: a.titulo })),
             el('p', { class: 'ef-resumen', text: a.resumen }),
             bandas(a.bloques, a)));
-    try { history.replaceState(null, '', '#a-' + a.id); } catch { /* sin historial: no pasa nada */ }
-    if (bajar) { const n = $('#efArriba'); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    try { if (anotar) history.replaceState(null, '', '#a-' + a.id); } catch { /* sin historial: no pasa nada */ }
+    if (bajar) $('#efContenido').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Línea de metro: tres tramos (GRUPOS) con sus estaciones. En celular los tramos van uno debajo de otro.
+function pintarMetro() {
+    $('#efIndice').replaceChildren(...GRUPOS.map((g) => el('div', { class: 'ef-tramo', style: cajaColor(g) },
+        el('h2', { class: 'ef-tramo-t', text: g.nombre }),
+        el('p', { class: 'ef-tramo-q', text: g.pregunta }),
+        el('div', { class: 'ef-via' }, g.ids.map((n) => {
+            const a = APRENDIZAJES[n];
+            const b = el('button', { type: 'button', class: 'ef-est', style: cajaColor(a), 'aria-pressed': 'false' }, el('i', { text: String(n + 1) }), el('span', { text: a.corto }));
+            b.addEventListener('click', () => mostrar(n, window.matchMedia('(max-width: 860px)').matches));
+            indice[n] = b;
+            return b;
+        })))));
 }
 
 function desdeHash() {
@@ -171,7 +183,7 @@ function desdeHash() {
         return;
     }
     const i = APRENDIZAJES.findIndex((a) => 'a-' + a.id === h);
-    mostrar(i < 0 ? 0 : i, i >= 0, i >= 0);
+    mostrar(i < 0 ? 0 : i, i >= 0, false);
 }
 
 async function iniciar() {
@@ -201,14 +213,7 @@ async function iniciar() {
         el('summary', { class: 'ef-h3', text: I.titulo }), el('p', { class: 'ef-p', text: I.texto }),
         el('div', { class: 'ef-causas' }, I.puntos.map((t, k) => el('div', { class: 'ef-causa' }, el('span', { text: t }), el('div', { class: 'ef-mira' }, I.mapa[k].map(chip))))),
         el('div', { class: 'ef-pie-intro' }, el('p', { class: 'ef-nota', text: I.nota })));
-    APRENDIZAJES.forEach((a, n) => {
-        const b = el('button', { type: 'button', class: 'ef-pes', style: cajaColor(a) }, el('span', { class: 'ef-num', text: String(n + 1) }), el('span', { class: 'ef-ind-t' }, el('b', { text: a.corto }), el('small', { class: 'ef-ind-r', text: a.resumen })));
-        b.addEventListener('click', () => mostrar(n, window.matchMedia('(max-width: 1100px)').matches));
-        indice.push(b);
-    });
-    $('#efIndice').replaceChildren(...indice);
-    const atras = $('#efAtras'); atras.textContent = '‹ Los siete aprendizajes';
-    atras.addEventListener('click', () => { zona().classList.remove('ef-abierto'); zona().scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    pintarMetro();
     window.addEventListener('hashchange', desdeHash);
     desdeHash();
 }
