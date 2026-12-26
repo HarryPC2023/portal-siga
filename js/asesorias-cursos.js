@@ -117,7 +117,18 @@ export const CURSOS = [
             },
         ],
     },
-    { codigo: 'BQU01', slug: 'quimica-i', nombre: 'Química I', ciclo: 1, creditos: 5, recursos: [] },
+    {
+        codigo: 'BQU01', slug: 'quimica-i', nombre: 'Química I', ciclo: 1, creditos: 5,
+        recursos: [
+            {
+                id: 'pc1-quimica-i-2026-1',
+                tipo: 'web',
+                evaluacion: 'PC1',
+                titulo: 'PC1 — Química I',
+                periodo: '2026-1',
+            },
+        ],
+    },
 
     // ───────────── Ciclo 2 ─────────────
     { codigo: 'BMA02', slug: 'calculo-integral', nombre: 'Cálculo Integral', ciclo: 2, creditos: 5, recursos: [] },
