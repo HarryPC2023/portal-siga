@@ -8,7 +8,7 @@
 //     después las secciones en el orden compartido (ORDEN_SECCIONES). Ningún diseño tiene texto en dos columnas.
 //   · La foto es opcional. Sin foto, Clásico y Moderno muestran un adorno de color en su lugar (Sencillo, solo texto) (en pantalla y en el PDF: se ven igual).
 
-import { esc, periodoDe, periodoProyecto, partesProyecto, conEnlaces, TIPO_CERT, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=12';
+import { esc, periodoDe, periodoProyecto, partesProyecto, conEnlaces, tipoEntreParentesis, urlLegible, agruparPorOrganizacion } from './cv-documento.js?v=12';
 import { estudiosParaCV, subtituloEstudios } from './cv-estudios.js?v=1';
 import { detalleIdioma } from './desarrollo-redaccion.js?v=5';
 import { esEnlaceWeb, proyectoEnCV } from './desarrollo-reglas.js?v=7';
@@ -172,7 +172,7 @@ const sub = (txt) => (txt ? `<p class="cv-p cv-suave">${txt}</p>` : '');
 
 function itemsCertificaciones(lista) {
     return '<ul class="cv-ul">' + lista.map((c) => {
-        const nombre = esc(t(c.nombre)) + (TIPO_CERT[t(c.tipo)] ? ` (${TIPO_CERT[t(c.tipo)]})` : '');
+        const nombre = esc(t(c.nombre)) + tipoEntreParentesis(t(c.nombre), t(c.tipo));
         const horas = /^\d+([.,]\d+)?$/.test(t(c.horas)) ? `${t(c.horas)} horas` : t(c.horas);
         const resto = [esc(t(c.institucion)), esc(t(c.anio)), esc(horas)].filter(Boolean).join(' · ');
         const enlace = esEnlaceWeb(c.enlace) ? ` — <a href="${esc(t(c.enlace))}" rel="noopener noreferrer" target="_blank">${urlLegible(c.enlace)}</a>` : '';

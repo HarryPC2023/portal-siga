@@ -13,7 +13,9 @@
 //
 // Orden del CV impreso (los tres diseños lo aceptan en opciones.orden):
 //   menos de 12 meses → Formación antes de Experiencia · desde 12 → Experiencia antes de Formación · desde 36 → Certificaciones antes de Proyectos.
+//   Excepción (25 dic 2026): con un estudio «En curso», Formación va primero; desde 12 meses, Experiencia sube encima de Proyectos.
 import { normalizarFecha } from './desarrollo-redaccion.js?v=5';
+import { estudiosDe } from './cv-estudios.js?v=1';
 
 // Los dos umbrales viven aquí: cambiarlos es cambiar una línea.
 export const MESES_EXPERIENCIA_ANTES = 12;          // desde aquí Experiencia va antes que Formación
@@ -71,15 +73,22 @@ const ORDEN_LARGO = ['perfil', 'experiencia', 'formacion', 'certificaciones', 'p
 
 // 1, 2 o 3: solo es una pieza interna de cálculo; nada lo muestra ni lo guarda.
 export const nivelDe = (meses) => (meses >= MESES_CERTIFICACIONES_ANTES ? 3 : meses >= MESES_EXPERIENCIA_ANTES ? 2 : 1);
-export const ordenSugerido = (meses) => (nivelDe(meses) === 3 ? ORDEN_LARGO : nivelDe(meses) === 2 ? ORDEN_CON_EXPERIENCIA : ORDEN_BASE).slice();
+export function ordenSugerido(meses, enCurso = false) {
+    const orden = (nivelDe(meses) === 3 ? ORDEN_LARGO : nivelDe(meses) === 2 ? ORDEN_CON_EXPERIENCIA : ORDEN_BASE).slice();
+    if (!enCurso || nivelDe(meses) === 1) return orden;
+    const resto = orden.filter((k) => k !== 'formacion');
+    resto.splice(resto.indexOf('experiencia'), 0, 'formacion');
+    return resto;
+}
 
 // Todo lo que las pantallas necesitan saber, de una vez. cv = el CV guardado (usa cv.experiencias).
 export function infoOrden(cv, hoy = new Date()) {
     const { meses, sinMedir } = mesesAcumulados((cv || {}).experiencias, hoy);
     const conExperiencia = nivelDe(meses) >= 2;
+    const enCurso = estudiosDe((cv || {}).formacion).some((e) => e.situacion === 'curso');
     return {
-        meses, sinMedir, nivel: nivelDe(meses),
-        orden: ordenSugerido(meses),
+        meses, sinMedir, enCurso, nivel: nivelDe(meses),
+        orden: ordenSugerido(meses, enCurso),
         etiquetas: { proyectos: conExperiencia ? 'Opcional' : 'Recomendado', experiencia: conExperiencia ? 'Recomendado' : 'Opcional' },
         experienciaPrimero: conExperiencia,
     };

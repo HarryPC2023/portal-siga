@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizarNombrePropio } from '../../js/cv-datos.js';
+import { tipoEntreParentesis } from '../../js/cv-documento.js';
 import { revisarCV, ORDEN_REVISION, ETIQUETAS } from '../../js/cv-comprobaciones.js';
 
 const HOY = new Date(2026, 11, 15);
@@ -154,4 +155,11 @@ test('nombre y distrito: al salir del campo quedan con iniciales en mayúscula',
     assert.equal(ver('san juan de lurigancho'), 'San Juan de Lurigancho');
     assert.equal(ver('villa el salvador'), 'Villa El Salvador');
     for (const v of ['HARRY HUANCA MÉNDEZ', 'Juan De la Cruz', '']) assert.equal(normalizarNombrePropio(v), null, v);
+});
+
+test('certificaciones: el tipo no se repite si el nombre ya lo dice', () => {
+    assert.equal(tipoEntreParentesis('Scrum Fundamentals Certified', 'certificacion'), '');
+    assert.equal(tipoEntreParentesis('Curso de Excel', 'curso'), '');
+    assert.equal(tipoEntreParentesis('AWS Cloud Practitioner', 'certificacion'), ' (certificación)');
+    assert.equal(tipoEntreParentesis('Programación en Python', 'programa'), ' (programa)');
 });

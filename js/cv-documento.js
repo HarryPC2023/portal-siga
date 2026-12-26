@@ -93,4 +93,9 @@ export function conEnlaces(crudo) {
 }
 
 export const TIPO_CERT = { certificacion: 'certificación', curso: 'curso', diplomado: 'diplomado', programa: 'programa' };
+// Si el nombre ya dice de qué tipo es (en español o inglés), no se repite entre paréntesis.
+const YA_DICE = { certificacion: /certif/i, curso: /\b(curso|course)\b/i, diplomado: /\b(diplomado|diploma)\b/i, programa: /\b(programa|program)\b/i };
+export function tipoEntreParentesis(nombre, tipo) {
+    return TIPO_CERT[tipo] && !YA_DICE[tipo].test(String(nombre || '')) ? ` (${TIPO_CERT[tipo]})` : '';
+}
 

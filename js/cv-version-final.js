@@ -61,7 +61,7 @@ function bloqueOrden() {
         [nuevo[i], nuevo[j]] = [nuevo[j], nuevo[i]];
         cambiarAjuste({ orden: nuevo });
     };
-    const msg = info.manual ? C.VF_ORDEN_MANUAL : info.nivel >= 3 ? C.VF_ORDEN_AUTO_3 : info.nivel >= 2 ? C.VF_ORDEN_AUTO : '';
+    const msg = info.manual ? C.VF_ORDEN_MANUAL : info.nivel >= 3 ? (info.enCurso ? C.VF_ORDEN_CURSO_3 : C.VF_ORDEN_AUTO_3) : info.nivel >= 2 ? (info.enCurso ? C.VF_ORDEN_CURSO : C.VF_ORDEN_AUTO) : '';
     const lista = el('ol', { class: 'dvf-orden' }, info.orden.map((k, i) => el('li', {},
         el('span', { text: NOMBRE_SECCION[k] || k }),
         el('span', { class: 'dvf-mov' },

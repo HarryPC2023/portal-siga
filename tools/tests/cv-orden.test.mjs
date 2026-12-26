@@ -208,3 +208,13 @@ test('con orden manual, el sugerido se actualiza si cambian los datos, pero el o
     assert.deepEqual(poca.orden, mucha.orden);
     assert.notDeepEqual(poca.sugerido, mucha.sugerido);
 });
+
+test('con un estudio «En curso», Formación va primero y Experiencia sube encima de Proyectos', () => {
+    const formacion = { estudios: [{ programa: 'Sistemas', institucion: 'UNI', situacion: 'curso' }] };
+    const i = infoOrden({ formacion, experiencias: [exp('enero de 2025', 'diciembre de 2025')] }, HOY);
+    assert.deepEqual(i.orden, ['perfil', 'formacion', 'experiencia', 'proyectos', 'certificaciones', 'habilidades', 'idiomas']);
+    assert.deepEqual(ordenSugerido(36, true), ['perfil', 'formacion', 'experiencia', 'certificaciones', 'proyectos', 'habilidades', 'idiomas']);
+    assert.deepEqual(ordenSugerido(4, true), ordenSugerido(4));
+    const egresado = { estudios: [{ programa: 'Sistemas', institucion: 'UNI', situacion: 'egresado' }] };
+    assert.equal(infoOrden({ formacion: egresado, experiencias: [exp('enero de 2025', 'diciembre de 2025')] }, HOY).orden[1], 'experiencia');
+});
