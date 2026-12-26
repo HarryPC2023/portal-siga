@@ -22,6 +22,8 @@
 .dpc .dvf-fila { display: flex; flex-wrap: wrap; gap: 8px; }
 .dpc .dvf-aviso { margin: 0; }
 .dpc .dvf-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.dpc .dvf-acciones .dp-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.dpc .dvf-falta { flex-basis: 100%; margin: 0; color: #8A4B00; font-weight: 700; }
 
 /* ayudas plegables, independientes: violeta «Antes de guardar», azul «Comprueba cómo lo lee un programa» */
 .dpc .dvf-ayudas { display: grid; gap: 10px; }

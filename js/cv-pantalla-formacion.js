@@ -28,8 +28,6 @@ const MUESTRAS = [
     { programa: 'Administración de Empresas', institucion: 'Universidad Andina Santa Rosa', situacion: 'curso', ciclo: 'VII', ini: '2022', fin: 'Término previsto · 2026',
         f: { meritoNivel: 'quinto', meritoHasta: 'VI ciclo', promedio: '15.2', recon: 'Primer puesto en el concurso de casos empresariales de la facultad', reconAnio: '2025', cursos: 'Contabilidad de Costos, Finanzas Corporativas, Marketing Estratégico' },
         abiertas: ['merito', 'promedio', 'recon', 'cursos'] },
-    { programa: 'Educación secundaria', institucion: 'Institución Educativa Santa María', situacion: '', ciclo: '', ini: '2016', fin: '2020',
-        f: { recon: 'Primer puesto de la promoción', reconAnio: '2020' }, abiertas: ['recon'] },
 ];
 // Ejemplos de inspiración (texto fijo, sin relación con los diseños de impresión): muestran qué tipo de estudios van en Formación académica.
 const INSPIRACION = [   // los detalles se escriben tal como salen en el CV (ver lineasEstudio en js/cv-estudios.js)
@@ -76,7 +74,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
     let temporizador = null;
     let sugerencia = null;                // datos del perfil de SIGA (solo si no se usaron)
     let sugerenciaUsada = false;
-    let borradores = [];                  // hojas de muestra de la pantalla vacía; solo se guardan si la persona escribe algo en ellas
+    let borradores = [];                  // hoja de muestra de la pantalla vacía; solo se guardan si la persona escribe algo en ellas
 
     const guardarYa = () => {
         clearTimeout(temporizador); temporizador = null;

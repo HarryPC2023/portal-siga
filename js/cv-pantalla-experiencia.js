@@ -1,7 +1,7 @@
 // js/cv-pantalla-experiencia.js — Pantalla propia de «Experiencia»: una postal que se edita en el sitio, con ayudas al costado.
 // Los datos siguen siendo los elementos «experiencia» de siempre: puesto · organizacion · desde · hasta · sigue · queHiciste (el «Texto para tu CV»),
 // más dos campos opcionales: tipo (el tipo de actividad, solo ajusta las ayudas) y enCV (false = fuera del CV impreso; sin la marca, va).
-// La postal siempre muestra un ejemplo (de la carrera o general): «Otro ejemplo» lo copia a los campos para cambiarlo. Guardar siempre está disponible: lo que se guarda es responsabilidad de la persona.
+// Una experiencia nueva muestra un ejemplo (de la carrera o general) solo como texto gris de fondo: «↻» lo cambia y nunca se guarda. Guardar siempre está disponible: lo que se guarda es responsabilidad de la persona.
 // Nada aquí inventa ni puntúa: las ayudas y los ejemplos son modelos de redacción que la persona completa con lo que de verdad hizo.
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=14';
@@ -64,16 +64,6 @@ const PALETA = ['#0A8FA8', '#D97800', '#6600CC', '#0E9F6E', '#3C7CF8', '#E5192E'
 const ORDEN_TIPOS = ['trab', 'vol', 'tut', 'aca', 'rep', 'org', 'otra'];   // en la cuadrícula: de 2 en 2, y los tres largos al final
 const LARGOS = ['rep', 'org', 'otra'];
 const tipoDe = (k) => TIPOS.find((x) => x.k === k) || null;
-// Tipo de actividad que mejor describe un ejemplo (solo ajusta las ayudas; la persona puede cambiarlo).
-function tipoDeEjemplo(puesto, org) {
-    const s = `${puesto} ${org}`.toLowerCase();
-    if (/tutor|asesor|reforzamiento|repaso|docente|educaci[oó]n/.test(s)) return 'tut';
-    if (/coordinador de|organiz|evento|feria|muestra|jornada|campa|debate/.test(s)) return 'org';
-    if (/voluntar|divulg/.test(s)) return 'vol';
-    if (/investig|laboratorio|an[aá]lisis de datos|mapeo|encuesta/.test(s)) return 'aca';
-    return 'trab';
-}
-
 // ───────────── fechas ─────────────
 // Leer y escribir «marzo de 2024» y los desplegables de mes y año viven en cv-fecha-mes-anio.js (los comparte Proyectos).
 // «marzo de 2024» → 2024*12 + 2. Sin año reconocible → null (esa fecha no se puede ordenar).
@@ -142,15 +132,11 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     // ── ejemplos ──
     const listaEj = () => { const c = carrera && CARRERAS_EJEMPLOS.find((x) => x.nombre === carrera); return c ? c.ejemplos.map((e) => [e.puesto, e.organizacion, e.texto]) : EJEMPLOS_GENERALES; };
     const ejemploActual = () => { const l = listaEj(); const e = l[((nEj % l.length) + l.length) % l.length]; return { p: e[0], o: e[1], t: e[2] }; };
-    function copiarEjemplo() {
-        const e = ejemploActual();
-        cur.datos.puesto = e.p; cur.datos.organizacion = e.o; cur.datos.queHiciste = e.t; cur.datos.tipo = tipoDeEjemplo(e.p, e.o);
-        cur.ej = { ...e };
-    }
-    const igualEjemplo = () => !!cur.ej && cur.datos.puesto === cur.ej.p && cur.datos.organizacion === cur.ej.o && cur.datos.queHiciste === cur.ej.t;
     const sinContenido = () => !(t(cur.datos.puesto) || t(cur.datos.organizacion) || t(cur.datos.queHiciste));
     const puedeGuardar = () => !!(t(cur.datos.puesto) || t(cur.datos.queHiciste));
-    const puedeEjemplo = () => sinContenido() || igualEjemplo();
+    const puedeEjemplo = () => cur.id === null && !(t(cur.datos.puesto) && t(cur.datos.organizacion) && t(cur.datos.queHiciste));   // solo si queda algún campo vacío donde verlo
+    // Texto gris de un campo: en una experiencia nueva, el ejemplo; en una guardada, la indicación de siempre.
+    const gris = (parte, normal) => (cur.id === null ? `Ej.: ${ejemploActual()[parte]}` : normal);
     const modificado = () => instantanea(cur.datos) !== cur.base;
     function mensajeEstado() {
         if (!(t(cur.datos.puesto) || t(cur.datos.queHiciste))) return 'Escribe el puesto o el texto para poder guardar.';
@@ -158,20 +144,19 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     }
 
     // ── abrir una experiencia o una nueva ──
-    function abrirGuardada(x) { cur = { id: x.id, datos: aDatos(x), base: '', ej: null }; cur.base = instantanea(cur.datos); dibujar(); }
-    function abrirNueva(conEjemplo = false) {   // en blanco (la persona escribe lo suyo) o, la primera vez, con un ejemplo para ver cómo se llena
-        cur = { id: null, datos: vacioDatos(), base: '', ej: null, conEjemplo };
-        if (conEjemplo) copiarEjemplo();
+    function abrirGuardada(x) { cur = { id: x.id, datos: aDatos(x), base: '' }; cur.base = instantanea(cur.datos); dibujar(); }
+    function abrirNueva() {   // en blanco: el ejemplo solo se ve en gris
+        cur = { id: null, datos: vacioDatos(), base: '' };
         cur.base = instantanea(cur.datos); dibujar();
     }
-    function abrirInicial() { if (recuperar()) return; if (items.length) abrirGuardada(items[0]); else abrirNueva(true); }
+    function abrirInicial() { if (recuperar()) return; if (items.length) abrirGuardada(items[0]); else abrirNueva(); }
     // Borrador: lo escrito y sin guardar sobrevive a «atrás» y a recargar. Salir con «¿Salir sin guardar?» o guardar lo descarta.
-    const sinGuardar = () => !!cur && modificado() && !igualEjemplo() && !sinContenido();
+    const sinGuardar = () => !!cur && modificado() && !sinContenido();
     function anotar() { if (sinGuardar()) guardarBorrador('experiencia', { id: cur.id, datos: cur.datos }); else quitarBorrador('experiencia'); }
     function recuperar() {
         const b = leerBorrador('experiencia'); if (!b || !b.datos) return false;
         const x = b.id ? items.find((y) => y.id === b.id) : null;
-        cur = { id: x ? x.id : null, datos: { ...vacioDatos(), ...b.datos }, base: instantanea(x ? aDatos(x) : vacioDatos()), ej: null, recuperado: true };
+        cur = { id: x ? x.id : null, datos: { ...vacioDatos(), ...b.datos }, base: instantanea(x ? aDatos(x) : vacioDatos()), recuperado: true };
         dibujar();
         toast({ id: 'borrador', texto: `Recuperamos lo que estabas escribiendo. Para que entre a tu CV, pulsa «${x ? 'Guardar cambios' : 'Añadir experiencia'}».` });
         return true;
@@ -201,23 +186,19 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
     async function guardarActual() {
         if (!puedeGuardar()) { aviso(mensajeEstado()); return; }
         const p = problemaFechas(); if (p) { aviso(p); return; }
-        if (igualEjemplo()) {   // solo en este caso: el texto es el de un ejemplo, sin tocar
-            const ok = await confirmarModal({ titulo: '¿Guardar el ejemplo tal cual?', texto: 'Este texto es un ejemplo y no cuenta lo que tú hiciste. Si lo guardas, saldrá en tu CV. ¿Quieres guardarlo igual?', ok: 'Sí, guardarlo', cancelar: 'No, lo cambio' });
-            if (!ok) { const a = zona.querySelector('#dxp-puesto'); if (a) a.focus(); return; }
-        }
         const valor = compuesta();
         let x;
         if (cur.id === null) { x = D.nuevoElemento('experiencia', limpio({ ...valor, enCV: true })); items.push({ ...x }); }
         else { x = items.find((y) => y.id === cur.id); if (!x) return; Object.assign(x, valor); guardar(x); }
         renumerar(); refrescarEstado();
         const g = items.find((y) => y.id === x.id) || x;
-        cur = { id: g.id, datos: aDatos(g), base: '', ej: null }; cur.base = instantanea(cur.datos);
+        cur = { id: g.id, datos: aDatos(g), base: '' }; cur.base = instantanea(cur.datos);
         dibujar();
         aviso('Guardado en tu CV.');
     }
     function deshacer() {
-        if (cur.id === null) { cur.datos = vacioDatos(); cur.ej = null; if (cur.conEjemplo) copiarEjemplo(); }
-        else { const x = items.find((y) => y.id === cur.id); cur.datos = aDatos(x); cur.ej = null; }
+        if (cur.id === null) { cur.datos = vacioDatos(); }
+        else { const x = items.find((y) => y.id === cur.id); cur.datos = aDatos(x); }
         cur.base = instantanea(cur.datos); dibujar();
     }
     function alternarCV() { const x = items.find((y) => y.id === cur.id); if (!x) return; x.enCV = !incluida(x); guardar(x); refrescarEstado(); dibujar(); }
@@ -236,7 +217,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
             D.guardarElemento('experiencia', copia); items = ordenar(leer()); renumerar(); refrescarEstado(); abrirGuardada(items.find((y) => y.id === copia.id) || items[0]);
         } });
     }
-    function otroEjemplo() { if (cur.ej) nEj++; copiarEjemplo(); dibujar(); }
+    function otroEjemplo() { nEj++; dibujar(); if (bOtro) bOtro.focus({ preventScroll: true }); }
 
     // ── piezas de pantalla ──
     let nodoMsg = null, bGuardar = null, bOtro = null, bDeshacer = null, estampa = null;
@@ -284,7 +265,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         estampa = el('div', { class: 'dxp-estampa', 'aria-hidden': 'true', text: textoEstampa() });
         const sigue = el('input', { type: 'checkbox', id: 'dxp-sigue' }); sigue.checked = !!d.sigue;
         sigue.addEventListener('change', () => { d.sigue = sigue.checked; if (d.sigue) d.hasta = { m: '', a: '', raw: '' }; dibujar(); });
-        const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: 'Aquí armas el texto que aparecerá en tu CV', 'aria-label': 'Texto para tu CV' });
+        const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: gris('t', 'Aquí armas el texto que aparecerá en tu CV'), 'aria-label': 'Texto para tu CV' });
         area.value = d.queHiciste;
         area.addEventListener('input', () => { d.queHiciste = area.value; refrescarBotones(); });
         const zonaTexto = vigilarTexto(area, { id: 'experiencia.queHiciste', descripcion: true, responsable: true });
@@ -292,8 +273,8 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         return el('div', { class: 'dxp-postal' },
             el('div', { class: 'dxp-pcab' }, estampa,
                 el('div', { class: 'dxp-dir' },
-                    campoLargo('puesto', 'Puesto o rol', 'Escribe tu puesto o rol', 'dxp-grande'),
-                    campoTexto('organizacion', 'Organización o lugar', 'Escribe dónde fue (opcional)'),
+                    campoLargo('puesto', 'Puesto o rol', gris('p', 'Escribe tu puesto o rol'), 'dxp-grande'),
+                    campoTexto('organizacion', 'Organización o lugar', gris('o', 'Escribe dónde fue (opcional)')),
                     el('div', { class: 'dxp-fechas' }, campoFecha('desde', 'Desde', false), campoFecha('hasta', 'Hasta', !!d.sigue)),
                     el('label', { class: 'dxp-chk', for: 'dxp-sigue' }, sigue, ' Actualmente aquí'),
                     el('div', { class: 'dxp-tipo-n', text: tipo.n }))),
@@ -329,7 +310,6 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         sel.value = carrera || 'general';
         sel.addEventListener('change', () => {
             carrera = sel.value === 'general' ? '' : sel.value; elegirCarreraGuardada(sel.value); nEj = 0;
-            if (cur && puedeEjemplo()) copiarEjemplo();    // si solo hay un ejemplo, se cambia por uno de la carrera elegida
             dibujar();
         });
         return el('div', { class: 'dxp-selc' }, el('label', { for: 'dxp-carrera', text: 'Ver ejemplos de tu carrera' }), sel,
@@ -357,8 +337,9 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const x = cur.id ? items.find((y) => y.id === cur.id) : null;
         bGuardar = el('button', { type: 'button', class: 'dxp-b dxp-bp', text: x ? 'Guardar cambios' : 'Añadir experiencia', onclick: guardarActual });
         bDeshacer = el('button', { type: 'button', class: 'dxp-b', text: 'Deshacer cambios', onclick: deshacer });
-        bOtro = el('button', { type: 'button', class: 'dxp-b', text: 'Otro ejemplo', onclick: otroEjemplo });
-        const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(() => abrirNueva(false)) });   // siempre visible: abre la postal en blanco
+        bOtro = el('button', { type: 'button', class: 'dxp-b', text: '↻', 'aria-label': 'Otro ejemplo', title: 'Otro ejemplo', onclick: otroEjemplo });
+        bOtro.classList.add('dxp-rota'); bOtro.hidden = !!cur.id;
+        const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(abrirNueva) });   // siempre visible: abre la postal en blanco
         nodoMsg = el('p', { class: 'dxp-estado', role: 'status' });
         return el('div', { class: 'dxp-barra dxp-tarjeta' },
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
@@ -393,7 +374,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
 
     // Llega un cambio de otro dispositivo: se actualiza la lista sin tocar lo que se está escribiendo.
     function recargar() {
-        if (cur && modificado() && !igualEjemplo()) return;
+        if (cur && modificado()) return;
         items = ordenar(leer());
         if (cur && cur.id && !items.some((y) => y.id === cur.id)) { abrirInicial(); return; }
         if (cur && cur.id) { const x = items.find((y) => y.id === cur.id); cur.datos = aDatos(x); cur.base = instantanea(cur.datos); dibujar(); } else dibujar();

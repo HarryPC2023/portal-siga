@@ -5,7 +5,7 @@ import { E } from './cv-estado.js?v=2';
 import { $, el } from './cv-base.js?v=5';
 import * as C from './desarrollo-contenido.js?v=16';
 import { DISENOS, COLORES, disenoDe, colorDe, NOTA_FOTO, NOTA_SIN_FOTO, CONSEJO_IMPRIMIR } from './cv-disenos.js?v=15';
-import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, infoOrdenActual } from './cv-hoja.js?v=13';
+import { ajustesCV, cambiarAjuste, elegirFoto, quitarFoto, leerFoto, imprimir, motivoNoImprimir, infoOrdenActual } from './cv-hoja.js?v=13';
 
 const NOMBRE_SECCION = {
     perfil: 'Perfil profesional', formacion: 'Formación académica', proyectos: 'Proyectos', experiencia: 'Experiencia',
@@ -89,12 +89,16 @@ export function pintarVersionFinal(raiz) {
     const col = raiz && $('[data-vf-controles]', raiz);
     if (!col) return;
     const dis = disenoDe(ajustesCV());
+    const falta = motivoNoImprimir();
+    const bImprimir = el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir });
+    if (falta) { bImprimir.disabled = true; bImprimir.setAttribute('aria-describedby', 'dvfFalta'); }
     col.replaceChildren(
         bloqueDiseno(dis), bloqueColor(dis), bloqueFoto(dis), bloqueOrden(),
         el('p', { class: 'dvf-aviso', 'data-ajuste': '' }),                       // lo llena medirAjuste(): solo si el CV se pasa de una hoja
         el('div', { class: 'dvf-acciones' },
-            el('button', { type: 'button', class: 'dp-btn dp-btn-primario', text: 'Imprimir o guardar PDF', onclick: imprimir }),
-            el('button', { type: 'button', class: 'dp-btn', text: 'Ver mi CV más grande', onclick: () => E.alAbrirPrevia() })),
+            bImprimir,
+            el('button', { type: 'button', class: 'dp-btn', text: 'Ver mi CV más grande', onclick: () => E.alAbrirPrevia() }),
+            falta ? el('p', { class: 'dvf-txt dvf-falta', id: 'dvfFalta', text: falta }) : null),
         el('p', { class: 'dvf-txt dvf-suave', text: CONSEJO_IMPRIMIR }),
         bloqueAyudas());
 }

@@ -65,6 +65,9 @@
 .dpc .dxp-acc { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dpc .dxp-b { border: 2px solid var(--tinta); background: #fff; border-radius: 9px; padding: 6px 12px; font-weight: 700; min-height: 40px; font-size: 14px; }
 .dpc .dxp-b:hover:not(:disabled) { background: #FFE48A; }
+/* «↻» cambia el ejemplo gris */
+.dpc .dxp-rota { min-width: 44px; font-size: 22px; line-height: 1; }
+.dpc .dxp-rota[hidden] { display: none; }
 .dpc .dxp-bp { background: #0A7A8F; border-color: #0A7A8F; color: #fff; }
 .dpc .dxp-bp:hover:not(:disabled) { background: #086577; border-color: #086577; }
 .dpc .dxp-quita { border-color: #B3261E; color: #B3261E; }
