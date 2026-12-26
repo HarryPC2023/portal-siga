@@ -132,6 +132,12 @@ export function crearHub({ alAbrir, alPrevia, pie }) {
         ultimo = h;
         const izq = el('div', { class: 'hub-izq' },
             ...h.grupos.map(([titulo, ids]) => el('div', { class: 'hub-grupo' }, el('h3', { text: titulo }), el('div', { class: 'hub-gc' }, ...ids.map((id) => tarjeta(porId(id), h))))));
+        // Filtros digitales (nuevo): versión en paralelo; la tarjeta «Filtros digitales» de arriba sigue igual.
+        izq.append(el('div', { class: 'hub-grupo' }, el('h3', { text: 'Filtros digitales (nuevo)' }),
+            el('div', { class: 'hub-gc', style: 'grid-template-columns: repeat(auto-fit, minmax(130px, 1fr))' },
+                ...[['aprende', 'Aprende'], ['practica', 'Practica'], ['repasa', 'Repasa']].map(([v, nombre]) =>
+                    el('button', { type: 'button', class: 'hub-mini', 'data-id': 'filtros-nuevo-' + v, style: '--c:' + FILTROS.color, onclick: () => alAbrir('filtros-nuevo-' + v) },
+                        icono(FILTROS.ic), el('span', { class: 'hub-tx' }, el('span', { class: 'hub-cn', text: nombre })))))));
         const cuerpo = el('div', { class: 'hub-dividido' }, izq, el('div', { class: 'hub-der' }, hoja(h)));
         // Al pasar el mouse por una tarjeta se ilumina su zona en la hoja (solo PC: en el celular no existe «pasar el mouse»).
         const zonas = () => [...cuerpo.querySelectorAll('.hub-der .hub-zona')];

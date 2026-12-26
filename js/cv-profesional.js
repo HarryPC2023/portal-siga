@@ -11,7 +11,7 @@
 import { SigaEstado } from './sync-estado.js?v=1';
 import { accesoPermitido } from './desarrollo-acceso.js?v=1';
 import { evaluarCV } from './desarrollo-reglas.js?v=7';
-import { crearHub } from './cv-hub.js?v=13';
+import { crearHub } from './cv-hub.js?v=14';
 import { E } from './cv-estado.js?v=2';
 import { incoherenciasEstudios } from './cv-estudios.js?v=1';
 import * as C from './desarrollo-contenido.js?v=15';
@@ -143,6 +143,7 @@ function refrescarEstado() {
 
 function abrirDesdeHub(id) {
     if (id === 'filtros') { flushTodo(); location.href = 'cv-filtros.html'; return; }
+    if (id.startsWith('filtros-nuevo-')) { flushTodo(); location.href = 'cv-filtros-nuevo.html?vista=' + id.slice('filtros-nuevo-'.length); return; }
     const i = C.PASOS.findIndex((p) => p.id === id);
     if (i >= 0) irAPaso(i);
 }
