@@ -3,7 +3,7 @@
    Los selectores llevan «.dfh-hoja» para ganarle a las reglas generales de inputs de cv-profesional-estilo.css. */
 .dpc .dfh-intro { margin: 0 0 14px; color: var(--dpc-suave, #475569); font-size: 15.5px; }
 .dpc .dfh-cuerpo { display: grid; gap: 14px; max-width: 1100px; }
-.dpc .dfh-hoja { --k: #94a3b8; background: #fff; border: 1px solid #cfd6e6; border-left: 6px solid var(--k); border-radius: 12px; padding: 12px 18px 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .07); display: grid; gap: 16px; }
+.dpc .dfh-hoja { --k: #94a3b8; background: #fff; border: 1px solid #cfd6e6; border-left: 3px solid var(--k); border-radius: 12px; padding: 12px 18px 14px; box-shadow: 0 2px 10px rgba(20, 33, 61, .07); display: grid; gap: 16px; }
 .dpc .dfh-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; }
 .dpc .dfh-izq { display: inline-flex; align-items: center; gap: 8px; }
 .dpc .dfh-pill { border: 2px solid var(--k); color: var(--k); border-radius: 8px; padding: 1px 12px; font: 800 14px 'Figtree', sans-serif; background: #fff; }
@@ -35,7 +35,7 @@
 .dpc .dfh-raya { color: #64748b; font-weight: 700; margin: 0 -6px; }
 .dpc .dfh-hoja .dfh-nota { display: none; }
 /* una fila por detalle, con borde de color a la izquierda */
-.dpc .dfh-hoja .dfh-dl { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 14px; border-left: 4px solid var(--k); padding: 7px 0 7px 12px; background: transparent; border-radius: 0; }
+.dpc .dfh-hoja .dfh-dl { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 14px; border-left: 3px solid var(--k); padding: 7px 0 7px 12px; background: transparent; border-radius: 0; }
 .dpc .dfh-dl-t { flex: 0 0 auto; min-width: 150px; font-weight: 800; font-size: 14.5px; color: var(--k); }
 .dpc .dfh-hoja .dfh-dl .dfh-fila { flex: 1 1 auto; flex-wrap: nowrap; }
 .dpc .dfh-hoja .dfh-dl > input.dfh-largo, .dpc .dfh-hoja .dfh-dl > .dfh-fila input.dfh-largo { flex: 1 1 200px; min-width: 120px; }

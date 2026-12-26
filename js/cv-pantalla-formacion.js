@@ -15,7 +15,7 @@ import { botonBorrarPaso } from './cv-borrado.js?v=9';
 import { estudiosDe, ordenarEstudios, estudioVacio, estudioConDatos, avisosEstudio, SITUACIONES, MERITOS, ROMANOS, MAX_ESTUDIOS_OTROS } from './cv-estudios.js?v=1';
 
 const c = CLAVE_FORMACION;
-const COLOR = { curso: '#00A86B', egresado: '#2F6BFF', bachiller: '#D97800', titulado: '#7A1CFF', '': '#00A99D' };
+const COLORES = ['#00A86B', '#2F6BFF', '#D97800', '#7A1CFF', '#D6246E', '#00A99D'];   // un color por hoja, según su lugar en la lista
 const AYUDA_SITUACION = { curso: 'Sigues estudiando.', egresado: 'Terminaste los cursos, aún sin grado.', bachiller: 'Ya tienes el grado de bachiller.', titulado: 'Ya tienes el título profesional.' };
 // Ejemplos en gris que se rotan por estudio. Solo orientan: nada de esto se guarda.
 const EJEMPLOS = [
@@ -237,7 +237,7 @@ export function pantallaFormacion(p, { alHub, alAbrir }) {
             : sit === 'bachiller' ? [entrada(e, 'obt', { ph: 'Año del grado', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del grado de bachiller' })]
                 : sit === 'titulado' ? [entrada(e, 'obt', { ph: 'Año del título', cls: 'dfh-anio', inputmode: 'numeric', tipo: 'anio', aria: 'Año del título' }),
                     entrada(e, 'bach', { ph: 'Año de bachiller (opcional)', cls: 'dfh-medio', inputmode: 'numeric', tipo: 'anio', aria: 'Año de bachiller' })] : [];
-        const art = el('article', { class: 'dfh-hoja', style: `--k:${COLOR[sit] || COLOR['']}`, 'data-id': e.id },
+        const art = el('article', { class: 'dfh-hoja', style: `--k:${COLORES[i % COLORES.length]}`, 'data-id': e.id },
             el('div', { class: 'dfh-cab' },
                 el('span', { class: 'dfh-izq' }, sit ? el('span', { class: 'dfh-pill', text: SITUACIONES[sit] }) : null, el('span', { class: 'dfh-flechas' },
                     el('button', { type: 'button', class: 'dfh-fl', 'aria-label': 'Subir este estudio', text: '↑', disabled: i === 0, onclick: () => mover(-1) }),
