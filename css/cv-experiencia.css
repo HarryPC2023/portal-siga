@@ -66,7 +66,7 @@
 .dpc .dxp-b { border: 2px solid var(--tinta); background: #fff; border-radius: 9px; padding: 6px 12px; font-weight: 700; min-height: 40px; font-size: 14px; }
 .dpc .dxp-b:hover:not(:disabled) { background: #FFE48A; }
 /* «↻» cambia el ejemplo gris */
-.dpc .dxp-rota { min-width: 44px; font-size: 22px; line-height: 1; }
+.dpc .dxp-b.dxp-rota { border-color: #B44CFF; color: #6A11B8; box-shadow: 0 0 10px -2px #B44CFF; }
 .dpc .dxp-rota[hidden] { display: none; }
 .dpc .dxp-bp { background: #0A7A8F; border-color: #0A7A8F; color: #fff; }
 .dpc .dxp-bp:hover:not(:disabled) { background: #086577; border-color: #086577; }
@@ -89,7 +89,11 @@
 .dpc .dxp-ayuda p { font-size: 14px; margin-top: 3px; }
 .dpc .dxp-verbos { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
 .dpc .dxp-verbos button { width: 100%; border: 2px solid var(--nar); background: #fff; border-radius: 999px; padding: 4px 11px; font-weight: 700; font-size: 14px; color: #8A4D00; min-height: 34px; text-align: center; }
-.dpc .dxp-verbos button:hover { background: var(--nar); color: #fff; }
+.dpc .dxp-verbos button[aria-pressed=true] { background: var(--nar); color: #fff; }
+@media (hover: hover) { .dpc .dxp-verbos button:hover { background: #FFE7B8; } .dpc .dxp-verbos button[aria-pressed=true]:hover { background: #B86500; color: #fff; } }
+.dpc .dxp-vguia { font-weight: 700; margin-top: 8px; }
+.dpc .dxp-vnota { margin-top: 8px; color: #8A4D00; font-weight: 600; }
+.dpc .dxp-vnota:empty { display: none; }
 .dpc .dxp-nota { font-size: 13.5px; color: var(--su); }
 
 /* formas de contar y avisos permanentes */

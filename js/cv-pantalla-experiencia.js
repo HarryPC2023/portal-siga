@@ -267,7 +267,11 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         sigue.addEventListener('change', () => { d.sigue = sigue.checked; if (d.sigue) d.hasta = { m: '', a: '', raw: '' }; dibujar(); });
         const area = el('textarea', { class: 'dxp-tx', id: 'dxp-texto', rows: '6', placeholder: gris('t', 'Aquí armas el texto que aparecerá en tu CV'), 'aria-label': 'Texto para tu CV' });
         area.value = d.queHiciste;
-        area.addEventListener('input', () => { d.queHiciste = area.value; refrescarBotones(); });
+        area.addEventListener('input', () => {
+            d.queHiciste = area.value; marcarVerbos(zona, area.value);
+            const nota = zona.querySelector('.dxp-vnota'); if (nota) nota.textContent = '';
+            refrescarBotones();
+        });
         const zonaTexto = vigilarTexto(area, { id: 'experiencia.queHiciste', descripcion: true, responsable: true });
         const tipo = tipoDe(d.tipo) || GENERICO;
         return el('div', { class: 'dxp-postal' },
@@ -281,10 +285,33 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
             el('div', { class: 'dxp-pcuerpo' }, el('label', { class: 'dxp-ml', for: 'dxp-texto', text: 'Texto para tu CV' }), area, zonaTexto));
     }
 
-    function insertarVerbo(v) {
-        const a = zona.querySelector('#dxp-texto'); if (!a) return;
-        const pre = a.value && !/\s$/.test(a.value) ? a.value + ' ' : a.value;
-        a.value = pre + v + ' '; cur.datos.queHiciste = a.value; a.focus(); a.setSelectionRange(a.value.length, a.value.length); refrescarBotones();
+    // Verbos de arranque: el primer toque lo añade, el segundo lo quita. Si ya hay una frase escrita con él, no se borra nada.
+    const inicioDe = (texto, v) => { const m = new RegExp(`(^|[.!?\\n]\\s*)${v}(?![\\p{L}])`, 'u').exec(texto); return m ? m.index + m[1].length : -1; };
+    function marcarVerbos(caja, texto) {
+        caja.querySelectorAll('button[data-v]').forEach((b) => {
+            const on = inicioDe(texto, b.dataset.v) >= 0;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = `${on ? '✓ ' : ''}${b.dataset.v}…`;
+        });
+    }
+    function alternarVerbo(v) {
+        const a = zona.querySelector('#dxp-texto'), nota = zona.querySelector('.dxp-vnota'); if (!a) return;
+        const i = inicioDe(a.value, v);
+        let cursor = null;
+        if (nota) nota.textContent = '';
+        if (i < 0) {
+            let base = a.value.trimEnd();
+            if (base) base += /[.!?:;,]$/.test(base) ? ' ' : '. ';
+            a.value = `${base}${v} `;
+        } else {
+            const despues = a.value.slice(i + v.length);
+            if (despues.split(/[.!?\n]/)[0].trim()) {
+                if (nota) nota.textContent = `Ya escribiste una frase con «${v}». No la borro para no perder tu texto.`;
+                cursor = i + v.length;
+            } else a.value = [a.value.slice(0, i).trimEnd(), despues.replace(/^[\s.!?]+/, '')].filter(Boolean).join(' ');
+        }
+        cur.datos.queHiciste = a.value; a.focus();
+        const fin = cursor === null ? a.value.length : cursor; a.setSelectionRange(fin, fin);
+        marcarVerbos(zona, a.value); refrescarBotones();
     }
     function panel() {
         const d = cur.datos, T = tipoDe(d.tipo) || GENERICO, verbos = d.sigue ? T.a : T.p;
@@ -294,10 +321,14 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
                 return el('button', { type: 'button', class: 'dxp-chip' + (LARGOS.includes(x.k) ? ' larga' : '') + (on ? ' on' : ''), style: `--c:${x.c}`, 'aria-pressed': on ? 'true' : 'false', text: x.n,
                     onclick: () => { d.tipo = on ? '' : x.k; dibujar(); } });
             }));
-        return el('aside', { class: 'dxp-der', 'aria-label': 'Tipo de actividad y ayudas para escribir' },
-            el('h3', { text: 'Tipo de actividad y ayudas para escribir' }), chips,
+        const cajaVerbos = el('div', { class: 'dxp-verbos', role: 'group', 'aria-label': 'Maneras de empezar una frase' },
+            verbos.map((v) => el('button', { type: 'button', 'data-v': v, onclick: () => alternarVerbo(v) })));
+        marcarVerbos(cajaVerbos, d.queHiciste || '');
+        return el('aside', { class: 'dxp-der', 'aria-label': 'Elige el tipo de actividad' },
+            el('h3', { text: 'Elige el tipo de actividad' }), chips,
             el('div', { class: 'dxp-ayuda' }, el('h4', { text: '¿Qué funciones o responsabilidades tuviste? ¿Qué aportaste?' }), el('p', { text: `${T.r} ${T.g}` }),
-                el('div', { class: 'dxp-verbos', role: 'group', 'aria-label': 'Maneras de empezar una frase' }, verbos.map((v) => el('button', { type: 'button', text: `${v}…`, onclick: () => insertarVerbo(v) })))),
+                el('p', { class: 'dxp-vguia', text: 'Toca un verbo para empezar tu frase. Tócalo otra vez para quitarlo.' }), cajaVerbos,
+                el('p', { class: 'dxp-vnota', role: 'status' })),
             d.tipo === 'aca' ? el('p', { class: 'dxp-nota', text: AVISO_ACADEMICA }) : null);
     }
 
@@ -337,7 +368,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
         const x = cur.id ? items.find((y) => y.id === cur.id) : null;
         bGuardar = el('button', { type: 'button', class: 'dxp-b dxp-bp', text: x ? 'Guardar cambios' : 'Añadir experiencia', onclick: guardarActual });
         bDeshacer = el('button', { type: 'button', class: 'dxp-b', text: 'Deshacer cambios', onclick: deshacer });
-        bOtro = el('button', { type: 'button', class: 'dxp-b', text: '↻', 'aria-label': 'Otro ejemplo', title: 'Otro ejemplo', onclick: otroEjemplo });
+        bOtro = el('button', { type: 'button', class: 'dxp-b', text: '↻ Ver otro ejemplo', onclick: otroEjemplo });
         bOtro.classList.add('dxp-rota'); bOtro.hidden = !!cur.id;
         const nueva = el('button', { type: 'button', class: 'dxp-b', text: '+ Nueva experiencia', onclick: () => ir(abrirNueva) });   // siempre visible: abre la postal en blanco
         nodoMsg = el('p', { class: 'dxp-estado', role: 'status' });
@@ -345,7 +376,7 @@ export function pantallaExperiencia(paso, { alHub, alAbrir }) {
             el('div', { class: 'dxp-acc' }, bGuardar, bDeshacer,
                 x ? el('button', { type: 'button', class: 'dxp-b', text: incluida(x) ? 'Dejar fuera del CV' : 'Volver a ponerla en el CV', onclick: alternarCV }) : null,
                 x ? el('button', { type: 'button', class: 'dxp-b dxp-quita', text: 'Quitar', onclick: () => quitar(x) }) : null,
-                bOtro, nueva),
+                nueva, bOtro),
             nodoMsg);
     }
 
