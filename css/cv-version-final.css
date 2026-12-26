@@ -46,3 +46,9 @@
     .dpc .dvf-hoja { position: static; max-width: 430px; margin: 0 auto; width: 100%; }
 }
 @media (max-width: 480px) { .dpc .dvf-disenos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* aviso: leer la guía de filtros digitales antes de imprimir */
+.dpc .dvf-guia { border: 2px solid #CA8A04; background: #FEFCE8; border-radius: 12px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 0 12px -3px #CA8A04; color: #1E2530; }
+.dpc .dvf-guia b { display: block; font-size: 16px; margin-bottom: 4px; }
+.dpc .dvf-guia p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+.dpc .dvf-guia a { display: inline-block; min-height: 40px; padding: 8px 14px; border: 2px solid #CA8A04; border-radius: 10px; background: #fff; color: #7A5200; font-weight: 700; text-decoration: none; }
+.dpc .dvf-guia a:hover { background: #FDE68A; }

@@ -95,6 +95,10 @@ export function pintarVersionFinal(raiz) {
     col.replaceChildren(
         bloqueDiseno(dis), bloqueColor(dis), bloqueFoto(dis), bloqueOrden(),
         el('p', { class: 'dvf-aviso', 'data-ajuste': '' }),                       // lo llena medirAjuste(): solo si el CV se pasa de una hoja
+        el('div', { class: 'dvf-guia' },
+            el('b', { text: 'Antes de enviar tu CV' }),
+            el('p', { text: 'Lee la guía de filtros digitales, punto por punto. Tómate tu tiempo: es importante.' }),
+            el('a', { href: 'cv-filtros.html', text: 'Leer la guía →' })),
         el('div', { class: 'dvf-acciones' },
             bImprimir,
             el('button', { type: 'button', class: 'dp-btn', text: 'Ver mi CV más grande', onclick: () => E.alAbrirPrevia() }),
