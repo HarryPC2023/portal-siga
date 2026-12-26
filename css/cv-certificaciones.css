@@ -7,7 +7,7 @@
 .dpc .dcz-page h1, .dpc .dcz-page h2, .dpc .dcz-page h3, .dpc .dcz-page p { margin: 0; font-family: inherit; color: inherit; letter-spacing: normal; text-transform: none; }
 .dpc .dcz-page button { font: inherit; color: inherit; cursor: pointer; }
 .dpc .dcz-page button:focus-visible, .dpc .dcz-page input:focus-visible, .dpc .dcz-page select:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
-.dpc .dcz-page .dcz-cab h1 { font-size: 26px; font-weight: 800; }
+.dpc .dcz-page .dcz-cab h1 { font: 400 clamp(34px, 4vw, 48px)/1.1 'Russo One', sans-serif; color: #0E7C86; margin: 10px 0 6px; }
 .dpc .dcz-cab p { color: var(--mut); }
 
 /* formulario y lista */

@@ -109,6 +109,8 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 /* ───── borrar todo (por paso y de todo el CV): rojo neón, aparte de «Siguiente» ───── */
 .dp-btn-borrar { background: #fff; border: 2px solid #E5192E; color: #B3121F; box-shadow: 0 0 0 3px rgba(229, 25, 46, .14), 0 0 12px rgba(229, 25, 46, .38); }
 .dp-btn-borrar:hover { background: #FFF1F2; border-color: #E5192E; box-shadow: 0 0 0 4px rgba(229, 25, 46, .22), 0 0 18px rgba(229, 25, 46, .55); }
+.dpc .dpp-nav > .dp-btn.dp-btn-borrar { background: none; border: 0; box-shadow: none; padding: 10px 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: #5D6678; text-decoration: underline; text-underline-offset: 3px; }   /* en la barra: enlace discreto (la confirmación «Sí, borrar» sigue roja) */
+.dpc .dpp-nav > .dp-btn.dp-btn-borrar:hover { color: #B3121F; }
 .dpc-conf-borrar { margin-top: 16px; border: 2px solid #E5192E; border-radius: 12px; padding: 14px 18px; background: #FFF1F2; box-shadow: 0 0 0 3px rgba(229, 25, 46, .12); font-size: 15.5px; line-height: 1.5; }
 .dpc-conf-borrar strong { display: block; margin-bottom: 4px; }
 .dpc-conf-borrar p { margin: 0 0 12px; }
@@ -140,7 +142,7 @@ html[data-tema="oscuro"] .dpc-h small { color: #F1EEFF; }
 .dpc .dpp[hidden] { display: none; }
 .dpc .dpp-volver { display: inline-block; margin: 14px 0 6px; padding: 9px 16px; background: #fff; border: 2px solid #0284C7; border-radius: 10px; color: #075985; font: 700 15.5px 'Figtree', sans-serif; cursor: pointer; }
 .dpc .dpp-volver:hover { background: #E6F4FC; }
-.dpc .dpp-titulo { font: 400 clamp(34px, 4vw, 48px)/1.1 'Russo One', sans-serif; color: #0A4E75; margin: 10px 0 6px; }
+.dpc .dpp-titulo { font: 400 clamp(34px, 4vw, 48px)/1.1 'Russo One', sans-serif; color: #0E7C86; margin: 10px 0 6px; }
 .dpc .dpp-sub { font-size: 17.5px; color: var(--dpc-suave); margin: 0 0 22px; }
 .dpc .dpp-listo { background: #E7F8EF; border: 1.5px solid #12A150; color: #0B6B36; font: 700 16px 'Figtree', sans-serif; border-radius: 12px; padding: 12px 18px; margin: 0 0 18px; }
 .dpc .dpp-listo[hidden] { display: none; }

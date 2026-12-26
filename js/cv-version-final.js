@@ -106,7 +106,7 @@ export function pintarVersionFinal(raiz) {
 export function pantallaVersionFinal({ alHub }) {
     const raiz = el('div', { class: 'dvf-pantalla', 'data-versionfinal': '' },
         el('button', { type: 'button', class: 'dpp-volver dvf-volver', text: '← Mis secciones', onclick: () => alHub() }),
-        el('h2', { class: 'dp-paso-titulo dvf-titulo', text: C.VF_TITULO }),
+        el('h2', { class: 'dpp-titulo dp-paso-titulo dvf-titulo', text: C.VF_TITULO }),
         el('p', { class: 'dvf-sub', text: C.VF_SUB }),
         el('div', { class: 'dvf-mesa' },
             el('div', { class: 'dvf-hoja' }, el('div', { class: 'dp-a4-wrap' }, el('div', { class: 'dp-a4' }, el('div', { class: 'dp-a4-in' })))),
