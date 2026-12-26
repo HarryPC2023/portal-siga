@@ -8,9 +8,10 @@ import { revisarCV, ORDEN_REVISION, ETIQUETAS } from '../../js/cv-comprobaciones
 const HOY = new Date(2026, 11, 15);
 const DATOS = { nombre: 'Ana Pérez', correo: 'ana@correo.com', telefono: '987654321' };
 const FORM = { universidad: 'UNI', carrera: 'Ingeniería de Sistemas', ingreso: '2023', egreso: '2027' };
+const PERFIL = 'Estudiante de Ingeniería de Sistemas en la UNI con experiencia en proyectos de bases de datos con SQL Server y desarrollo web con JavaScript. Busco prácticas en análisis de datos.';
 const cvBase = (extra = {}) => ({ datos: DATOS, formacion: FORM, ...extra });
 const de = (cv, id) => revisarCV(cv, HOY).find((s) => s.id === id);
-const exp = (extra = {}) => ({ puesto: 'Practicante', queHiciste: 'Apoyé en reportes.', desde: 'marzo de 2024', hasta: 'agosto de 2025', ...extra });
+const exp = (extra = {}) => ({ puesto: 'Practicante', queHiciste: 'Apoyé en los reportes semanales del área de ventas.', desde: 'marzo de 2024', hasta: 'agosto de 2025', ...extra });
 
 test('devuelve las siete secciones en el orden de la pantalla', () => {
     assert.deepEqual(revisarCV({}, HOY).map((s) => s.id), ORDEN_REVISION);
@@ -39,11 +40,11 @@ test('el egreso anterior al ingreso es un detalle de Formación', () => {
     assert.equal(de(cvBase({ formacion: { ...FORM, ingreso: '2025', egreso: '2024' } }), 'formacion').estado, 'detalle');
 });
 test('el perfil escrito → sin observaciones; vacío → opcional', () => {
-    assert.equal(de(cvBase({ perfil: { texto: 'Estudiante de sistemas.' } }), 'perfil').estado, 'ok');
+    assert.equal(de(cvBase({ perfil: { texto: PERFIL } }), 'perfil').estado, 'ok');
     assert.equal(de(cvBase(), 'perfil').estado, 'opc');
 });
 test('un proyecto sin herramientas es un detalle; completo → sin observaciones', () => {
-    const p = { nombre: 'Matrícula', queHiciste: 'Hice un sistema.', herramientas: '' };
+    const p = { nombre: 'Matrícula', queHiciste: 'Hice un sistema para registrar la matrícula del colegio.', herramientas: '' };
     const r = de(cvBase({ proyectos: [p] }), 'proyectos');
     assert.equal(r.estado, 'detalle'); assert.match(r.mensajes[0], /Matrícula.*herramientas/);
     assert.equal(de(cvBase({ proyectos: [{ ...p, herramientas: 'Python' }] }), 'proyectos').estado, 'ok');
@@ -100,4 +101,47 @@ test('una certificación con año futuro se avisa; una pasada o «En curso» no'
     assert.match(ver('2027'), /todavía no llega/);
     assert.doesNotMatch(ver('2022'), /todavía no llega/);
     assert.doesNotMatch(ver('En curso'), /todavía no llega/);
+});
+
+const textos = (cv, id) => (de(cv, id).sugerencias || []).map((x) => x.msg).join(' ');
+
+test('perfil: corto, largo o solo frases genéricas se aconseja; uno concreto no', () => {
+    const ver = (texto) => textos(cvBase({ perfil: { texto } }), 'perfil');
+    assert.match(ver('Soy responsable y proactivo.'), /muy corto/);
+    assert.match(ver(`${PERFIL} ${PERFIL} ${PERFIL}`), /es largo/);
+    assert.match(ver('Soy una persona muy responsable, proactiva y puntual, con ganas de aprender y facilidad para trabajar en equipo y bajo presión, siempre comprometida.'), /casi cualquiera/);
+    assert.equal(ver(PERFIL), '');
+});
+test('descripción de menos de 8 palabras se aconseja en Experiencia y Proyectos', () => {
+    assert.match(textos(cvBase({ experiencias: [exp({ queHiciste: 'ayude' })] }), 'experiencia'), /muy breve/);
+    assert.match(textos(cvBase({ proyectos: [{ nombre: 'Matrícula', queHiciste: 'Hice un sistema.', herramientas: 'Python' }] }), 'proyectos'), /muy breve/);
+});
+test('promedio: menor a 14 se aconseja omitir, salvo con mérito u otra escala', () => {
+    const ver = (promedio, meritoNivel = '') => textos({ formacion: { estudios: [{ programa: 'Sistemas', institucion: 'UNI', promedio, meritoNivel }] } }, 'formacion');
+    assert.match(ver('10.2'), /omitirlo/);
+    assert.match(ver('13,9'), /omitirlo/);
+    for (const p of ['14', '16.5', '3.6', '3.6/4']) assert.equal(ver(p), '', p);
+    assert.equal(ver('13', 'quinto'), '');
+});
+test('nombre: con minúsculas se ofrece corregir; en mayúsculas iniciales o completas no', () => {
+    const ver = (nombre) => (de(cvBase({ datos: { ...DATOS, nombre } }), 'datos').sugerencias || []).find((x) => x.tipo === 'nombre');
+    assert.equal(ver('ana maría de la cruz').a, 'Ana María de la Cruz');
+    assert.equal(ver('Ana pérez').a, 'Ana Pérez');
+    for (const n of ['Ana Pérez', 'ANA PÉREZ', 'Juan de los Ríos']) assert.equal(ver(n), undefined, n);
+});
+test('dirección exacta en «Distrito» se aconseja; un distrito no', () => {
+    const ver = (distrito) => textos(cvBase({ datos: { ...DATOS, distrito } }), 'datos');
+    for (const d of ['Jr. Los Pinos 345, Rímac', 'Av. Perú 1200', 'Mz B Lote 4']) assert.match(ver(d), /dirección exacta/, d);
+    for (const d of ['Rímac', 'San Martín de Porres', 'Villa El Salvador', 'La Victoria, Lima']) assert.equal(ver(d), '', d);
+});
+test('«Está bien así» quita el consejo y deja la sección sin observaciones', () => {
+    const cv = cvBase({ perfil: { texto: 'Estudiante de sistemas.' } });
+    const [x] = de(cv, 'perfil').sugerencias;
+    assert.equal(de({ ...cv, ajustes: { nombresOk: [x.de] } }, 'perfil').estado, 'ok');
+});
+
+test('nombre y dirección exacta no se pueden dar por buenos', () => {
+    const cv = cvBase({ datos: { ...DATOS, nombre: 'ana pérez', distrito: 'Av. Perú 1200' } });
+    const claves = de(cv, 'datos').sugerencias.map((x) => x.de);
+    assert.equal(de({ ...cv, ajustes: { nombresOk: claves } }, 'datos').sugerencias.length, 2);
 });

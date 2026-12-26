@@ -6,7 +6,7 @@
 import { E } from './cv-estado.js?v=2';
 import * as C from './desarrollo-contenido.js?v=15';
 import { D, el } from './cv-base.js?v=5';
-import { CLAVE_AJUSTES } from './desarrollo-estado.js?v=5';
+import { CLAVE_AJUSTES, CLAVE_DATOS } from './desarrollo-estado.js?v=5';
 import { gruposDesde, aplanarHerramientas } from './desarrollo-redaccion.js?v=5';
 import { revisarCV, ETIQUETAS } from './cv-comprobaciones.js?v=2';
 
@@ -83,7 +83,7 @@ function rompecabezas(secciones) {
 
 // ───────────── pantalla ─────────────
 function botonArreglo(x) {
-    if (x.tipo === 'aviso') return null;
+    if (x.tipo === 'aviso' || x.tipo === 'consejo') return null;
     if (x.tipo !== 'mover') return el('button', { type: 'button', class: 'drv-corregir', text: 'Corregir', 'aria-label': `Corregir: cambiar «${x.de}» por «${x.a}»`, onclick: () => corregir(x) });
     const texto = x.repetida ? 'Quitar de aquí' : 'Mover';
     return el('button', { type: 'button', class: 'drv-corregir', text: texto, 'aria-label': `${texto}: «${x.de}»`, onclick: () => mover(x) });
@@ -91,7 +91,9 @@ function botonArreglo(x) {
 // «Corregir»: cambia solo ese nombre, en ese elemento. Lo decide la persona con el botón.
 function corregir(x) {
     const cv = D.leerCV();
-    if (x.tipo === 'habilidad') {
+    if (x.tipo === 'nombre') {
+        D.guardarClave(CLAVE_DATOS, { ...cv.datos, nombre: x.a });
+    } else if (x.tipo === 'habilidad') {
         const h = cv.habilidades.find((y) => y.id === x.id); if (!h) return;
         D.guardarElemento('habilidad', { ...h, nombre: x.a });
     } else {
@@ -120,13 +122,23 @@ function aceptar(x) {
     D.guardarClave(CLAVE_AJUSTES, { ...aj, nombresOk: [...new Set([...(Array.isArray(aj.nombresOk) ? aj.nombresOk : []), x.de])] });
     E.alRefrescar();
 }
-function detalle(s) {
-    return el('div', { class: `drv-det drv-e-${s.estado}`, role: 'status' },
+// «Siguiente pendiente»: la siguiente pieza con algo por revisar, dando la vuelta. Si no hay otra, no se muestra.
+function botonSiguiente(secciones, actual) {
+    const i = secciones.findIndex((x) => x.id === actual);
+    const sig = [...secciones.slice(i + 1), ...secciones.slice(0, i)].find((x) => x.estado === 'falta' || x.estado === 'detalle');
+    if (!sig) return null;
+    return el('button', { type: 'button', class: 'drv-ir drv-sig', text: 'Siguiente pendiente →', 'aria-label': `Siguiente pendiente: ${sig.nombre}`,
+        onclick: () => { seleccion = sig.id; repintar(); const n = document.querySelector('.drv-sig') || document.querySelector(`.drv-pz[data-sec="${sig.id}"]`); if (n) n.focus(); } });
+}
+function detalle(s, secciones) {
+    return el('div', { class: `drv-det drv-e-${s.estado}`, style: `--drv-neon:${NEON[s.id]}`, role: 'status' },
         el('span', { class: 'drv-chip' }, el('i', { 'aria-hidden': 'true', text: ICONO[s.estado] }), ETIQUETAS[s.estado]),
         el('h3', { class: 'drv-det-t', text: s.nombre }),
         el('ul', { class: 'drv-det-l' }, s.mensajes.map((m) => el('li', { text: m })),
-            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', botonArreglo(x), ' ', x.tipo === 'mover' || x.tipo === 'aviso' ? null : el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en «${x.de}»`, onclick: () => aceptar(x) })))),
-        s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }));
+            (s.sugerencias || []).map((x) => el('li', {}, el('span', { text: x.msg }), ' ', botonArreglo(x), ' ', x.tipo === 'mover' || x.tipo === 'aviso' || x.fijo ? null : el('button', { type: 'button', class: 'drv-vale', text: 'Está bien así', 'aria-label': `Está bien así: no volver a sugerir cambios en ${x.etiqueta || `«${x.de}»`}`, onclick: () => aceptar(x) })))),
+        el('div', { class: 'drv-acciones' },
+            s.estado === 'ok' ? null : el('button', { type: 'button', class: 'drv-ir', text: `Ir a ${s.nombre}`, onclick: () => alIr(s.id) }),
+            botonSiguiente(secciones, s.id)));
 }
 
 export function pintarRevision(cont) {
@@ -143,7 +155,7 @@ export function pintarRevision(cont) {
         el('h2', { class: 'dp-paso-titulo dpp-titulo drv-titulo', text: C.REV_TITULO }),
         el('p', { class: 'drv-sub', text: C.REV_DESCRIPCION }),
         el('div', { class: 'drv-lienzo' }, rompecabezas(secciones)),
-        detalle(elegida),
+        detalle(elegida, secciones),
         det);
 }
 const repintar = () => { const r = document.querySelector('[data-revision]'); if (r) pintarRevision(r); };

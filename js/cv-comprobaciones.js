@@ -20,25 +20,49 @@ export const ETIQUETAS = { falta: 'Falta información básica', detalle: 'Hay de
 // Orden de las piezas en pantalla.
 export const ORDEN_REVISION = ['datos', 'perfil', 'formacion', 'proyectos', 'experiencia', 'certificaciones', 'habilidades'];
 
-import { faltantesEstudios, incoherenciasEstudios, hayEstudios } from './cv-estudios.js?v=1';
+import { faltantesEstudios, incoherenciasEstudios, hayEstudios, estudiosDe } from './cv-estudios.js?v=1';
 const t = (v) => (typeof v === 'string' ? v.trim() : '');
 const lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
 const unir = (l) => (l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
 const anioDe = (v) => { const m = String(v || '').match(/(?:19|20)\d{2}/); return m ? Number(m[0]) : null; };
 const nombreDe = (txt, vacio) => (t(txt) ? `«${t(txt)}»` : vacio);
 
+// ───────────── consejos (nunca bloquean; la persona puede responder «Está bien así») ─────────────
+export const LIMITES = { perfilMin: 20, perfilMax: 60, descripcionMin: 8, promedioMin: 14 };
+const palabras = (v) => t(v).split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p));
+const sinTildes = (v) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Palabras que casi cualquiera podría escribir. Si el perfil casi no tiene otras, no dice nada propio.
+const GENERICAS = new Set(('soy somos persona alguien estudiante profesional joven responsable proactivo proactiva puntual dinamico dinamica comprometido comprometida organizado organizada honesto honesta empatico empatica creativo creativa perseverante entusiasta adaptable comunicativo comunicativa trabajador trabajadora bueno buena buen excelente gran rapido rapida facilidad capacidad habilidad habilidades ganas aprender aprendizaje superarme crecer trabajo trabajar equipo bajo presion liderazgo comunicacion puntualidad responsabilidad proactividad ' +
+    'de del la las los el en y e o con a al muy me mi mis un una para que por tengo poseo estoy considero tambien ademas siempre mucho mucha mas como lo se').split(' '));
+const soloGenerico = (v) => palabras(v).map((p) => sinTildes(p).replace(/[^a-z0-9ñ+#]/g, '')).filter((p) => p && !GENERICAS.has(p)).length < 4;
+const consejo = (clave, etiqueta, msg) => ({ tipo: 'consejo', de: clave, etiqueta, msg });
+const descripcionCorta = (texto) => !!t(texto) && palabras(texto).length < LIMITES.descripcionMin;
+const consejoDescripcion = (id, nombre, texto) => consejo(`descripcion:${id || nombre}:${t(texto)}`, nombre,
+    `En ${nombre}, lo que hiciste está muy breve: cuenta qué hiciste, con qué y qué resultó.`);
+
+// Nombre: se acepta «Ana de la Cruz» o todo en mayúsculas. Se avisa si alguna palabra empieza en minúscula (salvo «de», «la»…).
+const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'da', 'do', 'dos', 'van', 'von', 'der', 'di']);
+const enMinuscula = (p, i) => /^\p{Ll}/u.test(p) && !(i > 0 && PARTICULAS.has(p));
+export function nombreCorregido(nombre) {
+    return t(nombre).split(/\s+/).map((p, i) => (enMinuscula(p, i) ? p.replace(/(^|[-'’])(\p{Ll})/gu, (_, a, l) => a + l.toUpperCase()) : p)).join(' ');
+}
+const DIRECCION = /(^|[\s,.])(jr|jir[oó]n|av|avenida|calle|ca\.|psje|pasaje|mz|manzana|lt|lote|urb|dpto|block)(?=$|[\s,.0-9])|#\s*\d|\d{3,}/i;
+
 function datos(d = {}) {
     const faltan = [];
     if (!t(d.nombre)) faltan.push('tu nombre completo');
     if (!t(d.correo)) faltan.push('tu correo');
     if (!t(d.telefono)) faltan.push('un teléfono');
-    if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
+    const sugerencias = [], nombre = t(d.nombre), dir = t(d.distrito);
+    if (nombre && nombre.split(/\s+/).some(enMinuscula)) sugerencias.push({ tipo: 'nombre', fijo: true, de: nombre, a: nombreCorregido(nombre), msg: `Tu nombre tiene minúsculas donde van mayúsculas: «${nombreCorregido(nombre)}».` });
+    if (dir && DIRECCION.test(dir)) sugerencias.push({ ...consejo(`direccion:${dir}`, 'tu dirección', 'En «Distrito» parece haber una dirección exacta: deja solo el distrito.'), fijo: true });
+    if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`], sugerencias };
     const m = [];
     if (!validarCorreo(d.correo)) m.push('Tu correo no parece una dirección válida.');
     if (!validarTelefono(d.telefono)) m.push('Tu teléfono no parece tener el formato esperado.');
     if (!validarEnlace(d.linkedin, 'linkedin.com')) m.push('El enlace de LinkedIn no parece tener el formato esperado.');
     if (!validarEnlace(d.github, 'github.com')) m.push('El enlace de GitHub no parece tener el formato esperado.');
-    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Datos de contacto completos.'] };
+    return m.length || sugerencias.length ? { estado: 'detalle', mensajes: m, sugerencias } : { estado: 'ok', mensajes: ['Datos de contacto completos.'] };
 }
 
 function formacion(f = {}, hoy) {
@@ -46,7 +70,13 @@ function formacion(f = {}, hoy) {
     if (!hayEstudios(f)) return { estado: 'falta', mensajes: ['Faltan tu institución y tu programa o carrera.'] };
     if (faltan.length) return { estado: 'falta', mensajes: [`Faltan ${unir(faltan)}.`] };
     const raros = incoherenciasEstudios(f, hoy.getFullYear());
-    if (raros.length) return { estado: 'detalle', mensajes: raros };
+    // Promedio bajo sin mérito marcado: se puede omitir. Con tercio, quinto o décimo superior no se avisa.
+    const sugerencias = estudiosDe(f).filter((e) => !e.meritoNivel).flatMap((e) => {
+        const x = t(e.promedio).match(/^(\d{1,2}(?:[.,]\d+)?)(?:\s*\/\s*20)?$/), n = x ? Number(x[1].replace(',', '.')) : null;
+        if (n === null || n <= 5 || n >= LIMITES.promedioMin) return [];      // hasta 5 puede ser otra escala
+        return [consejo(`promedio:${e.id}:${t(e.promedio)}`, 'tu promedio', `Tu promedio (${t(e.promedio)}) es menor a ${LIMITES.promedioMin}: puedes omitirlo en el CV.`)];
+    });
+    if (raros.length || sugerencias.length) return { estado: 'detalle', mensajes: raros, sugerencias };
     return { estado: 'ok', mensajes: ['Formación académica registrada.'] };
 }
 
@@ -69,6 +99,7 @@ function proyectos(lis) {
         m.push(`En ${nombreDe(p.nombre, 'un proyecto sin nombre')} faltan ${unir(f)}.`);
     });
     const sugerencias = reales.flatMap((p) => gruposDesde(p).sw.map((h) => sugerencia('proyecto', p.id, h, `En ${nombreDe(p.nombre, 'un proyecto sin nombre')}, `))).filter(Boolean);
+    reales.filter((p) => descripcionCorta(p.queHiciste)).forEach((p) => sugerencias.push(consejoDescripcion(p.id, nombreDe(p.nombre, 'un proyecto sin nombre'), p.queHiciste)));
     return m.length || sugerencias.length ? { estado: 'detalle', mensajes: m, sugerencias } : { estado: 'ok', mensajes: [reales.length === 1 ? 'Proyecto con nombre, descripción y herramientas.' : 'Proyectos con nombre, descripción y herramientas.'] };
 }
 
@@ -135,22 +166,32 @@ function experiencia(lis, hoy) {
         if (ini !== null && fin !== null ? fin < ini : (ai !== null && af !== null && af < ai)) m.push(`En ${n}, la fecha de fin es anterior a la de inicio.`);
         else if (!e.sigue && (fin !== null ? fin > actual : af !== null && af > anioActual)) m.push(`${n} termina en una fecha futura. Si aún continúas, marca «Actualmente aquí».`);
     });
-    return m.length ? { estado: 'detalle', mensajes: m } : { estado: 'ok', mensajes: ['Experiencias con fechas completas y descripción.'] };
+    const sugerencias = con.filter((e) => descripcionCorta(e.queHiciste)).map((e) => consejoDescripcion(e.id, nombreDe(e.puesto, 'una experiencia sin puesto'), e.queHiciste));
+    return m.length || sugerencias.length ? { estado: 'detalle', mensajes: m, sugerencias } : { estado: 'ok', mensajes: ['Experiencias con fechas completas y descripción.'] };
 }
 
 function perfil(p = {}) {
-    return t(p.texto) ? { estado: 'ok', mensajes: ['Perfil profesional registrado.'] } : { estado: 'opc', mensajes: ['Puedes añadir una presentación cuando quieras.'] };
+    const texto = t(p.texto);
+    if (!texto) return { estado: 'opc', mensajes: ['Puedes añadir una presentación cuando quieras.'] };
+    const n = palabras(texto).length;
+    const msg = n < LIMITES.perfilMin ? 'Tu perfil es muy corto: di qué estudias, qué sabes hacer y qué buscas. Entre 30 y 50 palabras suele bastar.'
+        : n > LIMITES.perfilMax ? 'Tu perfil es largo: quien lo lee va rápido. Entre 30 y 50 palabras suele bastar.'
+            : soloGenerico(texto) ? 'Tu perfil usa frases que casi cualquiera podría escribir. Nombra algo tuyo: un curso, una herramienta o un proyecto.' : '';
+    return msg ? { estado: 'detalle', mensajes: [], sugerencias: [consejo(`perfil:${texto}`, 'tu perfil', msg)] } : { estado: 'ok', mensajes: ['Perfil profesional registrado.'] };
 }
 
 // «Está bien así» vale solo para cómo se escribe un nombre (SIGA puede equivocarse). Un programa o idioma fuera de su grupo se avisa siempre.
+const SIN_OBSERVACIONES = {
+    datos: 'Datos de contacto completos.', perfil: 'Perfil profesional registrado.', formacion: 'Formación académica registrada.',
+    experiencia: 'Experiencias con fechas completas y descripción.', proyectos: 'Proyectos con nombre, descripción y herramientas.',
+    habilidades: 'Conocimientos y herramientas registrados.',
+};
 function descartar(r, aceptados) {
-    ['habilidades', 'proyectos'].forEach((id) => {
+    Object.keys(SIN_OBSERVACIONES).forEach((id) => {
         const s = r[id];
         if (!s.sugerencias || !s.sugerencias.length) return;
-        s.sugerencias = s.sugerencias.filter((x) => x.tipo === 'mover' || x.tipo === 'aviso' || !aceptados.includes(x.de));
-        if (!s.sugerencias.length && !s.mensajes.length) {
-            r[id] = { estado: 'ok', mensajes: [id === 'habilidades' ? 'Conocimientos y herramientas registrados.' : 'Proyectos con nombre, descripción y herramientas.'] };
-        }
+        s.sugerencias = s.sugerencias.filter((x) => x.tipo === 'mover' || x.tipo === 'aviso' || x.fijo || !aceptados.includes(x.de));
+        if (s.estado === 'detalle' && !s.sugerencias.length && !s.mensajes.length) r[id] = { estado: 'ok', mensajes: [SIN_OBSERVACIONES[id]] };
     });
 }
 

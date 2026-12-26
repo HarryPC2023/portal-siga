@@ -181,7 +181,7 @@ export const NIVELES_IDIOMA = [...NIVELES, 'Nativo'];   // solo para idiomas: «
 export const REV_TITULO = 'Revisión';
 export const REV_DESCRIPCION = 'Aquí SIGA te señala la información que falta y algunos detalles de tu CV que puede comprobar. No modifica lo que escribiste ni evalúa tu perfil.';
 export const REV_PLEGABLE_TITULO = 'Qué revisa SIGA y qué no';
-export const REV_PLEGABLE = 'SIGA comprueba que los datos de contacto y la formación estén completos, que las experiencias tengan mes y año, y que no haya incoherencias entre registros. No puede saber si lo que escribiste es cierto ni juzgar tu redacción. «Sin observaciones» significa solo que SIGA no encontró problemas en lo que puede comprobar.';
+export const REV_PLEGABLE = 'SIGA comprueba que los datos de contacto y la formación estén completos, que las experiencias tengan mes y año, y que no haya incoherencias entre registros. También te aconseja cuando un texto es muy breve o muy genérico, o cuando un dato conviene ajustarlo; en los consejos que dependen de tu criterio puedes marcar «Está bien así». No puede saber si lo que escribiste es cierto ni juzgar si está bien redactado. «Sin observaciones» significa solo que SIGA no encontró problemas en lo que puede comprobar.';
 
 // Ayuda contextual de «Proyectos» sobre el portafolio (antes era un consejo de Revisión).
 export const PROY_PORTAFOLIO_TITULO = '¿Tienes trabajos que puedas mostrar?';
