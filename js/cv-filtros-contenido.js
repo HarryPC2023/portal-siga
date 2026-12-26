@@ -9,7 +9,6 @@
 //   tabla (cols, filas; cada celda es texto o una lista de partes; una parte puede ser {c:'si'|'med'|'no', t:'texto'}) · caso · err · cierre · pronto
 export const GUIA = {
     id: 'filtros',
-    pildora: 'ANTES DE POSTULAR',
     titulo: ['¿Cómo superar los ', 'filtros digitales', ' de selección?'],
     volver: { texto: '← CV Profesional', href: 'cv-profesional.html' },
     intro: {

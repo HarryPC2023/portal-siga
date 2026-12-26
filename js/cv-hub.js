@@ -41,8 +41,8 @@ const DISENO = { id: 'diseno', nombre: 'Versión Final', color: '#E11D74', ic: '
 const FILTROS = { id: 'filtros', nombre: 'Filtros digitales', color: '#CA8A04', ic: 'filter' };
 // Proyectos y Experiencia intercambian lugar (y etiqueta) según los meses de experiencia registrados en el CV; la persona nunca ve el motivo en esta pantalla.
 const gruposDe = (o) => (o.experienciaPrimero
-    ? [['Lo esencial', ['datos', 'formacion', 'experiencia', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'proyectos']], ['Al final', ['revision', 'diseno', 'filtros']]]
-    : [['Lo esencial', ['datos', 'formacion', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'diseno', 'filtros']]]);
+    ? [['Lo esencial', ['datos', 'formacion', 'experiencia', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'proyectos']], ['Al final', ['revision', 'filtros', 'diseno']]]
+    : [['Lo esencial', ['datos', 'formacion', 'proyectos', 'habilidades']], ['Para destacar', ['perfil', 'certificaciones', 'experiencia']], ['Al final', ['revision', 'filtros', 'diseno']]]);
 const porId = (id) => [...SECCIONES, REVISION, DISENO, FILTROS].find((s) => s.id === id);
 
 // ───────────── cálculo (sin DOM: se puede probar solo) ─────────────

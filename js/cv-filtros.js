@@ -175,7 +175,6 @@ function desdeHash() {
 async function iniciar() {
     if (!(await accesoPermitido())) return;
     $('#efTitulo').replaceChildren(GUIA.titulo[0], el('em', { text: GUIA.titulo[1] }), GUIA.titulo[2]);
-    $('#efPildora').textContent = GUIA.pildora;
     const v = $('#efVolver'); v.textContent = GUIA.volver.texto; v.href = GUIA.volver.href;
     const I = GUIA.intro;
     const chip = (n) => {
