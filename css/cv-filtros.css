@@ -8,7 +8,7 @@
 .ef a:focus-visible, .ef button:focus-visible, .ef input:focus-visible { outline: 3px solid #FFB000; outline-offset: 3px; }
 .ef-volver { display: block; width: fit-content; font: 700 14px 'Montserrat Alternates', sans-serif; color: var(--azu); margin-bottom: 8px; }
 .ef-volver:hover { text-decoration: underline; }
-.ef-h1 { margin: 12px 0 18px; font: 400 clamp(26px, 3.6vw, 38px)/1.15 'Racing Sans One', sans-serif; text-transform: uppercase; letter-spacing: .02em; color: var(--tinta); }
+.ef-h1 { margin: 12px 0 18px; font: 400 clamp(26px, 3.6vw, 38px)/1.15 'Racing Sans One', sans-serif; text-transform: uppercase; letter-spacing: .02em; color: #0E7C86; }
 .ef-h1 em { font-style: normal; color: var(--vio); }
 
 /* cajas */
