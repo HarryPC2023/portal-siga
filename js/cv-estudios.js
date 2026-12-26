@@ -111,7 +111,9 @@ export function lineasEstudio(e) {
     if (t(e.promedio)) {
         const que = terminado ? 'final' : enCurso ? 'acumulado' : '';
         const hasta = enCurso && t(e.promedioHasta) ? ` (hasta ${t(e.promedioHasta)})` : '';
-        lista.push(`Promedio ponderado${que ? ' ' + que : ''}: ${t(e.promedio)}${hasta}`);
+        const prom = `Promedio ponderado${que ? ' ' + que : ''}: ${t(e.promedio)}${hasta}`;
+        // Mérito y promedio son datos cortos: van en una misma línea para no gastar hoja.
+        if (e.meritoNivel) lista[0] += ` · ${prom}`; else lista.push(prom);
     }
     if (t(e.recon)) lista.push(`Reconocimiento académico: ${t(e.recon)}${t(e.reconAnio) ? ` (${t(e.reconAnio)})` : ''}`);
     const TIPO = { beca: 'Beca', intercambio: 'Intercambio' };

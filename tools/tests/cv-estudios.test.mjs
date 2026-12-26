@@ -31,8 +31,8 @@ test('situación: ciclo, bachiller y titulado; sin situación no sale nada', () 
     assert.equal(situacionEstudio(E({})), '');
 });
 test('mérito y promedio cambian según la situación', () => {
-    assert.deepEqual(lineasEstudio(E({ situacion: 'curso', meritoNivel: 'tercio', meritoHasta: 'VI ciclo', promedio: '15' })), ['Tercio superior (hasta VI ciclo)', 'Promedio ponderado acumulado: 15']);
-    assert.deepEqual(lineasEstudio(E({ situacion: 'egresado', meritoNivel: 'quinto', promedio: '16' })), ['Quinto superior (al egresar)', 'Promedio ponderado final: 16']);
+    assert.deepEqual(lineasEstudio(E({ situacion: 'curso', meritoNivel: 'tercio', meritoHasta: 'VI ciclo', promedio: '15' })), ['Tercio superior (hasta VI ciclo) · Promedio ponderado acumulado: 15']);
+    assert.deepEqual(lineasEstudio(E({ situacion: 'egresado', meritoNivel: 'quinto', promedio: '16' })), ['Quinto superior (al egresar) · Promedio ponderado final: 16']);
     assert.deepEqual(lineasEstudio(E({ recon: 'Primer puesto', reconAnio: '2024', cursos: 'a, b' })), ['Reconocimiento académico: Primer puesto (2024)', 'Cursos relevantes: a, b']);
 });
 test('orden automático: en curso primero, luego por año de término; empates por registro', () => {

@@ -289,7 +289,7 @@ function htmlModerno(cv, op) {
     const titulo = (icono, txt) => `<h2 class="md-h2"><span class="md-ic">${ico(icono)}</span><span class="md-tt">${esc(txt)}</span><span class="md-ln" aria-hidden="true"></span></h2>`;
     const sec = (clave, icono, txt, contenido) => { bloques[clave] = `<section class="md-sec">${titulo(icono, txt)}${contenido}</section>`; };
     // Orden de lectura de cada ítem: título, segunda línea, fecha (debajo del título), detalle. «md-tl» pone el punto y la línea lateral (dibujo de fondo).
-    const item = (tit, segunda, fecha, detalle, extra = '') => `<div class="md-item${extra}">${tit}${segunda}${fecha ? `<span class="md-fecha">${esc(fecha)}</span>` : ''}${detalle}</div>`;
+    const item = (tit, segunda, fecha, detalle, extra = '') => `<div class="md-item${extra}">${tit || fecha ? `<div class="md-top">${tit}${fecha ? `<span class="md-fecha">${esc(fecha)}</span>` : ''}</div>` : ''}${segunda}${detalle}</div>`;
     const negrita = (x) => (x ? `<p class="cv-p"><strong>${esc(x)}</strong></p>` : '');
 
     if (h.perfil.length) sec('perfil', 'user', 'Perfil profesional', `<div class="md-perfil">${parrafos(h.perfil)}</div>`);
@@ -321,11 +321,11 @@ function htmlModerno(cv, op) {
     const fila = (rot, l) => (l.length ? `<p class="md-hl"><span class="md-sh">${esc(rot)}:</span> ${lista(l)}</p>` : '');
     const conLinea = (x) => (x ? `<div class="md-item md-tl">${x}</div>` : '');
     const herr = de('herramienta');
-    const filaHerr = herr.length ? '<p class="md-sh md-sh-b">Herramientas:</p>' + herr.map((x) => {
+    const filaHerr = herr.length ? '<p class="md-sh md-sh-b">Herramientas:</p><div class="md-hrs">' + herr.map((x) => {
         const n = nivelN(x); const nivel = n ? t(x.nivel).toLowerCase() : '';
         const pts = n ? `<span class="md-pts" aria-hidden="true">${[1, 2, 3].map((k) => `<u${k > n ? ' class="of"' : ''}></u>`).join('')}</span>` : '';
         return `<div class="md-hr"><span>${esc(t(x.nombre))}${nivel ? ` (${esc(nivel)})` : ''}</span>${pts}</div>`;
-    }).join('') : '';
+    }).join('') + '</div>' : '';
     if (g.tecnica.length || herr.length || g.personal.length) sec('habilidades', 'bolt', 'Habilidades', conLinea(fila('Conocimientos', g.tecnica)) + conLinea(filaHerr) + conLinea(fila('Personales', g.personal)));
 
     // Idiomas: solo texto y en una misma fila («Español (nativo) · Inglés (intermedio)»); si no cabe, sigue en la línea de abajo.
@@ -361,17 +361,18 @@ function htmlSencillo(cv, op) {
     const sec = (clave, titulo, contenido) => { bloques[clave] = `<section class="sn-sec"><h2 class="sn-h2">${esc(titulo)}</h2>${contenido}</section>`; };
     const negrita = (x) => (x ? `<strong>${esc(x)}</strong>` : '');
     const linea = (...partes) => { const x = partes.filter(Boolean).join(' · '); return x ? `<p class="cv-p">${x}</p>` : ''; };
+    const fechaSn = (f) => (f ? `<span class="cv-suave">${esc(f)}</span>` : '');
     const item = (...partes) => `<div class="sn-item">${partes.filter(Boolean).join('')}</div>`;
 
     if (h.perfil.length) sec('perfil', 'Perfil profesional', parrafos(h.perfil));
     if (h.formacion) {
         sec('formacion', 'Formación académica', h.formacion.map((f) => item(
-            linea(negrita(f.programa)), sub(esc(f.linea2)),
-            sub(esc(f.periodo || '')), f.detalles.map((x) => sub(esc(x))).join(''))).join(''));
+            linea(negrita(f.programa), fechaSn(f.periodo)), sub(esc(f.linea2)),
+            f.detalles.map((x) => sub(esc(x))).join(''))).join(''));
     }
     if (h.proyectos.length) {
         sec('proyectos', 'Proyectos', h.proyectos.map((p) => item(
-            linea(negrita(p.nombre)), sub(esc(p.fecha || '')), queHiciste(p.queHiciste),
+            linea(negrita(p.nombre), fechaSn(p.fecha)), queHiciste(p.queHiciste),
             p.herramientas ? sub(`<strong>Herramientas:</strong> ${esc(p.herramientas)}`) : '',
             p.enlace ? sub(`<strong>Enlace:</strong> ${conEnlaces(p.enlace)}`) : '')).join(''));
     }
@@ -379,11 +380,11 @@ function htmlSencillo(cv, op) {
         sec('experiencia', 'Experiencia', h.grupos.map((gr) => {
             if (gr.cargos.length === 1) {
                 const e = gr.cargos[0];
-                return item(linea(negrita(e.puesto), esc(e.organizacion || '')), sub(esc(e.fecha || '')), queHiciste(e.queHiciste));
+                return item(linea(negrita(e.puesto), esc(e.organizacion || ''), fechaSn(e.fecha)), queHiciste(e.queHiciste));
             }
             // Varios cargos en una misma organización: la organización una vez y debajo cada cargo con su periodo y su texto.
             return `<div class="sn-item sn-grupo">${linea(negrita(gr.organizacion))}`
-                + gr.cargos.map((e) => item(linea(negrita(e.puesto)), sub(esc(e.fecha || '')), queHiciste(e.queHiciste))).join('') + '</div>';
+                + gr.cargos.map((e) => item(linea(negrita(e.puesto), fechaSn(e.fecha)), queHiciste(e.queHiciste))).join('') + '</div>';
         }).join(''));
     }
     if (h.certificaciones.length) sec('certificaciones', 'Certificaciones', itemsCertificaciones(h.certificaciones));

@@ -6,8 +6,8 @@
 // Si aun así no cabe, el CV sigue en otra hoja con sus espacios normales (no se aprieta por gusto).
 // No toca la cuenta ni guarda nada: solo mide y devuelve los valores que usan los estilos (variables CSS de la hoja).
 
-export const PARAMS_BASE = { fs: 11, sec: 2, lh: 1.6, gp: 1 };
-const MIN = { sec: 1.3, lh: 1.45, gp: 0.8 };
+export const PARAMS_BASE = { fs: 11, sec: 1.3, lh: 1.38, gp: 0.8 };
+const MIN = { sec: 1, lh: 1.3, gp: 0.6 };
 
 export function aplicarParams(a4, p) {
     a4.style.setProperty('--cv-fs', `${p.fs}pt`);
