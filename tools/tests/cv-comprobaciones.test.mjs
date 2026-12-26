@@ -3,6 +3,7 @@
 // «Hoy» se pasa como parámetro: HOY = 15 de diciembre de 2026.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { normalizarNombrePropio } from '../../js/cv-datos.js';
 import { revisarCV, ORDEN_REVISION, ETIQUETAS } from '../../js/cv-comprobaciones.js';
 
 const HOY = new Date(2026, 11, 15);
@@ -144,4 +145,13 @@ test('nombre y dirección exacta no se pueden dar por buenos', () => {
     const cv = cvBase({ datos: { ...DATOS, nombre: 'ana pérez', distrito: 'Av. Perú 1200' } });
     const claves = de(cv, 'datos').sugerencias.map((x) => x.de);
     assert.equal(de({ ...cv, ajustes: { nombresOk: claves } }, 'datos').sugerencias.length, 2);
+});
+
+test('nombre y distrito: al salir del campo quedan con iniciales en mayúscula', () => {
+    const ver = (v) => normalizarNombrePropio(v)?.valor ?? v;
+    assert.equal(ver('harry huanca méndez'), 'Harry Huanca Méndez');
+    assert.equal(ver('  maría  de la cruz '), 'María de la Cruz');
+    assert.equal(ver('san juan de lurigancho'), 'San Juan de Lurigancho');
+    assert.equal(ver('villa el salvador'), 'Villa El Salvador');
+    for (const v of ['HARRY HUANCA MÉNDEZ', 'Juan De la Cruz', '']) assert.equal(normalizarNombrePropio(v), null, v);
 });

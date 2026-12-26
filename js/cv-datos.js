@@ -1,6 +1,7 @@
 // js/cv-datos.js — Reglas de la pantalla Datos básicos del CV Profesional: avisos suaves, limpieza de enlaces y formato del teléfono peruano.
 // Son funciones puras (sin DOM) para poder probarlas solas. Los avisos solo orientan: nunca impiden escribir ni guardar.
 import { validarCorreo } from './desarrollo-reglas.js?v=7';
+import { nombreCorregido } from './cv-comprobaciones.js?v=2';
 
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 const soloDigitos = (v) => String(v ?? '').replace(/\D/g, '');
@@ -72,4 +73,14 @@ export function avisoGithub(v) {
     if (!x) return null;
     if (!/github\.com\/[^\s/]+/i.test(x)) return suave('No parece un enlace de GitHub. Debería verse como github.com/tu-usuario.');
     return null;
+}
+
+// Nombre y distrito: al salir del campo se pone la inicial en mayúscula («harry huanca méndez» → «Harry Huanca Méndez»).
+// «de», «del», «la»… quedan en minúscula en medio, y lo que ya tiene mayúsculas se respeta. No agrega tildes.
+export function normalizarNombrePropio(v) {
+    const texto = String(v ?? '');
+    if (!texto.trim()) return null;
+    const limpio = texto.trim().split(/\s+/).join(' '), valor = nombreCorregido(limpio);
+    if (valor === texto) return null;
+    return { valor, nota: valor === limpio ? '' : 'Puse las iniciales en mayúscula.' };
 }
