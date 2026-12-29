@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SIGA ahora está en siga.pe</title>
+</head>
+<body>
+<p>SIGA ahora está en <a href="https://siga.pe/">siga.pe</a></p>
+<script>
+/* Dirección antigua de SIGA: lleva a la misma página en siga.pe junto con lo que
+   solo vive en este navegador. La sesión (sb-…-auth-token) nunca viaja.
+   La lista de claves debe coincidir con la de recibir.html. */
+(function () {
+    var DESTINO = 'https://siga.pe';
+    var BASE = '/portal-siga';
+    var MAXIMO = 1500000;
+    var EXACTAS = ['siga:cv:foto', 'siga:cv:forma-ok', 'siga.cv.experiencia.carrera', 'siga_tema', 'horarioGen_tema',
+        'horarioGen_huecosVisiblesCalendario', 'siga_entrevista_modo', 'siga_entrevista_ocultar_ejemplo',
+        'siga_asesorias_ultimo', 'siga_asesorias_burbuja', 'siga_asesorias_novedades_vistas',
+        'siga_avance_dueno', 'siga_avance_claves', 'siga_pp_guardadas_v1', 'siga_admin_grupos_cerrados'];
+    var PREFIJOS = ['siga:cv:borrador:', 'siga_pp_borrador_', 'siga_aw_', 'asesoria:', 'siga_mpr_visto_', 'siga_admin_visto_', 'siga_mf_notas_guardadas_v1_', 'siga_descartes_pp_'];
+
+    var ruta = location.pathname;
+    if (ruta === BASE || ruta.indexOf(BASE + '/') === 0) ruta = ruta.slice(BASE.length);
+    ruta = '/' + ruta.replace(/^\/+/, '');
+    var destino = ruta + location.search + location.hash;
+
+    var datos = {};
+    try {
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (EXACTAS.indexOf(k) < 0 && !PREFIJOS.some(function (p) { return k.indexOf(p) === 0; })) continue;
+            datos[k] = localStorage.getItem(k);
+        }
+    } catch (e) { /* sin almacenamiento: solo se redirige */ }
+
+    function empaquetar() {
+        var bytes = new TextEncoder().encode(JSON.stringify({ destino: destino, datos: datos }));
+        var texto = '';
+        for (var i = 0; i < bytes.length; i++) texto += String.fromCharCode(bytes[i]);
+        return btoa(texto);
+    }
+
+    /* Siempre por /recibir, aunque no haya datos: así siga.pe sabe que la persona
+       viene de la dirección antigua y le explica por qué debe entrar de nuevo. */
+    var url = DESTINO + destino;
+    try {
+        var paquete = empaquetar();
+        if (paquete.length > MAXIMO) { delete datos['siga:cv:foto']; paquete = empaquetar(); }
+        if (paquete.length <= MAXIMO) url = DESTINO + '/recibir#m=' + paquete;
+    } catch (e) { /* si algo falla, al menos se llega a siga.pe */ }
+    location.replace(url);
+})();
+</script>
+</body>
+</html>
