@@ -5,9 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>SIGA ahora está en siga.pe</title>
+<style>
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f6f3fb; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; color: #222; }
+main { box-sizing: border-box; width: min(360px, calc(100% - 32px)); padding: 36px 32px; background: #fff; border: 2px solid #9900ff; border-radius: 16px; box-shadow: 0 0 6px #9900ff, 0 0 22px rgba(153, 0, 255, .55), inset 0 0 8px rgba(153, 0, 255, .25); }
+.marca { font-size: 32px; font-weight: 800; letter-spacing: 3px; color: #6600cc; }
+h1 { margin: 14px 0 4px; font-size: 20px; }
+p { margin: 0 0 22px; font-size: 14px; color: #666; }
+.giro { width: 28px; height: 28px; margin: 0 auto 22px; border-radius: 50%; border: 3px solid #ead9ff; border-top-color: #6600cc; animation: giro 1s linear infinite; }
+a { display: inline-block; padding: 9px 24px; border-radius: 8px; background: #6600cc; color: #fff; font-size: 14px; text-decoration: none; }
+@keyframes giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
+</style>
 </head>
 <body>
-<p>SIGA ahora está en <a href="https://siga.pe/">siga.pe</a></p>
+<main>
+<div class="marca">SIGA</div>
+<h1>Ahora estamos en siga.pe</h1>
+<p>Guarda la nueva dirección</p>
+<div class="giro" aria-hidden="true"></div>
+<a id="ir" href="https://siga.pe/">Ir ahora</a>
+</main>
 <script>
 /* Dirección antigua de SIGA: lleva a la misma página en siga.pe junto con lo que
    solo vive en este navegador. La sesión (sb-…-auth-token) nunca viaja.
@@ -51,7 +68,12 @@
         if (paquete.length > MAXIMO) { delete datos['siga:cv:foto']; paquete = empaquetar(); }
         if (paquete.length <= MAXIMO) url = DESTINO + '/recibir#m=' + paquete;
     } catch (e) { /* si algo falla, al menos se llega a siga.pe */ }
-    location.replace(url);
+
+    /* El aviso se queda 2 segundos. «Ir ahora» salta la espera llevando lo mismo. */
+    var ir = document.getElementById('ir');
+    ir.href = url;
+    ir.onclick = function (e) { e.preventDefault(); location.replace(url); };
+    setTimeout(function () { location.replace(url); }, 2000);
 })();
 </script>
 </body>
